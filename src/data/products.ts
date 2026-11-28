@@ -134,6 +134,24 @@ const TYPE_BY_OWNER: Record<string, ProductTypeId> = {
   Watch: "watch", Ring: "ring", Belt: "belt", Pendant: "pendant", Necklace: "necklace", Earrings: "earrings",
   "Jewelry Set": "set", "Gold Set": "set", Silverware: "other", "Mixed Gold": "other",
 };
+/**
+ * Near-duplicate photos (same item, same angle or same crop) left out of the public gallery.
+ * Files stay on disk and in catalog-manifest.json; delete a stem from this set to show that photo again.
+ * Cover photos (_01_main) are never listed here.
+ */
+const DUPLICATE_PHOTOS = new Set<string>([
+  "KR-001_02_detail", "KR-001_04_detail", "KR-001_05_detail", "KR-001_08_detail", "KR-001_09_detail",
+  "KR-003_02_detail", "KR-003_03_detail", "KR-003_05_detail", "KR-003_07_detail", "KR-003_08_detail", "KR-003_09_detail",
+  "KR-011_02_detail",
+  "KR-V2-001_02_detail", "KR-V2-001_04_detail",
+  "KR-V2-002_02_detail", "KR-V2-002_03_detail",
+  "KR-V2-004_04_detail",
+  "KR-V2-005_03_detail", "KR-V2-005_04_detail",
+  "KR-V2-006_03_detail",
+  "KR-V2-011_01_main", "KR-V2-011_03_detail", "KR-V2-011_04_detail", // 01_main shows another shop's card unblurred: held for owner decision
+  "KR-V2-012_02_detail",
+  "KR-V2-008_02_detail",
+]);
 const fromOwner = (manifest.groups as unknown as ManifestGroup[])
   .filter((g) => g.status === "integrated")
   .map((g): Product => ({
@@ -146,7 +164,7 @@ const fromOwner = (manifest.groups as unknown as ManifestGroup[])
       note: "Owner-organized group. Name, category, code and details await owner confirmation.",
     },
     name: null, category: null, productType: null, description: null,
-    images: g.images.map((i) => ({
+    images: g.images.filter((i) => !DUPLICATE_PHOTOS.has(i.stem)).map((i) => ({
       assetId: i.stem, src: i.variants.gallery.src, width: i.variants.gallery.width, height: i.variants.gallery.height,
       alt: "ภาพถ่ายสินค้าจริงของ KAI RICHY", card: i.variants.card, thumb: i.variants.thumb,
     })),
@@ -186,6 +204,37 @@ for (const p of products) {
   p.category = d.category;
   p.status = "published";
   p.confirmed = { ...p.confirmed, name: true, category: true };
+}
+
+// ---- Owner-supplied names (Nov 28 2026) for former drafts ----
+// Name (TH + EN) comes from the owner's list. Which photo group each name belongs to was matched by inspecting the photos;
+// groups flagged "photo-needs-owner-confirmation" were matched by appearance only. Categories are assigned from the names.
+// No description, code, price, weight or material is set: the owner has not supplied them.
+const OWNER_NAMES: Record<string, { name: string; nameEn: string; category: CategoryId; verification: Verification }> = {
+  "kr-v2-004": { name: "ต่างหูเพชร Bvlgari", nameEn: "Bvlgari Circular Diamond Earrings", category: "diamond", verification: "owner-confirmed" },
+  "kr-v2-013": { name: "แหวนเซรามิกดำ Bvlgari", nameEn: "Bvlgari Black Ceramic Ring", category: "gold", verification: "owner-confirmed" },
+  "kr-v2-008": { name: "นาฬิกา Chanel J12 เซรามิกขาว", nameEn: "Chanel J12 White Ceramic Watch", category: "watches", verification: "owner-confirmed" },
+  "kr-v2-009": { name: "ชุดเครื่องประดับ Van Cleef", nameEn: "Van Cleef Fine Jewelry Set", category: "gold", verification: "owner-confirmed" },
+  "kr-v2-010": { name: "กำไล Tiffany T โรสโกลด์", nameEn: "Tiffany T Rose Gold Bangle", category: "gold", verification: "owner-confirmed" },
+  "kr-v2-011": { name: "ต่างหูเพชร Chanel", nameEn: "Chanel Diamond Earrings", category: "diamond", verification: "owner-confirmed" },
+  "kr-v2-006": { name: "สร้อยคอจี้เพชร", nameEn: "Jubilee Diamond Pendant Necklace", category: "diamond", verification: "owner-confirmed" },
+  "kr-v2-002": { name: "แหวนเพชรเม็ดใหญ่", nameEn: "Oversized Diamond Ring", category: "diamond", verification: "owner-confirmed" },
+  "kr-v2-001": { name: "เครื่องประดับ Cartier", nameEn: "Cartier Fine Jewelry", category: "gold", verification: "owner-confirmed" },
+  // Owner (Nov 28 2026): show the remaining groups. 012 uses the owner's "CLASSIC DIAMOND RING" name (matched by appearance).
+  // 003a/b/c and 005 have no owner-supplied name: plain descriptive names from the owner's database labels and the photos; replace when the owner supplies names.
+  "kr-v2-012": { name: "แหวนเพชรคลาสสิก", nameEn: "Classic Diamond Ring", category: "diamond", verification: "photo-needs-owner-confirmation" },
+  "kr-v2-005": { name: "แหวนโรสโกลด์ Bvlgari", nameEn: "Bvlgari Rose Gold Band Ring", category: "gold", verification: "photo-needs-owner-confirmation" },
+  "kr-v2-003a": { name: "จี้กางเขนทอง", nameEn: "Gold Crucifix Pendant", category: "gold", verification: "photo-needs-owner-confirmation" },
+  "kr-v2-003b": { name: "จี้กางเขนทองเรียบ", nameEn: "Plain Gold Cross Pendant", category: "gold", verification: "photo-needs-owner-confirmation" },
+  "kr-v2-003c": { name: "จี้กางเขนโรสโกลด์", nameEn: "Rose Gold Crucifix Pendant", category: "gold", verification: "photo-needs-owner-confirmation" },
+};
+for (const p of products) {
+  const d = OWNER_NAMES[p.id];
+  if (!d) continue;
+  p.name = d.name; p.nameEn = d.nameEn; p.category = d.category; p.verification = d.verification;
+  p.status = "published";
+  p.confirmed = { ...p.confirmed, name: true, category: true };
+  p.images = p.images.map((im) => ({ ...im, alt: `${d.name} ภาพถ่ายสินค้าจริงของ KAI RICHY` }));
 }
 
 // ---- Owner-confirmed product details (Nov 21 2026) ----
