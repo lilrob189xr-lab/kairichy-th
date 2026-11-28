@@ -1,1474 +1,2943 @@
 {
-  "source": "KAI_RICHY_DB_v4",
-  "groups": [
+ "source": "KAI_RICHY_DB_v4",
+ "groups": [
+  {
+   "id": "KR-001",
+   "folder": "KR-001_Watch",
+   "ownerType": "Watch",
+   "ownerLabel": "Rolex Oyster Perpetual",
+   "status": "integrated",
+   "holdReason": null,
+   "images": [
     {
-      "id": "KR-001",
-      "folder": "KR-001_Watch",
-      "ownerType": "Watch",
-      "ownerLabel": "Rolex Oyster Perpetual",
-      "status": "integrated",
-      "holdReason": null,
-      "images": [
-        {
-          "file": "KR-001_01_main.jpg",
-          "stem": "KR-001_01_main",
-          "role": "main",
-          "sort": 1,
-          "ownerFilename": "07986D2E-8E8C-49EE-A0BB-6CB370FB8284.JPEG",
-          "md5": "bb76f9453aeb81233847e3d58d0d5e10",
-          "origWidth": 450,
-          "origHeight": 800,
-          "edits": [],
-          "flag": "visible handwritten date tag and card numbers on the watch papers (owner to decide on blurring)",
-          "variants": {
-            "gallery": {
-              "src": "/images/catalog/KR-001/KR-001_01_main-gallery.jpg",
-              "width": 450,
-              "height": 800
-            },
-            "card": {
-              "src": "/images/catalog/KR-001/KR-001_01_main-card.jpg",
-              "width": 480,
-              "height": 600
-            },
-            "thumb": {
-              "src": "/images/catalog/KR-001/KR-001_01_main-thumb.jpg",
-              "width": 240,
-              "height": 300
-            }
-          }
-        },
-        {
-          "file": "KR-001_02_detail.jpg",
-          "stem": "KR-001_02_detail",
-          "role": "detail",
-          "sort": 2,
-          "ownerFilename": "407978A8-1150-469C-8DFE-2625B83CEF13.JPEG",
-          "md5": "2a1f91976098ab5b51ce5895648cb29c",
-          "origWidth": 450,
-          "origHeight": 800,
-          "edits": [],
-          "flag": "visible handwritten date tag and card numbers",
-          "variants": {
-            "gallery": {
-              "src": "/images/catalog/KR-001/KR-001_02_detail-gallery.jpg",
-              "width": 450,
-              "height": 800
-            },
-            "card": {
-              "src": "/images/catalog/KR-001/KR-001_02_detail-card.jpg",
-              "width": 480,
-              "height": 600
-            },
-            "thumb": {
-              "src": "/images/catalog/KR-001/KR-001_02_detail-thumb.jpg",
-              "width": 240,
-              "height": 300
-            }
-          }
-        },
-        {
-          "file": "KR-001_03_detail.jpg",
-          "stem": "KR-001_03_detail",
-          "role": "detail",
-          "sort": 3,
-          "ownerFilename": "5B4482DE-AEFB-4869-B8E9-E437550ED70D.JPEG",
-          "md5": "75ce3f23a1f668fc1995ce389a40d12b",
-          "origWidth": 450,
-          "origHeight": 800,
-          "edits": [],
-          "flag": "visible handwritten date tag and card numbers",
-          "variants": {
-            "gallery": {
-              "src": "/images/catalog/KR-001/KR-001_03_detail-gallery.jpg",
-              "width": 450,
-              "height": 800
-            },
-            "card": {
-              "src": "/images/catalog/KR-001/KR-001_03_detail-card.jpg",
-              "width": 480,
-              "height": 600
-            },
-            "thumb": {
-              "src": "/images/catalog/KR-001/KR-001_03_detail-thumb.jpg",
-              "width": 240,
-              "height": 300
-            }
-          }
-        },
-        {
-          "file": "KR-001_04_detail.jpg",
-          "stem": "KR-001_04_detail",
-          "role": "detail",
-          "sort": 4,
-          "ownerFilename": "9154999F-057A-4988-88FE-CD8843F59F65.JPEG",
-          "md5": "dad53710fa94fd65ea9508f5b0c3682f",
-          "origWidth": 450,
-          "origHeight": 800,
-          "edits": [],
-          "flag": "visible handwritten date tag and card numbers",
-          "variants": {
-            "gallery": {
-              "src": "/images/catalog/KR-001/KR-001_04_detail-gallery.jpg",
-              "width": 450,
-              "height": 800
-            },
-            "card": {
-              "src": "/images/catalog/KR-001/KR-001_04_detail-card.jpg",
-              "width": 480,
-              "height": 600
-            },
-            "thumb": {
-              "src": "/images/catalog/KR-001/KR-001_04_detail-thumb.jpg",
-              "width": 240,
-              "height": 300
-            }
-          }
-        },
-        {
-          "file": "KR-001_05_detail.jpg",
-          "stem": "KR-001_05_detail",
-          "role": "detail",
-          "sort": 5,
-          "ownerFilename": "C91FBA86-B068-4692-BCCE-CDCCEC132789.JPEG",
-          "md5": "ce345a6ef497ef9c2c4669b45a4b246c",
-          "origWidth": 450,
-          "origHeight": 800,
-          "edits": [],
-          "flag": "",
-          "variants": {
-            "gallery": {
-              "src": "/images/catalog/KR-001/KR-001_05_detail-gallery.jpg",
-              "width": 450,
-              "height": 800
-            },
-            "card": {
-              "src": "/images/catalog/KR-001/KR-001_05_detail-card.jpg",
-              "width": 480,
-              "height": 600
-            },
-            "thumb": {
-              "src": "/images/catalog/KR-001/KR-001_05_detail-thumb.jpg",
-              "width": 240,
-              "height": 300
-            }
-          }
-        },
-        {
-          "file": "KR-001_06_detail.jpg",
-          "stem": "KR-001_06_detail",
-          "role": "detail",
-          "sort": 6,
-          "ownerFilename": "C3AD89B5-E822-42FD-A9C8-E84BC9D22262.JPEG",
-          "md5": "77899e1c3adc7b7dfd23fdde37ab5362",
-          "origWidth": 450,
-          "origHeight": 800,
-          "edits": [],
-          "flag": "",
-          "variants": {
-            "gallery": {
-              "src": "/images/catalog/KR-001/KR-001_06_detail-gallery.jpg",
-              "width": 450,
-              "height": 800
-            },
-            "card": {
-              "src": "/images/catalog/KR-001/KR-001_06_detail-card.jpg",
-              "width": 480,
-              "height": 600
-            },
-            "thumb": {
-              "src": "/images/catalog/KR-001/KR-001_06_detail-thumb.jpg",
-              "width": 240,
-              "height": 300
-            }
-          }
-        }
-      ]
+     "file": "KR-001_01_main.jpg",
+     "stem": "KR-001_01_main",
+     "role": "main",
+     "sort": 1,
+     "ownerFilename": "07986D2E-8E8C-49EE-A0BB-6CB370FB8284.JPEG",
+     "md5": "bb76f9453aeb81233847e3d58d0d5e10",
+     "origWidth": 450,
+     "origHeight": 800,
+     "edits": [],
+     "flag": "visible handwritten date tag and card numbers on the watch papers (owner to decide on blurring)",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-001/KR-001_01_main-gallery.jpg",
+       "width": 450,
+       "height": 800
+      },
+      "card": {
+       "src": "/images/catalog/KR-001/KR-001_01_main-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-001/KR-001_01_main-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
     },
     {
-      "id": "KR-002",
-      "folder": "KR-002_Ring",
-      "ownerType": "Ring",
-      "ownerLabel": "Cartier Love Ring (Silver)",
-      "status": "integrated",
-      "holdReason": null,
-      "images": [
-        {
-          "file": "KR-002_01_main.jpg",
-          "stem": "KR-002_01_main",
-          "role": "main",
-          "sort": 1,
-          "ownerFilename": "04FE5722-AA0C-4169-948D-AF8CE25F4D09.JPEG",
-          "md5": "8549890552823ca98961fcae3f99122c",
-          "origWidth": 601,
-          "origHeight": 800,
-          "edits": [
-            "price/spec text overlay cropped out"
-          ],
-          "flag": "",
-          "variants": {
-            "gallery": {
-              "src": "/images/catalog/KR-002/KR-002_01_main-gallery.jpg",
-              "width": 601,
-              "height": 592
-            },
-            "card": {
-              "src": "/images/catalog/KR-002/KR-002_01_main-card.jpg",
-              "width": 480,
-              "height": 600
-            },
-            "thumb": {
-              "src": "/images/catalog/KR-002/KR-002_01_main-thumb.jpg",
-              "width": 240,
-              "height": 300
-            }
-          }
-        },
-        {
-          "file": "KR-002_02_detail.jpg",
-          "stem": "KR-002_02_detail",
-          "role": "detail",
-          "sort": 2,
-          "ownerFilename": "FDF2300D-CD0D-4CD3-A456-E6EDA9A2457C.JPEG",
-          "md5": "4db8bf07e1a222692c6d6157f125b892",
-          "origWidth": 600,
-          "origHeight": 800,
-          "edits": [],
-          "flag": "",
-          "variants": {
-            "gallery": {
-              "src": "/images/catalog/KR-002/KR-002_02_detail-gallery.jpg",
-              "width": 600,
-              "height": 800
-            },
-            "card": {
-              "src": "/images/catalog/KR-002/KR-002_02_detail-card.jpg",
-              "width": 480,
-              "height": 600
-            },
-            "thumb": {
-              "src": "/images/catalog/KR-002/KR-002_02_detail-thumb.jpg",
-              "width": 240,
-              "height": 300
-            }
-          }
-        }
-      ]
+     "file": "KR-001_02_detail.jpg",
+     "stem": "KR-001_02_detail",
+     "role": "detail",
+     "sort": 2,
+     "ownerFilename": "407978A8-1150-469C-8DFE-2625B83CEF13.JPEG",
+     "md5": "2a1f91976098ab5b51ce5895648cb29c",
+     "origWidth": 450,
+     "origHeight": 800,
+     "edits": [],
+     "flag": "visible handwritten date tag and card numbers",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-001/KR-001_02_detail-gallery.jpg",
+       "width": 450,
+       "height": 800
+      },
+      "card": {
+       "src": "/images/catalog/KR-001/KR-001_02_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-001/KR-001_02_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
     },
     {
-      "id": "KR-003",
-      "folder": "KR-003_Belt",
-      "ownerType": "Belt",
-      "ownerLabel": "Gold Openwork Belt / Waist Chain",
-      "status": "integrated",
-      "holdReason": null,
-      "images": [
-        {
-          "file": "KR-003_01_main.jpg",
-          "stem": "KR-003_01_main",
-          "role": "main",
-          "sort": 1,
-          "ownerFilename": "24971FCF-7287-4779-A558-1F679179686E.JPEG",
-          "md5": "10074db4a8b6988e93d29f27d2cecd38",
-          "origWidth": 800,
-          "origHeight": 600,
-          "edits": [],
-          "flag": "",
-          "variants": {
-            "gallery": {
-              "src": "/images/catalog/KR-003/KR-003_01_main-gallery.jpg",
-              "width": 800,
-              "height": 600
-            },
-            "card": {
-              "src": "/images/catalog/KR-003/KR-003_01_main-card.jpg",
-              "width": 480,
-              "height": 600
-            },
-            "thumb": {
-              "src": "/images/catalog/KR-003/KR-003_01_main-thumb.jpg",
-              "width": 240,
-              "height": 300
-            }
-          }
-        },
-        {
-          "file": "KR-003_02_detail.jpg",
-          "stem": "KR-003_02_detail",
-          "role": "detail",
-          "sort": 2,
-          "ownerFilename": "26F18C4D-DEC8-4DCE-9952-E9B624B6F004.JPEG",
-          "md5": "7098886df0adab6e1cb8b70320728372",
-          "origWidth": 800,
-          "origHeight": 600,
-          "edits": [],
-          "flag": "",
-          "variants": {
-            "gallery": {
-              "src": "/images/catalog/KR-003/KR-003_02_detail-gallery.jpg",
-              "width": 800,
-              "height": 600
-            },
-            "card": {
-              "src": "/images/catalog/KR-003/KR-003_02_detail-card.jpg",
-              "width": 480,
-              "height": 600
-            },
-            "thumb": {
-              "src": "/images/catalog/KR-003/KR-003_02_detail-thumb.jpg",
-              "width": 240,
-              "height": 300
-            }
-          }
-        },
-        {
-          "file": "KR-003_03_detail.jpg",
-          "stem": "KR-003_03_detail",
-          "role": "detail",
-          "sort": 3,
-          "ownerFilename": "2C323D3F-2A5F-4792-8E54-5E401747660A.JPEG",
-          "md5": "9626aef3969fbc09418659d51a58c608",
-          "origWidth": 800,
-          "origHeight": 600,
-          "edits": [],
-          "flag": "",
-          "variants": {
-            "gallery": {
-              "src": "/images/catalog/KR-003/KR-003_03_detail-gallery.jpg",
-              "width": 800,
-              "height": 600
-            },
-            "card": {
-              "src": "/images/catalog/KR-003/KR-003_03_detail-card.jpg",
-              "width": 480,
-              "height": 600
-            },
-            "thumb": {
-              "src": "/images/catalog/KR-003/KR-003_03_detail-thumb.jpg",
-              "width": 240,
-              "height": 300
-            }
-          }
-        },
-        {
-          "file": "KR-003_04_detail.jpg",
-          "stem": "KR-003_04_detail",
-          "role": "detail",
-          "sort": 4,
-          "ownerFilename": "36BFCBE2-2EE5-4328-9B6D-0A249BCB68ED.JPEG",
-          "md5": "093900eb457a14c1cebb799e192f021c",
-          "origWidth": 800,
-          "origHeight": 600,
-          "edits": [],
-          "flag": "",
-          "variants": {
-            "gallery": {
-              "src": "/images/catalog/KR-003/KR-003_04_detail-gallery.jpg",
-              "width": 800,
-              "height": 600
-            },
-            "card": {
-              "src": "/images/catalog/KR-003/KR-003_04_detail-card.jpg",
-              "width": 480,
-              "height": 600
-            },
-            "thumb": {
-              "src": "/images/catalog/KR-003/KR-003_04_detail-thumb.jpg",
-              "width": 240,
-              "height": 300
-            }
-          }
-        },
-        {
-          "file": "KR-003_05_detail.jpg",
-          "stem": "KR-003_05_detail",
-          "role": "detail",
-          "sort": 5,
-          "ownerFilename": "77F4B3B1-93FA-4D5C-9C35-643BACEF0520.JPEG",
-          "md5": "8912ff83461d87173ac00a5bc4f6934e",
-          "origWidth": 800,
-          "origHeight": 600,
-          "edits": [],
-          "flag": "",
-          "variants": {
-            "gallery": {
-              "src": "/images/catalog/KR-003/KR-003_05_detail-gallery.jpg",
-              "width": 800,
-              "height": 600
-            },
-            "card": {
-              "src": "/images/catalog/KR-003/KR-003_05_detail-card.jpg",
-              "width": 480,
-              "height": 600
-            },
-            "thumb": {
-              "src": "/images/catalog/KR-003/KR-003_05_detail-thumb.jpg",
-              "width": 240,
-              "height": 300
-            }
-          }
-        },
-        {
-          "file": "KR-003_06_detail.jpg",
-          "stem": "KR-003_06_detail",
-          "role": "detail",
-          "sort": 6,
-          "ownerFilename": "ABFB49FA-2AB4-4572-9388-4C0F0216172F.JPEG",
-          "md5": "59a3884e033277033c6c164fe9fe70b1",
-          "origWidth": 800,
-          "origHeight": 600,
-          "edits": [],
-          "flag": "exact duplicate of KR-016_01_main (KR-016 is retired as a duplicate)",
-          "variants": {
-            "gallery": {
-              "src": "/images/catalog/KR-003/KR-003_06_detail-gallery.jpg",
-              "width": 800,
-              "height": 600
-            },
-            "card": {
-              "src": "/images/catalog/KR-003/KR-003_06_detail-card.jpg",
-              "width": 480,
-              "height": 600
-            },
-            "thumb": {
-              "src": "/images/catalog/KR-003/KR-003_06_detail-thumb.jpg",
-              "width": 240,
-              "height": 300
-            }
-          }
-        },
-        {
-          "file": "KR-003_07_detail.jpg",
-          "stem": "KR-003_07_detail",
-          "role": "detail",
-          "sort": 7,
-          "ownerFilename": "BDC01725-7A93-4B44-9420-236B68AF2161.JPEG",
-          "md5": "b98febc142f2e94d98248d600114e590",
-          "origWidth": 800,
-          "origHeight": 600,
-          "edits": [],
-          "flag": "",
-          "variants": {
-            "gallery": {
-              "src": "/images/catalog/KR-003/KR-003_07_detail-gallery.jpg",
-              "width": 800,
-              "height": 600
-            },
-            "card": {
-              "src": "/images/catalog/KR-003/KR-003_07_detail-card.jpg",
-              "width": 480,
-              "height": 600
-            },
-            "thumb": {
-              "src": "/images/catalog/KR-003/KR-003_07_detail-thumb.jpg",
-              "width": 240,
-              "height": 300
-            }
-          }
-        },
-        {
-          "file": "KR-003_08_detail.jpg",
-          "stem": "KR-003_08_detail",
-          "role": "detail",
-          "sort": 8,
-          "ownerFilename": "F3ABC402-863C-477F-94B8-AD789A40A640.JPEG",
-          "md5": "e966dcd8dabe1cc505416a5bc2dfef3c",
-          "origWidth": 800,
-          "origHeight": 600,
-          "edits": [],
-          "flag": "",
-          "variants": {
-            "gallery": {
-              "src": "/images/catalog/KR-003/KR-003_08_detail-gallery.jpg",
-              "width": 800,
-              "height": 600
-            },
-            "card": {
-              "src": "/images/catalog/KR-003/KR-003_08_detail-card.jpg",
-              "width": 480,
-              "height": 600
-            },
-            "thumb": {
-              "src": "/images/catalog/KR-003/KR-003_08_detail-thumb.jpg",
-              "width": 240,
-              "height": 300
-            }
-          }
-        },
-        {
-          "file": "KR-003_09_detail.jpg",
-          "stem": "KR-003_09_detail",
-          "role": "detail",
-          "sort": 9,
-          "ownerFilename": "E7E2B612-7AEF-4797-85F7-C2059D597CCA.JPEG",
-          "md5": "53414c755f9dbffaa8de862f4ba43c40",
-          "origWidth": 800,
-          "origHeight": 600,
-          "edits": [],
-          "flag": "",
-          "variants": {
-            "gallery": {
-              "src": "/images/catalog/KR-003/KR-003_09_detail-gallery.jpg",
-              "width": 800,
-              "height": 600
-            },
-            "card": {
-              "src": "/images/catalog/KR-003/KR-003_09_detail-card.jpg",
-              "width": 480,
-              "height": 600
-            },
-            "thumb": {
-              "src": "/images/catalog/KR-003/KR-003_09_detail-thumb.jpg",
-              "width": 240,
-              "height": 300
-            }
-          }
-        }
-      ]
+     "file": "KR-001_03_detail.jpg",
+     "stem": "KR-001_03_detail",
+     "role": "detail",
+     "sort": 3,
+     "ownerFilename": "5B4482DE-AEFB-4869-B8E9-E437550ED70D.JPEG",
+     "md5": "75ce3f23a1f668fc1995ce389a40d12b",
+     "origWidth": 450,
+     "origHeight": 800,
+     "edits": [],
+     "flag": "visible handwritten date tag and card numbers",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-001/KR-001_03_detail-gallery.jpg",
+       "width": 450,
+       "height": 800
+      },
+      "card": {
+       "src": "/images/catalog/KR-001/KR-001_03_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-001/KR-001_03_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
     },
     {
-      "id": "KR-004",
-      "folder": "KR-004_Ring",
-      "ownerType": "Ring",
-      "ownerLabel": "Jubilee Diamond Heart Ring",
-      "status": "integrated",
-      "holdReason": null,
-      "images": [
-        {
-          "file": "KR-004_01_main.jpg",
-          "stem": "KR-004_01_main",
-          "role": "main",
-          "sort": 1,
-          "ownerFilename": "3CE7D43D-A241-42CA-BC97-6DEB2A408ADC.JPEG",
-          "md5": "c4a011f4055db070d7f6e64f1a6935bc",
-          "origWidth": 450,
-          "origHeight": 800,
-          "edits": [],
-          "flag": "",
-          "variants": {
-            "gallery": {
-              "src": "/images/catalog/KR-004/KR-004_01_main-gallery.jpg",
-              "width": 450,
-              "height": 800
-            },
-            "card": {
-              "src": "/images/catalog/KR-004/KR-004_01_main-card.jpg",
-              "width": 480,
-              "height": 600
-            },
-            "thumb": {
-              "src": "/images/catalog/KR-004/KR-004_01_main-thumb.jpg",
-              "width": 240,
-              "height": 300
-            }
-          }
-        },
-        {
-          "file": "KR-004_02_detail.jpg",
-          "stem": "KR-004_02_detail",
-          "role": "detail",
-          "sort": 2,
-          "ownerFilename": "500E03C7-D2B3-4443-A8BB-7547C4531BA8.JPEG",
-          "md5": "0865735fbb5021416e8cf3f4f2078db7",
-          "origWidth": 800,
-          "origHeight": 600,
-          "edits": [],
-          "flag": "",
-          "variants": {
-            "gallery": {
-              "src": "/images/catalog/KR-004/KR-004_02_detail-gallery.jpg",
-              "width": 800,
-              "height": 600
-            },
-            "card": {
-              "src": "/images/catalog/KR-004/KR-004_02_detail-card.jpg",
-              "width": 480,
-              "height": 600
-            },
-            "thumb": {
-              "src": "/images/catalog/KR-004/KR-004_02_detail-thumb.jpg",
-              "width": 240,
-              "height": 300
-            }
-          }
-        }
-      ]
+     "file": "KR-001_04_detail.jpg",
+     "stem": "KR-001_04_detail",
+     "role": "detail",
+     "sort": 4,
+     "ownerFilename": "9154999F-057A-4988-88FE-CD8843F59F65.JPEG",
+     "md5": "dad53710fa94fd65ea9508f5b0c3682f",
+     "origWidth": 450,
+     "origHeight": 800,
+     "edits": [],
+     "flag": "visible handwritten date tag and card numbers",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-001/KR-001_04_detail-gallery.jpg",
+       "width": 450,
+       "height": 800
+      },
+      "card": {
+       "src": "/images/catalog/KR-001/KR-001_04_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-001/KR-001_04_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
     },
     {
-      "id": "KR-005",
-      "folder": "KR-005_Ring",
-      "ownerType": "Ring",
-      "ownerLabel": "Rosendorff / Piaget Diamond Band",
-      "status": "integrated",
-      "holdReason": null,
-      "images": [
-        {
-          "file": "KR-005_01_main.jpg",
-          "stem": "KR-005_01_main",
-          "role": "main",
-          "sort": 1,
-          "ownerFilename": "3E50FFCF-CDA4-4AEA-A2C7-A709DF4458A7.JPEG",
-          "md5": "1e806540fac684d6f46f0c5ba1c45cac",
-          "origWidth": 800,
-          "origHeight": 600,
-          "edits": [],
-          "flag": "",
-          "variants": {
-            "gallery": {
-              "src": "/images/catalog/KR-005/KR-005_01_main-gallery.jpg",
-              "width": 800,
-              "height": 600
-            },
-            "card": {
-              "src": "/images/catalog/KR-005/KR-005_01_main-card.jpg",
-              "width": 480,
-              "height": 600
-            },
-            "thumb": {
-              "src": "/images/catalog/KR-005/KR-005_01_main-thumb.jpg",
-              "width": 240,
-              "height": 300
-            }
-          }
-        },
-        {
-          "file": "KR-005_02_detail.jpg",
-          "stem": "KR-005_02_detail",
-          "role": "detail",
-          "sort": 2,
-          "ownerFilename": "72077592-7EE8-42AD-8145-8594480F4378.JPEG",
-          "md5": "b9a66b2d298c1856c80e8b10158a8bc9",
-          "origWidth": 800,
-          "origHeight": 600,
-          "edits": [],
-          "flag": "",
-          "variants": {
-            "gallery": {
-              "src": "/images/catalog/KR-005/KR-005_02_detail-gallery.jpg",
-              "width": 800,
-              "height": 600
-            },
-            "card": {
-              "src": "/images/catalog/KR-005/KR-005_02_detail-card.jpg",
-              "width": 480,
-              "height": 600
-            },
-            "thumb": {
-              "src": "/images/catalog/KR-005/KR-005_02_detail-thumb.jpg",
-              "width": 240,
-              "height": 300
-            }
-          }
-        },
-        {
-          "file": "KR-005_03_detail.jpg",
-          "stem": "KR-005_03_detail",
-          "role": "detail",
-          "sort": 3,
-          "ownerFilename": "E5425249-28A3-466B-BC04-B0AAFF842397.JPEG",
-          "md5": "bc8defabd7ea8d781e73583c7032b947",
-          "origWidth": 800,
-          "origHeight": 600,
-          "edits": [],
-          "flag": "",
-          "variants": {
-            "gallery": {
-              "src": "/images/catalog/KR-005/KR-005_03_detail-gallery.jpg",
-              "width": 800,
-              "height": 600
-            },
-            "card": {
-              "src": "/images/catalog/KR-005/KR-005_03_detail-card.jpg",
-              "width": 480,
-              "height": 600
-            },
-            "thumb": {
-              "src": "/images/catalog/KR-005/KR-005_03_detail-thumb.jpg",
-              "width": 240,
-              "height": 300
-            }
-          }
-        }
-      ]
+     "file": "KR-001_05_detail.jpg",
+     "stem": "KR-001_05_detail",
+     "role": "detail",
+     "sort": 5,
+     "ownerFilename": "C91FBA86-B068-4692-BCCE-CDCCEC132789.JPEG",
+     "md5": "ce345a6ef497ef9c2c4669b45a4b246c",
+     "origWidth": 450,
+     "origHeight": 800,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-001/KR-001_05_detail-gallery.jpg",
+       "width": 450,
+       "height": 800
+      },
+      "card": {
+       "src": "/images/catalog/KR-001/KR-001_05_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-001/KR-001_05_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
     },
     {
-      "id": "KR-006",
-      "folder": "KR-006_Gold_Set",
-      "ownerType": "Gold Frame",
-      "ownerLabel": "Gold frames on a tray (owner-confirmed gold frame)",
-      "status": "unpublished",
-      "holdReason": "Owner-confirmed gold frame. Frames/amulet items are not published and Amulet Frames stays empty until the owner authorizes it",
-      "images": [
-        {
-          "file": "KR-006_01_main.jpg",
-          "stem": "KR-006_01_main",
-          "role": "main",
-          "sort": 1,
-          "ownerFilename": "3F4A788A-8796-46B4-81B8-A42A5420AAD3.JPEG",
-          "md5": "366673e6be5d32b4f038b597bf09118c",
-          "origWidth": 800,
-          "origHeight": 600,
-          "edits": [
-            "rotated upright (stored sideways)"
-          ],
-          "flag": "",
-          "variants": {
-            "gallery": {
-              "src": "/images/catalog/KR-006/KR-006_01_main-gallery.jpg",
-              "width": 600,
-              "height": 800
-            },
-            "card": {
-              "src": "/images/catalog/KR-006/KR-006_01_main-card.jpg",
-              "width": 480,
-              "height": 600
-            },
-            "thumb": {
-              "src": "/images/catalog/KR-006/KR-006_01_main-thumb.jpg",
-              "width": 240,
-              "height": 300
-            }
-          }
-        },
-        {
-          "file": "KR-006_02_detail.jpg",
-          "stem": "KR-006_02_detail",
-          "role": "detail",
-          "sort": 2,
-          "ownerFilename": "CD0AD21D-9D8A-4252-9B40-5EF26C028C23.JPEG",
-          "md5": "7ffb8c6ce1682ecf91a11afb91e9b194",
-          "origWidth": 800,
-          "origHeight": 600,
-          "edits": [
-            "rotated upright (stored sideways)"
-          ],
-          "flag": "",
-          "variants": {
-            "gallery": {
-              "src": "/images/catalog/KR-006/KR-006_02_detail-gallery.jpg",
-              "width": 600,
-              "height": 800
-            },
-            "card": {
-              "src": "/images/catalog/KR-006/KR-006_02_detail-card.jpg",
-              "width": 480,
-              "height": 600
-            },
-            "thumb": {
-              "src": "/images/catalog/KR-006/KR-006_02_detail-thumb.jpg",
-              "width": 240,
-              "height": 300
-            }
-          }
-        }
-      ]
+     "file": "KR-001_06_detail.jpg",
+     "stem": "KR-001_06_detail",
+     "role": "detail",
+     "sort": 6,
+     "ownerFilename": "C3AD89B5-E822-42FD-A9C8-E84BC9D22262.JPEG",
+     "md5": "77899e1c3adc7b7dfd23fdde37ab5362",
+     "origWidth": 450,
+     "origHeight": 800,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-001/KR-001_06_detail-gallery.jpg",
+       "width": 450,
+       "height": 800
+      },
+      "card": {
+       "src": "/images/catalog/KR-001/KR-001_06_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-001/KR-001_06_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
     },
     {
-      "id": "KR-007",
-      "folder": "KR-007_Pendant",
-      "ownerType": "Pendant",
-      "ownerLabel": "Hollow gold frames, set of three",
-      "status": "unpublished",
-      "holdReason": "Hollow gold frames (set of three). Not published; Amulet Frames stays empty until the owner authorizes it",
-      "images": [
-        {
-          "file": "KR-007_01_main.jpg",
-          "stem": "KR-007_01_main",
-          "role": "main",
-          "sort": 1,
-          "ownerFilename": "60006C65-8988-4427-A065-D72918B1392A.JPEG",
-          "md5": "55a15a9974ee67b3dcbfe9f2c6cb8b74",
-          "origWidth": 800,
-          "origHeight": 600,
-          "edits": [],
-          "flag": "",
-          "variants": {
-            "gallery": {
-              "src": "/images/catalog/KR-007/KR-007_01_main-gallery.jpg",
-              "width": 800,
-              "height": 600
-            },
-            "card": {
-              "src": "/images/catalog/KR-007/KR-007_01_main-card.jpg",
-              "width": 480,
-              "height": 600
-            },
-            "thumb": {
-              "src": "/images/catalog/KR-007/KR-007_01_main-thumb.jpg",
-              "width": 240,
-              "height": 300
-            }
-          }
-        },
-        {
-          "file": "KR-007_02_detail.jpg",
-          "stem": "KR-007_02_detail",
-          "role": "detail",
-          "sort": 2,
-          "ownerFilename": "766A1FB5-AB5F-4821-A482-FC39374C7C5F.JPEG",
-          "md5": "dbfa861e8d0ab4126cdfec2672471a24",
-          "origWidth": 800,
-          "origHeight": 600,
-          "edits": [],
-          "flag": "",
-          "variants": {
-            "gallery": {
-              "src": "/images/catalog/KR-007/KR-007_02_detail-gallery.jpg",
-              "width": 800,
-              "height": 600
-            },
-            "card": {
-              "src": "/images/catalog/KR-007/KR-007_02_detail-card.jpg",
-              "width": 480,
-              "height": 600
-            },
-            "thumb": {
-              "src": "/images/catalog/KR-007/KR-007_02_detail-thumb.jpg",
-              "width": 240,
-              "height": 300
-            }
-          }
-        }
-      ]
+     "file": "KR-001_07_detail.jpg",
+     "stem": "KR-001_07_detail",
+     "role": "detail",
+     "sort": 7,
+     "ownerFilename": "KR-007_01.jpg (KAI_RICHY_Product_Level_Catalog_v2)",
+     "md5": "f876c14ba273247d51293ca0d568a01a",
+     "origWidth": 720,
+     "origHeight": 960,
+     "edits": [
+      "warranty card text, serial and date tag blurred"
+     ],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-001/KR-001_07_detail-gallery.jpg",
+       "width": 720,
+       "height": 960
+      },
+      "card": {
+       "src": "/images/catalog/KR-001/KR-001_07_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-001/KR-001_07_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
     },
     {
-      "id": "KR-008",
-      "folder": "KR-008_Ring",
-      "ownerType": "Ring",
-      "ownerLabel": "Gold Diamond Band Ring",
-      "status": "integrated",
-      "holdReason": null,
-      "images": [
-        {
-          "file": "KR-008_01_main.jpg",
-          "stem": "KR-008_01_main",
-          "role": "main",
-          "sort": 1,
-          "ownerFilename": "661885C3-F4CF-439E-B9EA-937BA6CCA7C5.JPEG",
-          "md5": "8413e3ccdbd3a43152861636773b4662",
-          "origWidth": 600,
-          "origHeight": 800,
-          "edits": [],
-          "flag": "",
-          "variants": {
-            "gallery": {
-              "src": "/images/catalog/KR-008/KR-008_01_main-gallery.jpg",
-              "width": 600,
-              "height": 800
-            },
-            "card": {
-              "src": "/images/catalog/KR-008/KR-008_01_main-card.jpg",
-              "width": 480,
-              "height": 600
-            },
-            "thumb": {
-              "src": "/images/catalog/KR-008/KR-008_01_main-thumb.jpg",
-              "width": 240,
-              "height": 300
-            }
-          }
-        },
-        {
-          "file": "KR-008_02_detail.jpg",
-          "stem": "KR-008_02_detail",
-          "role": "detail",
-          "sort": 2,
-          "ownerFilename": "86001236-87DE-4B22-8731-4B7E63F86D78.JPEG",
-          "md5": "5094c9eead2e8b2041b02029afbb98fb",
-          "origWidth": 601,
-          "origHeight": 800,
-          "edits": [
-            "price/spec text overlay cropped out"
-          ],
-          "flag": "",
-          "variants": {
-            "gallery": {
-              "src": "/images/catalog/KR-008/KR-008_02_detail-gallery.jpg",
-              "width": 601,
-              "height": 480
-            },
-            "card": {
-              "src": "/images/catalog/KR-008/KR-008_02_detail-card.jpg",
-              "width": 480,
-              "height": 600
-            },
-            "thumb": {
-              "src": "/images/catalog/KR-008/KR-008_02_detail-thumb.jpg",
-              "width": 240,
-              "height": 300
-            }
-          }
-        }
-      ]
+     "file": "KR-001_08_detail.jpg",
+     "stem": "KR-001_08_detail",
+     "role": "detail",
+     "sort": 8,
+     "ownerFilename": "KR-007_02.jpg (KAI_RICHY_Product_Level_Catalog_v2)",
+     "md5": "85e508296a07e2df9fa2ef585138144c",
+     "origWidth": 1500,
+     "origHeight": 2000,
+     "edits": [],
+     "flag": "warranty card in background not legible at this size",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-001/KR-001_08_detail-gallery.jpg",
+       "width": 750,
+       "height": 1000
+      },
+      "card": {
+       "src": "/images/catalog/KR-001/KR-001_08_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-001/KR-001_08_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
     },
     {
-      "id": "KR-009",
-      "folder": "KR-009_Ring",
-      "ownerType": "Ring",
-      "ownerLabel": "Gold Square Diamond Ring",
-      "status": "integrated",
-      "holdReason": null,
-      "images": [
-        {
-          "file": "KR-009_01_main.jpg",
-          "stem": "KR-009_01_main",
-          "role": "main",
-          "sort": 1,
-          "ownerFilename": "869F31F0-9E32-4C2F-A4B5-5DCDADD74787.JPEG",
-          "md5": "0ef1c61849cac1208780ee9e2bd3ea81",
-          "origWidth": 601,
-          "origHeight": 800,
-          "edits": [
-            "price/spec text overlay cropped out"
-          ],
-          "flag": "",
-          "variants": {
-            "gallery": {
-              "src": "/images/catalog/KR-009/KR-009_01_main-gallery.jpg",
-              "width": 601,
-              "height": 576
-            },
-            "card": {
-              "src": "/images/catalog/KR-009/KR-009_01_main-card.jpg",
-              "width": 480,
-              "height": 600
-            },
-            "thumb": {
-              "src": "/images/catalog/KR-009/KR-009_01_main-thumb.jpg",
-              "width": 240,
-              "height": 300
-            }
-          }
-        },
-        {
-          "file": "KR-009_02_detail.jpg",
-          "stem": "KR-009_02_detail",
-          "role": "detail",
-          "sort": 2,
-          "ownerFilename": "98528480-668C-49C2-9DF5-9634368E92BD.JPEG",
-          "md5": "c245f9f325d78e32e8450be17e6d37e9",
-          "origWidth": 600,
-          "origHeight": 800,
-          "edits": [],
-          "flag": "",
-          "variants": {
-            "gallery": {
-              "src": "/images/catalog/KR-009/KR-009_02_detail-gallery.jpg",
-              "width": 600,
-              "height": 800
-            },
-            "card": {
-              "src": "/images/catalog/KR-009/KR-009_02_detail-card.jpg",
-              "width": 480,
-              "height": 600
-            },
-            "thumb": {
-              "src": "/images/catalog/KR-009/KR-009_02_detail-thumb.jpg",
-              "width": 240,
-              "height": 300
-            }
-          }
-        }
-      ]
-    },
-    {
-      "id": "KR-010",
-      "folder": "KR-010_Necklace",
-      "ownerType": "Necklace",
-      "ownerLabel": "Serpenti / Snake Head Necklace",
-      "status": "integrated",
-      "holdReason": null,
-      "images": [
-        {
-          "file": "KR-010_01_main.jpg",
-          "stem": "KR-010_01_main",
-          "role": "main",
-          "sort": 1,
-          "ownerFilename": "56855F81-27B0-44BD-BAD9-79763DC37838.JPEG",
-          "md5": "6787ee9bf61d534c7c7abef6a0ef73d8",
-          "origWidth": 800,
-          "origHeight": 600,
-          "edits": [],
-          "flag": "",
-          "variants": {
-            "gallery": {
-              "src": "/images/catalog/KR-010/KR-010_01_main-gallery.jpg",
-              "width": 800,
-              "height": 600
-            },
-            "card": {
-              "src": "/images/catalog/KR-010/KR-010_01_main-card.jpg",
-              "width": 480,
-              "height": 600
-            },
-            "thumb": {
-              "src": "/images/catalog/KR-010/KR-010_01_main-thumb.jpg",
-              "width": 240,
-              "height": 300
-            }
-          }
-        },
-        {
-          "file": "KR-010_02_detail.jpg",
-          "stem": "KR-010_02_detail",
-          "role": "detail",
-          "sort": 2,
-          "ownerFilename": "EFE5545D-FE15-44A2-B036-3BD1EB813702.JPEG",
-          "md5": "23ba4e1e2fd679d8c124877a96fb80b9",
-          "origWidth": 450,
-          "origHeight": 800,
-          "edits": [],
-          "flag": "",
-          "variants": {
-            "gallery": {
-              "src": "/images/catalog/KR-010/KR-010_02_detail-gallery.jpg",
-              "width": 450,
-              "height": 800
-            },
-            "card": {
-              "src": "/images/catalog/KR-010/KR-010_02_detail-card.jpg",
-              "width": 480,
-              "height": 600
-            },
-            "thumb": {
-              "src": "/images/catalog/KR-010/KR-010_02_detail-thumb.jpg",
-              "width": 240,
-              "height": 300
-            }
-          }
-        }
-      ]
-    },
-    {
-      "id": "KR-011",
-      "folder": "KR-011_Earrings",
-      "ownerType": "Earrings",
-      "ownerLabel": "Cartier Panther Fringe Earrings",
-      "status": "integrated",
-      "holdReason": null,
-      "images": [
-        {
-          "file": "KR-011_01_main.jpg",
-          "stem": "KR-011_01_main",
-          "role": "main",
-          "sort": 1,
-          "ownerFilename": "7AF1FF0B-B174-44C6-B598-7B5C3FAFC3FB.JPEG",
-          "md5": "47b00f61b9b7596c7e57c0a76f9afd88",
-          "origWidth": 800,
-          "origHeight": 600,
-          "edits": [],
-          "flag": "",
-          "variants": {
-            "gallery": {
-              "src": "/images/catalog/KR-011/KR-011_01_main-gallery.jpg",
-              "width": 800,
-              "height": 600
-            },
-            "card": {
-              "src": "/images/catalog/KR-011/KR-011_01_main-card.jpg",
-              "width": 480,
-              "height": 600
-            },
-            "thumb": {
-              "src": "/images/catalog/KR-011/KR-011_01_main-thumb.jpg",
-              "width": 240,
-              "height": 300
-            }
-          }
-        },
-        {
-          "file": "KR-011_02_detail.jpg",
-          "stem": "KR-011_02_detail",
-          "role": "detail",
-          "sort": 2,
-          "ownerFilename": "AE8F8E3E-B8A2-4AB0-99D1-0F391FF334F0.JPEG",
-          "md5": "538e1438f913ce57701fe78e0f860250",
-          "origWidth": 600,
-          "origHeight": 800,
-          "edits": [],
-          "flag": "",
-          "variants": {
-            "gallery": {
-              "src": "/images/catalog/KR-011/KR-011_02_detail-gallery.jpg",
-              "width": 600,
-              "height": 800
-            },
-            "card": {
-              "src": "/images/catalog/KR-011/KR-011_02_detail-card.jpg",
-              "width": 480,
-              "height": 600
-            },
-            "thumb": {
-              "src": "/images/catalog/KR-011/KR-011_02_detail-thumb.jpg",
-              "width": 240,
-              "height": 300
-            }
-          }
-        },
-        {
-          "file": "KR-011_03_detail.jpg",
-          "stem": "KR-011_03_detail",
-          "role": "detail",
-          "sort": 3,
-          "ownerFilename": "F357B777-643F-45E0-90E8-14E0541C0728.JPEG",
-          "md5": "b79b4dec0e699211ecef19387620148e",
-          "origWidth": 800,
-          "origHeight": 600,
-          "edits": [],
-          "flag": "",
-          "variants": {
-            "gallery": {
-              "src": "/images/catalog/KR-011/KR-011_03_detail-gallery.jpg",
-              "width": 800,
-              "height": 600
-            },
-            "card": {
-              "src": "/images/catalog/KR-011/KR-011_03_detail-card.jpg",
-              "width": 480,
-              "height": 600
-            },
-            "thumb": {
-              "src": "/images/catalog/KR-011/KR-011_03_detail-thumb.jpg",
-              "width": 240,
-              "height": 300
-            }
-          }
-        }
-      ]
-    },
-    {
-      "id": "KR-012",
-      "folder": "KR-012_Silverware",
-      "ownerType": "Silverware",
-      "ownerLabel": "Silver Cutlery Set",
-      "status": "integrated",
-      "holdReason": null,
-      "images": [
-        {
-          "file": "KR-012_01_main.jpg",
-          "stem": "KR-012_01_main",
-          "role": "main",
-          "sort": 1,
-          "ownerFilename": "1BDB0DAA-49E4-462E-9CC0-730C58432BE0.JPEG",
-          "md5": "b389e8a54e14fe0825ab747c6fc22894",
-          "origWidth": 800,
-          "origHeight": 600,
-          "edits": [],
-          "flag": "",
-          "variants": {
-            "gallery": {
-              "src": "/images/catalog/KR-012/KR-012_01_main-gallery.jpg",
-              "width": 800,
-              "height": 600
-            },
-            "card": {
-              "src": "/images/catalog/KR-012/KR-012_01_main-card.jpg",
-              "width": 480,
-              "height": 600
-            },
-            "thumb": {
-              "src": "/images/catalog/KR-012/KR-012_01_main-thumb.jpg",
-              "width": 240,
-              "height": 300
-            }
-          }
-        },
-        {
-          "file": "KR-012_02_detail.jpg",
-          "stem": "KR-012_02_detail",
-          "role": "detail",
-          "sort": 2,
-          "ownerFilename": "CBF9F220-6430-4EEC-81DC-DC434B6D1834.JPEG",
-          "md5": "f45546f30d82ca1def2d63cff51a1dab",
-          "origWidth": 800,
-          "origHeight": 600,
-          "edits": [],
-          "flag": "",
-          "variants": {
-            "gallery": {
-              "src": "/images/catalog/KR-012/KR-012_02_detail-gallery.jpg",
-              "width": 800,
-              "height": 600
-            },
-            "card": {
-              "src": "/images/catalog/KR-012/KR-012_02_detail-card.jpg",
-              "width": 480,
-              "height": 600
-            },
-            "thumb": {
-              "src": "/images/catalog/KR-012/KR-012_02_detail-thumb.jpg",
-              "width": 240,
-              "height": 300
-            }
-          }
-        }
-      ]
-    },
-    {
-      "id": "KR-013",
-      "folder": "KR-013_Jewelry_Set",
-      "ownerType": "Jewelry Set",
-      "ownerLabel": "Diamond Jewelry Mix (in hand)",
-      "status": "integrated",
-      "holdReason": null,
-      "images": [
-        {
-          "file": "KR-013_01_main.jpg",
-          "stem": "KR-013_01_main",
-          "role": "main",
-          "sort": 1,
-          "ownerFilename": "A458830C-E318-4A54-AD10-40AFB9BC29AA.JPEG",
-          "md5": "fd15b2523a9322c9f6ee43a170ec8456",
-          "origWidth": 800,
-          "origHeight": 600,
-          "edits": [],
-          "flag": "",
-          "variants": {
-            "gallery": {
-              "src": "/images/catalog/KR-013/KR-013_01_main-gallery.jpg",
-              "width": 800,
-              "height": 600
-            },
-            "card": {
-              "src": "/images/catalog/KR-013/KR-013_01_main-card.jpg",
-              "width": 480,
-              "height": 600
-            },
-            "thumb": {
-              "src": "/images/catalog/KR-013/KR-013_01_main-thumb.jpg",
-              "width": 240,
-              "height": 300
-            }
-          }
-        }
-      ]
-    },
-    {
-      "id": "KR-014",
-      "folder": "KR-014_Pendant",
-      "ownerType": "Mixed Gold",
-      "ownerLabel": "Mixed gold pieces on a tray (owner labels of KR-014 and KR-016 were swapped)",
-      "status": "integrated",
-      "holdReason": null,
-      "images": [
-        {
-          "file": "KR-014_01_main.jpg",
-          "stem": "KR-014_01_main",
-          "role": "main",
-          "sort": 1,
-          "ownerFilename": "B6F4C729-B72A-4375-8A5E-3BE6640806F3.JPEG",
-          "md5": "abbacb57feee08c2e533fd7918ef08e5",
-          "origWidth": 450,
-          "origHeight": 800,
-          "edits": [],
-          "flag": "",
-          "variants": {
-            "gallery": {
-              "src": "/images/catalog/KR-014/KR-014_01_main-gallery.jpg",
-              "width": 450,
-              "height": 800
-            },
-            "card": {
-              "src": "/images/catalog/KR-014/KR-014_01_main-card.jpg",
-              "width": 480,
-              "height": 600
-            },
-            "thumb": {
-              "src": "/images/catalog/KR-014/KR-014_01_main-thumb.jpg",
-              "width": 240,
-              "height": 300
-            }
-          }
-        }
-      ]
-    },
-    {
-      "id": "KR-015",
-      "folder": "KR-015_Pendant",
-      "ownerType": "Pendant",
-      "ownerLabel": "Buddha amulet pendant, front and inscribed reverse",
-      "status": "unpublished",
-      "holdReason": "Buddha amulet pendant (front and inscribed reverse). Not published; Amulet Frames stays empty until the owner authorizes it",
-      "images": [
-        {
-          "file": "KR-015_01_main.jpg",
-          "stem": "KR-015_01_main",
-          "role": "main",
-          "sort": 1,
-          "ownerFilename": "AB9F00FE-8436-4E3B-A0E9-E3AE2CDB7C59.JPEG",
-          "md5": "0ed7d03d6ad547e64d558c976eb2aedf",
-          "origWidth": 800,
-          "origHeight": 600,
-          "edits": [],
-          "flag": "",
-          "variants": {
-            "gallery": {
-              "src": "/images/catalog/KR-015/KR-015_01_main-gallery.jpg",
-              "width": 800,
-              "height": 600
-            },
-            "card": {
-              "src": "/images/catalog/KR-015/KR-015_01_main-card.jpg",
-              "width": 480,
-              "height": 600
-            },
-            "thumb": {
-              "src": "/images/catalog/KR-015/KR-015_01_main-thumb.jpg",
-              "width": 240,
-              "height": 300
-            }
-          }
-        },
-        {
-          "file": "KR-015_02_detail.jpg",
-          "stem": "KR-015_02_detail",
-          "role": "detail",
-          "sort": 2,
-          "ownerFilename": "8D7DB3DD-AFE7-4333-8AE7-1819B2E8FF24.JPEG",
-          "md5": "67b7c5cc87719c7e5f16b1c47a8af689",
-          "origWidth": 800,
-          "origHeight": 600,
-          "edits": [],
-          "flag": "",
-          "variants": {
-            "gallery": {
-              "src": "/images/catalog/KR-015/KR-015_02_detail-gallery.jpg",
-              "width": 800,
-              "height": 600
-            },
-            "card": {
-              "src": "/images/catalog/KR-015/KR-015_02_detail-card.jpg",
-              "width": 480,
-              "height": 600
-            },
-            "thumb": {
-              "src": "/images/catalog/KR-015/KR-015_02_detail-thumb.jpg",
-              "width": 240,
-              "height": 300
-            }
-          }
-        }
-      ]
-    },
-    {
-      "id": "KR-016",
-      "folder": "KR-016_Mixed_Gold",
-      "ownerType": "Mixed Gold",
-      "ownerLabel": "Duplicate of KR-003_06 (belt)",
-      "status": "duplicate",
-      "holdReason": "Exact duplicate of KR-003_06 (the belt). Not used twice",
-      "images": [
-        {
-          "file": "KR-016_01_main.jpg",
-          "stem": "KR-016_01_main",
-          "role": "main",
-          "sort": 1,
-          "ownerFilename": "ABFB49FA-2AB4-4572-9388-4C0F0216172F.JPEG",
-          "md5": "59a3884e033277033c6c164fe9fe70b1",
-          "origWidth": 800,
-          "origHeight": 600,
-          "edits": [],
-          "flag": "",
-          "variants": {
-            "gallery": {
-              "src": "/images/catalog/KR-016/KR-016_01_main-gallery.jpg",
-              "width": 800,
-              "height": 600
-            },
-            "card": {
-              "src": "/images/catalog/KR-016/KR-016_01_main-card.jpg",
-              "width": 480,
-              "height": 600
-            },
-            "thumb": {
-              "src": "/images/catalog/KR-016/KR-016_01_main-thumb.jpg",
-              "width": 240,
-              "height": 300
-            }
-          }
-        }
-      ]
-    },
-    {
-      "id": "KR-017",
-      "folder": "KR-017_Ring",
-      "ownerType": "Ring",
-      "ownerLabel": "Jubilee diamond ring (owner-confirmed genuine Jubilee item)",
-      "status": "integrated",
-      "holdReason": null,
-      "images": [
-        {
-          "file": "KR-017_01_main.jpg",
-          "stem": "KR-017_01_main",
-          "role": "main",
-          "sort": 1,
-          "ownerFilename": "E079D782-CB17-499F-BCB8-C650B21DAD85.JPEG",
-          "md5": "ff5907d122e23e12ea6824b931c7f6a4",
-          "origWidth": 368,
-          "origHeight": 800,
-          "edits": [
-            "price/spec text overlay cropped out",
-            "re-cropped Nov 20 2026 so the whole ring and stone are inside the frame"
-          ],
-          "flag": "original contains a price slip; cropped to the ring only",
-          "variants": {
-            "gallery": {
-              "src": "/images/catalog/KR-017/KR-017_01_main-gallery.jpg",
-              "width": 230,
-              "height": 288
-            },
-            "card": {
-              "src": "/images/catalog/KR-017/KR-017_01_main-card.jpg",
-              "width": 480,
-              "height": 600
-            },
-            "thumb": {
-              "src": "/images/catalog/KR-017/KR-017_01_main-thumb.jpg",
-              "width": 240,
-              "height": 300
-            }
-          }
-        }
-      ]
-    },
-    {
-      "id": "KR-STORE",
-      "folder": "KR-STORE_Store",
-      "ownerType": "Store",
-      "ownerLabel": "Store staff photo (About page)",
-      "status": "about",
-      "holdReason": "Genuine store photo for the About page (owner-approved); not a product image",
-      "images": [
-        {
-          "file": "KR-STORE_01_main.jpg",
-          "stem": "KR-STORE_01_main",
-          "role": "main",
-          "sort": 1,
-          "ownerFilename": "IMG_3347.JPG",
-          "md5": "c96c405a36dbb89f4a249417602f7d51",
-          "origWidth": 600,
-          "origHeight": 800,
-          "edits": [],
-          "flag": "",
-          "variants": {
-            "gallery": {
-              "src": "/images/catalog/KR-STORE/KR-STORE_01_main-gallery.jpg",
-              "width": 600,
-              "height": 800
-            },
-            "card": {
-              "src": "/images/catalog/KR-STORE/KR-STORE_01_main-card.jpg",
-              "width": 480,
-              "height": 600
-            },
-            "thumb": {
-              "src": "/images/catalog/KR-STORE/KR-STORE_01_main-thumb.jpg",
-              "width": 240,
-              "height": 300
-            }
-          }
-        }
-      ]
+     "file": "KR-001_09_detail.jpg",
+     "stem": "KR-001_09_detail",
+     "role": "detail",
+     "sort": 9,
+     "ownerFilename": "KR-007_03.jpg (KAI_RICHY_Product_Level_Catalog_v2)",
+     "md5": "91ff433fbcd7cb7570c72c0d83f87ef1",
+     "origWidth": 1500,
+     "origHeight": 2000,
+     "edits": [],
+     "flag": "warranty card in background not legible at this size",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-001/KR-001_09_detail-gallery.jpg",
+       "width": 750,
+       "height": 1000
+      },
+      "card": {
+       "src": "/images/catalog/KR-001/KR-001_09_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-001/KR-001_09_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
     }
-  ]
+   ]
+  },
+  {
+   "id": "KR-002",
+   "folder": "KR-002_Ring",
+   "ownerType": "Ring",
+   "ownerLabel": "Cartier Love Ring (Silver)",
+   "status": "integrated",
+   "holdReason": null,
+   "images": [
+    {
+     "file": "KR-002_01_main.jpg",
+     "stem": "KR-002_01_main",
+     "role": "main",
+     "sort": 1,
+     "ownerFilename": "04FE5722-AA0C-4169-948D-AF8CE25F4D09.JPEG",
+     "md5": "8549890552823ca98961fcae3f99122c",
+     "origWidth": 601,
+     "origHeight": 800,
+     "edits": [
+      "price/spec text overlay cropped out"
+     ],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-002/KR-002_01_main-gallery.jpg",
+       "width": 601,
+       "height": 592
+      },
+      "card": {
+       "src": "/images/catalog/KR-002/KR-002_01_main-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-002/KR-002_01_main-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    },
+    {
+     "file": "KR-002_02_detail.jpg",
+     "stem": "KR-002_02_detail",
+     "role": "detail",
+     "sort": 2,
+     "ownerFilename": "FDF2300D-CD0D-4CD3-A456-E6EDA9A2457C.JPEG",
+     "md5": "4db8bf07e1a222692c6d6157f125b892",
+     "origWidth": 600,
+     "origHeight": 800,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-002/KR-002_02_detail-gallery.jpg",
+       "width": 600,
+       "height": 800
+      },
+      "card": {
+       "src": "/images/catalog/KR-002/KR-002_02_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-002/KR-002_02_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "KR-003",
+   "folder": "KR-003_Belt",
+   "ownerType": "Belt",
+   "ownerLabel": "Gold Openwork Belt / Waist Chain",
+   "status": "integrated",
+   "holdReason": null,
+   "images": [
+    {
+     "file": "KR-003_01_main.jpg",
+     "stem": "KR-003_01_main",
+     "role": "main",
+     "sort": 1,
+     "ownerFilename": "24971FCF-7287-4779-A558-1F679179686E.JPEG",
+     "md5": "10074db4a8b6988e93d29f27d2cecd38",
+     "origWidth": 800,
+     "origHeight": 600,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-003/KR-003_01_main-gallery.jpg",
+       "width": 800,
+       "height": 600
+      },
+      "card": {
+       "src": "/images/catalog/KR-003/KR-003_01_main-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-003/KR-003_01_main-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    },
+    {
+     "file": "KR-003_02_detail.jpg",
+     "stem": "KR-003_02_detail",
+     "role": "detail",
+     "sort": 2,
+     "ownerFilename": "26F18C4D-DEC8-4DCE-9952-E9B624B6F004.JPEG",
+     "md5": "7098886df0adab6e1cb8b70320728372",
+     "origWidth": 800,
+     "origHeight": 600,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-003/KR-003_02_detail-gallery.jpg",
+       "width": 800,
+       "height": 600
+      },
+      "card": {
+       "src": "/images/catalog/KR-003/KR-003_02_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-003/KR-003_02_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    },
+    {
+     "file": "KR-003_03_detail.jpg",
+     "stem": "KR-003_03_detail",
+     "role": "detail",
+     "sort": 3,
+     "ownerFilename": "2C323D3F-2A5F-4792-8E54-5E401747660A.JPEG",
+     "md5": "9626aef3969fbc09418659d51a58c608",
+     "origWidth": 800,
+     "origHeight": 600,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-003/KR-003_03_detail-gallery.jpg",
+       "width": 800,
+       "height": 600
+      },
+      "card": {
+       "src": "/images/catalog/KR-003/KR-003_03_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-003/KR-003_03_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    },
+    {
+     "file": "KR-003_04_detail.jpg",
+     "stem": "KR-003_04_detail",
+     "role": "detail",
+     "sort": 4,
+     "ownerFilename": "36BFCBE2-2EE5-4328-9B6D-0A249BCB68ED.JPEG",
+     "md5": "093900eb457a14c1cebb799e192f021c",
+     "origWidth": 800,
+     "origHeight": 600,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-003/KR-003_04_detail-gallery.jpg",
+       "width": 800,
+       "height": 600
+      },
+      "card": {
+       "src": "/images/catalog/KR-003/KR-003_04_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-003/KR-003_04_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    },
+    {
+     "file": "KR-003_05_detail.jpg",
+     "stem": "KR-003_05_detail",
+     "role": "detail",
+     "sort": 5,
+     "ownerFilename": "77F4B3B1-93FA-4D5C-9C35-643BACEF0520.JPEG",
+     "md5": "8912ff83461d87173ac00a5bc4f6934e",
+     "origWidth": 800,
+     "origHeight": 600,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-003/KR-003_05_detail-gallery.jpg",
+       "width": 800,
+       "height": 600
+      },
+      "card": {
+       "src": "/images/catalog/KR-003/KR-003_05_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-003/KR-003_05_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    },
+    {
+     "file": "KR-003_06_detail.jpg",
+     "stem": "KR-003_06_detail",
+     "role": "detail",
+     "sort": 6,
+     "ownerFilename": "ABFB49FA-2AB4-4572-9388-4C0F0216172F.JPEG",
+     "md5": "59a3884e033277033c6c164fe9fe70b1",
+     "origWidth": 800,
+     "origHeight": 600,
+     "edits": [],
+     "flag": "exact duplicate of KR-016_01_main (KR-016 is retired as a duplicate)",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-003/KR-003_06_detail-gallery.jpg",
+       "width": 800,
+       "height": 600
+      },
+      "card": {
+       "src": "/images/catalog/KR-003/KR-003_06_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-003/KR-003_06_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    },
+    {
+     "file": "KR-003_07_detail.jpg",
+     "stem": "KR-003_07_detail",
+     "role": "detail",
+     "sort": 7,
+     "ownerFilename": "BDC01725-7A93-4B44-9420-236B68AF2161.JPEG",
+     "md5": "b98febc142f2e94d98248d600114e590",
+     "origWidth": 800,
+     "origHeight": 600,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-003/KR-003_07_detail-gallery.jpg",
+       "width": 800,
+       "height": 600
+      },
+      "card": {
+       "src": "/images/catalog/KR-003/KR-003_07_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-003/KR-003_07_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    },
+    {
+     "file": "KR-003_08_detail.jpg",
+     "stem": "KR-003_08_detail",
+     "role": "detail",
+     "sort": 8,
+     "ownerFilename": "F3ABC402-863C-477F-94B8-AD789A40A640.JPEG",
+     "md5": "e966dcd8dabe1cc505416a5bc2dfef3c",
+     "origWidth": 800,
+     "origHeight": 600,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-003/KR-003_08_detail-gallery.jpg",
+       "width": 800,
+       "height": 600
+      },
+      "card": {
+       "src": "/images/catalog/KR-003/KR-003_08_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-003/KR-003_08_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    },
+    {
+     "file": "KR-003_09_detail.jpg",
+     "stem": "KR-003_09_detail",
+     "role": "detail",
+     "sort": 9,
+     "ownerFilename": "E7E2B612-7AEF-4797-85F7-C2059D597CCA.JPEG",
+     "md5": "53414c755f9dbffaa8de862f4ba43c40",
+     "origWidth": 800,
+     "origHeight": 600,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-003/KR-003_09_detail-gallery.jpg",
+       "width": 800,
+       "height": 600
+      },
+      "card": {
+       "src": "/images/catalog/KR-003/KR-003_09_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-003/KR-003_09_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "KR-004",
+   "folder": "KR-004_Ring",
+   "ownerType": "Ring",
+   "ownerLabel": "Jubilee Diamond Heart Ring",
+   "status": "integrated",
+   "holdReason": null,
+   "images": [
+    {
+     "file": "KR-004_01_main.jpg",
+     "stem": "KR-004_01_main",
+     "role": "main",
+     "sort": 1,
+     "ownerFilename": "3CE7D43D-A241-42CA-BC97-6DEB2A408ADC.JPEG",
+     "md5": "c4a011f4055db070d7f6e64f1a6935bc",
+     "origWidth": 450,
+     "origHeight": 800,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-004/KR-004_01_main-gallery.jpg",
+       "width": 450,
+       "height": 800
+      },
+      "card": {
+       "src": "/images/catalog/KR-004/KR-004_01_main-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-004/KR-004_01_main-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    },
+    {
+     "file": "KR-004_02_detail.jpg",
+     "stem": "KR-004_02_detail",
+     "role": "detail",
+     "sort": 2,
+     "ownerFilename": "500E03C7-D2B3-4443-A8BB-7547C4531BA8.JPEG",
+     "md5": "0865735fbb5021416e8cf3f4f2078db7",
+     "origWidth": 800,
+     "origHeight": 600,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-004/KR-004_02_detail-gallery.jpg",
+       "width": 800,
+       "height": 600
+      },
+      "card": {
+       "src": "/images/catalog/KR-004/KR-004_02_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-004/KR-004_02_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "KR-005",
+   "folder": "KR-005_Ring",
+   "ownerType": "Ring",
+   "ownerLabel": "Rosendorff / Piaget Diamond Band",
+   "status": "integrated",
+   "holdReason": null,
+   "images": [
+    {
+     "file": "KR-005_01_main.jpg",
+     "stem": "KR-005_01_main",
+     "role": "main",
+     "sort": 1,
+     "ownerFilename": "3E50FFCF-CDA4-4AEA-A2C7-A709DF4458A7.JPEG",
+     "md5": "1e806540fac684d6f46f0c5ba1c45cac",
+     "origWidth": 800,
+     "origHeight": 600,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-005/KR-005_01_main-gallery.jpg",
+       "width": 800,
+       "height": 600
+      },
+      "card": {
+       "src": "/images/catalog/KR-005/KR-005_01_main-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-005/KR-005_01_main-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    },
+    {
+     "file": "KR-005_02_detail.jpg",
+     "stem": "KR-005_02_detail",
+     "role": "detail",
+     "sort": 2,
+     "ownerFilename": "72077592-7EE8-42AD-8145-8594480F4378.JPEG",
+     "md5": "b9a66b2d298c1856c80e8b10158a8bc9",
+     "origWidth": 800,
+     "origHeight": 600,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-005/KR-005_02_detail-gallery.jpg",
+       "width": 800,
+       "height": 600
+      },
+      "card": {
+       "src": "/images/catalog/KR-005/KR-005_02_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-005/KR-005_02_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    },
+    {
+     "file": "KR-005_03_detail.jpg",
+     "stem": "KR-005_03_detail",
+     "role": "detail",
+     "sort": 3,
+     "ownerFilename": "E5425249-28A3-466B-BC04-B0AAFF842397.JPEG",
+     "md5": "bc8defabd7ea8d781e73583c7032b947",
+     "origWidth": 800,
+     "origHeight": 600,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-005/KR-005_03_detail-gallery.jpg",
+       "width": 800,
+       "height": 600
+      },
+      "card": {
+       "src": "/images/catalog/KR-005/KR-005_03_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-005/KR-005_03_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "KR-006",
+   "folder": "KR-006_Gold_Set",
+   "ownerType": "Gold Frame",
+   "ownerLabel": "Gold frames on a tray (owner-confirmed gold frame)",
+   "status": "unpublished",
+   "holdReason": "Owner-confirmed gold frame. Frames/amulet items are not published and Amulet Frames stays empty until the owner authorizes it",
+   "images": [
+    {
+     "file": "KR-006_01_main.jpg",
+     "stem": "KR-006_01_main",
+     "role": "main",
+     "sort": 1,
+     "ownerFilename": "3F4A788A-8796-46B4-81B8-A42A5420AAD3.JPEG",
+     "md5": "366673e6be5d32b4f038b597bf09118c",
+     "origWidth": 800,
+     "origHeight": 600,
+     "edits": [
+      "rotated upright (stored sideways)"
+     ],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-006/KR-006_01_main-gallery.jpg",
+       "width": 600,
+       "height": 800
+      },
+      "card": {
+       "src": "/images/catalog/KR-006/KR-006_01_main-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-006/KR-006_01_main-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    },
+    {
+     "file": "KR-006_02_detail.jpg",
+     "stem": "KR-006_02_detail",
+     "role": "detail",
+     "sort": 2,
+     "ownerFilename": "CD0AD21D-9D8A-4252-9B40-5EF26C028C23.JPEG",
+     "md5": "7ffb8c6ce1682ecf91a11afb91e9b194",
+     "origWidth": 800,
+     "origHeight": 600,
+     "edits": [
+      "rotated upright (stored sideways)"
+     ],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-006/KR-006_02_detail-gallery.jpg",
+       "width": 600,
+       "height": 800
+      },
+      "card": {
+       "src": "/images/catalog/KR-006/KR-006_02_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-006/KR-006_02_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "KR-007",
+   "folder": "KR-007_Pendant",
+   "ownerType": "Pendant",
+   "ownerLabel": "Hollow gold frames, set of three",
+   "status": "unpublished",
+   "holdReason": "Hollow gold frames (set of three). Not published; Amulet Frames stays empty until the owner authorizes it",
+   "images": [
+    {
+     "file": "KR-007_01_main.jpg",
+     "stem": "KR-007_01_main",
+     "role": "main",
+     "sort": 1,
+     "ownerFilename": "60006C65-8988-4427-A065-D72918B1392A.JPEG",
+     "md5": "55a15a9974ee67b3dcbfe9f2c6cb8b74",
+     "origWidth": 800,
+     "origHeight": 600,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-007/KR-007_01_main-gallery.jpg",
+       "width": 800,
+       "height": 600
+      },
+      "card": {
+       "src": "/images/catalog/KR-007/KR-007_01_main-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-007/KR-007_01_main-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    },
+    {
+     "file": "KR-007_02_detail.jpg",
+     "stem": "KR-007_02_detail",
+     "role": "detail",
+     "sort": 2,
+     "ownerFilename": "766A1FB5-AB5F-4821-A482-FC39374C7C5F.JPEG",
+     "md5": "dbfa861e8d0ab4126cdfec2672471a24",
+     "origWidth": 800,
+     "origHeight": 600,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-007/KR-007_02_detail-gallery.jpg",
+       "width": 800,
+       "height": 600
+      },
+      "card": {
+       "src": "/images/catalog/KR-007/KR-007_02_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-007/KR-007_02_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "KR-008",
+   "folder": "KR-008_Ring",
+   "ownerType": "Ring",
+   "ownerLabel": "Gold Diamond Band Ring",
+   "status": "integrated",
+   "holdReason": null,
+   "images": [
+    {
+     "file": "KR-008_01_main.jpg",
+     "stem": "KR-008_01_main",
+     "role": "main",
+     "sort": 1,
+     "ownerFilename": "661885C3-F4CF-439E-B9EA-937BA6CCA7C5.JPEG",
+     "md5": "8413e3ccdbd3a43152861636773b4662",
+     "origWidth": 600,
+     "origHeight": 800,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-008/KR-008_01_main-gallery.jpg",
+       "width": 600,
+       "height": 800
+      },
+      "card": {
+       "src": "/images/catalog/KR-008/KR-008_01_main-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-008/KR-008_01_main-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    },
+    {
+     "file": "KR-008_02_detail.jpg",
+     "stem": "KR-008_02_detail",
+     "role": "detail",
+     "sort": 2,
+     "ownerFilename": "86001236-87DE-4B22-8731-4B7E63F86D78.JPEG",
+     "md5": "5094c9eead2e8b2041b02029afbb98fb",
+     "origWidth": 601,
+     "origHeight": 800,
+     "edits": [
+      "price/spec text overlay cropped out"
+     ],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-008/KR-008_02_detail-gallery.jpg",
+       "width": 601,
+       "height": 480
+      },
+      "card": {
+       "src": "/images/catalog/KR-008/KR-008_02_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-008/KR-008_02_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "KR-009",
+   "folder": "KR-009_Ring",
+   "ownerType": "Ring",
+   "ownerLabel": "Gold Square Diamond Ring",
+   "status": "integrated",
+   "holdReason": null,
+   "images": [
+    {
+     "file": "KR-009_01_main.jpg",
+     "stem": "KR-009_01_main",
+     "role": "main",
+     "sort": 1,
+     "ownerFilename": "869F31F0-9E32-4C2F-A4B5-5DCDADD74787.JPEG",
+     "md5": "0ef1c61849cac1208780ee9e2bd3ea81",
+     "origWidth": 601,
+     "origHeight": 800,
+     "edits": [
+      "price/spec text overlay cropped out"
+     ],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-009/KR-009_01_main-gallery.jpg",
+       "width": 601,
+       "height": 576
+      },
+      "card": {
+       "src": "/images/catalog/KR-009/KR-009_01_main-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-009/KR-009_01_main-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    },
+    {
+     "file": "KR-009_02_detail.jpg",
+     "stem": "KR-009_02_detail",
+     "role": "detail",
+     "sort": 2,
+     "ownerFilename": "98528480-668C-49C2-9DF5-9634368E92BD.JPEG",
+     "md5": "c245f9f325d78e32e8450be17e6d37e9",
+     "origWidth": 600,
+     "origHeight": 800,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-009/KR-009_02_detail-gallery.jpg",
+       "width": 600,
+       "height": 800
+      },
+      "card": {
+       "src": "/images/catalog/KR-009/KR-009_02_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-009/KR-009_02_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "KR-010",
+   "folder": "KR-010_Necklace",
+   "ownerType": "Necklace",
+   "ownerLabel": "Serpenti / Snake Head Necklace",
+   "status": "integrated",
+   "holdReason": null,
+   "images": [
+    {
+     "file": "KR-010_01_main.jpg",
+     "stem": "KR-010_01_main",
+     "role": "main",
+     "sort": 1,
+     "ownerFilename": "56855F81-27B0-44BD-BAD9-79763DC37838.JPEG",
+     "md5": "6787ee9bf61d534c7c7abef6a0ef73d8",
+     "origWidth": 800,
+     "origHeight": 600,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-010/KR-010_01_main-gallery.jpg",
+       "width": 800,
+       "height": 600
+      },
+      "card": {
+       "src": "/images/catalog/KR-010/KR-010_01_main-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-010/KR-010_01_main-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    },
+    {
+     "file": "KR-010_02_detail.jpg",
+     "stem": "KR-010_02_detail",
+     "role": "detail",
+     "sort": 2,
+     "ownerFilename": "EFE5545D-FE15-44A2-B036-3BD1EB813702.JPEG",
+     "md5": "23ba4e1e2fd679d8c124877a96fb80b9",
+     "origWidth": 450,
+     "origHeight": 800,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-010/KR-010_02_detail-gallery.jpg",
+       "width": 450,
+       "height": 800
+      },
+      "card": {
+       "src": "/images/catalog/KR-010/KR-010_02_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-010/KR-010_02_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "KR-011",
+   "folder": "KR-011_Earrings",
+   "ownerType": "Earrings",
+   "ownerLabel": "Cartier Panther Fringe Earrings",
+   "status": "integrated",
+   "holdReason": null,
+   "images": [
+    {
+     "file": "KR-011_01_main.jpg",
+     "stem": "KR-011_01_main",
+     "role": "main",
+     "sort": 1,
+     "ownerFilename": "7AF1FF0B-B174-44C6-B598-7B5C3FAFC3FB.JPEG",
+     "md5": "47b00f61b9b7596c7e57c0a76f9afd88",
+     "origWidth": 800,
+     "origHeight": 600,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-011/KR-011_01_main-gallery.jpg",
+       "width": 800,
+       "height": 600
+      },
+      "card": {
+       "src": "/images/catalog/KR-011/KR-011_01_main-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-011/KR-011_01_main-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    },
+    {
+     "file": "KR-011_02_detail.jpg",
+     "stem": "KR-011_02_detail",
+     "role": "detail",
+     "sort": 2,
+     "ownerFilename": "AE8F8E3E-B8A2-4AB0-99D1-0F391FF334F0.JPEG",
+     "md5": "538e1438f913ce57701fe78e0f860250",
+     "origWidth": 600,
+     "origHeight": 800,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-011/KR-011_02_detail-gallery.jpg",
+       "width": 600,
+       "height": 800
+      },
+      "card": {
+       "src": "/images/catalog/KR-011/KR-011_02_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-011/KR-011_02_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    },
+    {
+     "file": "KR-011_03_detail.jpg",
+     "stem": "KR-011_03_detail",
+     "role": "detail",
+     "sort": 3,
+     "ownerFilename": "F357B777-643F-45E0-90E8-14E0541C0728.JPEG",
+     "md5": "b79b4dec0e699211ecef19387620148e",
+     "origWidth": 800,
+     "origHeight": 600,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-011/KR-011_03_detail-gallery.jpg",
+       "width": 800,
+       "height": 600
+      },
+      "card": {
+       "src": "/images/catalog/KR-011/KR-011_03_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-011/KR-011_03_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "KR-012",
+   "folder": "KR-012_Silverware",
+   "ownerType": "Silverware",
+   "ownerLabel": "Silver Cutlery Set",
+   "status": "integrated",
+   "holdReason": null,
+   "images": [
+    {
+     "file": "KR-012_01_main.jpg",
+     "stem": "KR-012_01_main",
+     "role": "main",
+     "sort": 1,
+     "ownerFilename": "1BDB0DAA-49E4-462E-9CC0-730C58432BE0.JPEG",
+     "md5": "b389e8a54e14fe0825ab747c6fc22894",
+     "origWidth": 800,
+     "origHeight": 600,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-012/KR-012_01_main-gallery.jpg",
+       "width": 800,
+       "height": 600
+      },
+      "card": {
+       "src": "/images/catalog/KR-012/KR-012_01_main-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-012/KR-012_01_main-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    },
+    {
+     "file": "KR-012_02_detail.jpg",
+     "stem": "KR-012_02_detail",
+     "role": "detail",
+     "sort": 2,
+     "ownerFilename": "CBF9F220-6430-4EEC-81DC-DC434B6D1834.JPEG",
+     "md5": "f45546f30d82ca1def2d63cff51a1dab",
+     "origWidth": 800,
+     "origHeight": 600,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-012/KR-012_02_detail-gallery.jpg",
+       "width": 800,
+       "height": 600
+      },
+      "card": {
+       "src": "/images/catalog/KR-012/KR-012_02_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-012/KR-012_02_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "KR-013",
+   "folder": "KR-013_Jewelry_Set",
+   "ownerType": "Jewelry Set",
+   "ownerLabel": "Diamond Jewelry Mix (in hand)",
+   "status": "integrated",
+   "holdReason": null,
+   "images": [
+    {
+     "file": "KR-013_01_main.jpg",
+     "stem": "KR-013_01_main",
+     "role": "main",
+     "sort": 1,
+     "ownerFilename": "A458830C-E318-4A54-AD10-40AFB9BC29AA.JPEG",
+     "md5": "fd15b2523a9322c9f6ee43a170ec8456",
+     "origWidth": 800,
+     "origHeight": 600,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-013/KR-013_01_main-gallery.jpg",
+       "width": 800,
+       "height": 600
+      },
+      "card": {
+       "src": "/images/catalog/KR-013/KR-013_01_main-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-013/KR-013_01_main-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "KR-014",
+   "folder": "KR-014_Pendant",
+   "ownerType": "Mixed Gold",
+   "ownerLabel": "Mixed gold pieces on a tray (owner labels of KR-014 and KR-016 were swapped)",
+   "status": "integrated",
+   "holdReason": null,
+   "images": [
+    {
+     "file": "KR-014_01_main.jpg",
+     "stem": "KR-014_01_main",
+     "role": "main",
+     "sort": 1,
+     "ownerFilename": "B6F4C729-B72A-4375-8A5E-3BE6640806F3.JPEG",
+     "md5": "abbacb57feee08c2e533fd7918ef08e5",
+     "origWidth": 450,
+     "origHeight": 800,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-014/KR-014_01_main-gallery.jpg",
+       "width": 450,
+       "height": 800
+      },
+      "card": {
+       "src": "/images/catalog/KR-014/KR-014_01_main-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-014/KR-014_01_main-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "KR-015",
+   "folder": "KR-015_Pendant",
+   "ownerType": "Pendant",
+   "ownerLabel": "Buddha amulet pendant, front and inscribed reverse",
+   "status": "unpublished",
+   "holdReason": "Buddha amulet pendant (front and inscribed reverse). Not published; Amulet Frames stays empty until the owner authorizes it",
+   "images": [
+    {
+     "file": "KR-015_01_main.jpg",
+     "stem": "KR-015_01_main",
+     "role": "main",
+     "sort": 1,
+     "ownerFilename": "AB9F00FE-8436-4E3B-A0E9-E3AE2CDB7C59.JPEG",
+     "md5": "0ed7d03d6ad547e64d558c976eb2aedf",
+     "origWidth": 800,
+     "origHeight": 600,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-015/KR-015_01_main-gallery.jpg",
+       "width": 800,
+       "height": 600
+      },
+      "card": {
+       "src": "/images/catalog/KR-015/KR-015_01_main-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-015/KR-015_01_main-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    },
+    {
+     "file": "KR-015_02_detail.jpg",
+     "stem": "KR-015_02_detail",
+     "role": "detail",
+     "sort": 2,
+     "ownerFilename": "8D7DB3DD-AFE7-4333-8AE7-1819B2E8FF24.JPEG",
+     "md5": "67b7c5cc87719c7e5f16b1c47a8af689",
+     "origWidth": 800,
+     "origHeight": 600,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-015/KR-015_02_detail-gallery.jpg",
+       "width": 800,
+       "height": 600
+      },
+      "card": {
+       "src": "/images/catalog/KR-015/KR-015_02_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-015/KR-015_02_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "KR-016",
+   "folder": "KR-016_Mixed_Gold",
+   "ownerType": "Mixed Gold",
+   "ownerLabel": "Duplicate of KR-003_06 (belt)",
+   "status": "duplicate",
+   "holdReason": "Exact duplicate of KR-003_06 (the belt). Not used twice",
+   "images": [
+    {
+     "file": "KR-016_01_main.jpg",
+     "stem": "KR-016_01_main",
+     "role": "main",
+     "sort": 1,
+     "ownerFilename": "ABFB49FA-2AB4-4572-9388-4C0F0216172F.JPEG",
+     "md5": "59a3884e033277033c6c164fe9fe70b1",
+     "origWidth": 800,
+     "origHeight": 600,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-016/KR-016_01_main-gallery.jpg",
+       "width": 800,
+       "height": 600
+      },
+      "card": {
+       "src": "/images/catalog/KR-016/KR-016_01_main-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-016/KR-016_01_main-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "KR-017",
+   "folder": "KR-017_Ring",
+   "ownerType": "Ring",
+   "ownerLabel": "Jubilee diamond ring (owner-confirmed genuine Jubilee item)",
+   "status": "integrated",
+   "holdReason": null,
+   "images": [
+    {
+     "file": "KR-017_01_main.jpg",
+     "stem": "KR-017_01_main",
+     "role": "main",
+     "sort": 1,
+     "ownerFilename": "E079D782-CB17-499F-BCB8-C650B21DAD85.JPEG",
+     "md5": "ff5907d122e23e12ea6824b931c7f6a4",
+     "origWidth": 368,
+     "origHeight": 800,
+     "edits": [
+      "price/spec text overlay cropped out",
+      "re-cropped Nov 20 2026 so the whole ring and stone are inside the frame"
+     ],
+     "flag": "original contains a price slip; cropped to the ring only",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-017/KR-017_01_main-gallery.jpg",
+       "width": 230,
+       "height": 288
+      },
+      "card": {
+       "src": "/images/catalog/KR-017/KR-017_01_main-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-017/KR-017_01_main-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "KR-STORE",
+   "folder": "KR-STORE_Store",
+   "ownerType": "Store",
+   "ownerLabel": "Store staff photo (About page)",
+   "status": "about",
+   "holdReason": "Genuine store photo for the About page (owner-approved); not a product image",
+   "images": [
+    {
+     "file": "KR-STORE_01_main.jpg",
+     "stem": "KR-STORE_01_main",
+     "role": "main",
+     "sort": 1,
+     "ownerFilename": "IMG_3347.JPG",
+     "md5": "c96c405a36dbb89f4a249417602f7d51",
+     "origWidth": 600,
+     "origHeight": 800,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-STORE/KR-STORE_01_main-gallery.jpg",
+       "width": 600,
+       "height": 800
+      },
+      "card": {
+       "src": "/images/catalog/KR-STORE/KR-STORE_01_main-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-STORE/KR-STORE_01_main-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "KR-V2-001",
+   "folder": "KAI_RICHY_Photo_Catalog_v2/Products/KR-001",
+   "ownerType": "Ring",
+   "ownerLabel": "Gold band ring (v2 photo set)",
+   "status": "integrated",
+   "holdReason": null,
+   "images": [
+    {
+     "file": "KR-V2-001_01_main.jpg",
+     "stem": "KR-V2-001_01_main",
+     "role": "main",
+     "sort": 1,
+     "ownerFilename": "KR-001_01.jpg (KAI_RICHY_Product_Level_Catalog_v2)",
+     "md5": "8feebeee8c392106c47cef075325329d",
+     "origWidth": 1500,
+     "origHeight": 2000,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-V2-001/KR-V2-001_01_main-gallery.jpg",
+       "width": 750,
+       "height": 1000
+      },
+      "card": {
+       "src": "/images/catalog/KR-V2-001/KR-V2-001_01_main-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-V2-001/KR-V2-001_01_main-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    },
+    {
+     "file": "KR-V2-001_02_detail.jpg",
+     "stem": "KR-V2-001_02_detail",
+     "role": "detail",
+     "sort": 2,
+     "ownerFilename": "KR-001_02.jpg (KAI_RICHY_Product_Level_Catalog_v2)",
+     "md5": "b02fc1d975eae22be1c303ef0e14fa3b",
+     "origWidth": 1500,
+     "origHeight": 2000,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-V2-001/KR-V2-001_02_detail-gallery.jpg",
+       "width": 750,
+       "height": 1000
+      },
+      "card": {
+       "src": "/images/catalog/KR-V2-001/KR-V2-001_02_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-V2-001/KR-V2-001_02_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    },
+    {
+     "file": "KR-V2-001_03_detail.jpg",
+     "stem": "KR-V2-001_03_detail",
+     "role": "detail",
+     "sort": 3,
+     "ownerFilename": "KR-001_03.jpg (KAI_RICHY_Product_Level_Catalog_v2)",
+     "md5": "d26392e12f7c045a5d38c5c5a70ef39a",
+     "origWidth": 1500,
+     "origHeight": 2000,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-V2-001/KR-V2-001_03_detail-gallery.jpg",
+       "width": 750,
+       "height": 1000
+      },
+      "card": {
+       "src": "/images/catalog/KR-V2-001/KR-V2-001_03_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-V2-001/KR-V2-001_03_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    },
+    {
+     "file": "KR-V2-001_04_detail.jpg",
+     "stem": "KR-V2-001_04_detail",
+     "role": "detail",
+     "sort": 4,
+     "ownerFilename": "KR-001_04.jpg (KAI_RICHY_Product_Level_Catalog_v2)",
+     "md5": "de2bb33ea28cf81dda1eded43e98df26",
+     "origWidth": 1500,
+     "origHeight": 2000,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-V2-001/KR-V2-001_04_detail-gallery.jpg",
+       "width": 750,
+       "height": 1000
+      },
+      "card": {
+       "src": "/images/catalog/KR-V2-001/KR-V2-001_04_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-V2-001/KR-V2-001_04_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "KR-V2-002",
+   "folder": "KAI_RICHY_Photo_Catalog_v2/Products/KR-002",
+   "ownerType": "Ring",
+   "ownerLabel": "Diamond cluster ring (v2 photo set)",
+   "status": "integrated",
+   "holdReason": null,
+   "images": [
+    {
+     "file": "KR-V2-002_01_main.jpg",
+     "stem": "KR-V2-002_01_main",
+     "role": "main",
+     "sort": 1,
+     "ownerFilename": "KR-002_01.jpg (KAI_RICHY_Product_Level_Catalog_v2)",
+     "md5": "cad2b0d10693230fada3731f197e0b36",
+     "origWidth": 1500,
+     "origHeight": 2000,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-V2-002/KR-V2-002_01_main-gallery.jpg",
+       "width": 750,
+       "height": 1000
+      },
+      "card": {
+       "src": "/images/catalog/KR-V2-002/KR-V2-002_01_main-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-V2-002/KR-V2-002_01_main-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    },
+    {
+     "file": "KR-V2-002_02_detail.jpg",
+     "stem": "KR-V2-002_02_detail",
+     "role": "detail",
+     "sort": 2,
+     "ownerFilename": "KR-002_02.jpg (KAI_RICHY_Product_Level_Catalog_v2)",
+     "md5": "32b4f3625e845d4df841435768468620",
+     "origWidth": 1500,
+     "origHeight": 2000,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-V2-002/KR-V2-002_02_detail-gallery.jpg",
+       "width": 750,
+       "height": 1000
+      },
+      "card": {
+       "src": "/images/catalog/KR-V2-002/KR-V2-002_02_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-V2-002/KR-V2-002_02_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    },
+    {
+     "file": "KR-V2-002_03_detail.jpg",
+     "stem": "KR-V2-002_03_detail",
+     "role": "detail",
+     "sort": 3,
+     "ownerFilename": "KR-002_03.jpg (KAI_RICHY_Product_Level_Catalog_v2)",
+     "md5": "b77e11c10076c26c8ce8989f5e36f8e4",
+     "origWidth": 1500,
+     "origHeight": 2000,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-V2-002/KR-V2-002_03_detail-gallery.jpg",
+       "width": 750,
+       "height": 1000
+      },
+      "card": {
+       "src": "/images/catalog/KR-V2-002/KR-V2-002_03_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-V2-002/KR-V2-002_03_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    },
+    {
+     "file": "KR-V2-002_04_detail.jpg",
+     "stem": "KR-V2-002_04_detail",
+     "role": "detail",
+     "sort": 4,
+     "ownerFilename": "KR-002_05.jpg (KAI_RICHY_Product_Level_Catalog_v2)",
+     "md5": "82989741848a28cb9461aa852c07d692",
+     "origWidth": 1500,
+     "origHeight": 2000,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-V2-002/KR-V2-002_04_detail-gallery.jpg",
+       "width": 750,
+       "height": 1000
+      },
+      "card": {
+       "src": "/images/catalog/KR-V2-002/KR-V2-002_04_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-V2-002/KR-V2-002_04_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    },
+    {
+     "file": "KR-V2-002_05_detail.jpg",
+     "stem": "KR-V2-002_05_detail",
+     "role": "detail",
+     "sort": 5,
+     "ownerFilename": "KR-002_06.jpg (KAI_RICHY_Product_Level_Catalog_v2)",
+     "md5": "b37d3599b2c6068b66372bf510f54dd1",
+     "origWidth": 1500,
+     "origHeight": 2000,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-V2-002/KR-V2-002_05_detail-gallery.jpg",
+       "width": 750,
+       "height": 1000
+      },
+      "card": {
+       "src": "/images/catalog/KR-V2-002/KR-V2-002_05_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-V2-002/KR-V2-002_05_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "KR-V2-003a",
+   "folder": "KAI_RICHY_Photo_Catalog_v2/Products/KR-003",
+   "ownerType": "Pendant",
+   "ownerLabel": "Gold crucifix pendant (v2 photo set)",
+   "status": "integrated",
+   "holdReason": null,
+   "images": [
+    {
+     "file": "KR-V2-003a_01_main.jpg",
+     "stem": "KR-V2-003a_01_main",
+     "role": "main",
+     "sort": 1,
+     "ownerFilename": "KR-003_01.jpg (KAI_RICHY_Product_Level_Catalog_v2)",
+     "md5": "098a267ea35234da00f8bad4fd460a9e",
+     "origWidth": 1500,
+     "origHeight": 2000,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-V2-003a/KR-V2-003a_01_main-gallery.jpg",
+       "width": 750,
+       "height": 1000
+      },
+      "card": {
+       "src": "/images/catalog/KR-V2-003a/KR-V2-003a_01_main-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-V2-003a/KR-V2-003a_01_main-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "KR-V2-003b",
+   "folder": "KAI_RICHY_Photo_Catalog_v2/Products/KR-003",
+   "ownerType": "Pendant",
+   "ownerLabel": "Plain gold cross pendant (v2 photo set)",
+   "status": "integrated",
+   "holdReason": null,
+   "images": [
+    {
+     "file": "KR-V2-003b_01_main.jpg",
+     "stem": "KR-V2-003b_01_main",
+     "role": "main",
+     "sort": 1,
+     "ownerFilename": "KR-003_02.jpg (KAI_RICHY_Product_Level_Catalog_v2)",
+     "md5": "d5ee671d57b8a904b00c61126f825689",
+     "origWidth": 1500,
+     "origHeight": 2000,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-V2-003b/KR-V2-003b_01_main-gallery.jpg",
+       "width": 750,
+       "height": 1000
+      },
+      "card": {
+       "src": "/images/catalog/KR-V2-003b/KR-V2-003b_01_main-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-V2-003b/KR-V2-003b_01_main-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "KR-V2-003c",
+   "folder": "KAI_RICHY_Photo_Catalog_v2/Products/KR-003",
+   "ownerType": "Pendant",
+   "ownerLabel": "Rose gold crucifix pendant (v2 photo set)",
+   "status": "integrated",
+   "holdReason": null,
+   "images": [
+    {
+     "file": "KR-V2-003c_01_main.jpg",
+     "stem": "KR-V2-003c_01_main",
+     "role": "main",
+     "sort": 1,
+     "ownerFilename": "KR-003_03.jpg (KAI_RICHY_Product_Level_Catalog_v2)",
+     "md5": "4ef97dc6f79781627c699e611819a775",
+     "origWidth": 1500,
+     "origHeight": 2000,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-V2-003c/KR-V2-003c_01_main-gallery.jpg",
+       "width": 750,
+       "height": 1000
+      },
+      "card": {
+       "src": "/images/catalog/KR-V2-003c/KR-V2-003c_01_main-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-V2-003c/KR-V2-003c_01_main-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "KR-V2-004",
+   "folder": "KAI_RICHY_Photo_Catalog_v2/Products/KR-004",
+   "ownerType": "Earrings",
+   "ownerLabel": "Diamond round drop earrings (v2 photo set)",
+   "status": "integrated",
+   "holdReason": null,
+   "images": [
+    {
+     "file": "KR-V2-004_01_main.jpg",
+     "stem": "KR-V2-004_01_main",
+     "role": "main",
+     "sort": 1,
+     "ownerFilename": "KR-004_01.jpg (KAI_RICHY_Product_Level_Catalog_v2)",
+     "md5": "9e78c00038812efea33016837cc5dcca",
+     "origWidth": 1500,
+     "origHeight": 2000,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-V2-004/KR-V2-004_01_main-gallery.jpg",
+       "width": 750,
+       "height": 1000
+      },
+      "card": {
+       "src": "/images/catalog/KR-V2-004/KR-V2-004_01_main-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-V2-004/KR-V2-004_01_main-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    },
+    {
+     "file": "KR-V2-004_02_detail.jpg",
+     "stem": "KR-V2-004_02_detail",
+     "role": "detail",
+     "sort": 2,
+     "ownerFilename": "KR-004_02.jpg (KAI_RICHY_Product_Level_Catalog_v2)",
+     "md5": "80684f002b0eac9b27eb095cf618adad",
+     "origWidth": 1500,
+     "origHeight": 2000,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-V2-004/KR-V2-004_02_detail-gallery.jpg",
+       "width": 750,
+       "height": 1000
+      },
+      "card": {
+       "src": "/images/catalog/KR-V2-004/KR-V2-004_02_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-V2-004/KR-V2-004_02_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    },
+    {
+     "file": "KR-V2-004_03_detail.jpg",
+     "stem": "KR-V2-004_03_detail",
+     "role": "detail",
+     "sort": 3,
+     "ownerFilename": "KR-004_03.jpg (KAI_RICHY_Product_Level_Catalog_v2)",
+     "md5": "3b6a44946eaf99a3d52c04b3193681c8",
+     "origWidth": 1500,
+     "origHeight": 2000,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-V2-004/KR-V2-004_03_detail-gallery.jpg",
+       "width": 750,
+       "height": 1000
+      },
+      "card": {
+       "src": "/images/catalog/KR-V2-004/KR-V2-004_03_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-V2-004/KR-V2-004_03_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    },
+    {
+     "file": "KR-V2-004_04_detail.jpg",
+     "stem": "KR-V2-004_04_detail",
+     "role": "detail",
+     "sort": 4,
+     "ownerFilename": "KR-004_04.jpg (KAI_RICHY_Product_Level_Catalog_v2)",
+     "md5": "bca2d9975e8e01257ad0f418fcbd3b2c",
+     "origWidth": 1500,
+     "origHeight": 2000,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-V2-004/KR-V2-004_04_detail-gallery.jpg",
+       "width": 750,
+       "height": 1000
+      },
+      "card": {
+       "src": "/images/catalog/KR-V2-004/KR-V2-004_04_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-V2-004/KR-V2-004_04_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "KR-V2-005",
+   "folder": "KAI_RICHY_Photo_Catalog_v2/Products/KR-005",
+   "ownerType": "Ring",
+   "ownerLabel": "Rose gold band ring (v2 photo set)",
+   "status": "integrated",
+   "holdReason": null,
+   "images": [
+    {
+     "file": "KR-V2-005_01_main.jpg",
+     "stem": "KR-V2-005_01_main",
+     "role": "main",
+     "sort": 1,
+     "ownerFilename": "KR-005_01.jpg (KAI_RICHY_Product_Level_Catalog_v2)",
+     "md5": "fe0485a67e7d5f5ed3847e924471a881",
+     "origWidth": 1500,
+     "origHeight": 2000,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-V2-005/KR-V2-005_01_main-gallery.jpg",
+       "width": 750,
+       "height": 1000
+      },
+      "card": {
+       "src": "/images/catalog/KR-V2-005/KR-V2-005_01_main-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-V2-005/KR-V2-005_01_main-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    },
+    {
+     "file": "KR-V2-005_02_detail.jpg",
+     "stem": "KR-V2-005_02_detail",
+     "role": "detail",
+     "sort": 2,
+     "ownerFilename": "KR-005_02.jpg (KAI_RICHY_Product_Level_Catalog_v2)",
+     "md5": "81ad5ffa7e9b9e6ad2c7859824627020",
+     "origWidth": 1500,
+     "origHeight": 2000,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-V2-005/KR-V2-005_02_detail-gallery.jpg",
+       "width": 750,
+       "height": 1000
+      },
+      "card": {
+       "src": "/images/catalog/KR-V2-005/KR-V2-005_02_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-V2-005/KR-V2-005_02_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    },
+    {
+     "file": "KR-V2-005_03_detail.jpg",
+     "stem": "KR-V2-005_03_detail",
+     "role": "detail",
+     "sort": 3,
+     "ownerFilename": "KR-005_03.jpg (KAI_RICHY_Product_Level_Catalog_v2)",
+     "md5": "02f3706bcc08b9d6458a8b438af52472",
+     "origWidth": 1500,
+     "origHeight": 2000,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-V2-005/KR-V2-005_03_detail-gallery.jpg",
+       "width": 750,
+       "height": 1000
+      },
+      "card": {
+       "src": "/images/catalog/KR-V2-005/KR-V2-005_03_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-V2-005/KR-V2-005_03_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    },
+    {
+     "file": "KR-V2-005_04_detail.jpg",
+     "stem": "KR-V2-005_04_detail",
+     "role": "detail",
+     "sort": 4,
+     "ownerFilename": "KR-005_04.jpg (KAI_RICHY_Product_Level_Catalog_v2)",
+     "md5": "6bff10595287fac35343e57b07fb2fe5",
+     "origWidth": 1500,
+     "origHeight": 2000,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-V2-005/KR-V2-005_04_detail-gallery.jpg",
+       "width": 750,
+       "height": 1000
+      },
+      "card": {
+       "src": "/images/catalog/KR-V2-005/KR-V2-005_04_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-V2-005/KR-V2-005_04_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "KR-V2-006",
+   "folder": "KAI_RICHY_Photo_Catalog_v2/Products/KR-006",
+   "ownerType": "Necklace",
+   "ownerLabel": "Diamond pendant necklace (v2 photo set)",
+   "status": "integrated",
+   "holdReason": null,
+   "images": [
+    {
+     "file": "KR-V2-006_01_main.jpg",
+     "stem": "KR-V2-006_01_main",
+     "role": "main",
+     "sort": 1,
+     "ownerFilename": "KR-006_01.jpg (KAI_RICHY_Product_Level_Catalog_v2)",
+     "md5": "fcd06fa4427181e44ba0199f086ccc44",
+     "origWidth": 1500,
+     "origHeight": 2000,
+     "edits": [
+      "price tag / certificate details blurred"
+     ],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-V2-006/KR-V2-006_01_main-gallery.jpg",
+       "width": 750,
+       "height": 1000
+      },
+      "card": {
+       "src": "/images/catalog/KR-V2-006/KR-V2-006_01_main-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-V2-006/KR-V2-006_01_main-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    },
+    {
+     "file": "KR-V2-006_02_detail.jpg",
+     "stem": "KR-V2-006_02_detail",
+     "role": "detail",
+     "sort": 2,
+     "ownerFilename": "KR-006_02.jpg (KAI_RICHY_Product_Level_Catalog_v2)",
+     "md5": "6fb4619310094b8a6ca300a5af55899c",
+     "origWidth": 1500,
+     "origHeight": 2000,
+     "edits": [
+      "price tag / certificate details blurred"
+     ],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-V2-006/KR-V2-006_02_detail-gallery.jpg",
+       "width": 750,
+       "height": 1000
+      },
+      "card": {
+       "src": "/images/catalog/KR-V2-006/KR-V2-006_02_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-V2-006/KR-V2-006_02_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    },
+    {
+     "file": "KR-V2-006_03_detail.jpg",
+     "stem": "KR-V2-006_03_detail",
+     "role": "detail",
+     "sort": 3,
+     "ownerFilename": "KR-006_03.jpg (KAI_RICHY_Product_Level_Catalog_v2)",
+     "md5": "e62ffa3423395d977d7a385ef8c60ced",
+     "origWidth": 1500,
+     "origHeight": 2000,
+     "edits": [
+      "price tag / certificate details blurred"
+     ],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-V2-006/KR-V2-006_03_detail-gallery.jpg",
+       "width": 750,
+       "height": 1000
+      },
+      "card": {
+       "src": "/images/catalog/KR-V2-006/KR-V2-006_03_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-V2-006/KR-V2-006_03_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    },
+    {
+     "file": "KR-V2-006_04_detail.jpg",
+     "stem": "KR-V2-006_04_detail",
+     "role": "detail",
+     "sort": 4,
+     "ownerFilename": "KR-006_04.jpg (KAI_RICHY_Product_Level_Catalog_v2)",
+     "md5": "90f059b276e21c0773f6257572a96921",
+     "origWidth": 1500,
+     "origHeight": 2000,
+     "edits": [
+      "price tag / certificate details blurred"
+     ],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-V2-006/KR-V2-006_04_detail-gallery.jpg",
+       "width": 750,
+       "height": 1000
+      },
+      "card": {
+       "src": "/images/catalog/KR-V2-006/KR-V2-006_04_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-V2-006/KR-V2-006_04_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "KR-V2-009",
+   "folder": "KAI_RICHY_Photo_Catalog_v2/Products/KR-009",
+   "ownerType": "Jewelry Set",
+   "ownerLabel": "Gold clover necklace and earrings set (v2 photo set)",
+   "status": "integrated",
+   "holdReason": null,
+   "images": [
+    {
+     "file": "KR-V2-009_01_main.jpg",
+     "stem": "KR-V2-009_01_main",
+     "role": "main",
+     "sort": 1,
+     "ownerFilename": "KR-009_01.jpg (KAI_RICHY_Product_Level_Catalog_v2)",
+     "md5": "11d9f2395956964874042bf5108f5816",
+     "origWidth": 1500,
+     "origHeight": 2000,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-V2-009/KR-V2-009_01_main-gallery.jpg",
+       "width": 750,
+       "height": 1000
+      },
+      "card": {
+       "src": "/images/catalog/KR-V2-009/KR-V2-009_01_main-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-V2-009/KR-V2-009_01_main-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    },
+    {
+     "file": "KR-V2-009_02_detail.jpg",
+     "stem": "KR-V2-009_02_detail",
+     "role": "detail",
+     "sort": 2,
+     "ownerFilename": "KR-009_02.jpg (KAI_RICHY_Product_Level_Catalog_v2)",
+     "md5": "f6ef1e823c679c47dae12e0856464868",
+     "origWidth": 1500,
+     "origHeight": 2000,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-V2-009/KR-V2-009_02_detail-gallery.jpg",
+       "width": 750,
+       "height": 1000
+      },
+      "card": {
+       "src": "/images/catalog/KR-V2-009/KR-V2-009_02_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-V2-009/KR-V2-009_02_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    },
+    {
+     "file": "KR-V2-009_03_detail.jpg",
+     "stem": "KR-V2-009_03_detail",
+     "role": "detail",
+     "sort": 3,
+     "ownerFilename": "KR-009_03.jpg (KAI_RICHY_Product_Level_Catalog_v2)",
+     "md5": "dc69011a05dcd999a35e4090768f98ab",
+     "origWidth": 1500,
+     "origHeight": 2000,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-V2-009/KR-V2-009_03_detail-gallery.jpg",
+       "width": 750,
+       "height": 1000
+      },
+      "card": {
+       "src": "/images/catalog/KR-V2-009/KR-V2-009_03_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-V2-009/KR-V2-009_03_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "KR-V2-010",
+   "folder": "KAI_RICHY_Photo_Catalog_v2/Products/KR-010",
+   "ownerType": "Bracelet",
+   "ownerLabel": "T-shaped rose gold bracelet (v2 photo set)",
+   "status": "integrated",
+   "holdReason": null,
+   "images": [
+    {
+     "file": "KR-V2-010_01_main.jpg",
+     "stem": "KR-V2-010_01_main",
+     "role": "main",
+     "sort": 1,
+     "ownerFilename": "KR-010_02.jpg (KAI_RICHY_Product_Level_Catalog_v2)",
+     "md5": "d98d4a4d35b17f0f9b084e17997a266a",
+     "origWidth": 1500,
+     "origHeight": 2000,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-V2-010/KR-V2-010_01_main-gallery.jpg",
+       "width": 750,
+       "height": 1000
+      },
+      "card": {
+       "src": "/images/catalog/KR-V2-010/KR-V2-010_01_main-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-V2-010/KR-V2-010_01_main-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    },
+    {
+     "file": "KR-V2-010_02_detail.jpg",
+     "stem": "KR-V2-010_02_detail",
+     "role": "detail",
+     "sort": 2,
+     "ownerFilename": "KR-010_03.jpg (KAI_RICHY_Product_Level_Catalog_v2)",
+     "md5": "c82abd8d23248de8ba846c34a6f3c99e",
+     "origWidth": 1500,
+     "origHeight": 2000,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-V2-010/KR-V2-010_02_detail-gallery.jpg",
+       "width": 750,
+       "height": 1000
+      },
+      "card": {
+       "src": "/images/catalog/KR-V2-010/KR-V2-010_02_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-V2-010/KR-V2-010_02_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "KR-V2-011",
+   "folder": "KAI_RICHY_Photo_Catalog_v2/Products/KR-011",
+   "ownerType": "Earrings",
+   "ownerLabel": "Diamond interlocking earrings (v2 photo set)",
+   "status": "integrated",
+   "holdReason": null,
+   "images": [
+    {
+     "file": "KR-V2-011_01_main.jpg",
+     "stem": "KR-V2-011_01_main",
+     "role": "main",
+     "sort": 1,
+     "ownerFilename": "KR-011_01.jpg (KAI_RICHY_Product_Level_Catalog_v2)",
+     "md5": "2d9483a72a30dab374b914ab120ad431",
+     "origWidth": 1500,
+     "origHeight": 2000,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-V2-011/KR-V2-011_01_main-gallery.jpg",
+       "width": 750,
+       "height": 1000
+      },
+      "card": {
+       "src": "/images/catalog/KR-V2-011/KR-V2-011_01_main-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-V2-011/KR-V2-011_01_main-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    },
+    {
+     "file": "KR-V2-011_02_detail.jpg",
+     "stem": "KR-V2-011_02_detail",
+     "role": "detail",
+     "sort": 2,
+     "ownerFilename": "KR-011_02.jpg (KAI_RICHY_Product_Level_Catalog_v2)",
+     "md5": "4dc0462c986b8ab85265aa7ad44dfab5",
+     "origWidth": 1500,
+     "origHeight": 2000,
+     "edits": [
+      "price tag / certificate details blurred"
+     ],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-V2-011/KR-V2-011_02_detail-gallery.jpg",
+       "width": 750,
+       "height": 1000
+      },
+      "card": {
+       "src": "/images/catalog/KR-V2-011/KR-V2-011_02_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-V2-011/KR-V2-011_02_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    },
+    {
+     "file": "KR-V2-011_03_detail.jpg",
+     "stem": "KR-V2-011_03_detail",
+     "role": "detail",
+     "sort": 3,
+     "ownerFilename": "KR-011_03.jpg (KAI_RICHY_Product_Level_Catalog_v2)",
+     "md5": "cd84b11586c6e0f313616f679758d9b1",
+     "origWidth": 1500,
+     "origHeight": 2000,
+     "edits": [
+      "price tag / certificate details blurred"
+     ],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-V2-011/KR-V2-011_03_detail-gallery.jpg",
+       "width": 750,
+       "height": 1000
+      },
+      "card": {
+       "src": "/images/catalog/KR-V2-011/KR-V2-011_03_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-V2-011/KR-V2-011_03_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    },
+    {
+     "file": "KR-V2-011_04_detail.jpg",
+     "stem": "KR-V2-011_04_detail",
+     "role": "detail",
+     "sort": 4,
+     "ownerFilename": "KR-011_04.jpg (KAI_RICHY_Product_Level_Catalog_v2)",
+     "md5": "2397a6fadcb25b1ec8baaf51531e4054",
+     "origWidth": 1500,
+     "origHeight": 2000,
+     "edits": [
+      "price tag / certificate details blurred"
+     ],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-V2-011/KR-V2-011_04_detail-gallery.jpg",
+       "width": 750,
+       "height": 1000
+      },
+      "card": {
+       "src": "/images/catalog/KR-V2-011/KR-V2-011_04_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-V2-011/KR-V2-011_04_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "KR-V2-012",
+   "folder": "KAI_RICHY_Photo_Catalog_v2/Products/KR-012",
+   "ownerType": "Ring",
+   "ownerLabel": "Solitaire diamond ring (v2 photo set)",
+   "status": "integrated",
+   "holdReason": null,
+   "images": [
+    {
+     "file": "KR-V2-012_01_main.jpg",
+     "stem": "KR-V2-012_01_main",
+     "role": "main",
+     "sort": 1,
+     "ownerFilename": "KR-012_01.jpg (KAI_RICHY_Product_Level_Catalog_v2)",
+     "md5": "88eea69969c9f952d05f1a0331e215f9",
+     "origWidth": 1500,
+     "origHeight": 2000,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-V2-012/KR-V2-012_01_main-gallery.jpg",
+       "width": 750,
+       "height": 1000
+      },
+      "card": {
+       "src": "/images/catalog/KR-V2-012/KR-V2-012_01_main-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-V2-012/KR-V2-012_01_main-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    },
+    {
+     "file": "KR-V2-012_02_detail.jpg",
+     "stem": "KR-V2-012_02_detail",
+     "role": "detail",
+     "sort": 2,
+     "ownerFilename": "KR-012_02.jpg (KAI_RICHY_Product_Level_Catalog_v2)",
+     "md5": "2ce6e929062ed8ade421a25d28341654",
+     "origWidth": 1500,
+     "origHeight": 2000,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-V2-012/KR-V2-012_02_detail-gallery.jpg",
+       "width": 750,
+       "height": 1000
+      },
+      "card": {
+       "src": "/images/catalog/KR-V2-012/KR-V2-012_02_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-V2-012/KR-V2-012_02_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    },
+    {
+     "file": "KR-V2-012_03_detail.jpg",
+     "stem": "KR-V2-012_03_detail",
+     "role": "detail",
+     "sort": 3,
+     "ownerFilename": "KR-012_03.jpg (KAI_RICHY_Product_Level_Catalog_v2)",
+     "md5": "84f64272c6638270a9664b7ab8d5a005",
+     "origWidth": 1500,
+     "origHeight": 2000,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-V2-012/KR-V2-012_03_detail-gallery.jpg",
+       "width": 750,
+       "height": 1000
+      },
+      "card": {
+       "src": "/images/catalog/KR-V2-012/KR-V2-012_03_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-V2-012/KR-V2-012_03_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "KR-V2-013",
+   "folder": "KAI_RICHY_Photo_Catalog_v2/Products/KR-013",
+   "ownerType": "Ring",
+   "ownerLabel": "Two band rings (v2 photo set)",
+   "status": "integrated",
+   "holdReason": null,
+   "images": [
+    {
+     "file": "KR-V2-013_01_main.jpg",
+     "stem": "KR-V2-013_01_main",
+     "role": "main",
+     "sort": 1,
+     "ownerFilename": "KR-013_02.jpg (KAI_RICHY_Product_Level_Catalog_v2)",
+     "md5": "25756c57fabb7434bc259e1ef3c842f0",
+     "origWidth": 1500,
+     "origHeight": 2000,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-V2-013/KR-V2-013_01_main-gallery.jpg",
+       "width": 750,
+       "height": 1000
+      },
+      "card": {
+       "src": "/images/catalog/KR-V2-013/KR-V2-013_01_main-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-V2-013/KR-V2-013_01_main-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    },
+    {
+     "file": "KR-V2-013_02_detail.jpg",
+     "stem": "KR-V2-013_02_detail",
+     "role": "detail",
+     "sort": 2,
+     "ownerFilename": "KR-013_03.jpg (KAI_RICHY_Product_Level_Catalog_v2)",
+     "md5": "5a8121aeaaa5db0db4e01a72539d911a",
+     "origWidth": 1500,
+     "origHeight": 2000,
+     "edits": [],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-V2-013/KR-V2-013_02_detail-gallery.jpg",
+       "width": 750,
+       "height": 1000
+      },
+      "card": {
+       "src": "/images/catalog/KR-V2-013/KR-V2-013_02_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-V2-013/KR-V2-013_02_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "KR-V2-008",
+   "folder": "KAI_RICHY_Photo_Catalog_v2/Products/KR-008",
+   "ownerType": "Watch",
+   "ownerLabel": "White ceramic watch (v2 photo set)",
+   "status": "integrated",
+   "holdReason": null,
+   "images": [
+    {
+     "file": "KR-V2-008_01_main.jpg",
+     "stem": "KR-V2-008_01_main",
+     "role": "main",
+     "sort": 1,
+     "ownerFilename": "KR-008_01.jpg (KAI_RICHY_Product_Level_Catalog_v2)",
+     "md5": "07feb40c0ad43271232a051388702976",
+     "origWidth": 1500,
+     "origHeight": 2000,
+     "edits": [
+      "price tag / certificate details blurred"
+     ],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-V2-008/KR-V2-008_01_main-gallery.jpg",
+       "width": 750,
+       "height": 1000
+      },
+      "card": {
+       "src": "/images/catalog/KR-V2-008/KR-V2-008_01_main-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-V2-008/KR-V2-008_01_main-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    },
+    {
+     "file": "KR-V2-008_02_detail.jpg",
+     "stem": "KR-V2-008_02_detail",
+     "role": "detail",
+     "sort": 2,
+     "ownerFilename": "KR-008_02.jpg (KAI_RICHY_Product_Level_Catalog_v2)",
+     "md5": "14fe349ebc520514afe8089fcb72a579",
+     "origWidth": 1500,
+     "origHeight": 2000,
+     "edits": [
+      "price tag / certificate details blurred"
+     ],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-V2-008/KR-V2-008_02_detail-gallery.jpg",
+       "width": 750,
+       "height": 1000
+      },
+      "card": {
+       "src": "/images/catalog/KR-V2-008/KR-V2-008_02_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-V2-008/KR-V2-008_02_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    },
+    {
+     "file": "KR-V2-008_03_detail.jpg",
+     "stem": "KR-V2-008_03_detail",
+     "role": "detail",
+     "sort": 3,
+     "ownerFilename": "KR-008_03.jpg (KAI_RICHY_Product_Level_Catalog_v2)",
+     "md5": "f6ac36e270a8126a4ae9026d5f42f7f9",
+     "origWidth": 1500,
+     "origHeight": 2000,
+     "edits": [
+      "price tag / certificate details blurred"
+     ],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-V2-008/KR-V2-008_03_detail-gallery.jpg",
+       "width": 750,
+       "height": 1000
+      },
+      "card": {
+       "src": "/images/catalog/KR-V2-008/KR-V2-008_03_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-V2-008/KR-V2-008_03_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    },
+    {
+     "file": "KR-V2-008_04_detail.jpg",
+     "stem": "KR-V2-008_04_detail",
+     "role": "detail",
+     "sort": 4,
+     "ownerFilename": "KR-008_04.jpg (KAI_RICHY_Product_Level_Catalog_v2)",
+     "md5": "b77b0e8f563773e5d880adfce28831d7",
+     "origWidth": 1500,
+     "origHeight": 2000,
+     "edits": [
+      "price tag / certificate details blurred"
+     ],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-V2-008/KR-V2-008_04_detail-gallery.jpg",
+       "width": 750,
+       "height": 1000
+      },
+      "card": {
+       "src": "/images/catalog/KR-V2-008/KR-V2-008_04_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-V2-008/KR-V2-008_04_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    }
+   ]
+  }
+ ]
 }
