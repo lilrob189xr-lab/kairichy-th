@@ -1116,3 +1116,26 @@ html { scroll-padding-top: calc(var(--header-h) + env(safe-area-inset-top, 0px) 
   background: var(--gold-600);
 }
 
+
+/* ---- Text legibility pass (colors only; palette and backgrounds unchanged) ----
+   Found by computing contrast for every text element against its real background.
+   Hero areas follow the dark-green theme (see block below). */
+/* Branch cards: button text was forced to dark ink by the generic .mini span rule */
+.air .mini .btn--primary, .air .mini .btn--primary span { background-color: var(--green-900); color: var(--ivory); }
+.air .mini .btn--primary span { background-color: transparent; }
+.air .mini .btn--secondary, .air .mini .btn--secondary span { color: var(--green-900); }
+/* Branch name on the dark band of the locations page */
+.air .section--white .loc-block__info .bcard__name { color: rgba(245, 241, 232, 0.78); }
+
+/* ---- Hero areas: dark green with ivory text (owner's chosen theme) ----
+   The homepage hero and every page-hero use the original dark layer: green-900 background, ivory text, gold label, ivory/gold buttons.
+   Later light-theme rules had turned them white while the text stayed ivory. Placed last so it wins. */
+.air .air-hero, .air .page-hero { background: var(--green-900); color: var(--ivory); border-bottom: 1px solid var(--line-dark); }
+.air .air-hero h1, .air .page-hero h1, .air .page-hero h2, .air .page-hero h3 { color: var(--ivory); }
+.air .air-hero__head .lead, .air .page-hero .reading, .air .page-hero .lead { color: rgba(245, 241, 232, 0.8); }
+.air .air-hero .label, .air .page-hero .label { color: var(--gold-400); }
+.air .air-hero .label::before, .air .page-hero .label::before { background: var(--gold-400); }
+.air .air-hero .btn--primary, .air .page-hero .btn--primary { background: var(--ivory); border-color: var(--ivory); color: var(--green-900); }
+.air .air-hero .btn--primary:hover, .air .page-hero .btn--primary:hover { background: var(--gold-400); border-color: var(--gold-400); color: var(--green-900); }
+.air .air-hero .btn--secondary, .air .page-hero .btn--secondary { background: transparent; border-color: var(--gold-400); color: var(--ivory); }
+.air .air-hero .btn--secondary:hover, .air .page-hero .btn--secondary:hover { background: var(--gold-400); border-color: var(--gold-400); color: var(--green-900); }
