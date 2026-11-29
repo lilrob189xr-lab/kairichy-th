@@ -2938,6 +2938,78 @@
      }
     }
    ]
+  },
+  {
+   "id": "KR-V2-014",
+   "folder": "Owner_Photos_Nov29_2026/KR-V2-014",
+   "ownerType": "Watch",
+   "ownerLabel": "Chanel J12 white ceramic watch",
+   "status": "integrated",
+   "holdReason": null,
+   "images": [
+    {
+     "file": "KR-V2-014_01_main.jpg",
+     "stem": "KR-V2-014_01_main",
+     "role": "main",
+     "sort": 1,
+     "ownerFilename": "IMG_4555.jpeg (owner, Nov 29 2026)",
+     "md5": "98d8be8e60a322c20ee6b8d62c977810",
+     "origWidth": 1536,
+     "origHeight": 2048,
+     "edits": [
+      "cropped to the watch; price tags and other watches removed"
+     ],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-V2-014/KR-V2-014_01_main-gallery.jpg",
+       "width": 600,
+       "height": 800
+      },
+      "card": {
+       "src": "/images/catalog/KR-V2-014/KR-V2-014_01_main-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-V2-014/KR-V2-014_01_main-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    },
+    {
+     "file": "KR-V2-014_02_detail.jpg",
+     "stem": "KR-V2-014_02_detail",
+     "role": "detail",
+     "sort": 2,
+     "ownerFilename": "IMG_4429.jpeg (owner, Nov 29 2026)",
+     "md5": "78bcb13765e1c562707810e1c4317300",
+     "origWidth": 1536,
+     "origHeight": 2048,
+     "edits": [
+      "cropped to the watch; price tags and other watches removed"
+     ],
+     "flag": "",
+     "variants": {
+      "gallery": {
+       "src": "/images/catalog/KR-V2-014/KR-V2-014_02_detail-gallery.jpg",
+       "width": 600,
+       "height": 800
+      },
+      "card": {
+       "src": "/images/catalog/KR-V2-014/KR-V2-014_02_detail-card.jpg",
+       "width": 480,
+       "height": 600
+      },
+      "thumb": {
+       "src": "/images/catalog/KR-V2-014/KR-V2-014_02_detail-thumb.jpg",
+       "width": 240,
+       "height": 300
+      }
+     }
+    }
+   ]
   }
  ]
 }
