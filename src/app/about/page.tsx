@@ -3,6 +3,7 @@ import Link from "next/link";
 import { photos } from "@/data/photos";
 import Photo from "@/components/ui/Photo";
 import { T } from "@/components/i18n/LangProvider";
+import Icon from "@/components/ui/Icon";
 
 export const metadata: Metadata = {
   title: "เรื่องราวของเรา",
@@ -195,6 +196,7 @@ export default function AboutPage() {
       {/* 6. Closing statement: Brand Signature (kept verbatim) */}
       <section className="section section--white ab-close">
         <div className="container ab-close__inner">
+          <Icon name="diamond" size={30} />
           <p className="label">THE ART OF TIMELESS VALUE</p>
           <p className="ab-close__line"><T th="ความไว้วางใจที่เติบโตจากรุ่นสู่รุ่น" en="Trust that grows from generation to generation" /></p>
           <div className="inquiry inquiry--center">
