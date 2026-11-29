@@ -52,7 +52,7 @@ export const branches: Branch[] = [
     hoursEn: "Open daily 09:00–19:30",
     openMin: 540,
     closeMin: 1170,
-    mapsUrl: "    mapsUrl: "https://maps.app.goo.gl/i1pFU2b1dgCZgCMR6?g_st=ic",",
+    mapsUrl: "https://maps.app.goo.gl/i1pFU2b1dgCZgCMR6?g_st=ic",
     services: { xray: true, goldMelting: true },
   },
 ];
