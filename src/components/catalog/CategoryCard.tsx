@@ -3,6 +3,7 @@ import Image from "next/image";
 import type { Category } from "@/data/categories";
 import type { ProductImage } from "@/data/products";
 import DiamondMark from "./DiamondMark";
+import { T } from "@/components/i18n/LangProvider";
 
 export default function CategoryCard({ category, count, cover }: { category: Category; count: number; cover: ProductImage | null }) {
   if (!cover) {
@@ -10,7 +11,7 @@ export default function CategoryCard({ category, count, cover }: { category: Cat
       <Link href={`/products?category=${category.slug}`} className="tile">
         <span className="tile__th">{category.nameTh}</span>
         <span className="tile__en en">{category.nameEn}</span>
-        <span className="ccard__count">{count > 0 ? `${count} รายการ` : "ยังไม่มีสินค้าที่พร้อมแสดง"}</span>
+        <span className="ccard__count">{count > 0 ? <T th={`${count} รายการ`} en={`${count} items`} /> : <T th="กำลังจัดเตรียมสินค้า" en="Coming soon" />}</span>
       </Link>
     );
   }
@@ -26,7 +27,7 @@ export default function CategoryCard({ category, count, cover }: { category: Cat
       <span className="ccard__body">
         <span className="ccard__th">{category.nameTh}</span>
         <span className="ccard__en en">{category.nameEn}</span>
-        <span className="ccard__count">{count > 0 ? `${count} รายการ` : "ยังไม่มีสินค้าที่พร้อมแสดง"}</span>
+        <span className="ccard__count">{count > 0 ? <T th={`${count} รายการ`} en={`${count} items`} /> : <T th="กำลังจัดเตรียมสินค้า" en="Coming soon" />}</span>
       </span>
     </Link>
   );

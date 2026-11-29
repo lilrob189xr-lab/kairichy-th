@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import type { CardModel } from "@/lib/catalog";
 import DiamondMark from "./DiamondMark";
+import { T } from "@/components/i18n/LangProvider";
 
 export default function ProductCard({ item, priority = false }: { item: CardModel; priority?: boolean }) {
   return (
@@ -24,7 +25,7 @@ export default function ProductCard({ item, priority = false }: { item: CardMode
       <div className="pcard__body">
         {item.categoryTh && <p className="pcard__cat label">{item.categoryTh}</p>}
         <h3 className="pcard__title"><Link href={`/products/${item.slug}`}>{item.title}</Link></h3>
-        {!item.isDraft && <Link href={`/products/${item.slug}`} className="link-gold pcard__cta">สอบถามสินค้า</Link>}
+        {!item.isDraft && <Link href={`/products/${item.slug}`} className="link-gold pcard__cta"><T th="สอบถามสินค้า" en="Product Enquiry" /></Link>}
       </div>
     </article>
   );
