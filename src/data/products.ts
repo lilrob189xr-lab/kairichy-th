@@ -274,6 +274,9 @@ const OWNER_DETAILS: Record<string, OwnerDetail> = {
     description: "แหวนทองฝังเพชรสามเม็ด", material: "ทองคำ 18K", goldWeight: "6.6 กรัม", diamondWeight: "15 ตัง (น้ำหนักรวม)", ringSize: "60", verification: "owner-confirmed" },
   "kr-001": { name: "นาฬิกา Rolex Oyster Perpetual 41", nameEn: "Rolex Oyster Perpetual 41",
     description: "นาฬิกาแบรนด์ Rolex รุ่น Oyster Perpetual", extra: [{ label: "ขนาดตัวเรือน", value: "41 มม." }], verification: "owner-confirmed" },
+    "kr-v2-014": { name: "นาฬิกา Chanel J12 เซรามิกขาว", nameEn: "Chanel J12 White Ceramic Factory Diamond Bezel 38mm Automatic Ladies Watch",
+    description: "นาฬิกา Chanel J12 เซรามิกขาว ขอบเพชรจากโรงงาน ขนาด 38 มม. ระบบ Automatic สำหรับผู้หญิง",
+    extra: [{ label: "ขนาดตัวเรือน", value: "38 มม." }, { label: "ระบบการทำงาน", value: "Automatic" }, { label: "สำหรับ", value: "ผู้หญิง" }], verification: "owner-confirmed" },
 };
 for (const p of products) {
   const d = OWNER_DETAILS[p.id];
