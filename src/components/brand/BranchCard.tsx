@@ -3,6 +3,7 @@ import type { Branch } from "@/data/branches";
 import { photosOf, type Photo as PhotoData } from "@/data/photos";
 import OpenStatus from "@/components/i18n/OpenStatus";
 import Photo from "@/components/ui/Photo";
+import { T } from "@/components/i18n/LangProvider";
 
 export default function BranchCard({ branch, cover, detailLink = true }: { branch: Branch; cover?: PhotoData; detailLink?: boolean }) {
   const photo = cover ?? photosOf(branch.id)[0];
@@ -16,17 +17,17 @@ export default function BranchCard({ branch, cover, detailLink = true }: { branc
         )}
       </div>
       <div className="bcard__body">
-        <p className="label gold">สาขา {branch.number}</p>
+        <p className="label gold"><T th={`สาขา ${branch.number}`} en={`Branch ${branch.number}`} /></p>
         <h3>{branch.brandName}</h3>
-        <p className="bcard__name">{branch.nameTh}</p>
+        <p className="bcard__name"><T th={branch.nameTh} en={branch.nameEn ?? branch.nameTh} /></p>
         <dl className="facts">
-          <dt>เวลาเปิดทำการ</dt><dd>{branch.hours}<OpenStatus openMin={branch.openMin} closeMin={branch.closeMin} /></dd>
-          <dt>โทรศัพท์</dt><dd><a href={branch.phoneHref}>{branch.phoneDisplay}</a></dd>
+          <dt><T th="เวลาเปิดทำการ" en="Opening hours" /></dt><dd><T th={branch.hours} en={branch.hoursEn} /><OpenStatus openMin={branch.openMin} closeMin={branch.closeMin} /></dd>
+          <dt><T th="โทรศัพท์" en="Telephone" /></dt><dd><a href={branch.phoneHref}>{branch.phoneDisplay}</a></dd>
         </dl>
         <div className="inquiry">
-          <a className="btn btn--primary" href={branch.phoneHref}>โทร {branch.phoneDisplay}</a>
-          <a className="btn btn--secondary" href={branch.mapsUrl} target="_blank" rel="noopener noreferrer">เปิดแผนที่</a>
-          {detailLink && <Link className="link-gold bcard__more" href={`/locations#${branch.id}`}>ดูรายละเอียดสาขา</Link>}
+          <a className="btn btn--primary" href={branch.phoneHref} aria-label={`โทร ${branch.phoneDisplay}`}>Contact Us</a>
+          <a className="btn btn--secondary" href={branch.mapsUrl} target="_blank" rel="noopener noreferrer"><T th="นำทาง" en="Directions" /></a>
+          {detailLink && <Link className="link-gold bcard__more" href={`/locations#${branch.id}`}><T th="ข้อมูลสาขา" en="Branch Details" /></Link>}
         </div>
       </div>
     </article>

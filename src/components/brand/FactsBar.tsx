@@ -15,17 +15,17 @@ export default function FactsBar() {
           {everyDay && (
             <li className="facts-bar__item">
               <span className="facts-bar__k"><T th="เปิดทุกวัน" en="Open Daily" /></span>
-              <span className="facts-bar__v"><T th="Open Daily" en="Both branches" /></span>
+              <span className="facts-bar__v"><T th="ทั้งสองสาขา" en="Both branches" /></span>
             </li>
           )}
           <li className="facts-bar__item">
             <span className="facts-bar__k"><T th={`${branches.length} สาขา`} en={`${branches.length} Branches`} /></span>
-            <span className="facts-bar__v"><T th="In Phuket" en="In Phuket" /></span>
+            <span className="facts-bar__v"><T th="ในภูเก็ต" en="Based in Phuket" /></span>
           </li>
           {xrayBoth && (
             <li className="facts-bar__item">
               <span className="facts-bar__k en">X-Ray</span>
-              <span className="facts-bar__v"><T th="ตรวจสอบโลหะ" en="Precious Metal Testing" /></span>
+              <span className="facts-bar__v"><T th="ตรวจสอบโลหะมีค่า" en="Precious Metal Inspection" /></span>
             </li>
           )}
         </ul>
