@@ -225,7 +225,8 @@ const OWNER_NAMES: Record<string, { name: string; nameEn: string; category: Cate
   // 003a/b/c and 005 have no owner-supplied name: plain descriptive names from the owner's database labels and the photos; replace when the owner supplies names.
   "kr-v2-012": { name: "แหวนเพชรคลาสสิก", nameEn: "Classic Diamond Ring", category: "diamond", verification: "photo-needs-owner-confirmation" },
   "kr-v2-005": { name: "แหวนโรสโกลด์ Bvlgari", nameEn: "Bvlgari Rose Gold Band Ring", category: "gold", verification: "photo-needs-owner-confirmation" },
-  "kr-v2-003a": { name: "จี้กางเขนทอง", nameEn: "Gold Crucifix Pendant", category: "gold", verification: "photo-needs-owner-confirmation" },
+  "kr-v2-003a": { name: "จี้กางเขนทอง", nameEn: "Gold Crucifix Pendant", category: "gold", verification: "photo-needs-owner-confirmation" }, 
+    "kr-v2-014": { name: "นาฬิกา Chanel J12 เซรามิกขาว", nameEn: "Chanel J12 White Ceramic Watch", category: "watches", verification: "owner-confirmed" },
 };
 for (const p of products) {
   const d = OWNER_NAMES[p.id];
