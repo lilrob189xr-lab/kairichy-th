@@ -6,13 +6,13 @@ import { brand } from "@/data/brand";
 import { T } from "@/components/i18n/LangProvider";
 
 const quickLinks = [
-  { label: "สินค้าและเครื่องประดับ", en: "Collection", href: "/products" },
-  { label: "หมวดหมู่สินค้า", en: "Categories", href: "/categories" },
-  { label: "สินค้าและบริการ", en: "Services", href: "/services" },
-  { label: "WE BUY รับซื้อ", en: "We Buy", href: "/we-buy" },
-  { label: "รู้จักเรา", en: "About", href: "/about" },
-  { label: "สาขาของเรา", en: "Branches", href: "/locations" },
-  { label: "ติดต่อเรา", en: "Contact", href: "/contact" },
+  { label: "คอลเลกชัน", en: "Collection", href: "/products" },
+  { label: "หมวดหมู่", en: "Categories", href: "/categories" },
+  { label: "บริการของเรา", en: "Services", href: "/services" },
+  { label: "รับซื้อ", en: "We Buy", href: "/we-buy" },
+  { label: "เรื่องราวของเรา", en: "Our Story", href: "/about" },
+  { label: "สาขาในภูเก็ต", en: "Our Branches", href: "/locations" },
+  { label: "ติดต่อเรา", en: "Contact Us", href: "/contact" },
 ];
 
 export default function Footer() {
@@ -24,32 +24,33 @@ export default function Footer() {
             <Link href="/" aria-label="KAI RICHY หน้าแรก">
               <Image src={brand.logoArtwork.src} alt={brand.logoArtwork.alt} width={brand.logoArtwork.width} height={brand.logoArtwork.height} sizes="132px" />
             </Link>
-            <p>{brand.taglineTh}</p>
+            <p className="en">{brand.tagline}</p>
+            <p><T th={brand.taglineTh} en={brand.taglineEn} /></p>
           </div>
 
           {branches.map((b) => (
             <section key={b.id} className="footer-branch" aria-label={b.nameTh}>
-              <span className="label">สาขา {b.number}</span>
+              <span className="label"><T th={`สาขา ${b.number}`} en={`Branch ${b.number}`} /></span>
               <h3>{b.brandName}</h3>
               <address>
-                <strong>{b.nameTh}</strong>
+                <strong><T th={b.nameTh} en={b.nameEn ?? b.nameTh} /></strong>
                 {b.locationNote && <><br />{b.locationNote}</>}
                 <br />
                 {b.address}
               </address>
               <dl>
-                <dt>เวลาเปิดทำการ</dt>
-                <dd>{b.hours}</dd>
-                <dt>โทรศัพท์</dt>
+                <dt><T th="เวลาเปิดทำการ" en="Opening hours" /></dt>
+                <dd><T th={b.hours} en={b.hoursEn} /></dd>
+                <dt><T th="โทรศัพท์" en="Telephone" /></dt>
                 <dd><a href={b.phoneHref}>{b.phoneDisplay}</a></dd>
-                <dt>แผนที่</dt>
-                <dd><a href={b.mapsUrl} target="_blank" rel="noopener noreferrer">เปิดใน Google Maps</a></dd>
+                <dt><T th="แผนที่" en="Map" /></dt>
+                <dd><a href={b.mapsUrl} target="_blank" rel="noopener noreferrer"><T th="นำทางด้วย Google Maps" en="Directions on Google Maps" /></a></dd>
               </dl>
             </section>
           ))}
 
           <nav className="footer-links" aria-label="ลิงก์ด่วน">
-            <h3>เมนู</h3>
+            <h3><T th="เมนู" en="Menu" /></h3>
             <ul>
               {quickLinks.map((l) => (
                 <li key={l.href}><Link href={l.href}><T th={l.label} en={l.en} /></Link></li>
@@ -60,7 +61,7 @@ export default function Footer() {
           </nav>
         </div>
 
-        <div className="footer-bottom">© {new Date().getFullYear()} KAI RICHY. สงวนลิขสิทธิ์</div>
+        <div className="footer-bottom">© {new Date().getFullYear()} KAI RICHY. <T th="สงวนลิขสิทธิ์" en="All rights reserved" /></div>
       </div>
     </footer>
   );
