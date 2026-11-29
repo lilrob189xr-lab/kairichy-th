@@ -214,7 +214,7 @@ for (const p of products) {
 const OWNER_NAMES: Record<string, { name: string; nameEn: string; category: CategoryId; verification: Verification }> = {
   "kr-v2-004": { name: "ต่างหูเพชร Bvlgari", nameEn: "Bvlgari Circular Diamond Earrings", category: "diamond", verification: "owner-confirmed" },
   "kr-v2-013": { name: "แหวนเซรามิกดำ Bvlgari", nameEn: "Bvlgari Black Ceramic Ring", category: "gold", verification: "owner-confirmed" },
-  "kr-v2-008": { name: "นาฬิกา Chanel J12 เซรามิกขาว", nameEn: "Chanel J12 White Ceramic Watch", category: "watches", verification: "owner-confirmed" },
+
   "kr-v2-009": { name: "ชุดเครื่องประดับ Van Cleef", nameEn: "Van Cleef Fine Jewelry Set", category: "gold", verification: "owner-confirmed" },
   "kr-v2-010": { name: "กำไล Tiffany T โรสโกลด์", nameEn: "Tiffany T Rose Gold Bangle", category: "gold", verification: "owner-confirmed" },
   "kr-v2-011": { name: "ต่างหูเพชร Chanel", nameEn: "Chanel Diamond Earrings", category: "diamond", verification: "owner-confirmed" },
