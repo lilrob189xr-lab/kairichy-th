@@ -9,7 +9,7 @@ import { T } from "@/components/i18n/LangProvider";
 
 export const metadata: Metadata = {
   title: "ติดต่อเรา",
-  description: "ช่องทางติดต่อ KAI RICHY ทั้งสองสาขา: LINE โทรศัพท์ Facebook และ Google Maps",
+  description: "ช่องทางติดต่อ KAI RICHY สองสาขาในภูเก็ต: LINE โทรศัพท์ Facebook และแผนที่นำทาง",
 };
 
 export default function ContactPage() {
@@ -17,9 +17,9 @@ export default function ContactPage() {
     <div className="air">
       <section className="page-hero">
         <div className="container">
-          <p className="label gold">Contact</p>
-          <h1>ติดต่อเรา</h1>
-          <p className="reading lead">ติดต่อได้ทาง LINE โทรศัพท์ หรือแวะที่สาขา</p>
+          <p className="label gold">Contact Us</p>
+          <h1><T th="ติดต่อเรา" en="Contact Us" /></h1>
+          <p className="reading lead"><T th="ติดต่อเราทาง LINE โทรศัพท์ หรือแวะเยี่ยมชมที่สาขา" en="Reach us by LINE or telephone, or visit either branch." /></p>
         </div>
       </section>
 
@@ -28,18 +28,18 @@ export default function ContactPage() {
           <div className="contact-grid">
             {branches.map((b) => (
               <article key={b.id} className="mini mini--large contact-card">
-                <p className="label gold">สาขา {b.number}</p>
+                <p className="label gold"><T th={`สาขา ${b.number}`} en={`Branch ${b.number}`} /></p>
                 <h3>{b.brandName}</h3>
-                <p>{b.nameTh}</p>
+                <p><T th={b.nameTh} en={b.nameEn ?? b.nameTh} /></p>
                 <dl className="facts">
-                  <dt>ที่อยู่</dt><dd>{b.address}</dd>
-                  <dt>เวลาเปิดทำการ</dt><dd>{b.hours}</dd>
-                  <dt>สถานะ</dt><dd><OpenStatus openMin={b.openMin} closeMin={b.closeMin} /></dd>
-                  <dt>โทรศัพท์</dt><dd><a href={b.phoneHref}>{b.phoneDisplay}</a></dd>
+                  <dt><T th="ที่อยู่" en="Address" /></dt><dd>{b.address}</dd>
+                  <dt><T th="เวลาเปิดทำการ" en="Opening hours" /></dt><dd><T th={b.hours} en={b.hoursEn} /></dd>
+                  <dt><T th="สถานะ" en="Status" /></dt><dd><OpenStatus openMin={b.openMin} closeMin={b.closeMin} /></dd>
+                  <dt><T th="โทรศัพท์" en="Telephone" /></dt><dd><a href={b.phoneHref}>{b.phoneDisplay}</a></dd>
                 </dl>
                 <div className="inquiry">
-                  <a className="btn btn--primary" href={b.phoneHref}>โทร {b.phoneDisplay}</a>
-                  <a className="btn btn--secondary" href={b.mapsUrl} target="_blank" rel="noopener noreferrer">เปิดแผนที่</a>
+                  <a className="btn btn--primary" href={b.phoneHref} aria-label={`โทร ${b.phoneDisplay}`}>Contact Us</a>
+                  <a className="btn btn--secondary" href={b.mapsUrl} target="_blank" rel="noopener noreferrer"><T th="นำทาง" en="Directions" /></a>
                 </div>
               </article>
             ))}
@@ -51,7 +51,7 @@ export default function ContactPage() {
         <div className="container line-panel">
           <div>
             <SectionHead label="LINE" title="ติดต่อทาง LINE" onGreen>
-              <p>สแกน QR Code หรือกดปุ่มเพื่อเพิ่มเพื่อนและสอบถามสินค้า</p>
+              <p><T th="สแกน QR Code หรือกดปุ่มเพื่อเพิ่มเพื่อนและสอบถามสินค้า" en="Scan the QR code, or tap the button to add us on LINE and enquire about any piece." /></p>
             </SectionHead>
             <div className="stack-btns">
               <LineLink className="btn btn--on-green"><T th="เปิด LINE" en="Open LINE" /></LineLink>
