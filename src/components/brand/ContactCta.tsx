@@ -1,6 +1,7 @@
 import { branches } from "@/data/branches";
 import { T } from "@/components/i18n/LangProvider";
 import LineLink from "@/components/i18n/LineLink";
+import Icon from "@/components/ui/Icon";
 
 export default function ContactCta() {
   return (
@@ -13,7 +14,7 @@ export default function ContactCta() {
           <LineLink className="btn btn--on-green"><T th="สอบถามทาง LINE" en="Enquire on LINE" /></LineLink>
           {branches.map((b) => (
             <a key={b.id} className="btn btn--on-green" href={b.phoneHref}>
-              <T th="โทร" en="Call" /> {b.brandName} {b.phoneDisplay}
+              <Icon name="phone" size={16} /><T th="โทร" en="Call" /> {b.brandName} {b.phoneDisplay}
             </a>
           ))}
         </div>
