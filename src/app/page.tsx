@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 
 export default function HomePage() {
   // Showcase uses published (owner-confirmed) products only; the section is hidden when there are none.
-  const featuredIds = ["kr-001", "kr-004", "kr-011", "kr-003"]; // best photographs first
+  const featuredIds = ["kr-001", "kr-004", "kr-v2-009", "kr-005"]; // best photographs first
   const visible = getVisibleProducts().map(toCardModel).filter((p) => !p.isDraft);
   const showcase = [...featuredIds.map((id) => visible.find((p) => p.id === id)), ...visible].filter((p, i, a): p is NonNullable<typeof p> => !!p && a.indexOf(p) === i).slice(0, 4);
   const logo = brand.logoArtwork;
