@@ -151,6 +151,7 @@ const DUPLICATE_PHOTOS = new Set<string>([
   "KR-V2-011_01_main", "KR-V2-011_03_detail", "KR-V2-011_04_detail", // 01_main shows another shop's card unblurred: held for owner decision
   "KR-V2-012_02_detail",
   "KR-V2-008_02_detail",
+  "KR-V2-008_03_detail", "KR-V2-008_04_detail", // photo files are not in the repo yet: delete these two stems once KR-V2-008_03/04 (card, gallery, thumb) are uploaded
 ]);
 const fromOwner = (manifest.groups as unknown as ManifestGroup[])
   .filter((g) => g.status === "integrated")
@@ -225,8 +226,6 @@ const OWNER_NAMES: Record<string, { name: string; nameEn: string; category: Cate
   "kr-v2-012": { name: "แหวนเพชรคลาสสิก", nameEn: "Classic Diamond Ring", category: "diamond", verification: "photo-needs-owner-confirmation" },
   "kr-v2-005": { name: "แหวนโรสโกลด์ Bvlgari", nameEn: "Bvlgari Rose Gold Band Ring", category: "gold", verification: "photo-needs-owner-confirmation" },
   "kr-v2-003a": { name: "จี้กางเขนทอง", nameEn: "Gold Crucifix Pendant", category: "gold", verification: "photo-needs-owner-confirmation" },
-  "kr-v2-003b": { name: "จี้กางเขนทองเรียบ", nameEn: "Plain Gold Cross Pendant", category: "gold", verification: "photo-needs-owner-confirmation" },
-  "kr-v2-003c": { name: "จี้กางเขนโรสโกลด์", nameEn: "Rose Gold Crucifix Pendant", category: "gold", verification: "photo-needs-owner-confirmation" },
 };
 for (const p of products) {
   const d = OWNER_NAMES[p.id];
@@ -235,6 +234,17 @@ for (const p of products) {
   p.status = "published";
   p.confirmed = { ...p.confirmed, name: true, category: true };
   p.images = p.images.map((im) => ({ ...im, alt: `${d.name} ภาพถ่ายสินค้าจริงของ KAI RICHY` }));
+}
+
+// Owner (Nov 29 2026): the three cross-pendant photo groups (003a/003b/003c) are one product. Photos are merged into 003a.
+{
+  const cross = products.find((p) => p.id === "kr-v2-003a");
+  for (const id of ["kr-v2-003b", "kr-v2-003c"]) {
+    const i = products.findIndex((p) => p.id === id);
+    if (!cross || i < 0) continue;
+    cross.images.push(...products[i].images.map((im) => ({ ...im, alt: `${cross.name} ภาพถ่ายสินค้าจริงของ KAI RICHY` })));
+    products.splice(i, 1);
+  }
 }
 
 // ---- Owner-confirmed product details (Nov 21 2026) ----
