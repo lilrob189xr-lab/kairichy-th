@@ -75,12 +75,22 @@ export default function HomePage() {
 
       {/* 3. Categories */}
       <section className="section section--white">
-        <div className="container">
+        <div className="container lux-rel">
+          <div className="lux-accent lux-accent--orchid" aria-hidden="true"><Image src="/images/brand/lux-detail-orchid.jpg" alt="" width={315} height={330} sizes="160px" /></div>
           <SectionHead label="Categories" title="เลือกชมตามหมวดหมู่" />
           <div className="tiles">
             {categories.map((c, i) => <CategoryTile key={c.id} category={c} index={i} />)}
           </div>
           <p style={{ marginTop: "var(--sp-5)" }}><Link className="link-gold" href="/categories"><T th="ทุกหมวดหมู่" en="All Categories" /></Link></p>
+        </div>
+      </section>
+
+      {/* Interlude: AI brand visuals only (atmosphere, no jewelry, no text on photos) */}
+      <section className="lux-band" aria-hidden="true">
+        <div className="container lux-band__grid">
+          <div className="lux-band__wide"><Image src="/images/brand/lux-band-store.jpg" alt="" width={1000} height={610} sizes="(min-width: 1024px) 66vw, 100vw" /></div>
+          <div className="lux-band__hands"><Image src="/images/brand/lux-detail-hands.jpg" alt="" width={495} height={530} sizes="(min-width: 1024px) 30vw, 55vw" /></div>
+          <div className="lux-band__chand"><Image src="/images/brand/lux-detail-chandelier.jpg" alt="" width={300} height={450} sizes="(min-width: 1024px) 22vw, 40vw" /></div>
         </div>
       </section>
 
@@ -104,6 +114,7 @@ export default function HomePage() {
             <span className="eyebrow-rule" />
             <p><T th="เรารับซื้อทองคำ เพชร และเครื่องประดับ สอบถามสินค้าที่สนใจขายได้ทาง LINE หรือติดต่อสาขา" en="We buy gold, diamonds and jewelry. Ask about the pieces you would like to sell by LINE, or contact a branch." /></p>
             <Link className="btn btn--secondary" href="/we-buy"><T th="รายละเอียดการรับซื้อ" en="How We Buy" /></Link>
+            <div className="lux-accent lux-accent--palm" aria-hidden="true"><Image src="/images/brand/lux-detail-palm.jpg" alt="" width={490} height={540} sizes="200px" /></div>
           </div>
           <ul className="dlist">
             {buyCategories.map((c, i) => (
