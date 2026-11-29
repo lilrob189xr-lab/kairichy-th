@@ -26,26 +26,32 @@ export default function HomePage() {
   const featuredIds = ["kr-001", "kr-004", "kr-v2-009", "kr-005"]; // best photographs first
   const visible = getVisibleProducts().map(toCardModel).filter((p) => !p.isDraft);
   const showcase = [...featuredIds.map((id) => visible.find((p) => p.id === id)), ...visible].filter((p, i, a): p is NonNullable<typeof p> => !!p && a.indexOf(p) === i).slice(0, 4);
-  const logo = brand.logoArtwork;
 
   return (
     <div className="air">
-      {/* 1. Hero: quiet statement, then one large genuine photograph */}
-      <section className="air-hero">
-        <div className="container air-hero__head">
-          <div className="hero__mark">
-            <Image src={logo.src} alt={logo.alt} width={logo.width} height={logo.height} priority sizes="104px" />
+      {/* 1. Hero: AI brand visuals (atmosphere only, no jewelry) beside a quiet statement. Text never sits on a photo. */}
+      <section className="lux-hero">
+        <div className="container lux-hero__grid">
+          <div className="lux-hero__text">
+            <p className="lux-hero__label en">{brand.tagline}</p>
+            <h1><T th="ทองคำ เพชร และเครื่องประดับใน&#8288;ภูเก็ต" en="Fine Jewelry, Gold & Diamonds in Phuket" /></h1>
+            <p className="lux-hero__lead"><T th="KAI RICHY คัดสรรทองคำ เพชร และเครื่องประดับ พร้อมบริการด้านทองคำและโลหะมีค่า สองสาขาในจังหวัดภูเก็ต" en="Jewelry, gold and diamonds, with precious-metal services, at two branches in Phuket." /></p>
+            <div className="inquiry">
+              <Link className="btn btn--primary" href="/products"><T th="ชมคอลเลกชัน" en="Explore Collection" /></Link>
+              <Link className="btn btn--secondary" href="/locations"><T th="สาขาในภูเก็ต" en="Our Branches" /></Link>
+            </div>
           </div>
-          <p className="label en">{brand.tagline}</p>
-          <h1><T th="ทองคำ เพชร และเครื่องประดับใน&#8288;ภูเก็ต" en="Fine Jewelry, Gold & Diamonds in Phuket" /></h1>
-          <p className="reading lead"><T th="KAI RICHY คัดสรรทองคำ เพชร และเครื่องประดับ พร้อมบริการด้านทองคำและโลหะมีค่า สองสาขาในจังหวัดภูเก็ต" en="Jewelry, gold and diamonds, with precious-metal services, at two branches in Phuket." /></p>
-          <div className="inquiry">
-            <Link className="btn btn--primary" href="/products"><T th="ชมคอลเลกชัน" en="Explore Collection" /></Link>
-            <Link className="btn btn--secondary" href="/locations"><T th="สาขาในภูเก็ต" en="Our Branches" /></Link>
+          <div className="lux-hero__art">
+            <div className="lux-hero__store">
+              <Image src="/images/brand/hero-store.jpg" alt="บรรยากาศร้านเครื่องประดับโทนเขียวมรกตและทองเหลืองแชมเปญ (ภาพประกอบ)" width={975} height={1170} priority sizes="(min-width: 1024px) 34vw, 78vw" />
+            </div>
+            <div className="lux-hero__hands">
+              <Image src="/images/brand/hero-hands.jpg" alt="" aria-hidden="true" width={550} height={1020} sizes="(min-width: 1024px) 15vw, 34vw" />
+            </div>
+            <div className="lux-hero__plant">
+              <Image src="/images/brand/hero-plant.jpg" alt="" aria-hidden="true" width={595} height={920} sizes="(min-width: 1024px) 13vw, 30vw" />
+            </div>
           </div>
-        </div>
-        <div className="bleed">
-          <Photo photo={photos["CEBE7D37"]} ratio="4 / 3" priority sizes="(min-width: 1100px) 54vw, 100vw" focus="center 55%" tag="สาขาเซ็นทรัล ภูเก็ต ฟลอเรสต้า" />
         </div>
       </section>
 
