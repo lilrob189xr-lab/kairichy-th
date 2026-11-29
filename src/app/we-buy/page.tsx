@@ -9,7 +9,7 @@ import { T } from "@/components/i18n/LangProvider";
 
 export const metadata: Metadata = {
   title: "บริการของเรา",
-  description: "บริการของ KAI RICHY: รับซื้อเครื่องประดับเพชรและอัญมณี ทองคำและโลหะมีค่า นาฬิกาหรู พร้อมบริการซ่อมแซมและดูแลเครื่องประดับ",
+  description: "บริการของ KAI RICHY ในภูเก็ต: รับซื้อเครื่องประดับเพชรและอัญมณี ทองคำและโลหะมีค่า นาฬิกาหรู พร้อมบริการซ่อมแซมและดูแลเครื่องประดับ",
 };
 
 function Category({ c, dark }: { c: ServiceCategory; dark: boolean }) {
@@ -63,8 +63,8 @@ export default function ServicesPage() {
 
       <section className="section section--forest svcx-extra" aria-labelledby="extra-h">
         <div className="container">
-          <p className="label">Additional Services</p>
-          <h2 id="extra-h" className="ab-h2"><T th="บริการเพิ่มเติม" en="Additional services" /></h2>
+          <p className="label">Complementary Services</p>
+          <h2 id="extra-h" className="ab-h2"><T th="บริการเสริม" en="Complementary Services" /></h2>
           <span className="eyebrow-rule" />
           <div className="svcx-extra__grid">
             {additionalServices.map((s) => (
@@ -83,7 +83,7 @@ export default function ServicesPage() {
                 <h3><T th={s.title.th} en={s.title.en} /></h3>
                 <p><T th={s.body.th} en={s.body.en} /></p>
                 <p className="svcx-extra__tag"><T th={s.branch.th} en={s.branch.en} /></p>
-                <Link className="link-gold" href={s.href}><T th="ดูรายละเอียดและสาขาที่ให้บริการ" en="Details and branches" /></Link>
+                <Link className="link-gold" href={s.href}><T th="รายละเอียดและสาขาที่ให้บริการ" en="Details & branches" /></Link>
               </article>
             ))}
           </div>
