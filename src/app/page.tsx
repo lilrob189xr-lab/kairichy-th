@@ -37,8 +37,8 @@ export default function HomePage() {
             <Image src={logo.src} alt={logo.alt} width={logo.width} height={logo.height} priority sizes="104px" />
           </div>
           <p className="label en">{brand.tagline}</p>
-          <h1><T th="ทองคำ เพชร และเครื่องประดับในภูเก็ต" en="Fine Jewelry, Gold & Diamonds in Phuket" /></h1>
-          <p className="reading lead"><T th="KAI RICHY คัดสรรทองคำ เพชร และเครื่องประดับ พร้อมบริการด้านทองคำและโลหะมีค่า ณ สองสาขาในจังหวัดภูเก็ต" en="Jewelry, gold and diamonds, with precious-metal services, at two branches in Phuket." /></p>
+          <h1><T th="ทองคำ เพชร และเครื่องประดับใน&#8288;ภูเก็ต" en="Fine Jewelry, Gold & Diamonds in Phuket" /></h1>
+          <p className="reading lead"><T th="KAI RICHY คัดสรรทองคำ เพชร และเครื่องประดับ พร้อมบริการด้านทองคำและโลหะมีค่า สองสาขาในจังหวัดภูเก็ต" en="Jewelry, gold and diamonds, with precious-metal services, at two branches in Phuket." /></p>
           <div className="inquiry">
             <Link className="btn btn--primary" href="/products"><T th="ชมคอลเลกชัน" en="Explore Collection" /></Link>
             <Link className="btn btn--secondary" href="/locations"><T th="สาขาในภูเก็ต" en="Our Branches" /></Link>
