@@ -8,9 +8,9 @@ export default function BranchServiceCard({ branch: b, service }: { branch: Bran
   if (!available) return null;
   return (
     <article className="mini mini--large contact-card svc-branch">
-      <p className="label gold">สาขา {b.number}</p>
+      <p className="label gold"><T th={`สาขา ${b.number}`} en={`Branch ${b.number}`} /></p>
       <h3>{b.brandName}</h3>
-      <p>{b.nameTh}</p>
+      <p><T th={b.nameTh} en={b.nameEn ?? b.nameTh} /></p>
       <p className="svc-branch__ok"><span aria-hidden="true">✓</span> <T th="มีบริการที่สาขานี้" en="Available at this branch" /></p>
       <dl className="facts">
         <dt><T th="ที่อยู่" en="Address" /></dt><dd>{b.address}</dd>
