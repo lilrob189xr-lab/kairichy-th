@@ -15,9 +15,9 @@ const notoThai = Noto_Sans_Thai({ subsets: ["thai"], variable: "--font-noto-thai
 
 export const metadata: Metadata = {
   ...(siteUrl ? { metadataBase: new URL(siteUrl) } : {}),
-  title: { default: "KAI RICHY | ทองคำ เพชร และเครื่องประดับ ภูเก็ต", template: "%s | KAI RICHY" },
+  title: { default: "KAI RICHY | ทองคำ เพชร และเครื่องประดับในภูเก็ต", template: "%s | KAI RICHY" },
   description:
-    "KAI RICHY เครื่องประดับ ทองคำ เพชร และบริการเกี่ยวกับโลหะมีค่า ภูเก็ต สาขาเซ็นทรัล ภูเก็ต ฟลอเรสต้า และริชชี่โกลด์หลอมทอง สาขาตลาดท้ายรถนาคา",
+    "KAI RICHY คัดสรรทองคำ เพชร และเครื่องประดับ พร้อมบริการด้านทองคำและโลหะมีค่า ณ สองสาขาในภูเก็ต: เซ็นทรัล ภูเก็ต ฟลอเรสต้า และริชชี่โกลด์หลอมทอง ตลาดท้ายรถนาคา",
   openGraph: { type: "website", locale: "th_TH", siteName: "KAI RICHY" },
 };
 
