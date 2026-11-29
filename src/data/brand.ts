@@ -2,7 +2,8 @@ export const brand = {
   name: "KAI RICHY",
   descriptor: "DIAMOND",
   tagline: "THE ART OF TIMELESS VALUE",
-  taglineTh: "ทองคำ เพชร และเครื่องประดับ ภูเก็ต",
+  taglineTh: "ทองคำ เพชร และเครื่องประดับในภูเก็ต",
+  taglineEn: "Fine Jewelry, Gold & Diamonds in Phuket",
   logoArtwork: {
     src: "/images/brand/kai-richy-logo.png",
     width: 760,

@@ -24,7 +24,8 @@ export const branches: Branch[] = [
     id: "kai-richy-floresta",
     number: "01",
     brandName: "KAI RICHY",
-    nameTh: "สาขาเซ็นทรัล ภูเก็ต ฟลอเรสต้า",
+    nameTh: "หน้าร้าน KAI RICHY ศูนย์การค้าเซ็นทรัล ภูเก็ต ฟลอเรสต้า (ชั้น 3)",
+    nameEn: "KAI RICHY Boutique — Central Phuket Floresta (3rd Floor)",
     locationNote: "ชั้น 3 ศูนย์การค้า Central Phuket Floresta ตรงข้าม Boots",
     address:
       "199 หมู่ 4 ถนนวิชิตสงคราม ตำบลวิชิต อำเภอเมืองภูเก็ต จังหวัดภูเก็ต ประเทศไทย",
@@ -42,7 +43,7 @@ export const branches: Branch[] = [
     number: "02",
     brandName: "RICHY GOLD",
     nameTh: "ริชชี่โกลด์หลอมทอง สาขาตลาดท้ายรถนาคา",
-    nameEn: "RICHY GOLD",
+    nameEn: "RICHY GOLD — Naka Market Branch",
     address:
       "97/148 ถนนวิรัชหงษ์หยก หมู่ 3 ตำบลวิชิต อำเภอเมืองภูเก็ต จังหวัดภูเก็ต 83120 ประเทศไทย",
     phoneDisplay: "082-974-4242",

@@ -19,7 +19,7 @@ export const services: Service[] = [
   { id: "gold", nameTh: "รับซื้อและจำหน่ายทองคำและเครื่องประดับทอง", nameEn: "Gold & Gold Jewelry", branches: "unconfirmed" },
   { id: "silver", nameTh: "รับซื้อและจำหน่ายเครื่องประดับเงิน", nameEn: "Silver Jewelry", branches: "unconfirmed" },
   { id: "nak", nameTh: "เครื่องประดับนาก", nameEn: "Nak Jewelry", branches: "unconfirmed" },
-  { id: "frames", nameTh: "กรอบพระและกรอบอัญมณี", nameEn: "Amulet & Gem Frames", branches: "unconfirmed" },
+  { id: "frames", nameTh: "กรอบพระและกรอบอัญมณี", nameEn: "Amulet & Gemstone Frames", branches: "unconfirmed" },
   { id: "watches", nameTh: "นาฬิกาหรู เช่น Rolex, Patek Philippe และ Audemars Piguet", nameEn: "Luxury Watches", branches: "unconfirmed" },
   { id: "xray", nameTh: "ตรวจสอบโลหะมีค่าด้วยเครื่อง X-Ray แบบไม่ทำลายชิ้นงาน", nameEn: "X-Ray Testing", branches: "both", href: "/services/x-ray" },
   { id: "valuation", nameTh: "ประเมินมูลค่าสินค้าหน้างาน", nameEn: "On-site Valuation", branches: "unconfirmed" },
@@ -47,8 +47,8 @@ export interface ServiceCategory {
 }
 
 export const servicesIntro: Bi = {
-  th: "KAI RICHY ให้บริการรับซื้อเครื่องประดับและสินค้ามีค่าหลากหลายประเภท พร้อมบริการดูแล ซ่อมแซม และปรับแต่งเครื่องประดับ โดยให้ความสำคัญกับรายละเอียดและคุณค่าของเครื่องประดับแต่ละชิ้น",
-  en: "KAI RICHY buys a wide range of jewelry and valuables, and also offers care, repair and customization of jewelry, with close attention to the detail and value of each piece.",
+  th: "KAI RICHY รับซื้อเครื่องประดับและของมีค่าหลากหลายประเภท พร้อมบริการดูแล ซ่อมแซม และปรับแต่งเครื่องประดับ ด้วยความใส่ใจในรายละเอียดและคุณค่าของทุกชิ้นงาน",
+  en: "KAI RICHY buys a wide range of jewelry and valuables, and offers jewelry care, repair and customization, with close attention to the detail and value of every piece.",
 };
 
 export const serviceCategories: ServiceCategory[] = [
@@ -144,8 +144,8 @@ export const servicesContact = {
   label: "Contact Us",
   title: { th: "ติดต่อสอบถามและใช้บริการ", en: "Enquiries & Services" } as Bi,
   body: {
-    th: "หากต้องการสอบถามเกี่ยวกับการรับซื้อเครื่องประดับ ทองคำ นาฬิกาหรู หรือบริการดูแลเครื่องประดับ สามารถติดต่อ KAI RICHY ผ่านช่องทางของร้าน หรือสอบถามรายละเอียดกับสาขาที่สะดวกได้",
-    en: "To ask about selling jewelry, gold or luxury watches, or about our jewelry care services, contact KAI RICHY through the shop's channels, or ask the most convenient branch for details.",
+    th: "หากสนใจขายเครื่องประดับ ทองคำ นาฬิกาหรู หรือสอบถามบริการดูแลเครื่องประดับ ติดต่อ KAI RICHY ผ่านช่องทางทางการของเรา หรือสอบถามรายละเอียดกับสาขาที่สะดวกได้",
+    en: "To ask about selling jewelry, gold or luxury watches, or about our jewelry care services, contact KAI RICHY through our official channels, or ask the most convenient branch for details.",
   } as Bi,
 };
 
@@ -164,8 +164,8 @@ export const additionalServices = [
     id: "melting", href: "/services/gold-melting", labelEn: "Gold Melting",
     title: { th: "บริการหลอมทอง", en: "Gold melting service" } as Bi,
     body: {
-      th: "ร้านมีบริการหลอมทอง โดยให้บริการเฉพาะที่สาขา RICHY GOLD (ริชชี่โกลด์หลอมทอง สาขาตลาดท้ายรถนาคา) เท่านั้น",
-      en: "Gold melting is offered only at the RICHY GOLD branch (Naka market branch).",
+      th: "KAI RICHY มีบริการหลอมทอง โดยให้บริการเฉพาะที่สาขา RICHY GOLD (ริชชี่โกลด์หลอมทอง สาขาตลาดท้ายรถนาคา) เท่านั้น",
+      en: "Gold melting is offered only at our RICHY GOLD branch (Naka Market).",
     } as Bi,
     branch: { th: "เฉพาะสาขาตลาดท้ายรถนาคา (ริชชี่โกลด์หลอมทอง)", en: "Naka branch only (RICHY GOLD)" } as Bi,
   },
