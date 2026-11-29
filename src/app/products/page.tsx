@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import CatalogBrowser from "@/components/catalog/CatalogBrowser";
 import { catalogConfig, categories, confirmedTypes, getVisibleProducts, toCardModel } from "@/lib/catalog";
+import { T } from "@/components/i18n/LangProvider";
 
 export const metadata: Metadata = {
-  title: "สินค้าและเครื่องประดับ",
-  description: "ชมสินค้าและเครื่องประดับของ KAI RICHY สอบถามรายละเอียดได้ทาง LINE หรือโทรหาสาขา",
+  title: "คอลเลกชันเครื่องประดับ",
+  description: "ชมคอลเลกชันเครื่องประดับของ KAI RICHY ทองคำ เพชร และอื่น ๆ สอบถามรายละเอียดสินค้าทาง LINE หรือโทรถึงสาขา",
   ...(catalogConfig.previewDrafts ? { robots: { index: false, follow: false } } : {}),
 };
 
@@ -19,9 +20,9 @@ export default function ProductsPage() {
     <>
       <section className="page-hero">
         <div className="container">
-          <p className="label gold">Catalog</p>
-          <h1>สินค้าและเครื่องประดับ</h1>
-          <p className="reading lead">ชมสินค้าและเครื่องประดับของ KAI RICHY สอบถามรายละเอียดได้ทาง LINE หรือโทรหาสาขา</p>
+          <p className="label gold">Collection</p>
+          <h1><T th="คอลเลกชัน" en="Collection" /></h1>
+          <p className="reading lead"><T th="ชมคอลเลกชันเครื่องประดับของ KAI RICHY สอบถามรายละเอียดสินค้าทาง LINE หรือโทรถึงสาขา" en="Browse the KAI RICHY collection. For details on any piece, enquire by LINE or contact a branch." /></p>
           {catalogConfig.previewDrafts && (
             <p className="preview-banner">โหมดตรวจสอบภายใน: แสดงรายการฉบับร่างที่ยังไม่ได้รับการยืนยัน ห้ามเผยแพร่</p>
           )}
