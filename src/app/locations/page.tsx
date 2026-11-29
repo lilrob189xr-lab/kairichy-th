@@ -5,10 +5,11 @@ import { siteUrl } from "@/lib/site";
 import Photo from "@/components/ui/Photo";
 import OpenStatus from "@/components/i18n/OpenStatus";
 import ContactCta from "@/components/brand/ContactCta";
+import { T } from "@/components/i18n/LangProvider";
 
 export const metadata: Metadata = {
-  title: "สาขาของเรา",
-  description: "สาขาของ KAI RICHY: เซ็นทรัล ภูเก็ต ฟลอเรสต้า (KAI RICHY) และตลาดท้ายรถนาคา (ริชชี่โกลด์หลอมทอง) ที่อยู่ เวลาเปิด และเบอร์โทร",
+  title: "สาขาในภูเก็ต",
+  description: "สองสาขาในภูเก็ต: KAI RICHY เซ็นทรัล ภูเก็ต ฟลอเรสต้า และริชชี่โกลด์หลอมทอง ตลาดท้ายรถนาคา ที่อยู่ เวลาเปิดทำการ และเบอร์โทรศัพท์",
 };
 
 // Structured data uses verified branch facts only: no ratings, reviews or prices.
@@ -32,9 +33,9 @@ export default function LocationsPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <section className="page-hero">
         <div className="container">
-          <p className="label gold">Locations</p>
-          <h1>สาขาของเรา</h1>
-          <p className="reading lead">สองสาขาในจังหวัดภูเก็ต</p>
+          <p className="label gold">Our Branches</p>
+          <h1><T th="สาขาในภูเก็ต" en="Our Branches" /></h1>
+          <p className="reading lead"><T th="สองสาขาในจังหวัดภูเก็ต พร้อมให้คำแนะนำและดูแลคุณ" en="Two branches in Phuket, ready to advise and look after you." /></p>
         </div>
       </section>
 
@@ -48,20 +49,20 @@ export default function LocationsPage() {
             <div className="container loc-block">
               <div className="loc-block__info">
                 <p className="loc-no en">{b.number}</p>
-                <p className="label">สาขา {b.number}</p>
+                <p className="label"><T th={`สาขา ${b.number}`} en={`Branch ${b.number}`} /></p>
                 <h2>{b.brandName}</h2>
-                <p className="bcard__name">{b.nameTh}</p>
+                <p className="bcard__name"><T th={b.nameTh} en={b.nameEn ?? b.nameTh} /></p>
                 <dl className="facts facts--large">
-                  {b.locationNote && (<><dt>ตำแหน่ง</dt><dd>{b.locationNote}</dd></>)}
-                  <dt>ที่อยู่</dt><dd>{b.address}</dd>
-                  <dt>เวลาเปิดทำการ</dt><dd>{b.hours}<OpenStatus openMin={b.openMin} closeMin={b.closeMin} /></dd>
-                  <dt>โทรศัพท์</dt><dd><a href={b.phoneHref}>{b.phoneDisplay}</a></dd>
-                  {b.services.xray && (<><dt>ตรวจสอบด้วยเครื่อง X-Ray</dt><dd>มีบริการ</dd></>)}
-                  {b.services.goldMelting && (<><dt>บริการหลอมทอง</dt><dd>มีบริการ (เฉพาะสาขานี้)</dd></>)}
+                  {b.locationNote && (<><dt><T th="ตำแหน่ง" en="Location" /></dt><dd>{b.locationNote}</dd></>)}
+                  <dt><T th="ที่อยู่" en="Address" /></dt><dd>{b.address}</dd>
+                  <dt><T th="เวลาเปิดทำการ" en="Opening hours" /></dt><dd><T th={b.hours} en={b.hoursEn} /><OpenStatus openMin={b.openMin} closeMin={b.closeMin} /></dd>
+                  <dt><T th="โทรศัพท์" en="Telephone" /></dt><dd><a href={b.phoneHref}>{b.phoneDisplay}</a></dd>
+                  {b.services.xray && (<><dt><T th="ตรวจสอบด้วยเครื่อง X-Ray" en="X-Ray inspection" /></dt><dd><T th="มีบริการ" en="Available" /></dd></>)}
+                  {b.services.goldMelting && (<><dt><T th="บริการหลอมทอง" en="Gold melting" /></dt><dd><T th="มีบริการ (เฉพาะสาขานี้)" en="Available (this branch only)" /></dd></>)}
                 </dl>
                 <div className="inquiry">
-                  <a className="btn btn--primary" href={b.phoneHref}>โทร {b.phoneDisplay}</a>
-                  <a className="btn btn--secondary" href={b.mapsUrl} target="_blank" rel="noopener noreferrer">เปิดใน Google Maps</a>
+                  <a className="btn btn--primary" href={b.phoneHref} aria-label={`โทร ${b.phoneDisplay}`}>Contact Us</a>
+                  <a className="btn btn--secondary" href={b.mapsUrl} target="_blank" rel="noopener noreferrer"><T th="นำทางด้วย Google Maps" en="Directions on Google Maps" /></a>
                 </div>
               </div>
               <div className="loc-photos">
