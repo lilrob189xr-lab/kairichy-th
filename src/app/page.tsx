@@ -17,8 +17,8 @@ import { T } from "@/components/i18n/LangProvider";
 import ProductCard from "@/components/catalog/ProductCard";
 
 export const metadata: Metadata = {
-  title: { absolute: "KAI RICHY | ทองคำ เพชร และเครื่องประดับ ภูเก็ต" },
-  description: "KAI RICHY เครื่องประดับ ทองคำ เพชร และบริการเกี่ยวกับโลหะมีค่า สองสาขาในจังหวัดภูเก็ต: เซ็นทรัล ภูเก็ต ฟลอเรสต้า และตลาดท้ายรถนาคา",
+  title: { absolute: "KAI RICHY | ทองคำ เพชร และเครื่องประดับในภูเก็ต" },
+  description: "KAI RICHY คัดสรรทองคำ เพชร และเครื่องประดับ พร้อมบริการด้านทองคำและโลหะมีค่า ณ สองสาขาในภูเก็ต: เซ็นทรัล ภูเก็ต ฟลอเรสต้า และตลาดท้ายรถนาคา",
 };
 
 export default function HomePage() {
@@ -37,11 +37,11 @@ export default function HomePage() {
             <Image src={logo.src} alt={logo.alt} width={logo.width} height={logo.height} priority sizes="104px" />
           </div>
           <p className="label en">{brand.tagline}</p>
-          <h1><T th="ทองคำ เพชร และเครื่องประดับ ภูเก็ต" en="Gold, Diamonds & Fine Jewelry in Phuket" /></h1>
-          <p className="reading lead"><T th="KAI RICHY เครื่องประดับ ทองคำ เพชร และบริการเกี่ยวกับโลหะมีค่า สองสาขาในจังหวัดภูเก็ต" en="Jewelry, gold, diamonds and precious-metal services across two branches in Phuket." /></p>
+          <h1><T th="ทองคำ เพชร และเครื่องประดับในภูเก็ต" en="Fine Jewelry, Gold & Diamonds in Phuket" /></h1>
+          <p className="reading lead"><T th="KAI RICHY คัดสรรทองคำ เพชร และเครื่องประดับ พร้อมบริการด้านทองคำและโลหะมีค่า ณ สองสาขาในจังหวัดภูเก็ต" en="Jewelry, gold and diamonds, with precious-metal services, at two branches in Phuket." /></p>
           <div className="inquiry">
-            <Link className="btn btn--primary" href="/products"><T th="ชมสินค้า" en="View Collection" /></Link>
-            <Link className="btn btn--secondary" href="/locations"><T th="สาขาของเรา" en="Our Branches" /></Link>
+            <Link className="btn btn--primary" href="/products"><T th="ชมคอลเลกชัน" en="Explore Collection" /></Link>
+            <Link className="btn btn--secondary" href="/locations"><T th="สาขาในภูเก็ต" en="Our Branches" /></Link>
           </div>
         </div>
         <div className="bleed">
@@ -58,11 +58,11 @@ export default function HomePage() {
             <Photo photo={photos["9314B702"]} ratio="4 / 5" sizes="(min-width:1024px) 40vw, 100vw" focus="center 30%" />
           </div>
           <div className="editorial__text">
-            <p className="label">About KAI RICHY</p>
-            <h2 className="display">The Art of <em>Timeless</em> Value</h2>
+            <p className="label">Our Story</p>
+            <h2 className="display"><T th="เครื่องประดับคัดสรร พร้อมการดูแลอย่างใส่ใจ" en="Considered Jewelry, Personal Care" /></h2>
             <span className="eyebrow-rule" />
-            <p>KAI RICHY คือธุรกิจเครื่องประดับ ทองคำ เพชร และบริการเกี่ยวกับโลหะมีค่าในจังหวัดภูเก็ต เรามีสองสาขา ให้คุณเลือกชมสินค้า ปรึกษาบริการ และสอบถามรายละเอียดได้ที่หน้าร้าน</p>
-            <Link className="btn btn--secondary" href="/about">รู้จักเรา</Link>
+            <p><T th="KAI RICHY คัดสรรเครื่องประดับเพชร ทองคำ และเครื่องประดับหลากหลายรูปแบบ พร้อมบริการด้านทองคำและโลหะมีค่าในจังหวัดภูเก็ต เราพร้อมให้คำแนะนำและดูแลทุกความต้องการ ณ สองสาขาของเรา" en="KAI RICHY presents a considered selection of diamond and gold jewelry, complemented by precious-metal services in Phuket. Discover our collections and receive personal assistance at our two locations." /></p>
+            <Link className="btn btn--secondary" href="/about"><T th="เรื่องราวของเรา" en="Our Story" /></Link>
           </div>
         </div>
       </section>
@@ -70,11 +70,11 @@ export default function HomePage() {
       {/* 3. Categories */}
       <section className="section section--white">
         <div className="container">
-          <SectionHead label="Categories" title="หมวดหมู่สินค้า" />
+          <SectionHead label="Categories" title="เลือกชมตามหมวดหมู่" />
           <div className="tiles">
             {categories.map((c, i) => <CategoryTile key={c.id} category={c} index={i} />)}
           </div>
-          <p style={{ marginTop: "var(--sp-5)" }}><Link className="link-gold" href="/categories">ดูหมวดหมู่ทั้งหมด</Link></p>
+          <p style={{ marginTop: "var(--sp-5)" }}><Link className="link-gold" href="/categories"><T th="ทุกหมวดหมู่" en="All Categories" /></Link></p>
         </div>
       </section>
 
@@ -82,9 +82,9 @@ export default function HomePage() {
       {showcase.length > 0 && (
         <section className="section section--ivory">
           <div className="container">
-            <SectionHead label="Selected" title="สินค้าแนะนำ" />
+            <SectionHead label="Selected" title="สินค้าคัดสรร" />
             <div className="pgrid">{showcase.map((p) => <ProductCard key={p.id} item={p} />)}</div>
-            <p style={{ marginTop: "var(--sp-6)" }}><Link className="btn btn--secondary" href="/products">ดูสินค้าทั้งหมด</Link></p>
+            <p style={{ marginTop: "var(--sp-6)" }}><Link className="btn btn--secondary" href="/products"><T th="ชมคอลเลกชันทั้งหมด" en="Explore Collection" /></Link></p>
           </div>
         </section>
       )}
@@ -96,8 +96,8 @@ export default function HomePage() {
             <p className="label">We Buy</p>
             <h2 className="display">WE BUY <em>รับซื้อ</em></h2>
             <span className="eyebrow-rule" />
-            <p>รับซื้อทองคำ เพชร และเครื่องประดับ สอบถามรายการสินค้าที่สนใจขายได้ทาง LINE หรือโทรหาสาขา</p>
-            <Link className="btn btn--secondary" href="/we-buy">ดูรายละเอียด WE BUY</Link>
+            <p><T th="เรารับซื้อทองคำ เพชร และเครื่องประดับ สอบถามสินค้าที่สนใจขายได้ทาง LINE หรือติดต่อสาขา" en="We buy gold, diamonds and jewelry. Ask about the pieces you would like to sell by LINE, or contact a branch." /></p>
+            <Link className="btn btn--secondary" href="/we-buy"><T th="รายละเอียดการรับซื้อ" en="How We Buy" /></Link>
           </div>
           <ul className="dlist">
             {buyCategories.map((c, i) => (
@@ -116,7 +116,7 @@ export default function HomePage() {
       {/* 7. From our branches */}
       <section className="section section--white">
         <div className="container">
-          <SectionHead label="Our Stores" title="ภาพจากสาขาของเรา" />
+          <SectionHead label="Our Stores" title="บรรยากาศร้าน KAI RICHY" />
           <div className="mosaic">
             <div className="mosaic__a"><Photo photo={photos["4329AD16"]} ratio="4 / 3" sizes="(min-width:1024px) 60vw, 100vw" tag="สาขาตลาดท้ายรถนาคา" /></div>
             <div className="mosaic__b"><Photo photo={photos["636A36E8"]} ratio="4 / 5" sizes="(min-width:1024px) 30vw, 50vw" focus="center 30%" tag="หน้าร้านริชชี่โกลด์หลอมทอง" /></div>
@@ -128,7 +128,7 @@ export default function HomePage() {
       {/* 8. Branches */}
       <section className="section section--ivory">
         <div className="container">
-          <SectionHead label="Branches" title="สาขาของเรา" />
+          <SectionHead label="Our Branches" title="สาขาในภูเก็ต" />
           <div className="bgrid">
             {branches.map((b) => <BranchCard key={b.id} branch={b} />)}
           </div>
