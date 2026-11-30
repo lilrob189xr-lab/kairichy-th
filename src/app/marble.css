@@ -1,0 +1,361 @@
+/* =====================================================================
+   KAI RICHY: Marble & Emerald edition (Nov 30 2026)
+   Presentation layer only, loaded after globals.css. No copy, data, routes or behaviour change.
+   Reference: deep-green brand panel, store photograph, white-marble surface with a tilted-frame photo collage,
+   thin gold hairlines, capsule buttons, a few quiet ancient-Greek marks (laurel, scales, column, key border).
+   ===================================================================== */
+
+:root {
+  --marble-base: #fbfaf6;
+  --gold-hair: rgba(168, 135, 70, 0.55);
+  /* White marble: soft clouds + a few fine grey/gold veins (inline SVG, rasterised once). */
+  --marble: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1400' height='1000' viewBox='0 0 1400 1000'><filter id='n' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='0.0022 0.004' numOctaves='5' seed='14'/><feColorMatrix values='0 0 0 0 0.55 0 0 0 0 0.53 0 0 0 0 0.5 0 0 0 -2.6 1.18'/></filter><rect width='1400' height='1000' filter='url(%23n)' opacity='0.5'/><g fill='none' stroke-linecap='round'><path d='M-20 120C200 160 330 60 560 150S900 260 1130 150 1330 40 1430 90' stroke='%23a88746' stroke-opacity='0.16' stroke-width='1.1'/><path d='M120 1020C260 800 220 650 430 560S760 560 900 380 1180 140 1300 -20' stroke='%237d786e' stroke-opacity='0.12' stroke-width='1.4'/><path d='M-30 640C150 600 260 700 420 660' stroke='%23a88746' stroke-opacity='0.12' stroke-width='.9'/></g></svg>");
+}
+
+/* ---------- Marble surfaces (all light sections) ---------- */
+.section--ivory, .air .section--ivory, .air .page-hero {
+  background-color: var(--marble-base);
+}
+.section--ivory, .air .section--ivory {
+  background-image: var(--marble);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+.air .page-hero {
+  background-image: var(--marble);
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+.facts-bar, .air .facts-bar { background: #fff; }
+
+/* ---------- Capsule buttons ---------- */
+.btn { border-radius: 999px; padding-inline: 26px; }
+
+/* ---------- Gold hairline frames, tilted like the reference ---------- */
+.air .frame-offset::before {
+  display: block;
+  inset: 12px -14px -12px 14px;
+  border: 1px solid var(--gold-hair);
+  opacity: 1;
+  transform: rotate(-1.2deg);
+}
+.air .frame-offset .photo__frame { box-shadow: 0 16px 38px rgba(11, 36, 29, 0.16); }
+.air .section--ivory .photo__frame, .air .section--white .photo__frame { box-shadow: 0 12px 30px rgba(11, 36, 29, 0.14); }
+
+/* ---------- Greek marks ---------- */
+.greek-icon { flex: none; display: inline-block; vertical-align: middle; }
+.label .greek-icon { color: var(--gold-600); }
+.section--white .label .greek-icon, .section--green .label .greek-icon, .mk-hero__panel .label .greek-icon { color: var(--gold-400); }
+.label:has(.greek-icon)::before { display: none; }
+.greek-key {
+  height: 14px; margin: 0; background-color: #fff;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='14' viewBox='0 0 28 14'><path d='M0 12.5H4V2.5H18V9H11V6H14' fill='none' stroke='%23a88746' stroke-opacity='.8' stroke-width='1' stroke-linejoin='miter'/><path d='M14 12.5H28' fill='none' stroke='%23a88746' stroke-opacity='.8' stroke-width='1'/><path d='M18 9V12.5' fill='none' stroke='%23a88746' stroke-opacity='.8' stroke-width='1'/></svg>");
+  background-repeat: repeat-x; background-position: center; background-size: 28px 14px;
+  border-bottom: 1px solid var(--line-light);
+}
+
+/* ---------- Header: white marble bar, deep-green wordmark, capsule CTA ---------- */
+.site-header { background: rgba(255, 255, 255, 0.97); color: var(--green-800); border-bottom: 1px solid var(--gold-hair); backdrop-filter: blur(8px); }
+.site-header .wordmark__name { color: var(--green-800); }
+.site-header .wordmark__sub { color: var(--gold-600); }
+.desktop-nav .nav-link { color: var(--ink); font-weight: 400; }
+.desktop-nav .nav-link::after { background: var(--gold-600); }
+.desktop-nav .nav-link:hover, .desktop-nav .nav-link[aria-current="page"] { color: var(--green-800); }
+.nav-dd__menu { background: #fff; border-color: var(--gold-hair); border-radius: 0; box-shadow: 0 14px 34px rgba(11, 36, 29, 0.14); }
+.nav-dd__menu a { color: var(--ink); }
+.nav-dd__menu a:hover, .nav-dd__menu a[aria-current="page"] { background: rgba(168, 135, 70, 0.1); color: var(--green-900); }
+.site-header .header-cta, .site-header .btn--on-green { background: var(--green-900); border-color: var(--green-900); color: var(--ivory); }
+.site-header .header-cta:hover { background: var(--green-700); border-color: var(--green-700); color: var(--white); }
+.lang-toggle { color: var(--green-800); border-color: var(--gold-hair); border-radius: 999px; }
+.lang-toggle:hover { border-color: var(--gold-600); }
+.menu-toggle span { background: var(--green-800); }
+.mobile-panel { background: #fff; }
+.mobile-nav > li { border-bottom-color: var(--line-light); }
+.mobile-panel .mobile-nav a { color: var(--ink); }
+.mobile-panel .mobile-nav a[aria-current="page"] { color: var(--gold-ink, #7a6128); }
+.mobile-panel .mobile-nav ul a { color: var(--ink-70); }
+.mobile-panel .mobile-actions .btn--on-green { background: transparent; border-color: var(--green-900); color: var(--green-900); }
+.mobile-panel .mobile-actions .btn--on-green:first-child { background: var(--green-900); color: var(--ivory); }
+
+/* ---------- Home hero: brand panel | store photograph | marble collage ---------- */
+.mk-hero { display: grid; grid-template-columns: minmax(0, 1fr); background: var(--green-900); color: var(--ivory); }
+.mk-hero__panel {
+  position: relative; display: flex; flex-direction: column; gap: 32px; padding: 36px var(--gutter) 44px;
+  background:
+    linear-gradient(105deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.05) 38%, rgba(255, 255, 255, 0) 62%),
+    linear-gradient(180deg, #0f3027 0%, #0a231c 100%);
+}
+.mk-hero__panel::after { content: ""; position: absolute; inset: 14px; border: 1px solid rgba(199, 173, 118, 0.22); pointer-events: none; }
+.mk-hero__logo { width: 124px; position: relative; z-index: 1; }
+.mk-hero__logo img { width: 100%; height: auto; }
+.mk-hero__copy { position: relative; z-index: 1; margin-block: auto; }
+.mk-hero__copy .label { color: var(--gold-400); }
+.mk-hero h1 { margin: 0 0 var(--sp-4); font-weight: 400; font-size: 30px; line-height: 1.35; color: var(--ivory); }
+.mk-hero .eyebrow-rule { background: var(--gold-400); }
+.mk-hero .lead { color: rgba(245, 241, 232, 0.8); font-size: 16px; margin-bottom: var(--sp-5); }
+.mk-hero .btn--primary { background: var(--ivory); border-color: var(--ivory); color: var(--green-900); }
+.mk-hero .btn--primary:hover { background: var(--gold-400); border-color: var(--gold-400); }
+.mk-hero .btn--secondary { color: var(--ivory); border-color: var(--gold-400); background: transparent; }
+.mk-hero .btn--secondary:hover { background: var(--gold-400); color: var(--green-900); }
+
+.mk-hero__store { position: relative; background: var(--green-800); }
+.mk-hero__store .photo, .mk-hero__store .photo__frame { height: 100%; }
+.mk-hero__store .photo__frame { aspect-ratio: 4 / 3 !important; box-shadow: none; background: var(--green-800); }
+
+.mk-hero__collage {
+  position: relative; min-height: 460px; overflow: hidden; isolation: isolate;
+  background-color: var(--marble-base); background-image: var(--marble); background-size: cover; background-position: center;
+}
+.mk-hero__collage::after {
+  content: ""; position: absolute; right: -2%; bottom: -2%; width: 46%; height: 62%; z-index: -1; opacity: 0.55; pointer-events: none;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300' fill='none' stroke='%23c7ad76' stroke-width='1.1'><g transform='translate(300 300)'><path id='l' d='M0 0C16 -34 16 -96 0 -150C-16 -96 -16 -34 0 0Z'/><use href='%23l' transform='rotate(-14)'/><use href='%23l' transform='rotate(-28)'/><use href='%23l' transform='rotate(-42)'/><use href='%23l' transform='rotate(-56)'/><use href='%23l' transform='rotate(-70)'/><use href='%23l' transform='rotate(-84)'/></g></svg>") no-repeat right bottom / contain;
+}
+.mk-frame { position: absolute; z-index: 1; }
+.mk-frame .photo, .mk-frame .photo__frame { height: 100%; }
+.mk-frame .photo__frame { aspect-ratio: auto !important; box-shadow: 0 18px 40px rgba(11, 36, 29, 0.2); border: 0; }
+.mk-frame::before { content: ""; position: absolute; z-index: -1; border: 1px solid var(--gold-hair); pointer-events: none; }
+.mk-frame--hands { left: 7%; top: 8%; width: 47%; height: 78%; }
+.mk-frame--hands::before { inset: -3% -6% -4% 5%; transform: rotate(-2deg); }
+.mk-frame--plant { right: 8%; top: 17%; width: 38%; height: 54%; z-index: 2; }
+.mk-frame--plant::before { inset: -5% -6% -5% -5%; transform: rotate(1.6deg); }
+.mk-badge {
+  position: absolute; z-index: 3; display: grid; place-items: center; width: 62px; height: 62px; color: var(--gold-600);
+  background: #fff; border: 1px solid var(--gold-hair); border-radius: 12px; box-shadow: 0 10px 26px rgba(11, 36, 29, 0.16);
+}
+.mk-frame--ring { right: 5%; bottom: 7%; width: 20%; height: 27%; z-index: 4; }
+.mk-frame--ring::before { inset: -6% -8% -6% -8%; transform: rotate(-2deg); }
+.mk-badge--a { left: 3%; top: 21%; }
+.mk-badge--b { left: 49%; bottom: 6%; }
+
+@media (min-width: 640px) { .mk-hero__store .photo__frame { aspect-ratio: 16 / 9 !important; } .mk-hero__collage { min-height: 560px; } }
+@media (min-width: 1024px) {
+  .mk-hero { grid-template-columns: minmax(0, 28fr) minmax(0, 24fr) minmax(0, 48fr); min-height: 660px; }
+  .mk-hero__panel { padding: 48px 36px 56px; gap: 40px; }
+  .mk-hero__logo { width: 150px; }
+  .mk-hero h1 { font-size: clamp(27px, 2.5vw, 38px); }
+  .mk-hero .lead { font-size: 15.5px; }
+  .mk-hero__store .photo__frame { aspect-ratio: auto !important; }
+  .mk-hero__collage { min-height: 0; }
+  .mk-badge { width: 70px; height: 70px; }
+}
+@media (min-width: 1360px) { .mk-hero__panel { padding-inline: 48px; } .mk-hero { min-height: 720px; } }
+@media (min-width: 1200px) and (max-width: 1359px) { .mk-hero { min-height: 680px; } }
+
+.site-header .wordmark__name, .site-header .header-cta { white-space: nowrap; }
+
+/* ---------- Light page heroes: guarantee dark text on the marble surface ---------- */
+.air .page-hero.page-hero h1 { color: var(--green-800); }
+.air .page-hero.page-hero .lead, .air .page-hero.page-hero .reading { color: var(--ink-70); }
+.air .page-hero.page-hero .label, .air .page-hero.page-hero .label.gold { color: #7a6128; }
+.air .page-hero.page-hero .label::before { background: var(--gold-600); }
+
+/* =====================================================================
+   3B. Shop (Collection, Categories, Product detail): light marble surface
+   Scoped to .shop. Filter logic, prices, codes and catalog data are untouched.
+   ===================================================================== */
+.shop .page-hero {
+  background-color: var(--marble-base); background-image: var(--marble); background-size: cover; background-repeat: no-repeat;
+  color: var(--ink); border-bottom: 1px solid var(--gold-hair);
+}
+.shop .page-hero h1 { color: var(--green-800); font-weight: 400; }
+.shop .page-hero .lead, .shop .page-hero .reading { color: var(--ink-70); }
+.shop .page-hero .label, .shop .page-hero .label.gold { color: #7a6128; }
+.shop .page-hero .label::before { background: var(--gold-600); }
+.shop .preview-banner { color: var(--ink); background: rgba(168, 135, 70, 0.1); border-color: var(--gold-600); }
+
+.shop .section--white {
+  background-color: var(--marble-base); background-image: var(--marble); background-size: cover; background-repeat: no-repeat; color: var(--ink);
+}
+.shop .section--white :is(h1, h2, h3) { color: var(--green-800); }
+.shop .section--white .label, .shop .section--white .label.gold { color: #7a6128; }
+.shop .section--white .label::before { background: var(--gold-600); }
+.shop .section--white .rule-gold { background: var(--gold-hair); }
+
+.shop .field input, .shop .field select { background: #fff; color: var(--ink); border-color: var(--gold-hair); border-radius: 999px; padding-inline: 20px; }
+.shop .field input::placeholder { color: rgba(36, 36, 31, 0.5); }
+.shop .field__clear { color: var(--ink-55); }
+.shop .chip { color: var(--ink); background: #fff; border-color: var(--gold-hair); border-radius: 999px; }
+.shop .chip:hover { background: rgba(168, 135, 70, 0.12); }
+.shop .chip[aria-pressed="true"] { background: var(--green-900); border-color: var(--green-900); color: var(--ivory); }
+.shop .catalog-count { color: var(--ink-70); }
+.shop .catalog-reset { color: var(--green-800); border-color: var(--gold-600); }
+.shop .catalog-reset:hover { color: var(--green-900); }
+
+.shop .pcard__media, .shop .ccard__media { background: #fff; border: 1px solid var(--gold-hair); box-shadow: 0 10px 26px rgba(11, 36, 29, 0.1); transition: box-shadow .3s ease, transform .3s ease; }
+.shop .pcard__media:hover, .shop .ccard:hover .ccard__media { box-shadow: 0 16px 34px rgba(11, 36, 29, 0.18); }
+.shop .section--white .pcard__title, .shop .section--white .pcard__title a { color: var(--green-800); }
+.shop .section--white .pcard__cat, .shop .section--white .pcard .pcard__cat { color: #7a6128; }
+.shop .section--white .pcard__cta, .shop .section--white .link-gold { color: var(--green-800); border-bottom-color: var(--gold-600); }
+.shop .section--white .ccard__th { color: var(--green-800); }
+.shop .section--white .ccard__en, .shop .section--white .ccard__count { color: var(--ink-55); }
+.shop .cgrid--mixed .tile, .shop .cgrid--mixed .tile .tile__th { color: var(--green-800); }
+.shop .cgrid--mixed .tile .tile__en, .shop .cgrid--mixed .tile .ccard__count { color: var(--ink-55); }
+.shop .cgrid--mixed .tile { border-top-color: var(--gold-600); }
+.shop .cgrid--mixed .tile .tile__no { color: #7a6128; }
+.shop .badge-draft { background: rgba(255, 255, 255, 0.96); }
+.shop .empty-state { background: #fff; color: var(--ink); border-color: var(--gold-hair); border-radius: 0; }
+.shop .empty-state__sub { color: var(--ink-70); }
+.shop .empty-state__icon { color: var(--gold-600); }
+
+/* product detail */
+.shop .crumbs, .shop .section--white .crumbs { color: var(--ink-55); }
+.shop .crumbs a { color: var(--green-800); }
+.shop .pdetail__info, .shop .pdetail__info h1, .shop .pdetail__info h2 { color: var(--green-800); }
+.shop .specs dt { color: #7a6128; }
+.shop .specs dd { color: var(--ink); }
+.shop .draft-note { color: var(--ink); background: rgba(168, 135, 70, 0.1); border-color: var(--gold-600); }
+.shop .gallery-pd__main, .shop .pdetail__img { background: #fff; border-color: var(--gold-hair); box-shadow: 0 14px 34px rgba(11, 36, 29, 0.14); }
+.shop .gallery-pd__thumb { border-color: var(--gold-hair); }
+.shop .gallery-pd__thumb[aria-current="true"] { border-color: var(--green-800); box-shadow: 0 0 0 1px var(--green-800); }
+.shop .gallery-pd__nav { background: rgba(255, 255, 255, 0.95); border-radius: 50%; color: var(--green-800); box-shadow: 0 4px 14px rgba(11, 36, 29, 0.18); }
+.shop .pnav { border-top-color: var(--gold-hair); }
+.shop .pnav__item { color: var(--green-800); }
+.shop .pnav__item:hover { color: #7a6128; }
+/* buttons on the light shop surface: deep green fill / outline */
+.shop .btn--primary { background: var(--green-900); border-color: var(--green-900); color: var(--ivory); }
+.shop .btn--primary:hover { background: var(--green-700); border-color: var(--green-700); color: var(--white); }
+.shop .btn--secondary { background: transparent; border-color: var(--green-900); color: var(--green-900); }
+.shop .btn--secondary:hover { background: var(--green-900); color: var(--ivory); }
+
+/* =====================================================================
+   3C. Footer and floating contact (the mobile bottom bar is removed by owner request)
+   ===================================================================== */
+.greek-key--dark { background-color: #0a2019; border-bottom-color: rgba(199, 173, 118, 0.3);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='14' viewBox='0 0 28 14'><path d='M0 12.5H4V2.5H18V9H11V6H14' fill='none' stroke='%23c7ad76' stroke-opacity='.7' stroke-width='1'/><path d='M14 12.5H28' fill='none' stroke='%23c7ad76' stroke-opacity='.7' stroke-width='1'/><path d='M18 9V12.5' fill='none' stroke='%23c7ad76' stroke-opacity='.7' stroke-width='1'/></svg>"); }
+.site-footer {
+  border-top: 0; padding-top: 0;
+  background: linear-gradient(105deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.04) 40%, rgba(255, 255, 255, 0) 62%), linear-gradient(180deg, #0f3027 0%, #081b16 100%);
+}
+.site-footer .footer-grid { padding-top: var(--sp-8); }
+.site-footer .footer-bottom { border-top-color: rgba(199, 173, 118, 0.3); }
+.site-footer .footer-brand img { width: 120px; }
+.fc__btn { box-shadow: 0 8px 22px rgba(11, 36, 29, 0.28); }
+.fc__panel { background: #fff; border-radius: 14px; overflow: hidden; border-color: var(--gold-hair); }
+
+/* specificity fix: product enquiry link on light shop surface */
+.shop .section--white .pcard a.pcard__cta { color: var(--green-800); border-bottom-color: var(--gold-600); }
+
+/* Mobile bottom bar removed: no reserved bottom space, floating button sits near the screen edge */
+@media (max-width: 899px) {
+  body { padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .fc { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* =====================================================================
+   WE BUY page (rebuilt from webuy.ts)
+   ===================================================================== */
+.air .wb-hero__title { color: var(--green-800); font-size: 44px; font-weight: 500; letter-spacing: 0.14em; line-height: 1.05; margin: 0 0 var(--sp-2); }
+.air .wb-hero__th { color: #7a6128; font-size: 22px; margin: 0 0 var(--sp-4); }
+@media (min-width: 1024px) { .air .wb-hero__title { font-size: 64px; } .air .wb-hero__th { font-size: 26px; } }
+.wb-hero__media { max-width: 400px; width: 100%; justify-self: center; }
+.wb-cats { list-style: none; margin: var(--sp-5) 0 0; padding: 0; display: grid; gap: 14px; grid-template-columns: 1fr; }
+@media (min-width: 640px) { .wb-cats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .wb-cats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; } }
+.wb-cats li { display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: baseline; padding: 20px 22px; background: rgba(255, 255, 255, 0.85); border: 1px solid var(--gold-hair); box-shadow: 0 8px 22px rgba(11, 36, 29, 0.07); }
+.wb-cats__no { color: var(--gold-600); font-size: 18px; letter-spacing: 0.06em; }
+.wb-cats__th { color: var(--green-800); font-size: 17px; line-height: 1.45; min-width: 0; }
+.wb-cats__en { display: block; font-size: 14.5px; font-style: italic; color: var(--ink-55); }
+.air .section--white .step h3 { color: var(--ivory); }
+
+/* buttons inside light page heroes */
+.air .page-hero .btn--primary { background: var(--green-900); border-color: var(--green-900); color: var(--ivory); }
+.air .page-hero .btn--primary:hover { background: var(--green-700); border-color: var(--green-700); color: var(--white); }
+.air .page-hero .btn--secondary { background: transparent; border-color: var(--green-900); color: var(--green-900); }
+.air .page-hero .btn--secondary:hover { background: var(--green-900); color: var(--ivory); }
+
+/* =====================================================================
+   About (รู้จักเรา): marble hero with tilted gold frame, quiet Greek marks
+   ===================================================================== */
+.about .ab-hero.section--white {
+  background-color: var(--marble-base); background-image: var(--marble); background-size: cover; background-repeat: no-repeat; color: var(--ink);
+}
+.about .ab-hero.section--white .label { color: #7a6128; }
+.about .ab-hero.section--white .label::before { background: var(--gold-600); }
+.about .ab-hero.section--white .ab-title { color: var(--green-800); }
+.about .ab-hero.section--white .ab-lede { color: var(--green-800); }
+.about .ab-hero.section--white .reading, .about .ab-hero.section--white p.reading { color: var(--ink-70); }
+.about .ab-hero__media { position: relative; isolation: isolate; }
+.about .ab-hero__media::before { content: ""; position: absolute; z-index: -1; inset: 14px -14px -14px 14px; border: 1px solid var(--gold-hair); transform: rotate(-1.2deg); pointer-events: none; }
+.about .ab-hero__media .photo__frame { border: 0; box-shadow: 0 18px 42px rgba(11, 36, 29, 0.2); }
+.about .ab-family__photo .photo__frame { border: 0; box-shadow: 0 18px 42px rgba(0, 0, 0, 0.35); }
+.about .ab-family__photo { position: relative; isolation: isolate; }
+.about .ab-family__photo::before { content: ""; position: absolute; z-index: -1; inset: 12px -12px 40px 12px; border: 1px solid rgba(199, 173, 118, 0.45); transform: rotate(-.6deg); pointer-events: none; }
+.about .ab-tl__item::before { background: var(--gold-400); border-color: var(--gold-400); }
+.about .section--ivory .ab-h2 { color: var(--green-800); }
+.ab-close__mark { color: var(--gold-400); }
+.about .ab-people > div { border-top-color: var(--gold-hair); }
+
+/* =====================================================================
+   Locations (สาขาของเรา): branch information as a card on light sections
+   ===================================================================== */
+.air .loc-photos .photo__frame { box-shadow: 0 10px 26px rgba(11, 36, 29, 0.16); border: 0; }
+@media (min-width: 1024px) {
+  .air .section--ivory .loc-block__info { background: rgba(255, 255, 255, 0.88); border: 1px solid var(--gold-hair); box-shadow: 0 14px 34px rgba(11, 36, 29, 0.1); padding: 40px 40px 36px; }
+}
+.air .section--ivory .loc-no { color: var(--gold-600); opacity: .5; }
+.air .section--white .loc-block__info .label { color: var(--gold-400); }
+.air .section--white .loc-photos__lead.frame-offset::before { border-color: rgba(199, 173, 118, 0.5); }
+
+/* =====================================================================
+   Layout round 2: header with green brand block, Home sections as overlapping compositions,
+   three-panel heroes on About and Locations
+   ===================================================================== */
+
+/* ---- Header (desktop): green logo block aligned with the hero panel, nav on white ---- */
+@media (min-width: 1024px) {
+  .site-header { padding-top: 0; }
+  .site-header .site-header__bar.container { max-width: none; width: 100%; margin: 0; padding: 0; gap: 0; display: grid; grid-template-columns: 28% minmax(0, 1fr) auto auto; align-items: center; }
+  .site-header .wordmark {
+    align-self: stretch; align-items: flex-start; justify-content: center; padding: 0 36px; position: relative;
+    background: linear-gradient(105deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.05) 40%, rgba(255,255,255,0) 62%), linear-gradient(180deg, #0f3027, #0a231c);
+  }
+  .site-header .wordmark__name { color: var(--ivory); }
+  .site-header .wordmark__sub { color: var(--gold-400); text-align: left; }
+  .site-header .desktop-nav { padding-left: 36px; }
+  .site-header .header-cta { margin-right: 12px; }
+  .site-header .lang-toggle { margin-right: 32px; }
+}
+@media (min-width: 1024px) and (max-width: 1359px) { .site-header .header-cta { display: none; } .site-header .lang-toggle { margin-left: 12px; } .desktop-nav ul { gap: 18px; } }
+
+/* ---- three-panel hero copy used by About / Locations ---- */
+.mk-hero__brand { margin: 0 0 var(--sp-3); font-size: clamp(30px, 3vw, 44px); letter-spacing: .06em; white-space: nowrap; }
+.mk-hero__lede { margin: 0 0 var(--sp-4); font-family: var(--font-display), var(--font-thai), serif; font-size: 20px; line-height: 1.5; color: var(--ivory); }
+.mk-hero__copy .reading.lead { font-size: 14.5px; line-height: 1.8; }
+@media (min-width: 1024px) { .mk-hero__lede { font-size: clamp(18px, 1.5vw, 22px); } }
+
+/* ---- Home: Our Story as an overlapping composition ---- */
+.story__collage { position: relative; padding-bottom: 36px; }
+.story__main { width: 86%; margin-left: 14%; }
+.story__ring { position: absolute; left: 0; bottom: 0; width: 34%; z-index: 2; }
+.story__ring .photo__frame { box-shadow: 0 16px 36px rgba(11, 36, 29, 0.28); border: 6px solid #fff; }
+.story__badge { right: 4%; top: 6%; width: 58px; height: 58px; z-index: 3; }
+.story__card { position: relative; z-index: 2; background: rgba(255, 255, 255, 0.94); border: 1px solid var(--gold-hair); box-shadow: 0 18px 44px rgba(11, 36, 29, 0.12); padding: 32px 26px 34px; margin-top: -48px; }
+@media (min-width: 1024px) {
+  .air .editorial.story { grid-template-columns: 1.05fr 1fr; gap: 0; align-items: center; }
+  .story__card { margin-top: 0; margin-left: -88px; padding: 60px 56px 60px 64px; }
+  .story__main { width: 78%; margin-left: 22%; }
+}
+
+/* ---- Home: categories as cards on the green section ---- */
+.tiles { gap: 16px; }
+@media (min-width: 1024px) { .tiles { gap: 20px; } }
+.tiles .tile { position: relative; padding: 26px 24px 22px; min-height: 150px; border: 1px solid rgba(199, 173, 118, 0.3); border-top: 2px solid var(--gold-400); background: rgba(255, 255, 255, 0.04); transition: background .25s ease, transform .25s ease, border-color .25s ease; }
+.tiles .tile:hover { background: rgba(255, 255, 255, 0.09); transform: translateY(-3px); border-color: var(--gold-400); }
+.tiles .tile::after { content: ""; position: absolute; right: 18px; top: 20px; width: 22px; height: 22px; opacity: .55;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c7ad76' stroke-width='1.1' stroke-linecap='round' stroke-linejoin='round'><path d='M12 21V4'/><path d='M12 8c-3.5 0-5.5-2-6-4.5 3.5 0 5.8 1.6 6 4.5Z'/><path d='M12 8c3.5 0 5.5-2 6-4.5-3.5 0-5.8 1.6-6 4.5Z'/><path d='M12 14c-3.5 0-5.5-2-6-4.5 3.5 0 5.8 1.6 6 4.5Z'/><path d='M12 14c3.5 0 5.5-2 6-4.5-3.5 0-5.8 1.6-6 4.5Z'/></svg>") no-repeat center / contain; }
+
+/* ---- Home: selected products use the shop card treatment ---- */
+.air .section--ivory .pcard__media { background: #fff; border: 1px solid var(--gold-hair); box-shadow: 0 10px 26px rgba(11, 36, 29, 0.1); }
+
+/* ---- Home: WE BUY list as a marble card overlapping the green section ---- */
+.air-keep .dlist { background: rgba(255, 255, 255, 0.96); border: 1px solid var(--gold-hair); box-shadow: 0 22px 50px rgba(0, 0, 0, 0.3); padding: 10px 28px; }
+.air-keep .dlist li { border-bottom-color: rgba(168, 135, 70, 0.28); }
+.air-keep .dlist__no { color: var(--gold-600); }
+.air-keep .dlist__th { color: var(--green-800); }
+.air-keep .dlist__en { color: var(--ink-55); }
+@media (min-width: 1024px) { .air-keep .dlist { transform: translateX(-24px); } }
+
+/* ---- Home: store mosaic and branch cards get soft shadows ---- */
+.mosaic .photo__frame { box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28); }
+.air .section--ivory .bcard { box-shadow: 0 14px 34px rgba(11, 36, 29, 0.1); border-color: var(--gold-hair); }
