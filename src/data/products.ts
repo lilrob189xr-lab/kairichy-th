@@ -179,10 +179,10 @@ products.push(...fromOwner);
 // Not published, by earlier owner decision: KR-006, KR-007 (gold frames), KR-015 (amulet pendant), KR-016 (duplicate).
 const PUBLISH: Record<string, { name: string; category: CategoryId }> = {
   "draft-001": { name: "สร้อยคอทองลายผีเสื้อ", category: "gold" },
-  "draft-002": { name: "ต่างหูและสร้อยทองลายผีเสื้อ", category: "gold" },
+  "draft-002": { name: "สร้อยคอทองคำและต่างหูทองคำลายผีเสื้อ", category: "gold" },
   "draft-003": { name: "กำไลทองและแหวนทอง", category: "gold" },
-  "draft-004": { name: "ชุดเครื่องประดับทองในกล่องของขวัญ", category: "gold" },
-  "draft-005": { name: "จี้และแหวนทองหลายแบบ", category: "gold" },
+  "draft-004": { name: "ชุดสร้อยคอทองคำ", category: "gold" },
+  "draft-005": { name: "กรอบพระทองคำ", category: "amulet-frames" },
   "draft-006": { name: "สร้อยคอและจี้ทองหลายแบบ", category: "gold" },
   "kr-001": { name: "นาฬิกาหรู หน้าปัดสีเขียว", category: "watches" },
   "kr-002": { name: "แหวนเงิน", category: "silver" },
