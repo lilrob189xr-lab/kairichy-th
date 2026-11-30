@@ -4,6 +4,7 @@ import { photos } from "@/data/photos";
 import Photo from "@/components/ui/Photo";
 import { T } from "@/components/i18n/LangProvider";
 import Icon from "@/components/ui/Icon";
+import GreekIcon from "@/components/ui/GreekIcon";
 
 export const metadata: Metadata = {
   title: "เรื่องราวของเรา",
@@ -46,7 +47,7 @@ export default function AboutPage() {
       <section className="section section--white ab-hero">
         <div className="container ab-hero__grid">
           <div className="ab-hero__text">
-            <p className="label">Our Story</p>
+            <p className="label"><GreekIcon name="laurel" size={18} />Our Story</p>
             <h1 className="ab-title">KAI RICHY</h1>
             <p className="ab-lede">
               <T
@@ -71,7 +72,7 @@ export default function AboutPage() {
       <section className="section section--ivory">
         <div className="container ab-split">
           <div>
-            <p className="label">Where It Began</p>
+            <p className="label"><GreekIcon name="column" size={18} />Where It Began</p>
             <h2 className="ab-h2"><T th="จุดเริ่มต้นของครอบครัว" en="A Family Beginning" /></h2>
             <span className="eyebrow-rule" />
           </div>
@@ -91,7 +92,7 @@ export default function AboutPage() {
         <div className="container">
           <div className="ab-split">
             <div>
-              <p className="label">The Journey</p>
+              <p className="label"><GreekIcon name="laurel" size={18} />The Journey</p>
               <h2 className="ab-h2"><T th="จากจุดเริ่มต้น สู่การเติบโต" en="From a Small Start to Today" /></h2>
               <span className="eyebrow-rule" />
             </div>
@@ -125,7 +126,7 @@ export default function AboutPage() {
       {/* 4. Two Generations */}
       <section className="section section--forest ab-family">
         <div className="container">
-          <p className="label">Two Generations</p>
+          <p className="label"><GreekIcon name="wreath" size={18} />Two Generations</p>
           <h2 className="ab-h2"><T th="ธุรกิจที่ส่งต่อจากรุ่นแม่สู่รุ่นลูก" en="A Business Passed From Mother to Daughter" /></h2>
           <span className="eyebrow-rule" />
           <Photo
@@ -169,7 +170,7 @@ export default function AboutPage() {
       <section className="section section--ivory">
         <div className="container ab-split">
           <div>
-            <p className="label">Our Promise</p>
+            <p className="label"><GreekIcon name="scales" size={18} />Our Promise</p>
             <h2 className="ab-h2"><T th="ความไว้วางใจที่เราตั้งใจรักษา" en="Trust We Are Committed to Keeping" /></h2>
             <span className="eyebrow-rule" />
           </div>
