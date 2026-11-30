@@ -6,6 +6,7 @@ import Photo from "@/components/ui/Photo";
 import OpenStatus from "@/components/i18n/OpenStatus";
 import ContactCta from "@/components/brand/ContactCta";
 import { T } from "@/components/i18n/LangProvider";
+import GreekIcon from "@/components/ui/GreekIcon";
 
 export const metadata: Metadata = {
   title: "สาขาในภูเก็ต",
@@ -33,7 +34,7 @@ export default function LocationsPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <section className="page-hero">
         <div className="container">
-          <p className="label gold">Our Branches</p>
+          <p className="label gold"><GreekIcon name="column" size={18} />Our Branches</p>
           <h1><T th="สาขาในภูเก็ต" en="Our Branches" /></h1>
           <p className="reading lead"><T th="สองสาขาในจังหวัดภูเก็ต พร้อมให้คำแนะนำและดูแลคุณ" en="Two branches in Phuket, ready to advise and look after you." /></p>
         </div>
