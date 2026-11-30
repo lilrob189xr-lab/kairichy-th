@@ -4,6 +4,7 @@ import { branches } from "@/data/branches";
 import { contact } from "@/data/contact";
 import { brand } from "@/data/brand";
 import { T } from "@/components/i18n/LangProvider";
+import { GreekKey } from "@/components/ui/GreekIcon";
 
 const quickLinks = [
   { label: "คอลเลกชัน", en: "Collection", href: "/products" },
@@ -18,6 +19,7 @@ const quickLinks = [
 export default function Footer() {
   return (
     <footer className="site-footer">
+      <GreekKey className="greek-key--dark" />
       <div className="container">
         <div className="footer-grid">
           <div className="footer-brand">
