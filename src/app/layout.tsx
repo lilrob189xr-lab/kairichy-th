@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Inter, IBM_Plex_Sans_Thai, Noto_Sans_Thai } from "next/font/google";
 import "./globals.css";
+import "./marble.css";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
-import MobileDock from "@/components/layout/MobileDock";
 import FloatingContact from "@/components/layout/FloatingContact";
 import { LangProvider } from "@/components/i18n/LangProvider";
 import { siteUrl } from "@/lib/site";
@@ -32,7 +32,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Header />
           <main id="main">{children}</main>
           <Footer />
-          <MobileDock />
           <FloatingContact />
         </LangProvider>
       </body>
