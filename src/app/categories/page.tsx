@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { T } from "@/components/i18n/LangProvider";
 import CategoryCard from "@/components/catalog/CategoryCard";
 import { categories, categoryOf, getVisibleProducts } from "@/lib/catalog";
+import GreekIcon from "@/components/ui/GreekIcon";
 
 export const metadata: Metadata = {
   title: "หมวดหมู่สินค้า",
@@ -14,7 +15,7 @@ export default function CategoriesPage() {
     <>
       <section className="page-hero">
         <div className="container">
-          <p className="label gold">Categories</p>
+          <p className="label gold"><GreekIcon name="column" size={18} />Categories</p>
           <h1><T th="หมวดหมู่สินค้า" en="Categories" /></h1>
         </div>
       </section>
