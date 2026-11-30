@@ -15,6 +15,7 @@ import FactsBar from "@/components/brand/FactsBar";
 import GoldPrice from "@/components/brand/GoldPrice";
 import { T } from "@/components/i18n/LangProvider";
 import ProductCard from "@/components/catalog/ProductCard";
+import GreekIcon, { GreekKey } from "@/components/ui/GreekIcon";
 
 export const metadata: Metadata = {
   title: { absolute: "KAI RICHY | ทองคำ เพชร และเครื่องประดับในภูเก็ต" },
@@ -54,6 +55,7 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+      <GreekKey className="greek-key--dark" />
 
       <FactsBar />
 
@@ -64,7 +66,7 @@ export default function HomePage() {
             <Photo photo={photos["9314B702"]} ratio="4 / 5" sizes="(min-width:1024px) 40vw, 100vw" focus="center 30%" />
           </div>
           <div className="editorial__text">
-            <p className="label">Our Story</p>
+            <p className="label"><GreekIcon name="laurel" size={18} />Our Story</p>
             <h2 className="display"><T th="เครื่องประดับคัดสรร พร้อมการดูแลอย่างใส่ใจ" en="Considered Jewelry, Personal Care" /></h2>
             <span className="eyebrow-rule" />
             <p><T th="KAI RICHY คัดสรรเครื่องประดับเพชร ทองคำ และเครื่องประดับหลากหลายรูปแบบ พร้อมบริการด้านทองคำและโลหะมีค่าในจังหวัดภูเก็ต เราพร้อมให้คำแนะนำและดูแลทุกความต้องการ ณ สองสาขาของเรา" en="KAI RICHY presents a considered selection of diamond and gold jewelry, complemented by precious-metal services in Phuket. Discover our collections and receive personal assistance at our two locations." /></p>
@@ -109,7 +111,7 @@ export default function HomePage() {
       <section className="section section--white air-keep">
         <div className="container editorial editorial--wide-first">
           <div className="editorial__text">
-            <p className="label">We Buy</p>
+            <p className="label"><GreekIcon name="scales" size={18} />We Buy</p>
             <h2 className="display">WE BUY <em>รับซื้อ</em></h2>
             <span className="eyebrow-rule" />
             <p><T th="เรารับซื้อทองคำ เพชร และเครื่องประดับ สอบถามสินค้าที่สนใจขายได้ทาง LINE หรือติดต่อสาขา" en="We buy gold, diamonds and jewelry. Ask about the pieces you would like to sell by LINE, or contact a branch." /></p>
