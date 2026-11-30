@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import CatalogBrowser from "@/components/catalog/CatalogBrowser";
 import { catalogConfig, categories, confirmedTypes, getVisibleProducts, toCardModel } from "@/lib/catalog";
 import { T } from "@/components/i18n/LangProvider";
+import GreekIcon from "@/components/ui/GreekIcon";
 
 export const metadata: Metadata = {
   title: "คอลเลกชันเครื่องประดับ",
@@ -20,7 +21,7 @@ export default function ProductsPage() {
     <>
       <section className="page-hero">
         <div className="container">
-          <p className="label gold">Collection</p>
+          <p className="label gold"><GreekIcon name="laurel" size={18} />Collection</p>
           <h1><T th="คอลเลกชัน" en="Collection" /></h1>
           <p className="reading lead"><T th="ชมคอลเลกชันเครื่องประดับของ KAI RICHY สอบถามรายละเอียดสินค้าทาง LINE หรือโทรถึงสาขา" en="Browse the KAI RICHY collection. For details on any piece, enquire by LINE or contact a branch." /></p>
           {catalogConfig.previewDrafts && (
