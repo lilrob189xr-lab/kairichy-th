@@ -6,6 +6,7 @@ import Photo from "@/components/ui/Photo";
 import ServicesContact from "@/components/brand/ServicesContact";
 import GoldPrice from "@/components/brand/GoldPrice";
 import { T } from "@/components/i18n/LangProvider";
+import GreekIcon from "@/components/ui/GreekIcon";
 
 export const metadata: Metadata = {
   title: "บริการของเรา",
@@ -51,7 +52,7 @@ export default function ServicesPage() {
     <div className="air">
       <section className="page-hero">
         <div className="container">
-          <p className="label gold">Our Services</p>
+          <p className="label gold"><GreekIcon name="laurel" size={18} />Our Services</p>
           <h1><T th="บริการของเรา" en="Our Services" /></h1>
           <p className="reading lead"><T th={servicesIntro.th} en={servicesIntro.en} /></p>
         </div>
@@ -63,7 +64,7 @@ export default function ServicesPage() {
 
       <section className="section section--forest svcx-extra" aria-labelledby="extra-h">
         <div className="container">
-          <p className="label">Complementary Services</p>
+          <p className="label"><GreekIcon name="wreath" size={18} />Complementary Services</p>
           <h2 id="extra-h" className="ab-h2"><T th="บริการเสริม" en="Complementary Services" /></h2>
           <span className="eyebrow-rule" />
           <div className="svcx-extra__grid">
