@@ -6,6 +6,7 @@ import SectionHead from "@/components/ui/SectionHead";
 import OpenStatus from "@/components/i18n/OpenStatus";
 import LineLink from "@/components/i18n/LineLink";
 import { T } from "@/components/i18n/LangProvider";
+import GreekIcon from "@/components/ui/GreekIcon";
 
 export const metadata: Metadata = {
   title: "ติดต่อเรา",
@@ -17,7 +18,7 @@ export default function ContactPage() {
     <div className="air">
       <section className="page-hero">
         <div className="container">
-          <p className="label gold">Contact Us</p>
+          <p className="label gold"><GreekIcon name="wreath" size={18} />Contact Us</p>
           <h1><T th="ติดต่อเรา" en="Contact Us" /></h1>
           <p className="reading lead"><T th="ติดต่อเราทาง LINE โทรศัพท์ หรือแวะเยี่ยมชมที่สาขา" en="Reach us by LINE or telephone, or visit either branch." /></p>
         </div>
