@@ -27,6 +27,11 @@ export const photos: Record<string, Photo> = {
   "ABOUT-FAMILY": { id: "IMG_3735", src: "/images/about/kai-and-bee.jpg", alt: "คุณไก่ (เสื้อสีเขียว) และคุณบี (เสื้อสีชมพู) ยืนเคียงกันหน้าเคาน์เตอร์ KAI RICHY ที่ศูนย์การค้า Central Phuket พร้อมผู้หญิงอีกหนึ่งท่านทางขวาของภาพ", width: 2048, height: 1226, branch: "kai-richy-floresta" },
   "ABOUT-BRAND": { id: "IMG_3734", src: "/images/about/brand-sign.jpg", alt: "ป้ายโลโก้ Kai Richy Diamond สีเขียวมรกตกรอบขาวที่หน้าร้าน มีดอกไม้อยู่เบื้องหน้า", width: 2048, height: 1365, branch: "kai-richy-floresta" },
   // X-Ray testing machine (owner photo IMG_3621, originals in assets-original/07-SERVICES-XRAY).
+  // Brand mood imagery (generated illustrations supplied by the owner, Nov 30 2026). Decorative only, not photographs of the real shops.
+  "MOOD-RING": { id: "MOOD-RING", src: "/images/mood/mood-ring.jpg", alt: "ภาพประกอบ: แหวนเพชรบนกำมะหยี่สีเขียว (ภาพตกแต่ง)", width: 264, height: 475 },
+  "MOOD-MODEL": { id: "MOOD-MODEL", src: "/images/mood/mood-model.jpg", alt: "ภาพประกอบ: เครื่องประดับเพชรบนนางแบบ (ภาพตกแต่ง)", width: 450, height: 475 },
+  "MOOD-BOUTIQUE": { id: "MOOD-BOUTIQUE", src: "/images/mood/mood-boutique.jpg", alt: "ภาพประกอบบรรยากาศบูติกเครื่องประดับ (ภาพตกแต่ง ไม่ใช่ภาพร้านจริง)", width: 818, height: 475 },
+  "MOOD-PACKAGING": { id: "MOOD-PACKAGING", src: "/images/mood/mood-packaging.jpg", alt: "ภาพประกอบ: กล่องสีเขียวและกำไลเพชรบนหินอ่อน (ภาพตกแต่ง)", width: 729, height: 386 },
   "XRAY": { id: "IMG_3621", src: "/images/services/xray-machine.jpg", alt: "เครื่องตรวจสอบโลหะมีค่าด้วย X-Ray ของ KAI RICHY พร้อมคอมพิวเตอร์แสดงผล", width: 1108, height: 1477 },
   "KR-STORE": { id: "KR-STORE_01_main", src: "/images/catalog/KR-STORE/KR-STORE_01_main-gallery.jpg", alt: "ทีมงานหน้าร้าน KAI RICHY", width: 600, height: 800 },
 };
