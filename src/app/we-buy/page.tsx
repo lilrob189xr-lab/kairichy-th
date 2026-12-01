@@ -14,10 +14,10 @@ import { T } from "@/components/i18n/LangProvider";
 // steps and FAQ come from src/data/webuy.ts; the hero line is the existing Home WE BUY copy.
 const buyingCategories = serviceCategories.filter((c) => ["diamond-fine-jewelry", "gold-precious-metals", "luxury-watches"].includes(c.id));
 export const metadata: Metadata = {
-  title: "WE BUY รับซื้อ",
-  description: "เรารับซื้อทองคำ เพชร และเครื่องประดับ สอบถามสินค้าที่สนใจขายได้ทาง LINE หรือติดต่อสาขา",
+  title: "รับซื้อทอง เพชร ภูเก็ต | รับซื้อนาฬิกา Rolex | KAI RICHY",
+  description:
+    "รับซื้อทองคำ เพชร ทองเค ทองอิตาลี นาฬิกา Rolex Patek และเครื่องประดับในภูเก็ต ให้ราคาตามสมาคม มีบริการ X-Ray ตรวจสอบ สอบถาม LINE หรือโทรสาขา",
 };
-
 export default function WeBuyPage() {
   return (
     <div className="air">
