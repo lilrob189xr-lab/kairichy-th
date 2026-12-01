@@ -1,0 +1,169 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { branches } from "@/data/branches";
+import { photos } from "@/data/photos";
+import Photo from "@/components/ui/Photo";
+import GreekIcon, { GreekKey } from "@/components/ui/GreekIcon";
+import BranchCard from "@/components/brand/BranchCard";
+import GoldPrice from "@/components/brand/GoldPrice";
+import ContactCta from "@/components/brand/ContactCta";
+import LineLink from "@/components/i18n/LineLink";
+
+export const metadata: Metadata = {
+  title: "RICHY GOLD | รับซื้อทองคำ หลอมทอง แปรรูป ตรวจสอบทอง ภูเก็ต",
+  description:
+    "RICHY GOLD by KAI RICHY Premium Gold Buying & Refining Services รับซื้อทองคำ ประเมินมูลค่า หลอมทอง แปรรูป และตรวจสอบโลหะมีค่าด้วย X-Ray ที่ภูเก็ต",
+};
+
+/* Decorative line icons (24px grid, currentColor), matching GreekIcon's stroke style. */
+type IconName = "bar" | "ring" | "flame" | "refine" | "scan" | "pin";
+const PATHS: Record<IconName, ReactNode> = {
+  bar: (<><path d="M3.5 17.5 6 10h12l2.5 7.5z" /><path d="M8.5 10 7.5 6.5h9L15.5 10" /></>),
+  ring: (<><circle cx="12" cy="15" r="5.5" /><path d="M9.5 6.5 12 3l2.5 3.5L12 10z" /></>),
+  flame: (<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.2 2-4.2.3 1.2.9 2 1.7 2.4C10.5 8.5 11 6 12 3z" />),
+  refine: (<><path d="M12 3c3 4 5.5 6.6 5.5 10a5.5 5.5 0 0 1-11 0C6.5 9.6 9 7 12 3z" /><path d="M9.5 14a2.6 2.6 0 0 0 2 2.4" /></>),
+  scan: (<><circle cx="10.5" cy="10.5" r="6" /><path d="m15 15 5 5" /><path d="m8 10.5 1.8 1.8L13 9" /></>),
+  pin: (<><path d="M12 21s6.5-5.6 6.5-11a6.5 6.5 0 0 0-13 0C5.5 15.4 12 21 12 21z" /><circle cx="12" cy="10" r="2.3" /></>),
+};
+function Icon({ name, size = 30 }: { name: IconName; size?: number }) {
+  return (
+    <svg className="greek-icon" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth={1.3} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{PATHS[name]}</svg>
+  );
+}
+
+/** Section header: gold eyebrow, Thai headline, English line (both languages always shown). */
+function Head({ icon, label, th, en, green }: { icon: ReactNode; label: string; th: string; en: string; green?: boolean }) {
+  return (
+    <header className="shead">
+      <p className={`label shead__label${green ? " shead__label--green" : ""}`}>{icon}{label}</p>
+      <h2>{th}</h2>
+      <p className="reading lead" style={{ fontStyle: "italic", marginTop: 4 }}>{en}</p>
+    </header>
+  );
+}
+
+const services = [
+  { icon: "bar", th: "รับซื้อทองคำทุกประเภท", en: "Gold Buying",
+    dth: "ทองคำแท้ ทองเก่า ทองโบราณ และทองชำรุด ให้ราคายุติธรรม อธิบายที่มาของราคาได้ชัดเจนทุกขั้นตอน",
+    den: "Genuine, vintage, antique and damaged gold, at fair prices with the basis of every price clearly explained." },
+  { icon: "ring", th: "รับซื้อทองรูปพรรณ", en: "Gold Jewelry Buying",
+    dth: "เครื่องประดับทองทุกรูปแบบ ทุกแหล่งที่มา ประเมินอย่างเที่ยงตรงตามน้ำหนักและความบริสุทธิ์ ราคาโปร่งใส",
+    den: "Gold jewelry of every design and origin, valued precisely by weight and purity, at transparent prices." },
+  { icon: "flame", th: "บริการหลอมทอง", en: "Gold Melting",
+    dth: "บริการหลอมทองที่ชัดเจน ตรวจสอบได้ ให้บริการเฉพาะสาขา RICHY GOLD ตลาดท้ายรถนาคา",
+    den: "Clear, verifiable gold melting, offered exclusively at our RICHY GOLD branch, Naka Market." },
+  { icon: "refine", th: "วิเคราะห์และแปรรูปทอง", en: "Gold Refining",
+    dth: "วิเคราะห์คุณภาพทองอย่างแม่นยำ และแปรรูปให้ตรงความต้องการ โปร่งใสทุกขั้นตอน",
+    den: "Precise gold analysis and refining to your exact needs, transparent at every step." },
+  { icon: "scan", th: "ตรวจสอบเปอร์เซ็นต์ทอง", en: "Gold Purity Testing",
+    dth: "ตรวจเปอร์เซ็นต์ทองอย่างแม่นยำด้วยเครื่อง X-Ray แบบไม่ทำลายชิ้นงาน เพื่อความมั่นใจสูงสุด ที่ทั้งสองสาขา",
+    den: "Accurate gold-purity testing with non-destructive X-Ray, for complete confidence, at both branches." },
+] as const;
+
+const reasons: { icon: ReactNode; th: string; en: string }[] = [
+  { icon: <GreekIcon name="scales" size={26} />, th: "ราคายุติธรรม โปร่งใสทุกขั้นตอน", en: "Fair, transparent pricing at every step" },
+  { icon: <Icon name="scan" size={26} />, th: "ตรวจสอบแม่นยำด้วย X-Ray แบบไม่ทำลายชิ้นงาน", en: "Precise, non-destructive X-Ray testing" },
+  { icon: <GreekIcon name="column" size={26} />, th: "ราคาอ้างอิงจากสมาคมค้าทองคำแห่งประเทศไทย ตรวจสอบได้", en: "Verifiable reference prices from the Gold Traders Association of Thailand" },
+  { icon: <Icon name="bar" size={26} />, th: "บริการประเมินมูลค่าสินค้า ณ สาขา อธิบายผลได้ชัดเจน", en: "On-site valuation at the branch, with results clearly explained" },
+  { icon: <Icon name="pin" size={26} />, th: "สองสาขาในภูเก็ต ดูแลทาง LINE และโทรศัพท์", en: "Two Phuket branches, with personal service on LINE and by phone" },
+];
+
+const gallery = ["4329AD16", "84B55986", "D7C57040", "XRAY"] as const;
+
+export default function RichyGoldPage() {
+  const naka = branches.filter((b) => b.services.goldMelting);
+  return (
+    <div className="air">
+      {/* Hero */}
+      <section className="page-hero page-hero--split wb-hero">
+        <div className="container">
+          <div>
+            <p className="label gold"><GreekIcon name="wreath" size={18} />RICHY GOLD · by KAI RICHY</p>
+            <h1>รับซื้อทองคำ ให้ราคายุติธรรม โปร่งใสทุกขั้นตอน</h1>
+            <p className="reading lead" style={{ fontStyle: "italic", marginTop: 0 }}>Premium Gold Buying &amp; Refining Services</p>
+            <p className="reading lead">ศาสตร์แห่งการประเมินทองคำด้วยความประณีต ตั้งแต่การรับซื้อ การหลอม การแปรรูป ไปจนถึงการตรวจสอบความบริสุทธิ์ ภายใต้ชื่อ KAI RICHY</p>
+            <p className="reading lead" style={{ fontStyle: "italic" }}>The refined art of gold evaluation, from buying and melting to refining and purity testing, with meticulous care, under the KAI RICHY name.</p>
+            <div className="inquiry">
+              <LineLink className="btn btn--primary">ประเมินราคาทอง · Gold Estimate</LineLink>
+              <Link className="btn btn--secondary" href="/contact">ติดต่อเรา · Contact Us</Link>
+            </div>
+          </div>
+          <div className="page-hero__media frame-offset wb-hero__media">
+            <Photo photo={photos["4329AD16"]} ratio="4 / 3" priority sizes="(min-width:1024px) 40vw, 90vw" />
+          </div>
+        </div>
+      </section>
+      <GreekKey />
+
+      {/* Services */}
+      <section className="section section--ivory" id="services">
+        <div className="container">
+          <Head icon={<GreekIcon name="laurel" size={18} />} label="Our Services" th="บริการของ RICHY GOLD" en="Fair prices and precise testing for every gold need" />
+          <ul className="svc">
+            {services.map((s) => (
+              <li key={s.en} className="svc__item">
+                <span className="svc__no"><Icon name={s.icon} /></span>
+                <div>
+                  <span className="svc__th">{s.th}</span>
+                  <span className="svc__en">{s.en}</span>
+                  <p style={{ margin: "8px 0 2px" }}>{s.dth}</p>
+                  <p style={{ margin: 0, fontStyle: "italic", opacity: 0.8 }}>{s.den}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+      <GreekKey />
+
+      {/* Why */}
+      <section className="section section--forest" id="why">
+        <div className="container">
+          <Head icon={<GreekIcon name="column" size={18} />} label="Why RICHY GOLD" th="ทำไมต้อง RICHY GOLD" en="Trust, built on transparent pricing and precise testing" />
+          <ul className="dlist">
+            {reasons.map((r, i) => (
+              <li key={i} style={{ gridTemplateColumns: "44px 1fr" }}>
+                <span className="dlist__no">{r.icon}</span>
+                <span>
+                  <span className="dlist__th">{r.th}</span>
+                  <span className="dlist__en">{r.en}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* "How it works" section removed for now (no process photos yet). Re-add with buySteps from @/data/webuy when ready. */}
+
+      {/* Live reference price (fetches /api/gold; nothing hard-coded) */}
+      <GoldPrice variant="home" />
+
+      {/* Gallery: owner-approved photos only */}
+      <section className="section section--white" id="gallery">
+        <div className="container">
+          <Head green icon={<GreekIcon name="wreath" size={18} />} label="Gallery" th="ภาพจากสาขา" en="A glimpse inside our branch" />
+          <div style={{ display: "grid", gap: "var(--sp-4)", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))" }}>
+            {gallery.map((k) => (
+              <Photo key={k} photo={photos[k]} ratio="4 / 3" sizes="(min-width:1024px) 25vw, 90vw" />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Branch that offers melting */}
+      <section className="section section--ivory" id="branch">
+        <div className="container">
+          <Head icon={<GreekIcon name="scales" size={18} />} label="Branch" th="สาขาหลอมทอง RICHY GOLD" en="RICHY GOLD melting branch, Naka Market" />
+          <div className="contact-grid contact-grid--single">
+            {naka.map((b) => <BranchCard key={b.id} branch={b} cover={photos["636A36E8"]} />)}
+          </div>
+        </div>
+      </section>
+
+      <ContactCta />
+    </div>
+  );
+}
