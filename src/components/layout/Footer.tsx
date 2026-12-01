@@ -10,6 +10,7 @@ const quickLinks = [
   { label: "คอลเลกชัน", en: "Collection", href: "/products" },
   { label: "หมวดหมู่", en: "Categories", href: "/categories" },
   { label: "บริการของเรา", en: "Services", href: "/services" },
+  { label: "RICHY GOLD", en: "RICHY GOLD", href: "/richy-gold" },
   { label: "รับซื้อ", en: "We Buy", href: "/we-buy" },
   { label: "เรื่องราวของเรา", en: "Our Story", href: "/about" },
   { label: "สาขาในภูเก็ต", en: "Our Branches", href: "/locations" },

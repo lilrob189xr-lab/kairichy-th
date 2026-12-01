@@ -188,7 +188,7 @@ export default function AboutPage() {
               />
             </p>
             <p>
-              <Link className="link-gold" href="/services#xray"><T th="บริการตรวจสอบด้วยเครื่อง X-Ray" en="X-Ray testing service" /></Link>
+              <Link className="link-gold" href="/services/x-ray"><T th="บริการตรวจสอบด้วยเครื่อง X-Ray" en="X-Ray testing service" /></Link>
             </p>
           </div>
         </div>

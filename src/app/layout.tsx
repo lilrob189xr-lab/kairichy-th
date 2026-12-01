@@ -15,7 +15,7 @@ const plexThai = IBM_Plex_Sans_Thai({ subsets: ["thai", "latin"], weight: ["300"
 const notoThai = Noto_Sans_Thai({ subsets: ["thai"], variable: "--font-noto-thai", display: "swap" });
 
 export const metadata: Metadata = {
-  ...(siteUrl ? { metadataBase: new URL(siteUrl) } : {}),
+  metadataBase: new URL(siteUrl),
   title: { default: "KAI RICHY | ทองคำ เพชร และเครื่องประดับในภูเก็ต", template: "%s | KAI RICHY" },
   description:
     "KAI RICHY คัดสรรทองคำ เพชร และเครื่องประดับ พร้อมบริการด้านทองคำและโลหะมีค่า ณ สองสาขาในภูเก็ต: เซ็นทรัล ภูเก็ต ฟลอเรสต้า และริชชี่โกลด์หลอมทอง ตลาดท้ายรถนาคา",
