@@ -8,6 +8,7 @@ import MobileDock from "@/components/layout/MobileDock";
 import FloatingContact from "@/components/layout/FloatingContact";
 import { LangProvider } from "@/components/i18n/LangProvider";
 import { siteUrl } from "@/lib/site";
+import { Analytics } from "@vercel/analytics/next";
 
 const cormorant = Cormorant_Garamond({ subsets: ["latin"], weight: ["300", "400", "500", "600"], variable: "--font-cormorant", display: "swap" });
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -36,6 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <MobileDock />
           <FloatingContact />
         </LangProvider>
+        <Analytics />
       </body>
     </html>
   );
