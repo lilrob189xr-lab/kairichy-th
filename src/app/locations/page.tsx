@@ -9,10 +9,14 @@ import ContactCta from "@/components/brand/ContactCta";
 import { T } from "@/components/i18n/LangProvider";
 import GreekIcon from "@/components/ui/GreekIcon";
 
+const pageTitle = "สาขาในภูเก็ต";
+const pageDescription =
+  "สองสาขาในภูเก็ต: KAI RICHY เซ็นทรัล ภูเก็ต ฟลอเรสต้า และริชชี่โกลด์หลอมทอง ตลาดท้ายรถนาคา ที่อยู่ เวลาเปิดทำการ และเบอร์โทรศัพท์";
+
 export const metadata: Metadata = {
-  title: "สาขาในภูเก็ต",
-  description: "สองสาขาในภูเก็ต: KAI RICHY เซ็นทรัล ภูเก็ต ฟลอเรสต้า และริชชี่โกลด์หลอมทอง ตลาดท้ายรถนาคา ที่อยู่ เวลาเปิดทำการ และเบอร์โทรศัพท์",
-  ...pageSocial("/locations"),
+  title: pageTitle,
+  description: pageDescription,
+  ...pageSocial("/locations", { title: pageTitle, description: pageDescription }),
 };
 
 // Structured data uses verified branch facts only: no ratings, reviews or prices.

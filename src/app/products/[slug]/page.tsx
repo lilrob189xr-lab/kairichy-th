@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const description = p.confirmed.description && p.description ? p.description : shareDescriptions[p.slug];
   return {
     title: titleOf(p),
-    ...pageSocial(`/products/${p.slug}`, shareImage),
+    ...pageSocial(`/products/${p.slug}`, { title: titleOf(p), description, image: shareImage }),
     ...(p.status === "draft" ? { robots: { index: false, follow: false } } : {}),
     ...(description ? { description } : {}),
   };

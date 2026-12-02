@@ -9,10 +9,14 @@ import GoldPrice from "@/components/brand/GoldPrice";
 import { T } from "@/components/i18n/LangProvider";
 import GreekIcon from "@/components/ui/GreekIcon";
 
+const pageTitle = "บริการของเรา";
+const pageDescription =
+  "บริการของ KAI RICHY ในภูเก็ต: รับซื้อเครื่องประดับเพชรและอัญมณี ทองคำและโลหะมีค่า นาฬิกาหรู พร้อมบริการซ่อมแซมและดูแลเครื่องประดับ";
+
 export const metadata: Metadata = {
-  title: "บริการของเรา",
-  description: "บริการของ KAI RICHY ในภูเก็ต: รับซื้อเครื่องประดับเพชรและอัญมณี ทองคำและโลหะมีค่า นาฬิกาหรู พร้อมบริการซ่อมแซมและดูแลเครื่องประดับ",
-  ...pageSocial("/services"),
+  title: pageTitle,
+  description: pageDescription,
+  ...pageSocial("/services", { title: pageTitle, description: pageDescription }),
 };
 
 function Category({ c, dark }: { c: ServiceCategory; dark: boolean }) {

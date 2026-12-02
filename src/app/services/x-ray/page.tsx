@@ -8,10 +8,14 @@ import BranchServiceCard from "@/components/brand/BranchServiceCard";
 import LineLink from "@/components/i18n/LineLink";
 import { T } from "@/components/i18n/LangProvider";
 
+const pageTitle = "ตรวจสอบโลหะมีค่าด้วยเครื่อง X-Ray";
+const pageDescription =
+  "บริการตรวจสอบโลหะมีค่าด้วยเครื่อง X-Ray แบบไม่ทำลายชิ้นงาน ให้บริการที่สาขาเซ็นทรัล ภูเก็ต ฟลอเรสต้า และสาขาตลาดท้ายรถนาคา";
+
 export const metadata: Metadata = {
-  title: "ตรวจสอบโลหะมีค่าด้วยเครื่อง X-Ray",
-  description: "บริการตรวจสอบโลหะมีค่าด้วยเครื่อง X-Ray แบบไม่ทำลายชิ้นงาน ให้บริการที่สาขาเซ็นทรัล ภูเก็ต ฟลอเรสต้า และสาขาตลาดท้ายรถนาคา",
-  ...pageSocial("/services/x-ray"),
+  title: pageTitle,
+  description: pageDescription,
+  ...pageSocial("/services/x-ray", { title: pageTitle, description: pageDescription }),
 };
 
 export default function XRayPage() {

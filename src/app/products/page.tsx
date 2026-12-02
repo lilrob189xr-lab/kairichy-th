@@ -6,11 +6,15 @@ import { catalogConfig, categories, confirmedTypes, getVisibleProducts, toCardMo
 import { T } from "@/components/i18n/LangProvider";
 import GreekIcon from "@/components/ui/GreekIcon";
 
+const pageTitle = "คอลเลกชันเครื่องประดับ";
+const pageDescription =
+  "ชมคอลเลกชันเครื่องประดับของ KAI RICHY ทองคำ เพชร และอื่น ๆ สอบถามรายละเอียดสินค้าทาง LINE หรือโทรถึงสาขา";
+
 export const metadata: Metadata = {
-  title: "คอลเลกชันเครื่องประดับ",
-  description: "ชมคอลเลกชันเครื่องประดับของ KAI RICHY ทองคำ เพชร และอื่น ๆ สอบถามรายละเอียดสินค้าทาง LINE หรือโทรถึงสาขา",
+  title: pageTitle,
+  description: pageDescription,
   ...(catalogConfig.previewDrafts ? { robots: { index: false, follow: false } } : {}),
-  ...pageSocial("/products"),
+  ...pageSocial("/products", { title: pageTitle, description: pageDescription }),
 };
 
 export default function ProductsPage() {

@@ -7,11 +7,14 @@ import { T } from "@/components/i18n/LangProvider";
 import Icon from "@/components/ui/Icon";
 import GreekIcon from "@/components/ui/GreekIcon";
 
+const pageTitle = "เรื่องราวของเรา";
+const pageDescription =
+  "เรื่องราวของ KAI RICHY กว่า 10 ปีแห่งความไว้วางใจ จากธุรกิจครอบครัวของคุณบีและคุณแม่ที่ภูเก็ต สู่การเติบโตและการสานต่อในวันนี้";
+
 export const metadata: Metadata = {
-  title: "เรื่องราวของเรา",
-  description:
-    "เรื่องราวของ KAI RICHY กว่า 10 ปีแห่งความไว้วางใจ จากธุรกิจครอบครัวของคุณบีและคุณแม่ที่ภูเก็ต สู่การเติบโตและการสานต่อในวันนี้",
-  ...pageSocial("/about"),
+  title: pageTitle,
+  description: pageDescription,
+  ...pageSocial("/about", { title: pageTitle, description: pageDescription }),
 };
 
 /*

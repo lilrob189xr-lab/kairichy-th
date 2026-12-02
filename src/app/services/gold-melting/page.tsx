@@ -8,10 +8,14 @@ import BranchServiceCard from "@/components/brand/BranchServiceCard";
 import LineLink from "@/components/i18n/LineLink";
 import { T } from "@/components/i18n/LangProvider";
 
+const pageTitle = "บริการหลอมทอง";
+const pageDescription =
+  "บริการหลอมทองมีเฉพาะสาขา RICHY GOLD (ริชชี่โกลด์หลอมทอง สาขาตลาดท้ายรถนาคา)";
+
 export const metadata: Metadata = {
-  title: "บริการหลอมทอง",
-  description: "บริการหลอมทองมีเฉพาะสาขา RICHY GOLD (ริชชี่โกลด์หลอมทอง สาขาตลาดท้ายรถนาคา)",
-  ...pageSocial("/services/gold-melting"),
+  title: pageTitle,
+  description: pageDescription,
+  ...pageSocial("/services/gold-melting", { title: pageTitle, description: pageDescription }),
 };
 
 export default function GoldMeltingPage() {
