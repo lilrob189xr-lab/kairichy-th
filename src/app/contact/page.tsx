@@ -11,6 +11,7 @@ import GreekIcon from "@/components/ui/GreekIcon";
 export const metadata: Metadata = {
   title: "ติดต่อเรา",
   description: "ช่องทางติดต่อ KAI RICHY สองสาขาในภูเก็ต: LINE โทรศัพท์ Facebook และแผนที่นำทาง",
+  alternates: { canonical: "/contact" },
 };
 
 export default function ContactPage() {

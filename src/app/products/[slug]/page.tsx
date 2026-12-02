@@ -19,6 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!p) return {};
   return {
     title: titleOf(p),
+    alternates: { canonical: `/products/${p.slug}` },
     ...(p.status === "draft" ? { robots: { index: false, follow: false } } : {}),
     ...(p.confirmed.description && p.description ? { description: p.description } : {}),
   };

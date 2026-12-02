@@ -11,6 +11,7 @@ import GreekIcon from "@/components/ui/GreekIcon";
 export const metadata: Metadata = {
   title: "สาขาในภูเก็ต",
   description: "สองสาขาในภูเก็ต: KAI RICHY เซ็นทรัล ภูเก็ต ฟลอเรสต้า และริชชี่โกลด์หลอมทอง ตลาดท้ายรถนาคา ที่อยู่ เวลาเปิดทำการ และเบอร์โทรศัพท์",
+  alternates: { canonical: "/locations" },
 };
 
 // Structured data uses verified branch facts only: no ratings, reviews or prices.
