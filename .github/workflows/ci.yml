@@ -41,6 +41,12 @@ jobs:
       - name: Install dependencies (lockfile must be up to date)
         run: pnpm install --frozen-lockfile
 
+      # Temporary diagnostic: shows which Google Fonts file URLs the runner receives.
+      # Never fails the job; remove once the next/font build error on CI is fixed.
+      - name: Diagnose Google Fonts responses (temporary)
+        continue-on-error: true
+        run: node .github/scripts/diagnose-google-fonts.cjs
+
       - name: Build the website (includes Next.js type checking)
         run: pnpm build
 
