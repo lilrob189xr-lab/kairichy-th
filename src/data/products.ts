@@ -148,7 +148,8 @@ const DUPLICATE_PHOTOS = new Set<string>([
   "KR-V2-004_04_detail",
   "KR-V2-005_03_detail", "KR-V2-005_04_detail",
   "KR-V2-006_03_detail",
-  "KR-V2-011_01_main", "KR-V2-011_03_detail", "KR-V2-011_04_detail", // 01_main shows another shop's card unblurred: held for owner decision
+  // KR-V2-011_01_main (showed another shop's business card) was removed from public/ and the manifest by owner decision (Dec 2 2026).
+  "KR-V2-011_03_detail", "KR-V2-011_04_detail",
   "KR-V2-012_02_detail",
   "KR-V2-008_02_detail",
   "KR-V2-008_03_detail", "KR-V2-008_04_detail", // photo files are not in the repo yet: delete these two stems once KR-V2-008_03/04 (card, gallery, thumb) are uploaded
