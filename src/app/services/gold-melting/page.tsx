@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageSocial } from "@/lib/seo";
 import Link from "next/link";
 import { branches } from "@/data/branches";
 import { photos } from "@/data/photos";
@@ -10,7 +11,7 @@ import { T } from "@/components/i18n/LangProvider";
 export const metadata: Metadata = {
   title: "บริการหลอมทอง",
   description: "บริการหลอมทองมีเฉพาะสาขา RICHY GOLD (ริชชี่โกลด์หลอมทอง สาขาตลาดท้ายรถนาคา)",
-  alternates: { canonical: "/services/gold-melting" },
+  ...pageSocial("/services/gold-melting"),
 };
 
 export default function GoldMeltingPage() {

@@ -8,6 +8,7 @@ import MobileDock from "@/components/layout/MobileDock";
 import FloatingContact from "@/components/layout/FloatingContact";
 import { LangProvider } from "@/components/i18n/LangProvider";
 import { siteUrl } from "@/lib/site";
+import { defaultSocial } from "@/lib/seo";
 import { Analytics } from "@vercel/analytics/next";
 
 const cormorant = Cormorant_Garamond({ subsets: ["latin"], weight: ["300", "400", "500", "600"], variable: "--font-cormorant", display: "swap" });
@@ -20,7 +21,7 @@ export const metadata: Metadata = {
   title: { default: "KAI RICHY | ทองคำ เพชร และเครื่องประดับในภูเก็ต", template: "%s | KAI RICHY" },
   description:
     "KAI RICHY คัดสรรทองคำ เพชร และเครื่องประดับ พร้อมบริการด้านทองคำและโลหะมีค่า ณ สองสาขาในภูเก็ต: เซ็นทรัล ภูเก็ต ฟลอเรสต้า และริชชี่โกลด์หลอมทอง ตลาดท้ายรถนาคา",
-  openGraph: { type: "website", locale: "th_TH", siteName: "KAI RICHY" },
+  ...defaultSocial,
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#0B241D", viewportFit: "cover" };

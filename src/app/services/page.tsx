@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageSocial } from "@/lib/seo";
 import Link from "next/link";
 import { serviceCategories, servicesIntro, additionalServices, type ServiceCategory } from "@/data/services";
 import { photos } from "@/data/photos";
@@ -11,7 +12,7 @@ import GreekIcon from "@/components/ui/GreekIcon";
 export const metadata: Metadata = {
   title: "บริการของเรา",
   description: "บริการของ KAI RICHY ในภูเก็ต: รับซื้อเครื่องประดับเพชรและอัญมณี ทองคำและโลหะมีค่า นาฬิกาหรู พร้อมบริการซ่อมแซมและดูแลเครื่องประดับ",
-  alternates: { canonical: "/services" },
+  ...pageSocial("/services"),
 };
 
 function Category({ c, dark }: { c: ServiceCategory; dark: boolean }) {

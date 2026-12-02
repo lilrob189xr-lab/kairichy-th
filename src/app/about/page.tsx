@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageSocial } from "@/lib/seo";
 import Link from "next/link";
 import { photos } from "@/data/photos";
 import Photo from "@/components/ui/Photo";
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
   title: "เรื่องราวของเรา",
   description:
     "เรื่องราวของ KAI RICHY กว่า 10 ปีแห่งความไว้วางใจ จากธุรกิจครอบครัวของคุณบีและคุณแม่ที่ภูเก็ต สู่การเติบโตและการสานต่อในวันนี้",
-  alternates: { canonical: "/about" },
+  ...pageSocial("/about"),
 };
 
 /*

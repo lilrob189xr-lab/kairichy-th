@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageSocial } from "@/lib/seo";
 import Link from "next/link";
 import { buySteps, faqGroups } from "@/data/webuy";
 import { serviceCategories } from "@/data/services";
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
   title: "รับซื้อทอง เพชร ภูเก็ต | รับซื้อนาฬิกา Rolex | KAI RICHY",
   description:
     "รับซื้อทองคำ เพชร ทองเค ทองอิตาลี นาฬิกา Rolex Patek และเครื่องประดับในภูเก็ต ให้ราคาตามสมาคม มีบริการ X-Ray ตรวจสอบ สอบถาม LINE หรือโทรสาขา",
-  alternates: { canonical: "/we-buy" },
+  ...pageSocial("/we-buy"),
 };
 export default function WeBuyPage() {
   return (

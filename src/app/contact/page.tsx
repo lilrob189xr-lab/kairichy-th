@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageSocial } from "@/lib/seo";
 import Image from "next/image";
 import { branches } from "@/data/branches";
 import { contact } from "@/data/contact";
@@ -11,7 +12,7 @@ import GreekIcon from "@/components/ui/GreekIcon";
 export const metadata: Metadata = {
   title: "ติดต่อเรา",
   description: "ช่องทางติดต่อ KAI RICHY สองสาขาในภูเก็ต: LINE โทรศัพท์ Facebook และแผนที่นำทาง",
-  alternates: { canonical: "/contact" },
+  ...pageSocial("/contact"),
 };
 
 export default function ContactPage() {

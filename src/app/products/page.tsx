@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageSocial } from "@/lib/seo";
 import { Suspense } from "react";
 import CatalogBrowser from "@/components/catalog/CatalogBrowser";
 import { catalogConfig, categories, confirmedTypes, getVisibleProducts, toCardModel } from "@/lib/catalog";
@@ -9,7 +10,7 @@ export const metadata: Metadata = {
   title: "คอลเลกชันเครื่องประดับ",
   description: "ชมคอลเลกชันเครื่องประดับของ KAI RICHY ทองคำ เพชร และอื่น ๆ สอบถามรายละเอียดสินค้าทาง LINE หรือโทรถึงสาขา",
   ...(catalogConfig.previewDrafts ? { robots: { index: false, follow: false } } : {}),
-  alternates: { canonical: "/products" },
+  ...pageSocial("/products"),
 };
 
 export default function ProductsPage() {
