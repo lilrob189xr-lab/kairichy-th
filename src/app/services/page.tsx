@@ -11,6 +11,7 @@ import GreekIcon from "@/components/ui/GreekIcon";
 export const metadata: Metadata = {
   title: "บริการของเรา",
   description: "บริการของ KAI RICHY ในภูเก็ต: รับซื้อเครื่องประดับเพชรและอัญมณี ทองคำและโลหะมีค่า นาฬิกาหรู พร้อมบริการซ่อมแซมและดูแลเครื่องประดับ",
+  alternates: { canonical: "/services" },
 };
 
 function Category({ c, dark }: { c: ServiceCategory; dark: boolean }) {

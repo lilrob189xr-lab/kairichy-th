@@ -9,6 +9,7 @@ export const metadata: Metadata = {
   title: "คอลเลกชันเครื่องประดับ",
   description: "ชมคอลเลกชันเครื่องประดับของ KAI RICHY ทองคำ เพชร และอื่น ๆ สอบถามรายละเอียดสินค้าทาง LINE หรือโทรถึงสาขา",
   ...(catalogConfig.previewDrafts ? { robots: { index: false, follow: false } } : {}),
+  alternates: { canonical: "/products" },
 };
 
 export default function ProductsPage() {

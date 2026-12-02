@@ -7,6 +7,7 @@ import GreekIcon from "@/components/ui/GreekIcon";
 export const metadata: Metadata = {
   title: "หมวดหมู่สินค้า",
   description: "หมวดหมู่สินค้าของ KAI RICHY: เครื่องประดับเพชร ทองคำ เงิน นาก นาฬิกาหรู และกรอบพระ",
+  alternates: { canonical: "/categories" },
 };
 
 export default function CategoriesPage() {

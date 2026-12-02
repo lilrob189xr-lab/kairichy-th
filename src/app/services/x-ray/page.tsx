@@ -10,6 +10,7 @@ import { T } from "@/components/i18n/LangProvider";
 export const metadata: Metadata = {
   title: "ตรวจสอบโลหะมีค่าด้วยเครื่อง X-Ray",
   description: "บริการตรวจสอบโลหะมีค่าด้วยเครื่อง X-Ray แบบไม่ทำลายชิ้นงาน ให้บริการที่สาขาเซ็นทรัล ภูเก็ต ฟลอเรสต้า และสาขาตลาดท้ายรถนาคา",
+  alternates: { canonical: "/services/x-ray" },
 };
 
 export default function XRayPage() {
