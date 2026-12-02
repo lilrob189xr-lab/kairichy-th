@@ -5,8 +5,7 @@ export interface NavItem {
   children?: { label: string; labelEn: string; href: string }[];
 }
 
-// Every link points to a page that exists. X-Ray and gold-melting details live on the Services page
-// (dedicated pages and customer reviews belong to a later phase and are not linked until they exist).
+// Every link points to a page that exists (src/app/services/x-ray, src/app/services/gold-melting, src/app/richy-gold).
 export const mainNav: NavItem[] = [
   { label: "หน้าแรก", labelEn: "Home", href: "/" },
   { label: "สินค้าและเครื่องประดับ", labelEn: "Collection", href: "/products" },
@@ -15,8 +14,8 @@ export const mainNav: NavItem[] = [
     href: "/services",
     children: [
       { label: "บริการทั้งหมด", labelEn: "All services", href: "/services" },
-      { label: "ตรวจสอบด้วยเครื่อง X-Ray", labelEn: "X-Ray testing", href: "/services#xray" },
-      { label: "บริการหลอมทอง", labelEn: "Gold melting", href: "/services#melting" },
+      { label: "ตรวจสอบด้วยเครื่อง X-Ray", labelEn: "X-Ray testing", href: "/services/x-ray" },
+      { label: "บริการหลอมทอง", labelEn: "Gold melting", href: "/services/gold-melting" },
       { label: "RICHY GOLD รับซื้อและหลอมทอง", labelEn: "RICHY GOLD", href: "/richy-gold" },
     ],
   },
