@@ -74,7 +74,8 @@ Phase 2 บน Project A:
 - ขั้น 3 Export และ Compare: เสร็จ (2026-12-03, compare-catalog PASS, ตรงกับฐานอ้างอิงใน Docker)
 - ขั้น 4 Advisors: เสร็จ (2026-12-03, Security ไม่พบรายการ, Performance มี unused_index ระดับ INFO 3 รายการ
   เจ้าของสั่งให้คงไว้: products_category_id_idx, product_slug_redirects_product_idx, audit_log_table_record_idx)
-- ขั้น 5 เพิ่ม Admin: รออนุมัติ และต้องมี Auth user ที่เปิด MFA ก่อน
+- ขั้น 5 เพิ่ม Admin: เสร็จ (2026-12-03, เข้าสู่ระบบด้วยอีเมล + TOTP MFA verified, session aal2,
+  admin_users 1 แถว role owner, audit_log บันทึก INSERT 1 แถว รวม 157 แถว)
 - ขั้น 6 Migration Repair: รออนุมัติ
 
 เรื่องที่รอเจ้าของยืนยัน:
