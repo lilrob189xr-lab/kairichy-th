@@ -308,6 +308,20 @@ expect_match "an additional spec must have a text label and value" "products_att
   "$(as_role authenticated "$ADMIN_AAL2" "update public.products set attributes = '[{\"label\":\"x\"}]' where id = 'kr-001';")"
 expect_match "a dedicated spec column cannot be blank" "products_ring_size_check" \
   "$(as_role authenticated "$ADMIN_AAL2" "update public.products set ring_size = ' ' where id = 'kr-009';")"
+# W1 (owner-approved): blank = whitespace of any kind, the same rule (\s) for
+# the dedicated spec columns and for the label/value of an additional spec.
+expect_match "a dedicated spec column cannot be only a tab" "products_material_check" \
+  "$(as_role authenticated "$ADMIN_AAL2" "update public.products set material = E'\\t' where id = 'kr-009';")"
+expect_match "a dedicated spec column cannot be only newlines and spaces" "products_gold_weight_check" \
+  "$(as_role authenticated "$ADMIN_AAL2" "update public.products set gold_weight = E' \\n\\r\\n ' where id = 'kr-009';")"
+expect_match "a dedicated spec column cannot be an empty string" "products_diamond_weight_check" \
+  "$(as_role authenticated "$ADMIN_AAL2" "update public.products set diamond_weight = '' where id = 'kr-009';")"
+expect_match "an additional spec label cannot be only a tab" "products_attributes_shape" \
+  "$(as_role authenticated "$ADMIN_AAL2" "update public.products set attributes = jsonb_build_array(jsonb_build_object('label', E'\\t', 'value', 'x')) where id = 'kr-001';")"
+expect_match "an additional spec value cannot be only a newline" "products_attributes_shape" \
+  "$(as_role authenticated "$ADMIN_AAL2" "update public.products set attributes = jsonb_build_array(jsonb_build_object('label', 'x', 'value', E'\\n')) where id = 'kr-001';")"
+expect_eq "every current spec value passes the whitespace rule (13 values)" "13" \
+  "$(q "select (select count(*) from public.products p, lateral (values (p.material), (p.gold_weight), (p.diamond_weight), (p.ring_size)) v(x) where x is not null and x !~ '^\\s*\$') + (select count(*) from public.products p, jsonb_array_elements(p.attributes) a where a->>'label' !~ '^\\s*\$' and a->>'value' !~ '^\\s*\$')")"
 
 expect_eq "product_slug_redirects is empty after the seed" "0" "$(q "select count(*) from public.product_slug_redirects")"
 as_role authenticated "$ADMIN_AAL2" "update public.products set slug = 'rolex-oyster-perpetual-41' where id = 'kr-001';" >/dev/null

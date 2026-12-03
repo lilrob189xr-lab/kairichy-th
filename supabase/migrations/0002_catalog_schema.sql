@@ -109,10 +109,13 @@ create table public.products (
   -- dedicated spec columns below are the primary data and are never repeated here.
   attributes             jsonb not null default '[]'::jsonb
                          check (jsonb_typeof(attributes) = 'array'),
-  material               text check (btrim(material) <> ''),
-  gold_weight            text check (btrim(gold_weight) <> ''),
-  diamond_weight         text check (btrim(diamond_weight) <> ''),
-  ring_size              text check (btrim(ring_size) <> ''),
+  -- A dedicated spec may be null (not set) but never blank: no value made only
+  -- of whitespace of any kind (space, tab, newline, ...). Same rule (\s) as the
+  -- label and value of an additional spec in products_attributes_shape.
+  material               text check (material !~ '^\s*$'),
+  gold_weight            text check (gold_weight !~ '^\s*$'),
+  diamond_weight         text check (diamond_weight !~ '^\s*$'),
+  ring_size              text check (ring_size !~ '^\s*$'),
   verification           text check (verification in (
                            'owner-confirmed', 'photo-needs-owner-confirmation')),
   confirmed_name         boolean not null default false,
@@ -142,7 +145,8 @@ create table public.products (
     check (price is null or confirmed_price),
   constraint products_attributes_confirmed
     check (jsonb_array_length(attributes) = 0 or confirmed_attributes),
-  -- Every additional spec is an object with a non-empty text label and value.
+  -- Every additional spec is an object with a text label and value that are
+  -- not blank: whitespace of any kind (space, tab, newline, ...) counts as blank.
   constraint products_attributes_shape
     check (jsonb_array_length(attributes) = jsonb_array_length(jsonb_path_query_array(
       attributes,

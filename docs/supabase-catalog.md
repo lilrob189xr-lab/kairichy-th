@@ -107,6 +107,7 @@ Index: ทุก foreign key มี index (รวม `products_category_id_idx` 
 - **คอลัมน์เฉพาะเป็นข้อมูลหลัก:** `material` (วัสดุ), `gold_weight` (น้ำหนักทอง), `diamond_weight` (น้ำหนักเพชร), `ring_size` (ไซซ์)
 - **`attributes` (jsonb) เก็บเฉพาะสเปกเพิ่มเติม** เช่น ขนาดตัวเรือน ระบบการทำงาน รูปแบบ `[{"label", "value"}]`
 - constraint `products_attributes_no_dedicated` ห้ามใส่ 4 สเปกข้างบนใน `attributes` และ `products_attributes_shape` บังคับให้ทุกรายการมี label และ value เป็นข้อความที่ไม่ว่าง
+- "ว่าง" ใช้กฎเดียวกันทั้ง 4 คอลัมน์เฉพาะและ label/value ใน `attributes`: ค่าที่มีแต่ whitespace ทุกชนิด (ช่องว่าง, tab, newline) ไม่ผ่าน (regex `^\s*$`) ส่วน null = ไม่ได้ตั้งค่า (W1)
 - รายการสเปกที่เว็บแสดง = คอลัมน์เฉพาะที่มีค่า (ตามลำดับข้างบน) ต่อด้วย `attributes` ซึ่งตรงกับ `Product.attributes` ใน products.ts (compare script ตรวจ)
 - ข้อมูลปัจจุบัน: 9 ค่าในคอลัมน์เฉพาะ (3 สินค้า) + 4 สเปกเพิ่มเติมใน `attributes` (`kr-001`, `kr-v2-014`) = 13 แถวเท่ากับบนเว็บ
 
@@ -172,7 +173,9 @@ Index: ทุก foreign key มี index (รวม `products_category_id_idx` 
 
 `bash supabase/tests/0002_catalog_schema.test.sh` → **77 passed, 0 failed** (ก่อนแก้ตาม review)
 
-หลังแก้ตาม review (policy, index, สเปก, redirect, index ซ้ำ): **104 passed, 0 failed** = 77 ข้อเดิม (2 ข้อปรับจาก 6 เป็น 7 ตาราง และเพิ่ม `product_slug_redirects` ในสิทธิ์ anon) + 27 ข้อใหม่ในกลุ่ม 7b รันบน Postgres 16.15 ในเครื่อง เพราะดึง image `postgres:17` ไม่ได้ (network policy) ไม่ใช่ 17.12
+หลังแก้ตาม review (policy, index, สเปก, redirect, index ซ้ำ) ที่ HEAD `98b346c`: **104 passed, 0 failed** = 77 ข้อเดิม (2 ข้อปรับจาก 6 เป็น 7 ตาราง และเพิ่ม `product_slug_redirects` ในสิทธิ์ anon) + 27 ข้อใหม่ในกลุ่ม 7b ตรวจซ้ำใน Final Review (3 ธ.ค. 2026) บน Docker `postgres:17` = **PostgreSQL 17.12** (Debian 17.12-1.pgdg13+1)
+
+หลังแก้ W1 (whitespace ทุกชนิดในสเปก, เจ้าของอนุมัติ 3 ธ.ค. 2026): **110 passed, 0 failed** บน **PostgreSQL 17.12** = 104 ข้อเดิม + 6 ข้อใหม่ (tab, newline, ค่าว่าง ในคอลัมน์สเปกเฉพาะและใน label/value ของ `attributes` ถูกปฏิเสธ และสเปกปัจจุบันทั้ง 13 ค่าผ่านกฎ)
 `bash supabase/tests/0001_security_baseline.test.sh` → **37 passed, 0 failed** (หลังแก้ fixture)
 
 | กลุ่ม | ตรวจ |
@@ -185,7 +188,7 @@ Index: ทุก foreign key มี index (รวม `products_category_id_idx` 
 | 5 | ผู้ใช้ login ที่ไม่ใช่ admin: เห็นเฉพาะ published, เขียนไม่ได้, ตั้งตัวเองเป็น admin ไม่ได้ |
 | 6 | admin aal1 ไม่ได้สิทธิ์ admin, admin aal2 อ่าน/แก้ได้, audit บันทึก user id + ค่าเก่า/ใหม่, audit แก้/ลบ/truncate ไม่ได้ |
 | 7 | CHECK constraints ทั้งหมด และข้อมูลยังตรง src/data หลังการเขียนที่ถูกปฏิเสธ |
-| 7b | ไม่มี permissive policy ซ้อน, ทุก FK มี index, สิทธิ์อ่านของแต่ละ role เท่าเดิม, สเปกไม่ซ้ำ (9 + 4), constraint สเปก 3 ข้อ, redirect: บันทึกอัตโนมัติ, anon อ่านได้เฉพาะของ published, audit, กันใช้ slug เก่าซ้ำ, กัน redirect ทับ slug จริง, anon/ผู้ใช้ทั่วไปเพิ่มไม่ได้, cascade, ย้อน slug, compare PASS |
+| 7b | ไม่มี permissive policy ซ้อน, ทุก FK มี index, สิทธิ์อ่านของแต่ละ role เท่าเดิม, สเปกไม่ซ้ำ (9 + 4), constraint สเปก 3 ข้อ, whitespace ทุกชนิด (tab, newline) ถูกปฏิเสธ (W1), redirect: บันทึกอัตโนมัติ, anon อ่านได้เฉพาะของ published, audit, กันใช้ slug เก่าซ้ำ, กัน redirect ทับ slug จริง, anon/ผู้ใช้ทั่วไปเพิ่มไม่ได้, cascade, ย้อน slug, compare PASS |
 | 8 | rollback, rollback ซ้ำ, ไม่กระทบ 0001 และ auth.users, apply ใหม่ + seed + compare PASS |
 
 `pnpm typecheck` / `pnpm build`: ผ่าน
@@ -227,7 +230,17 @@ Lint: `shellcheck` ผ่าน, `sqlfluff` ไม่มี parse error (มี�
 6. **สคริปต์ `pnpm validate:catalog` ใช้งานไม่ได้** (ใช้ flag `--ignoreConfig` ที่ TypeScript 5.9 ไม่มี และไม่มีไฟล์ `scripts/validate-catalog.cjs`) ไม่ได้แก้เพราะอยู่นอกขอบเขต; Phase 2 เรียก `validateCatalog()` โดยตรงแทน
 7. ~~index ซ้ำบน `product_images (product_id, sort_order)`~~ **แก้แล้ว (เจ้าของอนุมัติ 3 ธ.ค. 2026):** ลบ `product_images_product_idx` ออก เพราะ unique constraint `product_images_order_once` สร้าง index บนคอลัมน์เดียวกันอยู่แล้ว และครอบคลุม foreign key `product_id` ด้วย
 
-## 7. ความเสี่ยงที่เหลือ
+## 7. ข้อกำหนดก่อนเปิดใช้งาน Admin UI (Phase 3) จาก Final Review
+
+ยังไม่ได้แก้ใน migration (เจ้าของสั่งให้บันทึกเป็นข้อกำหนด 3 ธ.ค. 2026):
+
+1. **W2: normalize และ validate label ของสเปกใน Admin UI** constraint `products_attributes_no_dedicated` เทียบ label แบบตรงตัวอักษร label ที่ต่างเล็กน้อย เช่น `"ไซซ์ "` (มีช่องว่างท้าย), `"ไซส์"` (สะกดต่าง) หรือมีอักขระที่มองไม่เห็นจะหลุดผ่านได้ Admin UI ใน Phase 3 ต้อง:
+   - ตัด whitespace หน้า/หลัง และ normalize Unicode (NFC) ของ label และ value ก่อนบันทึก
+   - ไม่ให้พิมพ์ label ของ 4 สเปกเฉพาะ (วัสดุ, น้ำหนักทอง, น้ำหนักเพชร, ไซซ์) หรือคำที่คล้ายกันลงใน `attributes` แต่บังคับให้กรอกในช่องเฉพาะแทน
+   - ใช้รายชื่อ label เดียวกับ `dedicatedSpecs` (`supabase/scripts/lib/catalog-source.mjs`) และ constraint ใน migration ถ้าเว็บเปลี่ยนข้อความ label ต้องแก้ทั้งสามจุดพร้อมกัน
+2. **W3: ป้องกัน race condition ของ slug และ redirect ก่อนเปิดให้ admin หลายคนแก้พร้อมกัน** trigger `guard_product_slug` / `guard_redirect_slug` ตรวจแบบ READ COMMITTED โดยไม่ lock ถ้า 2 ธุรกรรมทำพร้อมกัน (คนหนึ่งเพิ่ม redirect `x` อีกคนตั้ง slug `x`) อาจผ่านทั้งคู่ ตอนนี้มี admin คนเดียวจึงยอมรับได้ ก่อนเพิ่ม admin คนที่สองต้องเพิ่มการป้องกัน เช่น `pg_advisory_xact_lock(hashtext(slug))` ในทั้งสอง trigger (migration ใหม่ ต้องขออนุมัติ) พร้อมเทสต์ที่รัน 2 ธุรกรรมพร้อมกัน
+
+## 8. ความเสี่ยงที่เหลือ
 
 - รูปยังเสิร์ฟจาก `public/` บน Vercel ตาราง `product_images` เก็บ path เดิม การย้ายไป Supabase Storage เป็น Phase ถัดไป
 - หลัง apply แล้ว `src/data` และ DB จะเป็นสองแหล่งข้อมูลจนกว่าจะถึง Phase เชื่อมเว็บ: ถ้าแก้ `src/data` ต้องสร้าง seed ใหม่ (`build-catalog-seed.mjs --check` จะเตือน)
