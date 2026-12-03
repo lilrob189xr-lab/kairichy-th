@@ -166,7 +166,8 @@ create table public.product_images (
   role          text check (role in ('main', 'detail')),
   sort_order    integer not null check (sort_order >= 0),
   is_public     boolean not null default true,
-  hidden_reason text check (hidden_reason in ('near-duplicate', 'photo-file-missing')),
+  hidden_reason text check (hidden_reason in (
+                  'near-duplicate', 'exact-duplicate', 'photo-file-missing')),
   src           text not null check (src like '/images/%'),
   width         integer not null check (width > 0),
   height        integer not null check (height > 0),
@@ -199,7 +200,8 @@ create index product_images_product_idx
   on public.product_images (product_id, sort_order);
 comment on table public.product_images is
   'Product photos in display order. is_public=false rows are kept for the record '
-  '(near-duplicates and photos whose files are not uploaded) and never shown.';
+  '(near-duplicates, byte-identical copies and photos whose files are not '
+  'uploaded) and never shown.';
 
 create table public.admin_users (
   user_id    uuid primary key references auth.users (id) on delete cascade,

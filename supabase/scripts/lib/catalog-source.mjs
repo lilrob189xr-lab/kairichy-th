@@ -7,7 +7,8 @@
 // compiled `products` array (after every owner rule in products.ts has run) is
 // what gets imported.
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -45,6 +46,7 @@ export function loadSource() {
 
 const orNull = (v) => (v === undefined ? null : v);
 const publicFile = (src) => existsSync(join(repoRoot, "public", src));
+const fileHash = (src) => createHash("sha256").update(readFileSync(join(repoRoot, "public", src))).digest("hex");
 
 /**
  * Build the expected table rows. Throws if the source cannot be mapped without
@@ -92,13 +94,16 @@ export function buildExpected({ products, categories, manifest }) {
 
     // Groups this product draws photos from: its own group first, then any group
     // merged into it by an owner rule (kr-v2-003a takes 003b and 003c), in the
-    // order their photos appear on the site.
+    // order their photos appear on the site, then groups recorded in
+    // internal.mergedGroups that add no public photo (kr-008 takes KR-V2-008).
     const groups = [ownerGroup];
     for (const im of p.images) {
       const g = groupOfStem.get(im.assetId);
       if (!g) throw new Error(`[${p.id}] image ${im.assetId} is in no manifest group`);
       if (!groups.includes(g.id)) groups.push(g.id);
     }
+    for (const gid of p.internal.mergedGroups ?? []) if (!groups.includes(gid)) groups.push(gid);
+    const shownHashes = new Set(p.images.filter((im) => publicFile(im.src)).map((im) => fileHash(im.src)));
     for (const gid of groups) {
       const g = groupById.get(gid);
       if (!g) throw new Error(`[${p.id}] manifest group ${gid} not found`);
@@ -123,7 +128,8 @@ export function buildExpected({ products, categories, manifest }) {
         } else {
           rows.product_images.push({
             product_id: p.id, asset_id: m.stem, ...meta, sort_order: k, is_public: false,
-            hidden_reason: publicFile(m.variants.gallery.src) ? "near-duplicate" : "photo-file-missing",
+            hidden_reason: !publicFile(m.variants.gallery.src) ? "photo-file-missing"
+              : shownHashes.has(fileHash(m.variants.gallery.src)) ? "exact-duplicate" : "near-duplicate",
             src: m.variants.gallery.src, width: m.variants.gallery.width, height: m.variants.gallery.height, alt: null,
             card_src: m.variants.card.src, card_width: m.variants.card.width, card_height: m.variants.card.height,
             thumb_src: m.variants.thumb.src, thumb_width: m.variants.thumb.width, thumb_height: m.variants.thumb.height,

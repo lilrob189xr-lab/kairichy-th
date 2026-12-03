@@ -14,6 +14,10 @@
 //   3. Photos: every manifest photo of every imported group is stored exactly
 //      once, under the right product; no photo of a group that is not a
 //      website product is stored; every public photo file exists in public/.
+//   4. Merges: for every product that absorbed another photo group
+//      (internal.mergedGroups, e.g. KR-V2-008 into kr-008), the merge history
+//      is stored, the merged group has no product row of its own, and none of
+//      its photos is public (so a merge can never add a photo to the gallery).
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { buildExpected, columns, loadSource, repoRoot } from "./lib/catalog-source.mjs";
@@ -121,6 +125,7 @@ const productOfGroup = new Map();
 for (const p of source.products) {
   const groups = new Set();
   if (p.internal.ownerGroup) groups.add(p.internal.ownerGroup);
+  for (const g of p.internal.mergedGroups ?? []) groups.add(g);
   for (const im of p.images) {
     const g = source.manifest.groups.find((x) => x.images.some((m) => m.stem === im.assetId));
     if (g) groups.add(g.id);
@@ -140,6 +145,29 @@ for (const im of db.product_images ?? [])
     for (const src of [im.src, im.card_src, im.thumb_src])
       if (src && !existsSync(join(repoRoot, "public", src))) problems.push(`public photo file missing: public${src}`);
 
+// ---- 4. Merges --------------------------------------------------------------------
+const merges = [];
+for (const p of source.products) {
+  const mergedGroups = p.internal.mergedGroups ?? [];
+  if (!mergedGroups.length) continue;
+  const stored = notesOf.get(p.id)?.mergedGroups;
+  if (canon(stored) !== canon(mergedGroups))
+    problems.push(`merge [${p.id}]: notes.mergedGroups should be ${canon(mergedGroups)}, database has ${canon(stored ?? null)}`);
+  for (const gid of mergedGroups) {
+    const g = source.manifest.groups.find((x) => x.id === gid);
+    if (!g) { problems.push(`merge [${p.id}]: group ${gid} not in catalog-manifest.json`); continue; }
+    if ((db.products ?? []).some((r) => r.id === gid.toLowerCase()))
+      problems.push(`merge [${p.id}]: merged group ${gid} still has its own product row ${gid.toLowerCase()}`);
+    for (const m of g.images) {
+      const row = (db.product_images ?? []).find((i) => i.asset_id === m.stem);
+      if (!row) problems.push(`merge [${p.id}]: photo ${m.stem} of merged group ${gid} is missing`);
+      else if (row.product_id !== p.id) problems.push(`merge [${p.id}]: photo ${m.stem} is stored under ${row.product_id}`);
+      else if (row.is_public) problems.push(`merge [${p.id}]: photo ${m.stem} of merged group ${gid} is public; merged photos must stay hidden`);
+    }
+    merges.push(`${gid} -> ${p.id} (${g.images.length} photos, all hidden)`);
+  }
+}
+
 // ---- Report ----------------------------------------------------------------------
 const count = (t, f = () => true) => (db[t] ?? []).filter(f).length;
 console.log("Catalog comparison: database vs src/data");
@@ -147,10 +175,11 @@ console.log(`  categories      ${count("categories")} (src/data ${source.categor
 console.log(`  products        ${count("products")} (src/data ${source.products.length}); published ${count("products", (p) => p.status === "published")} (src/data ${source.products.filter((p) => p.status === "published").length})`);
 console.log(`  product_notes   ${count("product_notes")}`);
 console.log(`  product_images  ${count("product_images")}; public ${count("product_images", (i) => i.is_public)} (src/data ${source.products.reduce((n, p) => n + p.images.length, 0)} photos on the site)`);
+console.log(`  merged groups   ${merges.join("; ") || "none"}`);
 console.log(`  not imported    ${notImported.map((g) => `${g.id} (${g.status})`).join(", ")}`);
 if (problems.length) {
   console.log(`\nFAIL: ${problems.length} difference(s):`);
   for (const p of problems.slice(0, 200)) console.log(`  - ${p}`);
   process.exit(1);
 }
-console.log("\nPASS: the database matches src/data exactly (rows, rebuilt products, photo mapping, files).");
+console.log("\nPASS: the database matches src/data exactly (rows, rebuilt products, photo mapping, files, merges).");

@@ -132,15 +132,24 @@ out="$(run_file postgres "$UP" || true)"
 expect_match "second run of 0002 stops (tables exist) and changes nothing" "already exists" "$out"
 
 echo
-echo "2. Import the seed (31 published products + 1 draft) and compare"
+echo "2. Import the seed (31 published products) and compare"
 if out="$(run_script postgres "$SEED")"; then ok "seed ran"; else bad "seed ran" "$out"; fi
-expect_eq "32 products, 31 published" "32|31" \
+expect_eq "31 products, all published" "31|31" \
   "$(q "select count(*) || '|' || count(*) filter (where status = 'published') from public.products")"
 expect_eq "kr-v2-003a is ONE product holding the 003a/003b/003c photos in order" \
   "KR-V2-003a_01_main,KR-V2-003b_01_main,KR-V2-003c_01_main" \
   "$(q "select string_agg(asset_id, ',' order by sort_order) from public.product_images where product_id = 'kr-v2-003a'")"
 expect_eq "no product rows for kr-v2-003b / kr-v2-003c" "0" \
   "$(q "select count(*) from public.products where id in ('kr-v2-003b', 'kr-v2-003c')")"
+expect_eq "kr-v2-008 is not a separate product (same ring as kr-008)" "0" \
+  "$(q "select count(*) from public.products where id = 'test-draft'")"
+expect_eq "kr-008 keeps KR-008_01/02 public, KR-V2-008_01-04 kept hidden, in source order" \
+  "KR-008_01_main:t:-,KR-008_02_detail:t:-,KR-V2-008_01_main:f:exact-duplicate,KR-V2-008_02_detail:f:exact-duplicate,KR-V2-008_03_detail:f:photo-file-missing,KR-V2-008_04_detail:f:photo-file-missing" \
+  "$(q "select string_agg(asset_id || ':' || case when is_public then 't' else 'f' end || ':' || coalesce(hidden_reason, '-'), ',' order by sort_order) from public.product_images where product_id = 'kr-008'")"
+expect_eq "kr-008 notes record the merged group" '["KR-V2-008"]' \
+  "$(q "select internal_notes -> 'mergedGroups' from public.product_notes where product_id = 'kr-008'")"
+expect_eq "anon sees exactly the 2 kr-008 photos shown on the website today" "KR-008_01_main,KR-008_02_detail" \
+  "$(as_role anon "$ANON" "select string_agg(asset_id, ',' order by sort_order) from public.product_images where product_id = 'kr-008';")"
 expect_eq "every seeded row is in audit_log with context phase2-seed" \
   "$(q "select (select count(*) from public.categories) + (select count(*) from public.products) + (select count(*) from public.product_notes) + (select count(*) from public.product_images)")" \
   "$(q "select count(*) from public.audit_log where context = 'phase2-seed' and action = 'INSERT'")"
@@ -148,7 +157,7 @@ if compare_db; then ok "comparison script: database matches src/data exactly"; e
 printf '%s\n' "$out" | sed 's/^/        /'
 out="$(run_script postgres "$SEED" || true)"
 expect_match "running the seed again is refused" "catalog tables are not empty" "$out"
-expect_eq "and nothing was added" "32" "$(q "select count(*) from public.products")"
+expect_eq "and nothing was added" "31" "$(q "select count(*) from public.products")"
 
 echo
 echo "3. The comparison script catches differences"
@@ -164,15 +173,27 @@ q "update public.product_images set sort_order = 0 where product_id = 'kr-001' a
 q "update public.product_notes set internal_notes = internal_notes - 'note' where product_id = 'kr-003'" >/dev/null
 if compare_db; then bad "detects changed internal notes" "$out"; else expect_match "detects changed internal notes" "internal_notes" "$out"; fi
 q "update public.product_notes n set internal_notes = (select new_data -> 'internal_notes' from public.audit_log where table_name = 'product_notes' and record_id = 'kr-003' and action = 'INSERT') where product_id = 'kr-003'" >/dev/null
+q "update public.product_images set is_public = true, hidden_reason = null, alt = 'x' where asset_id = 'KR-V2-008_01_main'" >/dev/null
+if compare_db; then bad "detects a merged photo made public" "$out"; else expect_match "detects a merged photo made public (merge check)" "merged photos must stay hidden" "$out"; fi
+q "update public.product_images set is_public = false, hidden_reason = 'exact-duplicate', alt = null where asset_id = 'KR-V2-008_01_main'" >/dev/null
+q "update public.product_notes set internal_notes = internal_notes - 'mergedGroups' where product_id = 'kr-008'" >/dev/null
+if compare_db; then bad "detects lost merge history" "$out"; else expect_match "detects lost merge history (merge check)" "notes.mergedGroups should be" "$out"; fi
+q "update public.product_notes set internal_notes = internal_notes || '{\"mergedGroups\":[\"KR-V2-008\"]}' where product_id = 'kr-008'" >/dev/null
 if compare_db; then ok "matches again after the changes are undone"; else bad "matches again after undo" "$out"; fi
 
 echo
 echo "4. Public (anon) access"
+# The seed has no draft, so the test adds one (removed again before the final comparison).
+q "insert into public.products (id, slug, sort_order) values ('test-draft', 'test-draft', 999);
+   insert into public.product_images (product_id, asset_id, sort_order, src, width, height, alt)
+   values ('test-draft', 'TEST_01', 0, '/images/test.jpg', 1, 1, 'test')" >/dev/null
 expect_eq "anon sees 31 published products, not the draft" "31" \
   "$(as_role anon "$ANON" "select count(*) from public.products;")"
-expect_eq "anon cannot see kr-v2-008 (draft)" "0" \
-  "$(as_role anon "$ANON" "select count(*) from public.products where id = 'kr-v2-008';")"
-expect_eq "anon sees only public photos of published products (60 = 61 public minus the draft's 1)" \
+expect_eq "anon cannot see the draft" "0" \
+  "$(as_role anon "$ANON" "select count(*) from public.products where id = 'test-draft';")"
+expect_eq "anon sees only public photos of published products (60)" "60" \
+  "$(as_role anon "$ANON" "select count(*) from public.product_images;")"
+expect_eq "which is every public photo of a published product" \
   "$(q "select count(*) from public.product_images i join public.products p on p.id = i.product_id where i.is_public and p.status = 'published'")" \
   "$(as_role anon "$ANON" "select count(*) from public.product_images;")"
 expect_eq "anon sees 6 categories" "6" "$(as_role anon "$ANON" "select count(*) from public.categories;")"
@@ -215,15 +236,15 @@ expect_eq "admin without MFA (aal1) is not treated as admin" "false|31" \
   "$(as_role authenticated "$ADMIN_AAL1" "select private.is_admin() || '|' || (select count(*) from public.products);")"
 expect_match "admin without MFA cannot insert" "row-level security" \
   "$(as_role authenticated "$ADMIN_AAL1" "insert into public.categories (id, slug, name_th, name_en, status, sort_order) values ('x', 'x', 'x', 'x', 'pending', 99);")"
-expect_eq "admin with MFA (aal2) sees all 32 products and their notes" "true|32|32" \
+expect_eq "admin with MFA (aal2) sees all 32 products (draft included) and all 31 notes" "true|32|31" \
   "$(as_role authenticated "$ADMIN_AAL2" "select private.is_admin() || '|' || (select count(*) from public.products) || '|' || (select count(*) from public.product_notes);")"
-expect_eq "admin sees all 88 photo rows, hidden ones included" "88" \
+expect_eq "admin sees all 89 photo rows, hidden ones and the draft's included" "89" \
   "$(as_role authenticated "$ADMIN_AAL2" "select count(*) from public.product_images;")"
-out="$(as_role authenticated "$ADMIN_AAL2" "update public.products set description = 'ทดสอบ', confirmed_description = true where id = 'kr-v2-008';")"
-expect_eq "admin can update a product" "ทดสอบ" "$(q "select description from public.products where id = 'kr-v2-008'")"
+out="$(as_role authenticated "$ADMIN_AAL2" "update public.products set description = 'ทดสอบ', confirmed_description = true where id = 'test-draft';")"
+expect_eq "admin can update a product" "ทดสอบ" "$(q "select description from public.products where id = 'test-draft'")"
 expect_eq "the update is in audit_log with the admin's user id, role and old/new values" \
   "$ADMIN_ID|authenticated|UPDATE|null|ทดสอบ" \
-  "$(q "select actor_id || '|' || actor_role || '|' || action || '|' || coalesce(old_data ->> 'description', 'null') || '|' || (new_data ->> 'description') from public.audit_log where table_name = 'products' and record_id = 'kr-v2-008' order by id desc limit 1")"
+  "$(q "select actor_id || '|' || actor_role || '|' || action || '|' || coalesce(old_data ->> 'description', 'null') || '|' || (new_data ->> 'description') from public.audit_log where table_name = 'products' and record_id = 'test-draft' order by id desc limit 1")"
 expect_eq "admin can read the audit log" "t" \
   "$(as_role authenticated "$ADMIN_AAL2" "select count(*) > 0 from public.audit_log;")"
 expect_match "admin cannot change admin_users through the API" "permission denied" \
@@ -234,14 +255,14 @@ expect_match "even the table owner cannot delete audit_log rows" "append-only" \
   "$(docker exec -i "$NAME" psql -X -A -t -U postgres -d "$DB" -c "delete from public.audit_log" 2>&1 || true)"
 expect_match "even the table owner cannot truncate audit_log" "append-only" \
   "$(docker exec -i "$NAME" psql -X -A -t -U postgres -d "$DB" -c "truncate public.audit_log" 2>&1 || true)"
-q "update public.products set description = null, confirmed_description = false where id = 'kr-v2-008'" >/dev/null
+q "update public.products set description = null, confirmed_description = false where id = 'test-draft'" >/dev/null
 
 echo
 echo "7. Data rules (mirror src/data/validate.ts)"
 expect_match "a name cannot exist without confirmed_name" "products_name_confirmed" \
   "$(as_role authenticated "$ADMIN_AAL2" "update public.products set confirmed_name = false where id = 'kr-001';")"
 expect_match "cannot publish without a confirmed name and category" "products_published_needs_name_and_category" \
-  "$(as_role authenticated "$ADMIN_AAL2" "update public.products set status = 'published' where id = 'kr-v2-008';")"
+  "$(as_role authenticated "$ADMIN_AAL2" "update public.products set status = 'published' where id = 'test-draft';")"
 expect_match "unknown category is refused" "foreign key" \
   "$(as_role authenticated "$ADMIN_AAL2" "update public.products set category_id = 'nope' where id = 'kr-001';")"
 expect_match "a category in use cannot be deleted" "foreign key" \
@@ -252,6 +273,7 @@ expect_match "a public photo needs alt text" "product_images_public_has_alt" \
   "$(as_role authenticated "$ADMIN_AAL2" "update public.product_images set alt = null where product_id = 'kr-001' and sort_order = 0;")"
 expect_match "the same photo cannot be added twice to a product" "product_images_asset_once" \
   "$(as_role authenticated "$ADMIN_AAL2" "insert into public.product_images (product_id, asset_id, sort_order, src, width, height, alt) values ('kr-001', 'KR-001_01_main', 50, '/images/x.jpg', 1, 1, 'x');")"
+q "delete from public.products where id = 'test-draft'" >/dev/null
 if compare_db; then ok "after all refused changes the data still matches src/data"; else bad "data unchanged after refused writes" "$out"; fi
 
 echo
