@@ -51,6 +51,9 @@ const sql = `-- ================================================================
 --
 -- Contents: ${rows.categories.length} categories, ${rows.products.length} products (${published} published, ${rows.products.length - published} draft),
 --           ${rows.product_notes.length} product_notes rows, ${rows.product_images.length} product_images rows (${publicImages} public, ${rows.product_images.length - publicImages} hidden).
+--           product_slug_redirects stays empty (no slug has changed yet).
+-- Specs:    material, gold_weight, diamond_weight, ring_size go to their own
+--           columns; products.attributes holds only the other specs.
 -- Not imported (not products on the website): ${notImported.map((g) => `${g.id} (${g.status})`).join(", ")}
 --
 -- Run it as one psql script (psql -f), NOT with --single-transaction: it opens
@@ -67,7 +70,8 @@ begin
   if exists (select 1 from public.categories)
      or exists (select 1 from public.products)
      or exists (select 1 from public.product_notes)
-     or exists (select 1 from public.product_images) then
+     or exists (select 1 from public.product_images)
+     or exists (select 1 from public.product_slug_redirects) then
     raise exception 'catalog_seed: catalog tables are not empty. Nothing was changed.';
   end if;
 end

@@ -11,6 +11,9 @@
 --
 -- Contents: 6 categories, 31 products (31 published, 0 draft),
 --           31 product_notes rows, 88 product_images rows (60 public, 28 hidden).
+--           product_slug_redirects stays empty (no slug has changed yet).
+-- Specs:    material, gold_weight, diamond_weight, ring_size go to their own
+--           columns; products.attributes holds only the other specs.
 -- Not imported (not products on the website): KR-006 (unpublished), KR-007 (unpublished), KR-015 (unpublished), KR-016 (duplicate), KR-STORE (about)
 --
 -- Run it as one psql script (psql -f), NOT with --single-transaction: it opens
@@ -27,7 +30,8 @@ begin
   if exists (select 1 from public.categories)
      or exists (select 1 from public.products)
      or exists (select 1 from public.product_notes)
-     or exists (select 1 from public.product_images) then
+     or exists (select 1 from public.product_images)
+     or exists (select 1 from public.product_slug_redirects) then
     raise exception 'catalog_seed: catalog tables are not empty. Nothing was changed.';
   end if;
 end
@@ -55,12 +59,12 @@ values
   ('draft-005', 'draft-005', 'published', 4, 'กรอบพระทองคำ', null, 'amulet-frames', null, null, null, null, '[]'::jsonb, null, null, null, null, null, true, true, false, false, false, false, false),
   ('draft-006', 'draft-006', 'published', 5, 'สร้อยคอและจี้ทองหลายแบบ', null, 'gold', null, null, null, null, '[]'::jsonb, null, null, null, null, null, true, true, false, false, false, false, false),
   ('kr-001', 'kr-001', 'published', 6, 'นาฬิกา Rolex Oyster Perpetual 41', 'Rolex Oyster Perpetual 41', 'watches', null, 'นาฬิกาแบรนด์ Rolex รุ่น Oyster Perpetual', null, null, '[{"label":"ขนาดตัวเรือน","value":"41 มม."}]'::jsonb, null, null, null, null, 'owner-confirmed', true, true, false, true, false, false, true),
-  ('kr-002', 'kr-002', 'published', 7, 'แหวน Cartier LOVE', 'Cartier LOVE Ring', 'silver', null, 'แหวน Cartier LOVE โดดเด่นด้วยดีไซน์อันเป็นเอกลักษณ์และลวดลายสกรูที่สะท้อนตัวตนของคอลเลกชัน LOVE ถ่ายทอดความเรียบหรูเหนือกาลเวลาและความสง่างามที่ไม่ขึ้นอยู่กับกระแสแฟชั่น เหมาะสำหรับผู้ที่ชื่นชอบเครื่องประดับดีไซน์คลาสสิกและมีเอกลักษณ์เฉพาะตัว', null, null, '[{"label":"ไซซ์","value":"58"}]'::jsonb, null, null, null, '58', 'owner-confirmed', true, true, false, true, false, false, true),
+  ('kr-002', 'kr-002', 'published', 7, 'แหวน Cartier LOVE', 'Cartier LOVE Ring', 'silver', null, 'แหวน Cartier LOVE โดดเด่นด้วยดีไซน์อันเป็นเอกลักษณ์และลวดลายสกรูที่สะท้อนตัวตนของคอลเลกชัน LOVE ถ่ายทอดความเรียบหรูเหนือกาลเวลาและความสง่างามที่ไม่ขึ้นอยู่กับกระแสแฟชั่น เหมาะสำหรับผู้ที่ชื่นชอบเครื่องประดับดีไซน์คลาสสิกและมีเอกลักษณ์เฉพาะตัว', null, null, '[]'::jsonb, null, null, null, '58', 'owner-confirmed', true, true, false, true, false, false, true),
   ('kr-003', 'kr-003', 'published', 8, 'เข็มขัดทองลายฉลุ', null, 'gold', null, null, null, null, '[]'::jsonb, null, null, null, null, null, true, true, false, false, false, false, false),
   ('kr-004', 'kr-004', 'published', 9, 'แหวนเพชร Jubilee ทรงหัวใจ', 'Jubilee Heart-Shaped Diamond Ring', 'diamond', null, 'แหวนเพชร Jubilee ทรงหัวใจ', null, null, '[]'::jsonb, null, null, null, null, 'owner-confirmed', true, true, false, true, false, false, false),
   ('kr-005', 'kr-005', 'published', 10, 'แหวนเพชรดีไซน์แถวกว้าง Rosendorff Piaget', 'Rosendorff Piaget Diamond Band Ring', 'diamond', null, 'แหวนเพชรทรงกว้าง มีตราประทับ 750 อยู่ด้านในตัวเรือน', null, null, '[]'::jsonb, null, null, null, null, 'owner-confirmed', true, true, false, true, false, false, false),
-  ('kr-008', 'kr-008', 'published', 11, 'แหวนทองคำ 18K ประดับเพชรสามเม็ด', '18K Gold Three-Stone Diamond Ring', 'diamond', null, 'แหวนทองฝังเพชรสามเม็ด', null, null, '[{"label":"วัสดุ","value":"ทองคำ 18K"},{"label":"น้ำหนักทอง","value":"6.6 กรัม"},{"label":"น้ำหนักเพชร","value":"15 ตัง (น้ำหนักรวม)"},{"label":"ไซซ์","value":"60"}]'::jsonb, 'ทองคำ 18K', '6.6 กรัม', '15 ตัง (น้ำหนักรวม)', '60', 'owner-confirmed', true, true, false, true, false, false, true),
-  ('kr-009', 'kr-009', 'published', 12, 'แหวนทองคำ 18K ประดับเพชร 40 ตัง', '18K Gold Diamond Ring', 'diamond', null, 'แหวนทองฝังเพชรทรงสี่เหลี่ยม', null, null, '[{"label":"วัสดุ","value":"ทองคำ 18K"},{"label":"น้ำหนักทอง","value":"6.5 กรัม"},{"label":"น้ำหนักเพชร","value":"40 ตัง"},{"label":"ไซซ์","value":"60"}]'::jsonb, 'ทองคำ 18K', '6.5 กรัม', '40 ตัง', '60', 'owner-confirmed', true, true, false, true, false, false, true),
+  ('kr-008', 'kr-008', 'published', 11, 'แหวนทองคำ 18K ประดับเพชรสามเม็ด', '18K Gold Three-Stone Diamond Ring', 'diamond', null, 'แหวนทองฝังเพชรสามเม็ด', null, null, '[]'::jsonb, 'ทองคำ 18K', '6.6 กรัม', '15 ตัง (น้ำหนักรวม)', '60', 'owner-confirmed', true, true, false, true, false, false, true),
+  ('kr-009', 'kr-009', 'published', 12, 'แหวนทองคำ 18K ประดับเพชร 40 ตัง', '18K Gold Diamond Ring', 'diamond', null, 'แหวนทองฝังเพชรทรงสี่เหลี่ยม', null, null, '[]'::jsonb, 'ทองคำ 18K', '6.5 กรัม', '40 ตัง', '60', 'owner-confirmed', true, true, false, true, false, false, true),
   ('kr-010', 'kr-010', 'published', 13, 'สร้อยคอทองฝังเพชร หัวงู', null, 'diamond', null, null, null, null, '[]'::jsonb, null, null, null, null, null, true, true, false, false, false, false, false),
   ('kr-011', 'kr-011', 'published', 14, 'ต่างหูทองรูปหัวเสือ', null, 'gold', null, null, null, null, '[]'::jsonb, null, null, null, null, null, true, true, false, false, false, false, false),
   ('kr-012', 'kr-012', 'published', 15, 'ชุดช้อนส้อมเงิน', null, 'silver', null, null, null, null, '[]'::jsonb, null, null, null, null, null, true, true, false, false, false, false, false),

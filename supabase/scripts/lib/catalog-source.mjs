@@ -45,6 +45,36 @@ export function loadSource() {
 }
 
 const orNull = (v) => (v === undefined ? null : v);
+
+/**
+ * The four specs stored in their own products columns (the primary data), in
+ * the order products.ts puts them at the start of Product.attributes, with the
+ * label the website shows. products.attributes (jsonb) holds only the specs
+ * that follow them, so nothing is stored twice.
+ */
+export const dedicatedSpecs = [
+  { field: "material", column: "material", label: "วัสดุ" },
+  { field: "goldWeight", column: "gold_weight", label: "น้ำหนักทอง" },
+  { field: "diamondWeight", column: "diamond_weight", label: "น้ำหนักเพชร" },
+  { field: "ringSize", column: "ring_size", label: "ไซซ์" },
+];
+
+/**
+ * Product.attributes minus the dedicated specs. Throws unless the list is
+ * exactly [dedicated specs that are set, in order] + [other specs], so the
+ * website's list can always be rebuilt from the columns plus the jsonb.
+ */
+export function additionalAttributes(p) {
+  const lead = dedicatedSpecs.filter((s) => p[s.field]).map((s) => ({ label: s.label, value: p[s.field] }));
+  const head = p.attributes.slice(0, lead.length).map((a) => ({ label: a.label, value: a.value }));
+  if (JSON.stringify(head) !== JSON.stringify(lead))
+    throw new Error(`[${p.id}] attributes do not start with its dedicated specs: ${JSON.stringify(p.attributes)}`);
+  const rest = p.attributes.slice(lead.length);
+  for (const a of rest)
+    if (dedicatedSpecs.some((s) => s.label === a.label))
+      throw new Error(`[${p.id}] spec "${a.label}" would be stored twice (it has a dedicated column)`);
+  return rest;
+}
 const publicFile = (src) => existsSync(join(repoRoot, "public", src));
 const fileHash = (src) => createHash("sha256").update(readFileSync(join(repoRoot, "public", src))).digest("hex");
 
@@ -61,7 +91,8 @@ export function buildExpected({ products, categories, manifest }) {
       groupOfStem.set(im.stem, g);
     }
 
-  const rows = { categories: [], products: [], product_notes: [], product_images: [] };
+  // product_slug_redirects stays empty: src/data has no slug history yet.
+  const rows = { categories: [], products: [], product_notes: [], product_images: [], product_slug_redirects: [] };
 
   categories.forEach((c, i) => rows.categories.push({
     id: c.id, slug: c.slug, name_th: c.nameTh, name_en: c.nameEn, status: c.status, sort_order: i,
@@ -72,7 +103,7 @@ export function buildExpected({ products, categories, manifest }) {
     rows.products.push({
       id: p.id, slug: p.slug, status: p.status, sort_order: i,
       name: p.name, name_en: orNull(p.nameEn), category_id: p.category, product_type: p.productType,
-      description: p.description, product_code: p.productCode, price: p.price, attributes: p.attributes,
+      description: p.description, product_code: p.productCode, price: p.price, attributes: additionalAttributes(p),
       material: orNull(p.material), gold_weight: orNull(p.goldWeight), diamond_weight: orNull(p.diamondWeight),
       ring_size: orNull(p.ringSize), verification: orNull(p.verification),
       confirmed_name: p.confirmed.name, confirmed_category: p.confirmed.category,
@@ -174,5 +205,6 @@ export const columns = {
     "product_id", "asset_id", "source_group", "role", "sort_order", "is_public", "hidden_reason", "src", "width",
     "height", "alt", "card_src", "card_width", "card_height", "thumb_src", "thumb_width", "thumb_height", "focus", "md5",
   ],
+  product_slug_redirects: ["old_slug", "product_id"],
 };
 export const jsonColumns = new Set(["attributes", "internal_notes"]);

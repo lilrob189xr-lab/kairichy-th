@@ -8,7 +8,8 @@
 //   1. Rows: every table row equals the row expected from src/data, field by
 //      field; nothing missing, nothing extra.
 //   2. Rebuild: the Product objects and categories are rebuilt from the
-//      database alone (the way a future website integration would read them)
+//      database alone (the way a future website integration would read them;
+//      Product.attributes = the dedicated spec columns + products.attributes)
 //      and deep-compared with the compiled src/data objects, photos included,
 //      in order. This does not reuse the seed-building logic.
 //   3. Photos: every manifest photo of every imported group is stored exactly
@@ -42,6 +43,7 @@ const keys = {
   products: (r) => r.id,
   product_notes: (r) => r.product_id,
   product_images: (r) => `${r.product_id}/${r.asset_id}`,
+  product_slug_redirects: (r) => r.old_slug,
 };
 for (const table of Object.keys(columns)) {
   const want = new Map(expected[table].map((r) => [keys[table](r), r]));
@@ -80,7 +82,16 @@ const rebuilt = [...(db.products ?? [])].sort((a, b) => a.sort_order - b.sort_or
       if (i.focus !== null) im.focus = i.focus;
       return im;
     }),
-    productCode: p.product_code, price: p.price, attributes: p.attributes,
+    productCode: p.product_code, price: p.price,
+    // The website's spec list: the dedicated spec columns first (fixed order and
+    // labels), then the additional specs kept in products.attributes.
+    attributes: [
+      ...(p.material !== null ? [{ label: "วัสดุ", value: p.material }] : []),
+      ...(p.gold_weight !== null ? [{ label: "น้ำหนักทอง", value: p.gold_weight }] : []),
+      ...(p.diamond_weight !== null ? [{ label: "น้ำหนักเพชร", value: p.diamond_weight }] : []),
+      ...(p.ring_size !== null ? [{ label: "ไซซ์", value: p.ring_size }] : []),
+      ...p.attributes,
+    ],
     confirmed: {
       name: p.confirmed_name, category: p.confirmed_category, productType: p.confirmed_product_type,
       description: p.confirmed_description, productCode: p.confirmed_product_code,
@@ -175,6 +186,8 @@ console.log(`  categories      ${count("categories")} (src/data ${source.categor
 console.log(`  products        ${count("products")} (src/data ${source.products.length}); published ${count("products", (p) => p.status === "published")} (src/data ${source.products.filter((p) => p.status === "published").length})`);
 console.log(`  product_notes   ${count("product_notes")}`);
 console.log(`  product_images  ${count("product_images")}; public ${count("product_images", (i) => i.is_public)} (src/data ${source.products.reduce((n, p) => n + p.images.length, 0)} photos on the site)`);
+console.log(`  product_slug_redirects ${count("product_slug_redirects")} (src/data has no slug history: expected 0)`);
+console.log(`  specs           ${count("products", (p) => p.material || p.gold_weight || p.diamond_weight || p.ring_size)} products use dedicated spec columns; ${(db.products ?? []).reduce((n, p) => n + (p.attributes?.length ?? 0), 0)} additional specs in attributes`);
 console.log(`  merged groups   ${merges.join("; ") || "none"}`);
 console.log(`  not imported    ${notImported.map((g) => `${g.id} (${g.status})`).join(", ")}`);
 if (problems.length) {

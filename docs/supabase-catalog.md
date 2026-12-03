@@ -94,21 +94,41 @@ manifest ระบุว่าต้นฉบับ v2 (`KR-008_01`–`04.jpg` �
 | `products` | 1 แถวต่อสินค้า (31 แถว), `id` เดิม (`kr-001`, `draft-001`, …), `sort_order` = ลำดับเดิมบนเว็บ, ธง `confirmed_*` ครบทุกช่อง |
 | `product_notes` | บันทึกภายใน (`internal` ใน products.ts) แยกตารางเพื่อให้เฉพาะ admin เห็น |
 | `product_images` | รูปของสินค้า, `asset_id` = ชื่อรูปเดิม, `source_group` = กลุ่มใน manifest, `md5`, ขนาดรูป gallery/card/thumb |
+| `product_slug_redirects` | slug เก่าของสินค้า (`old_slug` → `product_id`) สำหรับ redirect 301 เมื่อเปลี่ยน URL ใน Phase 3 ว่างหลัง seed |
 | `admin_users` | ผู้ใช้ Supabase Auth ที่เป็น admin |
 | `audit_log` | บันทึกการเปลี่ยนแปลงทุกแถว (append-only) |
 
 ฟังก์ชัน `private.is_admin()` อยู่ใน schema `private` ซึ่งไม่ถูกเปิดผ่าน Data API
 
+Index: ทุก foreign key มี index (รวม `products_category_id_idx` บน `products.category_id`)
+
+### สเปกสินค้า (ไม่เก็บซ้ำ)
+
+- **คอลัมน์เฉพาะเป็นข้อมูลหลัก:** `material` (วัสดุ), `gold_weight` (น้ำหนักทอง), `diamond_weight` (น้ำหนักเพชร), `ring_size` (ไซซ์)
+- **`attributes` (jsonb) เก็บเฉพาะสเปกเพิ่มเติม** เช่น ขนาดตัวเรือน ระบบการทำงาน รูปแบบ `[{"label", "value"}]`
+- constraint `products_attributes_no_dedicated` ห้ามใส่ 4 สเปกข้างบนใน `attributes` และ `products_attributes_shape` บังคับให้ทุกรายการมี label และ value เป็นข้อความที่ไม่ว่าง
+- รายการสเปกที่เว็บแสดง = คอลัมน์เฉพาะที่มีค่า (ตามลำดับข้างบน) ต่อด้วย `attributes` ซึ่งตรงกับ `Product.attributes` ใน products.ts (compare script ตรวจ)
+- ข้อมูลปัจจุบัน: 9 ค่าในคอลัมน์เฉพาะ (3 สินค้า) + 4 สเปกเพิ่มเติมใน `attributes` (`kr-001`, `kr-v2-014`) = 13 แถวเท่ากับบนเว็บ
+
+### Slug redirects (Phase 3, SEO)
+
+- เมื่อเปลี่ยน `products.slug` trigger `record_old_slug` บันทึก slug เก่าลง `product_slug_redirects` อัตโนมัติ
+- slug ที่ใช้งานอยู่เป็น redirect ไม่ได้ (`guard_redirect_slug`) และสินค้าอื่นจะใช้ slug เก่าของสินค้าหนึ่งไม่ได้ (`guard_product_slug`)
+- ถ้าสินค้ากลับไปใช้ slug เก่าของตัวเอง redirect ของ slug นั้นถูกลบ (URL กลับมาใช้งาน)
+- ลบสินค้า → redirect ของสินค้านั้นถูกลบตาม (cascade)
+- ฟังก์ชัน trigger ทั้ง 3 เป็น SECURITY DEFINER ใน schema `private`, `search_path = ''`, ไม่มี role ใดได้ EXECUTE
+
 ### สิทธิ์การเข้าถึง
 
 | ผู้ใช้ | อ่าน | เขียน |
 |---|---|---|
-| สาธารณะ (anon) | categories, สินค้า **published** เท่านั้น, รูป public ของสินค้า published | ไม่ได้ |
+| สาธารณะ (anon) | categories, สินค้า **published** เท่านั้น, รูป public ของสินค้า published, redirect ของสินค้า published | ไม่ได้ |
 | ผู้ใช้ที่ login แต่ไม่ใช่ admin | เหมือน anon | ไม่ได้ |
 | admin ที่ **ยังไม่ผ่าน MFA (aal1)** | เหมือน anon | ไม่ได้ |
-| admin ที่ผ่าน MFA (aal2) | ทุกอย่าง รวม draft, รูป hidden, notes, audit_log, admin_users | categories, products, product_notes, product_images |
+| admin ที่ผ่าน MFA (aal2) | ทุกอย่าง รวม draft, รูป hidden, notes, redirect ทั้งหมด, audit_log, admin_users | categories, products, product_notes, product_images, product_slug_redirects |
 | service_role / SQL ของเจ้าของ | ทุกอย่าง | จัดการ admin_users (API แก้ admin_users ไม่ได้ เพื่อกันการยกระดับสิทธิ์ตัวเอง) |
 
+- แต่ละตารางมี SELECT policy **ตัวเดียวต่อ role**: anon ใช้กฎสาธารณะ, authenticated ใช้ "กฎสาธารณะ OR admin" ใน policy เดียว (ผลเท่ากับ 2 policy เดิม ไม่มีคำเตือน `multiple_permissive_policies`)
 - ตัด TRUNCATE / REFERENCES / TRIGGER ออกจาก anon และ authenticated (Project A ให้สิทธิ์เหล่านี้โดย default และ TRUNCATE ข้าม RLS ได้)
 - `audit_log`: ไม่มีใครแก้หรือลบได้ แม้แต่เจ้าของตาราง (trigger บล็อก UPDATE/DELETE/TRUNCATE) service_role อ่านได้อย่างเดียว
 
@@ -150,19 +170,22 @@ manifest ระบุว่าต้นฉบับ v2 (`KR-008_01`–`04.jpg` �
 
 ## 4. ผลการทดสอบ (รันจริงบน Docker postgres:17.12)
 
-`bash supabase/tests/0002_catalog_schema.test.sh` → **77 passed, 0 failed**
+`bash supabase/tests/0002_catalog_schema.test.sh` → **77 passed, 0 failed** (ก่อนแก้ตาม review)
+
+หลังแก้ตาม review (policy, index, สเปก, redirect): **103 passed, 0 failed** = 77 ข้อเดิม (2 ข้อปรับจาก 6 เป็น 7 ตาราง และเพิ่ม `product_slug_redirects` ในสิทธิ์ anon) + 26 ข้อใหม่ในกลุ่ม 7b รันบน Postgres 16.15 ในเครื่อง เพราะดึง image `postgres:17` ไม่ได้ (network policy) ไม่ใช่ 17.12
 `bash supabase/tests/0001_security_baseline.test.sh` → **37 passed, 0 failed** (หลังแก้ fixture)
 
 | กลุ่ม | ตรวจ |
 |---|---|
 | 0 | seed ตรงกับ build ใหม่จาก src/data |
-| 1 | รัน 0001 + 0002 ในฐานะ `postgres`, RLS เปิดทั้ง 6 ตาราง, สิทธิ์ anon, รันซ้ำแล้วหยุดโดยไม่เปลี่ยนอะไร |
+| 1 | รัน 0001 + 0002 ในฐานะ `postgres`, RLS เปิดทั้ง 7 ตาราง, สิทธิ์ anon, รันซ้ำแล้วหยุดโดยไม่เปลี่ยนอะไร |
 | 2 | seed: 31 สินค้า published, 003a = 1 สินค้า 3 รูป, ไม่มี kr-v2-008, kr-008 มีรูปแสดง 2 + ซ่อน 4 ตามลำดับต้นฉบับ, ประวัติการรวมครบ, audit ทุกแถว, compare PASS, seed ซ้ำถูกปฏิเสธ |
 | 3 | compare จับความต่าง 6 แบบ (รวมการเปิดรูปที่ถูกรวม และการลบประวัติการรวม) แล้ว PASS อีกครั้งหลังแก้กลับ |
 | 4 | anon: เห็น 31 สินค้า / 60 รูป / 6 หมวด, ไม่เห็น draft ทดสอบ, อ่าน notes/admin/audit ไม่ได้, เขียน/truncate/เรียก is_admin ไม่ได้ |
 | 5 | ผู้ใช้ login ที่ไม่ใช่ admin: เห็นเฉพาะ published, เขียนไม่ได้, ตั้งตัวเองเป็น admin ไม่ได้ |
 | 6 | admin aal1 ไม่ได้สิทธิ์ admin, admin aal2 อ่าน/แก้ได้, audit บันทึก user id + ค่าเก่า/ใหม่, audit แก้/ลบ/truncate ไม่ได้ |
 | 7 | CHECK constraints ทั้งหมด และข้อมูลยังตรง src/data หลังการเขียนที่ถูกปฏิเสธ |
+| 7b | ไม่มี permissive policy ซ้อน, ทุก FK มี index, สิทธิ์อ่านของแต่ละ role เท่าเดิม, สเปกไม่ซ้ำ (9 + 4), constraint สเปก 3 ข้อ, redirect: บันทึกอัตโนมัติ, anon อ่านได้เฉพาะของ published, audit, กันใช้ slug เก่าซ้ำ, กัน redirect ทับ slug จริง, anon/ผู้ใช้ทั่วไปเพิ่มไม่ได้, cascade, ย้อน slug, compare PASS |
 | 8 | rollback, rollback ซ้ำ, ไม่กระทบ 0001 และ auth.users, apply ใหม่ + seed + compare PASS |
 
 `pnpm typecheck` / `pnpm build`: ผ่าน
@@ -181,11 +204,11 @@ Lint: `shellcheck` ผ่าน, `sqlfluff` ไม่มี parse error (มี�
 
 แต่ละขั้นต้องได้รับอนุมัติ:
 
-0. ตรวจ read-only ว่า `public` ยังไม่มีตาราง `categories/products/product_notes/product_images/admin_users/audit_log` และไม่มี schema `private`
+0. ตรวจ read-only ว่า `public` ยังไม่มีตาราง `categories/products/product_notes/product_images/product_slug_redirects/admin_users/audit_log` และไม่มี schema `private`
 1. รัน `0002_catalog_schema.sql` (ทั้งไฟล์ในธุรกรรมเดียว)
 2. รัน `catalog_seed.sql` (`psql -f` ไม่ใช้ `--single-transaction`)
 3. export แบบ read-only ด้วย `export-catalog.sql` แล้วรัน `compare-catalog.mjs` → ต้อง PASS
-4. ตรวจ advisors (security) ต้องไม่มี lint ใหม่
+4. ตรวจ advisors (security และ performance) ต้องไม่มี lint ใหม่
 5. เพิ่ม admin: เจ้าของบอก user id ของบัญชี Auth (ที่เปิด MFA แล้ว) แล้วรัน
    `insert into public.admin_users (user_id, role) values ('<uuid>', 'owner');` ด้วย SQL ของเจ้าของ
 6. (แนะนำ) บันทึกประวัติ migration: `supabase migration repair --status applied 0001` และ `0002` เพราะการรันผ่าน SQL ไม่ได้บันทึกประวัติให้ CLI
@@ -202,6 +225,7 @@ Lint: `shellcheck` ผ่าน, `sqlfluff` ไม่มี parse error (มี�
 4. **`product_notes` ของ `kr-v2-003a`**: `sourceAssetIds` ยังระบุเฉพาะรูป 003a (ตามข้อมูลเดิมใน products.ts) แม้รูปจะรวม 3 กลุ่มแล้ว ไม่ได้แก้
 5. **ต้องการ MFA สำหรับ admin**: `is_admin()` ให้สิทธิ์เฉพาะ session aal2 ถ้าเจ้าของไม่ต้องการเงื่อนไขนี้ ต้องแจ้งก่อน apply
 6. **สคริปต์ `pnpm validate:catalog` ใช้งานไม่ได้** (ใช้ flag `--ignoreConfig` ที่ TypeScript 5.9 ไม่มี และไม่มีไฟล์ `scripts/validate-catalog.cjs`) ไม่ได้แก้เพราะอยู่นอกขอบเขต; Phase 2 เรียก `validateCatalog()` โดยตรงแทน
+7. **index ซ้ำบน `product_images (product_id, sort_order)`** (พบระหว่างตรวจ advisors หลังแก้ review): constraint `product_images_order_once` สร้าง unique index บนคอลัมน์เดียวกับ `product_images_product_idx` อยู่แล้ว advisor จะเตือน `duplicate_index` แก้ได้ด้วยการลบบรรทัด `create index product_images_product_idx …` แต่**ยังไม่ได้แก้เพราะอยู่นอกขอบเขตที่อนุมัติ**
 
 ## 7. ความเสี่ยงที่เหลือ
 

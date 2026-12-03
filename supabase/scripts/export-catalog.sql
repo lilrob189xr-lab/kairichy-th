@@ -46,7 +46,11 @@ select json_build_object(
       'thumb_src', i.thumb_src, 'thumb_width', i.thumb_width,
       'thumb_height', i.thumb_height, 'focus', i.focus, 'md5', i.md5)
       order by i.product_id, i.sort_order)
-    from public.product_images i), '[]'::json)
+    from public.product_images i), '[]'::json),
+  'product_slug_redirects', coalesce((
+    select json_agg(json_build_object(
+      'old_slug', r.old_slug, 'product_id', r.product_id) order by r.old_slug)
+    from public.product_slug_redirects r), '[]'::json)
 );
 
 rollback;

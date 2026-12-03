@@ -19,12 +19,16 @@
 -- ============================================================================
 
 drop table if exists public.audit_log;
+drop table if exists public.product_slug_redirects;
 drop table if exists public.product_images;
 drop table if exists public.product_notes;
 drop table if exists public.products;
 drop table if exists public.categories;
 drop table if exists public.admin_users;
 
+drop function if exists private.guard_redirect_slug();
+drop function if exists private.record_old_slug();
+drop function if exists private.guard_product_slug();
 drop function if exists private.audit_row_change();
 drop function if exists private.audit_log_is_append_only();
 drop function if exists private.set_updated_at();

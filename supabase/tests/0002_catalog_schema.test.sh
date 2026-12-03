@@ -113,9 +113,9 @@ echo
 echo "1. Apply 0001 then 0002 as role postgres (as on hosted Supabase)"
 run_ok "0001 ran" postgres "$M1"
 run_ok "0002 ran" postgres "$UP"
-expect_eq "6 tables exist in public" "6" \
+expect_eq "7 tables exist in public" "7" \
   "$(q "select count(*) from pg_tables where schemaname = 'public'")"
-expect_eq "RLS enabled on all 6 tables" "6" \
+expect_eq "RLS enabled on all 7 tables" "7" \
   "$(q "select count(*) from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and relrowsecurity")"
 expect_eq "private.is_admin is SECURITY DEFINER with empty search_path" "t|search_path=\"\"" \
   "$(q "select case when prosecdef then 't' else 'f' end || '|' || array_to_string(proconfig, ',') from pg_proc where oid = 'private.is_admin()'::regprocedure")"
@@ -125,8 +125,8 @@ expect_eq "anon has no USAGE on schema private" "f" \
   "$(q "select has_schema_privilege('anon', 'private', 'USAGE')")"
 expect_eq "no TRUNCATE/REFERENCES/TRIGGER for anon or authenticated on any catalog table" "0" \
   "$(q "select count(*) from pg_tables t, unnest(array['anon','authenticated']) r, unnest(array['TRUNCATE','REFERENCES','TRIGGER']) p where t.schemaname = 'public' and has_table_privilege(r, format('public.%I', t.tablename), p)")"
-expect_eq "anon privileges are SELECT on categories, products, product_images only" \
-  "categories:SELECT,product_images:SELECT,products:SELECT" \
+expect_eq "anon privileges are SELECT on categories, products, product_images, product_slug_redirects only" \
+  "categories:SELECT,product_images:SELECT,product_slug_redirects:SELECT,products:SELECT" \
   "$(q "select string_agg(table_name || ':' || privilege_type, ',' order by table_name, privilege_type) from information_schema.role_table_grants where grantee = 'anon' and table_schema = 'public'")"
 out="$(run_file postgres "$UP" || true)"
 expect_match "second run of 0002 stops (tables exist) and changes nothing" "already exists" "$out"
@@ -275,6 +275,68 @@ expect_match "the same photo cannot be added twice to a product" "product_images
   "$(as_role authenticated "$ADMIN_AAL2" "insert into public.product_images (product_id, asset_id, sort_order, src, width, height, alt) values ('kr-001', 'KR-001_01_main', 50, '/images/x.jpg', 1, 1, 'x');")"
 q "delete from public.products where id = 'test-draft'" >/dev/null
 if compare_db; then ok "after all refused changes the data still matches src/data"; else bad "data unchanged after refused writes" "$out"; fi
+
+echo
+echo "7b. PR #11 review fixes: one SELECT policy per role, FK indexes, specs, slug redirects"
+expect_eq "no two permissive policies for the same table, role and command (advisor multiple_permissive_policies)" "0" \
+  "$(q "select count(*) from (select p.tablename, r, c from pg_policies p, unnest(p.roles) r, unnest(case when p.cmd = 'ALL' then array['SELECT','INSERT','UPDATE','DELETE'] else array[p.cmd] end) c where p.schemaname = 'public' and p.permissive = 'PERMISSIVE' group by 1, 2, 3 having count(*) > 1) x")"
+expect_eq "products and product_images: anon and authenticated each have exactly one SELECT policy" \
+  "product_images:anon:product_images_public_read,product_images:authenticated:product_images_authenticated_read,products:anon:products_public_read,products:authenticated:products_authenticated_read" \
+  "$(q "select string_agg(tablename || ':' || r || ':' || policyname, ',' order by tablename, r) from pg_policies, unnest(roles) r where schemaname = 'public' and tablename in ('products', 'product_images') and cmd = 'SELECT'")"
+expect_eq "every foreign key in public has an index on its columns (advisor unindexed_foreign_keys)" "0" \
+  "$(q "select count(*) from pg_constraint c where c.contype = 'f' and c.connamespace = 'public'::regnamespace and not exists (select 1 from pg_index i where i.indrelid = c.conrelid and (string_to_array(i.indkey::text, ' ')::int2[])[1:cardinality(c.conkey)] = c.conkey)")"
+expect_eq "index products_category_id_idx exists on products(category_id)" "CREATE INDEX products_category_id_idx ON public.products USING btree (category_id)" \
+  "$(q "select pg_get_indexdef('public.products_category_id_idx'::regclass)")"
+expect_eq "signed-in non-admin still sees exactly the 60 public photos" "60" \
+  "$(as_role authenticated "$USER_AAL2" "select count(*) from public.product_images;")"
+expect_eq "admin without MFA (aal1) still sees only 31 products and 60 photos" "31|60" \
+  "$(as_role authenticated "$ADMIN_AAL1" "select (select count(*) from public.products) || '|' || (select count(*) from public.product_images);")"
+expect_eq "admin with MFA (aal2) still sees all 88 photo rows" "88" \
+  "$(as_role authenticated "$ADMIN_AAL2" "select count(*) from public.product_images;")"
+
+expect_eq "no product repeats a dedicated spec inside attributes" "0" \
+  "$(q "select count(*) from public.products where jsonb_path_exists(attributes, '\$[*] ? (@.label == \"วัสดุ\" || @.label == \"น้ำหนักทอง\" || @.label == \"น้ำหนักเพชร\" || @.label == \"ไซซ์\")')")"
+expect_eq "9 spec values in dedicated columns, 4 additional specs in attributes (13 in total, as on the website)" "9|4" \
+  "$(q "select sum(num_nonnulls(material, gold_weight, diamond_weight, ring_size)) || '|' || sum(jsonb_array_length(attributes)) from public.products")"
+expect_eq "kr-009 keeps its four specs in the dedicated columns and nothing in attributes" "ทองคำ 18K|6.5 กรัม|40 ตัง|60|[]" \
+  "$(q "select concat_ws('|', material, gold_weight, diamond_weight, ring_size, attributes::text) from public.products where id = 'kr-009'")"
+expect_match "a dedicated spec cannot be stored again in attributes" "products_attributes_no_dedicated" \
+  "$(as_role authenticated "$ADMIN_AAL2" "update public.products set attributes = attributes || '[{\"label\":\"ไซซ์\",\"value\":\"52\"}]' where id = 'kr-001';")"
+expect_match "an additional spec must have a text label and value" "products_attributes_shape" \
+  "$(as_role authenticated "$ADMIN_AAL2" "update public.products set attributes = '[{\"label\":\"x\"}]' where id = 'kr-001';")"
+expect_match "a dedicated spec column cannot be blank" "products_ring_size_check" \
+  "$(as_role authenticated "$ADMIN_AAL2" "update public.products set ring_size = ' ' where id = 'kr-009';")"
+
+expect_eq "product_slug_redirects is empty after the seed" "0" "$(q "select count(*) from public.product_slug_redirects")"
+as_role authenticated "$ADMIN_AAL2" "update public.products set slug = 'rolex-oyster-perpetual-41' where id = 'kr-001';" >/dev/null
+expect_eq "changing a slug records the old slug as a redirect to the product" "kr-001>kr-001" \
+  "$(q "select string_agg(old_slug || '>' || product_id, ',') from public.product_slug_redirects")"
+expect_eq "anon can read the redirect of a published product" "kr-001" \
+  "$(as_role anon "$ANON" "select old_slug from public.product_slug_redirects;")"
+expect_eq "the redirect is in audit_log with the admin's user id" "$ADMIN_ID" \
+  "$(q "select actor_id from public.audit_log where table_name = 'product_slug_redirects' and record_id = 'kr-001' and action = 'INSERT' order by id desc limit 1")"
+expect_match "another product cannot take an old slug" "old URL of product kr-001" \
+  "$(as_role authenticated "$ADMIN_AAL2" "update public.products set slug = 'kr-001' where id = 'kr-002';")"
+expect_match "a new product cannot use an old slug" "old URL of product kr-001" \
+  "$(as_role authenticated "$ADMIN_AAL2" "insert into public.products (id, slug, sort_order) values ('test-x', 'kr-001', 998);")"
+expect_match "a redirect cannot shadow a live slug" "live slug of a product" \
+  "$(as_role authenticated "$ADMIN_AAL2" "insert into public.product_slug_redirects (old_slug, product_id) values ('kr-002', 'kr-001');")"
+expect_match "anon cannot add a redirect" "permission denied" \
+  "$(as_role anon "$ANON" "insert into public.product_slug_redirects (old_slug, product_id) values ('old-x', 'kr-001');")"
+expect_match "a signed-in non-admin cannot add a redirect" "row-level security" \
+  "$(as_role authenticated "$USER_AAL2" "insert into public.product_slug_redirects (old_slug, product_id) values ('old-x', 'kr-001');")"
+q "insert into public.products (id, slug, sort_order) values ('test-draft2', 'test-draft2', 997);
+   update public.products set slug = 'test-draft2-new' where id = 'test-draft2'" >/dev/null
+expect_eq "redirects of a draft are hidden from anon and non-admins, visible to the admin" "0|0|1" \
+  "$(as_role anon "$ANON" "select count(*) from public.product_slug_redirects where product_id = 'test-draft2';")|$(as_role authenticated "$USER_AAL2" "select count(*) from public.product_slug_redirects where product_id = 'test-draft2';")|$(as_role authenticated "$ADMIN_AAL2" "select count(*) from public.product_slug_redirects where product_id = 'test-draft2';")"
+q "delete from public.products where id = 'test-draft2'" >/dev/null
+expect_eq "deleting a product removes its redirects" "0" \
+  "$(q "select count(*) from public.product_slug_redirects where product_id = 'test-draft2'")"
+as_role authenticated "$ADMIN_AAL2" "update public.products set slug = 'kr-001' where id = 'kr-001';" >/dev/null
+expect_eq "moving back to its own old slug makes that URL live again and redirects the newer one" "rolex-oyster-perpetual-41>kr-001" \
+  "$(q "select string_agg(old_slug || '>' || product_id, ',') from public.product_slug_redirects")"
+q "delete from public.product_slug_redirects" >/dev/null
+if compare_db; then ok "after the review-fix tests are undone the data still matches src/data"; else bad "data matches after review-fix tests" "$out"; fi
 
 echo
 echo "8. Rollback"
