@@ -241,8 +241,9 @@ create table public.product_images (
     check ((thumb_src is null) = (thumb_width is null)
            and (thumb_src is null) = (thumb_height is null))
 );
-create index product_images_product_idx
-  on public.product_images (product_id, sort_order);
+-- No separate index on (product_id, sort_order): the unique constraint
+-- product_images_order_once already creates exactly that index, and it also
+-- covers the product_id foreign key.
 comment on table public.product_images is
   'Product photos in display order. is_public=false rows are kept for the record '
   '(near-duplicates, byte-identical copies and photos whose files are not '

@@ -285,6 +285,8 @@ expect_eq "products and product_images: anon and authenticated each have exactly
   "$(q "select string_agg(tablename || ':' || r || ':' || policyname, ',' order by tablename, r) from pg_policies, unnest(roles) r where schemaname = 'public' and tablename in ('products', 'product_images') and cmd = 'SELECT'")"
 expect_eq "every foreign key in public has an index on its columns (advisor unindexed_foreign_keys)" "0" \
   "$(q "select count(*) from pg_constraint c where c.contype = 'f' and c.connamespace = 'public'::regnamespace and not exists (select 1 from pg_index i where i.indrelid = c.conrelid and (string_to_array(i.indkey::text, ' ')::int2[])[1:cardinality(c.conkey)] = c.conkey)")"
+expect_eq "no duplicate indexes on catalog tables (advisor duplicate_index)" "0" \
+  "$(q "select count(*) from (select 1 from pg_index i join pg_class c on c.oid = i.indrelid where c.relnamespace = 'public'::regnamespace group by i.indrelid, i.indkey::text, i.indclass::text, coalesce(pg_get_expr(i.indexprs, i.indrelid), ''), coalesce(pg_get_expr(i.indpred, i.indrelid), '') having count(*) > 1) d")"
 expect_eq "index products_category_id_idx exists on products(category_id)" "CREATE INDEX products_category_id_idx ON public.products USING btree (category_id)" \
   "$(q "select pg_get_indexdef('public.products_category_id_idx'::regclass)")"
 expect_eq "signed-in non-admin still sees exactly the 60 public photos" "60" \

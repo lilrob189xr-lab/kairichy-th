@@ -100,7 +100,7 @@ manifest ระบุว่าต้นฉบับ v2 (`KR-008_01`–`04.jpg` �
 
 ฟังก์ชัน `private.is_admin()` อยู่ใน schema `private` ซึ่งไม่ถูกเปิดผ่าน Data API
 
-Index: ทุก foreign key มี index (รวม `products_category_id_idx` บน `products.category_id`)
+Index: ทุก foreign key มี index (รวม `products_category_id_idx` บน `products.category_id`) และไม่มี index ซ้ำ (`product_images` ใช้ unique index ของ `product_images_order_once`)
 
 ### สเปกสินค้า (ไม่เก็บซ้ำ)
 
@@ -172,7 +172,7 @@ Index: ทุก foreign key มี index (รวม `products_category_id_idx` 
 
 `bash supabase/tests/0002_catalog_schema.test.sh` → **77 passed, 0 failed** (ก่อนแก้ตาม review)
 
-หลังแก้ตาม review (policy, index, สเปก, redirect): **103 passed, 0 failed** = 77 ข้อเดิม (2 ข้อปรับจาก 6 เป็น 7 ตาราง และเพิ่ม `product_slug_redirects` ในสิทธิ์ anon) + 26 ข้อใหม่ในกลุ่ม 7b รันบน Postgres 16.15 ในเครื่อง เพราะดึง image `postgres:17` ไม่ได้ (network policy) ไม่ใช่ 17.12
+หลังแก้ตาม review (policy, index, สเปก, redirect, index ซ้ำ): **104 passed, 0 failed** = 77 ข้อเดิม (2 ข้อปรับจาก 6 เป็น 7 ตาราง และเพิ่ม `product_slug_redirects` ในสิทธิ์ anon) + 27 ข้อใหม่ในกลุ่ม 7b รันบน Postgres 16.15 ในเครื่อง เพราะดึง image `postgres:17` ไม่ได้ (network policy) ไม่ใช่ 17.12
 `bash supabase/tests/0001_security_baseline.test.sh` → **37 passed, 0 failed** (หลังแก้ fixture)
 
 | กลุ่ม | ตรวจ |
@@ -225,7 +225,7 @@ Lint: `shellcheck` ผ่าน, `sqlfluff` ไม่มี parse error (มี�
 4. **`product_notes` ของ `kr-v2-003a`**: `sourceAssetIds` ยังระบุเฉพาะรูป 003a (ตามข้อมูลเดิมใน products.ts) แม้รูปจะรวม 3 กลุ่มแล้ว ไม่ได้แก้
 5. **ต้องการ MFA สำหรับ admin**: `is_admin()` ให้สิทธิ์เฉพาะ session aal2 ถ้าเจ้าของไม่ต้องการเงื่อนไขนี้ ต้องแจ้งก่อน apply
 6. **สคริปต์ `pnpm validate:catalog` ใช้งานไม่ได้** (ใช้ flag `--ignoreConfig` ที่ TypeScript 5.9 ไม่มี และไม่มีไฟล์ `scripts/validate-catalog.cjs`) ไม่ได้แก้เพราะอยู่นอกขอบเขต; Phase 2 เรียก `validateCatalog()` โดยตรงแทน
-7. **index ซ้ำบน `product_images (product_id, sort_order)`** (พบระหว่างตรวจ advisors หลังแก้ review): constraint `product_images_order_once` สร้าง unique index บนคอลัมน์เดียวกับ `product_images_product_idx` อยู่แล้ว advisor จะเตือน `duplicate_index` แก้ได้ด้วยการลบบรรทัด `create index product_images_product_idx …` แต่**ยังไม่ได้แก้เพราะอยู่นอกขอบเขตที่อนุมัติ**
+7. ~~index ซ้ำบน `product_images (product_id, sort_order)`~~ **แก้แล้ว (เจ้าของอนุมัติ 3 ธ.ค. 2026):** ลบ `product_images_product_idx` ออก เพราะ unique constraint `product_images_order_once` สร้าง index บนคอลัมน์เดียวกันอยู่แล้ว และครอบคลุม foreign key `product_id` ด้วย
 
 ## 7. ความเสี่ยงที่เหลือ
 
