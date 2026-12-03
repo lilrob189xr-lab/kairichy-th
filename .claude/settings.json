@@ -8,6 +8,7 @@
       "Bash(pnpm lint)",
       "Bash(pnpm validate:catalog)",
       "Bash(bash .claude/scripts/verify.sh:*)",
+      "Bash(node .claude/hooks/guard.test.mjs)",
       "Bash(node supabase/scripts/build-catalog-seed.mjs --check)",
       "Bash(node supabase/scripts/compare-catalog.mjs:*)",
       "Bash(bash supabase/tests/0001_security_baseline.test.sh)",
@@ -68,12 +69,12 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Bash|Edit|Write|MultiEdit|NotebookEdit|mcp__Supabase__.*|mcp__Vercel__.*",
+        "matcher": "Bash|Edit|Write|MultiEdit|NotebookEdit|Agent|Task|mcp__.*",
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard.mjs\"",
-            "timeout": 10
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard.mjs\" || { echo 'KAI RICHY guard could not run; the call is blocked to be safe.' >&2; exit 2; }",
+            "timeout": 15
           }
         ]
       }

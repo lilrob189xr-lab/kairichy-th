@@ -30,6 +30,7 @@ warn() { warns=$((warns + 1)); row WARNING "$1" "$2"; }
 
 echo "KAI RICHY verify  (git $(git rev-parse --short HEAD) on $(git branch --show-current))"
 
+check "approval guard tests"           node .claude/hooks/guard.test.mjs
 check "dependencies (frozen lockfile)" pnpm install --frozen-lockfile
 check "typecheck"                      pnpm typecheck
 check "build (next build)"             pnpm build
