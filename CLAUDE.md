@@ -71,8 +71,9 @@ Phase 2 บน Project A:
 - ขั้น 0 ตรวจ: เสร็จ
 - ขั้น 1 Migration 0002: เสร็จ
 - ขั้น 2 Seed: เสร็จ (31 สินค้า, 88 รูป, audit 156 แถว)
-- ขั้น 3 Export และ Compare: รออนุมัติ
-- ขั้น 4 Advisors: รออนุมัติ
+- ขั้น 3 Export และ Compare: เสร็จ (2026-12-03, compare-catalog PASS, ตรงกับฐานอ้างอิงใน Docker)
+- ขั้น 4 Advisors: เสร็จ (2026-12-03, Security ไม่พบรายการ, Performance มี unused_index ระดับ INFO 3 รายการ
+  เจ้าของสั่งให้คงไว้: products_category_id_idx, product_slug_redirects_product_idx, audit_log_table_record_idx)
 - ขั้น 5 เพิ่ม Admin: รออนุมัติ และต้องมี Auth user ที่เปิด MFA ก่อน
 - ขั้น 6 Migration Repair: รออนุมัติ
 
