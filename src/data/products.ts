@@ -38,6 +38,8 @@ export interface InternalNotes {
   ownerType?: string;
   /** Label from the owner's database. NOT verified for publication; never rendered. */
   ownerLabelUnverified?: string;
+  /** Other owner photo groups (catalog-manifest.json) that are the same physical product and were merged into this one. */
+  mergedGroups?: string[];
 }
 
 export interface Product {
@@ -246,6 +248,21 @@ for (const p of products) {
     const i = products.findIndex((p) => p.id === id);
     if (!cross || i < 0) continue;
     cross.images.push(...products[i].images.map((im) => ({ ...im, alt: `${cross.name} ภาพถ่ายสินค้าจริงของ KAI RICHY` })));
+    products.splice(i, 1);
+  }
+}
+
+// Owner (Dec 3 2026): kr-v2-008 is the same three-stone gold diamond ring as kr-008 (not a watch, despite the
+// "Watch" label in the v2 photo set). One product: kr-008 (published, owner-confirmed details) is kept unchanged.
+// No photo is added to its gallery: the KR-V2-008_01/02 files in the repo are byte-identical copies of
+// KR-008_01/02, and KR-V2-008_03/04 are not uploaded. The group stays in catalog-manifest.json and is recorded here.
+// PENDING OWNER CHECK: the owner's v2 originals (KR-008_01..04.jpg, 1500x2000) may be higher-resolution photos of this
+// ring. They are not treated as unneeded; showing any of them needs a separate, approved change.
+{
+  const ring = products.find((p) => p.id === "kr-008");
+  const i = products.findIndex((p) => p.id === "kr-v2-008");
+  if (ring && i >= 0) {
+    ring.internal.mergedGroups = [...(ring.internal.mergedGroups ?? []), "KR-V2-008"];
     products.splice(i, 1);
   }
 }

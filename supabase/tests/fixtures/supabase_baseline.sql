@@ -28,6 +28,8 @@ create role service_role nologin noinherit bypassrls;
 
 grant usage on schema public to anon, authenticated, service_role;
 grant usage, create on schema public to postgres;
+-- On Supabase, postgres can create schemas (Phase 2 creates schema private).
+grant create on database postgres to postgres;
 grant anon, authenticated, service_role to postgres;
 
 alter default privileges for role postgres in schema public

@@ -1,0 +1,372 @@
+#!/usr/bin/env bash
+# =============================================================================
+# Local test for Phase 2: supabase/migrations/0002_catalog_schema.sql, its
+# rollback, the generated catalog seed and the comparison script.
+#
+# It starts a throwaway Postgres 17 container, loads fixtures that imitate
+# Supabase Project A (roles, default privileges, auto-RLS event trigger and a
+# small auth schema), applies 0001 + 0002 as role postgres, imports the seed,
+# and checks the data, RLS, grants, audit log, constraints and rollback.
+#
+# It never connects to Supabase. It needs Docker, Node and `pnpm install`.
+#
+#   bash supabase/tests/0002_catalog_schema.test.sh
+#
+# PG_IMAGE overrides the image (default postgres:17).
+# =============================================================================
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+M1="$ROOT/supabase/migrations/0001_security_baseline.sql"
+UP="$ROOT/supabase/migrations/0002_catalog_schema.sql"
+DOWN="$ROOT/supabase/rollback/0002_catalog_schema.down.sql"
+SEED="$ROOT/supabase/seed/catalog_seed.sql"
+EXPORT="$ROOT/supabase/scripts/export-catalog.sql"
+COMPARE="$ROOT/supabase/scripts/compare-catalog.mjs"
+FIX_BASE="$ROOT/supabase/tests/fixtures/supabase_baseline.sql"
+FIX_AUTH="$ROOT/supabase/tests/fixtures/supabase_auth.sql"
+IMAGE="${PG_IMAGE:-postgres:17}"
+NAME="kr-phase2-test-$$"
+WORK="$(mktemp -d)"
+DB=postgres
+
+ADMIN_ID=11111111-1111-1111-1111-111111111111
+USER_ID=22222222-2222-2222-2222-222222222222
+
+pass=0
+fail=0
+
+ok()  { pass=$((pass + 1)); printf '  PASS  %s\n' "$1"; }
+bad() { fail=$((fail + 1)); printf '  FAIL  %s\n' "$1"; [ -n "${2:-}" ] && printf '        %s\n' "$2"; }
+
+cleanup() { docker rm -f "$NAME" >/dev/null 2>&1 || true; rm -rf -- "$WORK"; }
+trap cleanup EXIT
+
+# Run a file as a role in one transaction, the way a migration runner does.
+run_file() { # role file
+  docker exec -i "$NAME" psql -X -q -v ON_ERROR_STOP=1 --single-transaction \
+    -U "$1" -d "$DB" < "$2" 2>&1
+}
+# Run a script file that manages its own transaction (the seed).
+run_script() { # role file
+  docker exec -i "$NAME" psql -X -q -v ON_ERROR_STOP=1 -U "$1" -d "$DB" < "$2" 2>&1
+}
+run_ok() { # label role file
+  local label="$1"; shift
+  if out="$(run_file "$@")"; then ok "$label"; else bad "$label" "$out"; fi
+}
+
+# One value from a query run as supabase_admin (superuser).
+q() { docker exec -i "$NAME" psql -X -A -t -v ON_ERROR_STOP=1 -U supabase_admin -d "$DB" -c "$1"; }
+
+# Run SQL as an API role inside one transaction, with optional JWT claims,
+# the way PostgREST does. Returns the output (errors included), never fails.
+as_role() { # role claims-json sql
+  docker exec -i "$NAME" psql -X -A -t -q -v ON_ERROR_STOP=1 -U postgres -d "$DB" 2>&1 <<SQL || true
+begin;
+select set_config('request.jwt.claims', '$2', true) \g /dev/null
+set local role $1;
+$3
+commit;
+SQL
+}
+ANON='{"role":"anon"}'
+USER_AAL2="{\"sub\":\"$USER_ID\",\"role\":\"authenticated\",\"aal\":\"aal2\"}"
+ADMIN_AAL1="{\"sub\":\"$ADMIN_ID\",\"role\":\"authenticated\",\"aal\":\"aal1\"}"
+ADMIN_AAL2="{\"sub\":\"$ADMIN_ID\",\"role\":\"authenticated\",\"aal\":\"aal2\"}"
+
+expect_eq() { # label expected actual
+  if [ "$2" = "$3" ]; then ok "$1"; else bad "$1" "expected '$2', got '$3'"; fi
+}
+expect_match() { # label pattern text
+  if printf '%s' "$3" | grep -q -- "$2"; then ok "$1"; else bad "$1" "output did not contain '$2': $3"; fi
+}
+
+compare_db() { # -> runs export + compare, leaves output in $out, returns its status
+  docker exec -i "$NAME" psql -X -qAt -v ON_ERROR_STOP=1 -U postgres -d "$DB" < "$EXPORT" > "$WORK/db.json"
+  out="$(node "$COMPARE" "$WORK/db.json" 2>&1)"
+}
+
+echo "Generated seed is current with src/data"
+if out="$(node "$ROOT/supabase/scripts/build-catalog-seed.mjs" --check 2>&1)"; then ok "catalog_seed.sql matches a fresh build from src/data"; else bad "seed is stale" "$out"; fi
+
+echo "Starting $IMAGE ..."
+docker run -d --rm --name "$NAME" \
+  -e POSTGRES_USER=supabase_admin -e POSTGRES_PASSWORD=test -e POSTGRES_DB=postgres \
+  "$IMAGE" >/dev/null
+# The image restarts the server once after init; wait for the final start.
+for _ in $(seq 1 90); do
+  if docker logs "$NAME" 2>&1 | grep -q 'PostgreSQL init process complete' \
+     && docker exec "$NAME" psql -X -U supabase_admin -d postgres -c 'select 1' >/dev/null 2>&1; then
+    break
+  fi
+  sleep 1
+done
+echo "Server: $(q 'show server_version')"
+
+run_file supabase_admin "$FIX_BASE" >/dev/null
+run_file supabase_admin "$FIX_AUTH" >/dev/null
+q "insert into auth.users (id, email) values
+     ('$ADMIN_ID', 'admin@example.test'), ('$USER_ID', 'user@example.test')" >/dev/null
+
+echo
+echo "1. Apply 0001 then 0002 as role postgres (as on hosted Supabase)"
+run_ok "0001 ran" postgres "$M1"
+run_ok "0002 ran" postgres "$UP"
+expect_eq "7 tables exist in public" "7" \
+  "$(q "select count(*) from pg_tables where schemaname = 'public'")"
+expect_eq "RLS enabled on all 7 tables" "7" \
+  "$(q "select count(*) from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and relrowsecurity")"
+expect_eq "private.is_admin is SECURITY DEFINER with empty search_path" "t|search_path=\"\"" \
+  "$(q "select case when prosecdef then 't' else 'f' end || '|' || array_to_string(proconfig, ',') from pg_proc where oid = 'private.is_admin()'::regprocedure")"
+expect_eq "anon cannot EXECUTE private.is_admin, authenticated can" "f,t" \
+  "$(q "select concat_ws(',', has_function_privilege('anon', 'private.is_admin()', 'EXECUTE'), has_function_privilege('authenticated', 'private.is_admin()', 'EXECUTE'))")"
+expect_eq "anon has no USAGE on schema private" "f" \
+  "$(q "select has_schema_privilege('anon', 'private', 'USAGE')")"
+expect_eq "no TRUNCATE/REFERENCES/TRIGGER for anon or authenticated on any catalog table" "0" \
+  "$(q "select count(*) from pg_tables t, unnest(array['anon','authenticated']) r, unnest(array['TRUNCATE','REFERENCES','TRIGGER']) p where t.schemaname = 'public' and has_table_privilege(r, format('public.%I', t.tablename), p)")"
+expect_eq "anon privileges are SELECT on categories, products, product_images, product_slug_redirects only" \
+  "categories:SELECT,product_images:SELECT,product_slug_redirects:SELECT,products:SELECT" \
+  "$(q "select string_agg(table_name || ':' || privilege_type, ',' order by table_name, privilege_type) from information_schema.role_table_grants where grantee = 'anon' and table_schema = 'public'")"
+out="$(run_file postgres "$UP" || true)"
+expect_match "second run of 0002 stops (tables exist) and changes nothing" "already exists" "$out"
+
+echo
+echo "2. Import the seed (31 published products) and compare"
+if out="$(run_script postgres "$SEED")"; then ok "seed ran"; else bad "seed ran" "$out"; fi
+expect_eq "31 products, all published" "31|31" \
+  "$(q "select count(*) || '|' || count(*) filter (where status = 'published') from public.products")"
+expect_eq "kr-v2-003a is ONE product holding the 003a/003b/003c photos in order" \
+  "KR-V2-003a_01_main,KR-V2-003b_01_main,KR-V2-003c_01_main" \
+  "$(q "select string_agg(asset_id, ',' order by sort_order) from public.product_images where product_id = 'kr-v2-003a'")"
+expect_eq "no product rows for kr-v2-003b / kr-v2-003c" "0" \
+  "$(q "select count(*) from public.products where id in ('kr-v2-003b', 'kr-v2-003c')")"
+expect_eq "kr-v2-008 is not a separate product (same ring as kr-008)" "0" \
+  "$(q "select count(*) from public.products where id = 'test-draft'")"
+expect_eq "kr-008 keeps KR-008_01/02 public, KR-V2-008_01-04 kept hidden, in source order" \
+  "KR-008_01_main:t:-,KR-008_02_detail:t:-,KR-V2-008_01_main:f:exact-duplicate,KR-V2-008_02_detail:f:exact-duplicate,KR-V2-008_03_detail:f:photo-file-missing,KR-V2-008_04_detail:f:photo-file-missing" \
+  "$(q "select string_agg(asset_id || ':' || case when is_public then 't' else 'f' end || ':' || coalesce(hidden_reason, '-'), ',' order by sort_order) from public.product_images where product_id = 'kr-008'")"
+expect_eq "kr-008 notes record the merged group" '["KR-V2-008"]' \
+  "$(q "select internal_notes -> 'mergedGroups' from public.product_notes where product_id = 'kr-008'")"
+expect_eq "anon sees exactly the 2 kr-008 photos shown on the website today" "KR-008_01_main,KR-008_02_detail" \
+  "$(as_role anon "$ANON" "select string_agg(asset_id, ',' order by sort_order) from public.product_images where product_id = 'kr-008';")"
+expect_eq "every seeded row is in audit_log with context phase2-seed" \
+  "$(q "select (select count(*) from public.categories) + (select count(*) from public.products) + (select count(*) from public.product_notes) + (select count(*) from public.product_images)")" \
+  "$(q "select count(*) from public.audit_log where context = 'phase2-seed' and action = 'INSERT'")"
+if compare_db; then ok "comparison script: database matches src/data exactly"; else bad "comparison script" "$out"; fi
+printf '%s\n' "$out" | sed 's/^/        /'
+out="$(run_script postgres "$SEED" || true)"
+expect_match "running the seed again is refused" "catalog tables are not empty" "$out"
+expect_eq "and nothing was added" "31" "$(q "select count(*) from public.products")"
+
+echo
+echo "3. The comparison script catches differences"
+q "update public.products set name = name || ' ' where id = 'kr-001'" >/dev/null
+if compare_db; then bad "detects a changed product name" "$out"; else expect_match "detects a changed product name" "kr-001.name" "$out"; fi
+q "update public.products set name = rtrim(name) where id = 'kr-001'" >/dev/null
+q "update public.product_images set product_id = 'kr-v2-005', sort_order = 50 where asset_id = 'KR-V2-003b_01_main'" >/dev/null
+if compare_db; then bad "detects a photo moved to another product" "$out"; else expect_match "detects a photo moved to another product" "KR-V2-003b_01_main" "$out"; fi
+q "update public.product_images set product_id = 'kr-v2-003a', sort_order = 1 where asset_id = 'KR-V2-003b_01_main'" >/dev/null
+q "update public.product_images set sort_order = 99 where product_id = 'kr-001' and asset_id = 'KR-001_01_main'" >/dev/null
+if compare_db; then bad "detects a changed photo order" "$out"; else expect_match "detects a changed photo order" "sort_order" "$out"; fi
+q "update public.product_images set sort_order = 0 where product_id = 'kr-001' and asset_id = 'KR-001_01_main'" >/dev/null
+q "update public.product_notes set internal_notes = internal_notes - 'note' where product_id = 'kr-003'" >/dev/null
+if compare_db; then bad "detects changed internal notes" "$out"; else expect_match "detects changed internal notes" "internal_notes" "$out"; fi
+q "update public.product_notes n set internal_notes = (select new_data -> 'internal_notes' from public.audit_log where table_name = 'product_notes' and record_id = 'kr-003' and action = 'INSERT') where product_id = 'kr-003'" >/dev/null
+q "update public.product_images set is_public = true, hidden_reason = null, alt = 'x' where asset_id = 'KR-V2-008_01_main'" >/dev/null
+if compare_db; then bad "detects a merged photo made public" "$out"; else expect_match "detects a merged photo made public (merge check)" "merged photos must stay hidden" "$out"; fi
+q "update public.product_images set is_public = false, hidden_reason = 'exact-duplicate', alt = null where asset_id = 'KR-V2-008_01_main'" >/dev/null
+q "update public.product_notes set internal_notes = internal_notes - 'mergedGroups' where product_id = 'kr-008'" >/dev/null
+if compare_db; then bad "detects lost merge history" "$out"; else expect_match "detects lost merge history (merge check)" "notes.mergedGroups should be" "$out"; fi
+q "update public.product_notes set internal_notes = internal_notes || '{\"mergedGroups\":[\"KR-V2-008\"]}' where product_id = 'kr-008'" >/dev/null
+if compare_db; then ok "matches again after the changes are undone"; else bad "matches again after undo" "$out"; fi
+
+echo
+echo "4. Public (anon) access"
+# The seed has no draft, so the test adds one (removed again before the final comparison).
+q "insert into public.products (id, slug, sort_order) values ('test-draft', 'test-draft', 999);
+   insert into public.product_images (product_id, asset_id, sort_order, src, width, height, alt)
+   values ('test-draft', 'TEST_01', 0, '/images/test.jpg', 1, 1, 'test')" >/dev/null
+expect_eq "anon sees 31 published products, not the draft" "31" \
+  "$(as_role anon "$ANON" "select count(*) from public.products;")"
+expect_eq "anon cannot see the draft" "0" \
+  "$(as_role anon "$ANON" "select count(*) from public.products where id = 'test-draft';")"
+expect_eq "anon sees only public photos of published products (60)" "60" \
+  "$(as_role anon "$ANON" "select count(*) from public.product_images;")"
+expect_eq "which is every public photo of a published product" \
+  "$(q "select count(*) from public.product_images i join public.products p on p.id = i.product_id where i.is_public and p.status = 'published'")" \
+  "$(as_role anon "$ANON" "select count(*) from public.product_images;")"
+expect_eq "anon sees 6 categories" "6" "$(as_role anon "$ANON" "select count(*) from public.categories;")"
+expect_match "anon cannot read product_notes" "permission denied" \
+  "$(as_role anon "$ANON" "select count(*) from public.product_notes;")"
+expect_match "anon cannot read admin_users" "permission denied" \
+  "$(as_role anon "$ANON" "select count(*) from public.admin_users;")"
+expect_match "anon cannot read audit_log" "permission denied" \
+  "$(as_role anon "$ANON" "select count(*) from public.audit_log;")"
+expect_match "anon cannot update products" "permission denied" \
+  "$(as_role anon "$ANON" "update public.products set name = 'x';")"
+expect_match "anon cannot insert products" "permission denied" \
+  "$(as_role anon "$ANON" "insert into public.products (id, slug, sort_order) values ('x', 'x', 999);")"
+expect_match "anon cannot truncate" "permission denied" \
+  "$(as_role anon "$ANON" "truncate public.products cascade;")"
+expect_match "anon cannot call private.is_admin()" "permission denied" \
+  "$(as_role anon "$ANON" "select private.is_admin();")"
+
+echo
+echo "5. Signed-in user who is NOT an admin"
+expect_eq "sees published products only" "31" \
+  "$(as_role authenticated "$USER_AAL2" "select count(*) from public.products;")"
+expect_eq "sees no product_notes rows" "0" \
+  "$(as_role authenticated "$USER_AAL2" "select count(*) from public.product_notes;")"
+expect_eq "sees no audit_log rows" "0" \
+  "$(as_role authenticated "$USER_AAL2" "select count(*) from public.audit_log;")"
+expect_eq "update changes 0 rows" "0" \
+  "$(as_role authenticated "$USER_AAL2" "with u as (update public.products set name = 'x' where id = 'kr-001' returning 1) select count(*) from u;")"
+expect_match "insert is refused by RLS" "row-level security" \
+  "$(as_role authenticated "$USER_AAL2" "insert into public.categories (id, slug, name_th, name_en, status, sort_order) values ('x', 'x', 'x', 'x', 'pending', 99);")"
+expect_match "cannot make itself an admin" "permission denied" \
+  "$(as_role authenticated "$USER_AAL2" "insert into public.admin_users (user_id) values ('$USER_ID');")"
+expect_match "truncate is refused" "permission denied" \
+  "$(as_role authenticated "$USER_AAL2" "truncate public.audit_log;")"
+
+echo
+echo "6. Admin"
+q "insert into public.admin_users (user_id, role, note) values ('$ADMIN_ID', 'owner', 'test admin')" >/dev/null
+expect_eq "admin without MFA (aal1) is not treated as admin" "false|31" \
+  "$(as_role authenticated "$ADMIN_AAL1" "select private.is_admin() || '|' || (select count(*) from public.products);")"
+expect_match "admin without MFA cannot insert" "row-level security" \
+  "$(as_role authenticated "$ADMIN_AAL1" "insert into public.categories (id, slug, name_th, name_en, status, sort_order) values ('x', 'x', 'x', 'x', 'pending', 99);")"
+expect_eq "admin with MFA (aal2) sees all 32 products (draft included) and all 31 notes" "true|32|31" \
+  "$(as_role authenticated "$ADMIN_AAL2" "select private.is_admin() || '|' || (select count(*) from public.products) || '|' || (select count(*) from public.product_notes);")"
+expect_eq "admin sees all 89 photo rows, hidden ones and the draft's included" "89" \
+  "$(as_role authenticated "$ADMIN_AAL2" "select count(*) from public.product_images;")"
+out="$(as_role authenticated "$ADMIN_AAL2" "update public.products set description = 'ทดสอบ', confirmed_description = true where id = 'test-draft';")"
+expect_eq "admin can update a product" "ทดสอบ" "$(q "select description from public.products where id = 'test-draft'")"
+expect_eq "the update is in audit_log with the admin's user id, role and old/new values" \
+  "$ADMIN_ID|authenticated|UPDATE|null|ทดสอบ" \
+  "$(q "select actor_id || '|' || actor_role || '|' || action || '|' || coalesce(old_data ->> 'description', 'null') || '|' || (new_data ->> 'description') from public.audit_log where table_name = 'products' and record_id = 'test-draft' order by id desc limit 1")"
+expect_eq "admin can read the audit log" "t" \
+  "$(as_role authenticated "$ADMIN_AAL2" "select count(*) > 0 from public.audit_log;")"
+expect_match "admin cannot change admin_users through the API" "permission denied" \
+  "$(as_role authenticated "$ADMIN_AAL2" "insert into public.admin_users (user_id) values ('$USER_ID');")"
+expect_match "admin cannot edit audit_log" "permission denied" \
+  "$(as_role authenticated "$ADMIN_AAL2" "delete from public.audit_log;")"
+expect_match "even the table owner cannot delete audit_log rows" "append-only" \
+  "$(docker exec -i "$NAME" psql -X -A -t -U postgres -d "$DB" -c "delete from public.audit_log" 2>&1 || true)"
+expect_match "even the table owner cannot truncate audit_log" "append-only" \
+  "$(docker exec -i "$NAME" psql -X -A -t -U postgres -d "$DB" -c "truncate public.audit_log" 2>&1 || true)"
+q "update public.products set description = null, confirmed_description = false where id = 'test-draft'" >/dev/null
+
+echo
+echo "7. Data rules (mirror src/data/validate.ts)"
+expect_match "a name cannot exist without confirmed_name" "products_name_confirmed" \
+  "$(as_role authenticated "$ADMIN_AAL2" "update public.products set confirmed_name = false where id = 'kr-001';")"
+expect_match "cannot publish without a confirmed name and category" "products_published_needs_name_and_category" \
+  "$(as_role authenticated "$ADMIN_AAL2" "update public.products set status = 'published' where id = 'test-draft';")"
+expect_match "unknown category is refused" "foreign key" \
+  "$(as_role authenticated "$ADMIN_AAL2" "update public.products set category_id = 'nope' where id = 'kr-001';")"
+expect_match "a category in use cannot be deleted" "foreign key" \
+  "$(as_role authenticated "$ADMIN_AAL2" "delete from public.categories where id = 'gold';")"
+expect_match "a photo-unverified product cannot get a product code" "products_unverified_photo_has_no_code" \
+  "$(as_role authenticated "$ADMIN_AAL2" "update public.products set product_code = 'X1', confirmed_product_code = true where id = 'kr-017';")"
+expect_match "a public photo needs alt text" "product_images_public_has_alt" \
+  "$(as_role authenticated "$ADMIN_AAL2" "update public.product_images set alt = null where product_id = 'kr-001' and sort_order = 0;")"
+expect_match "the same photo cannot be added twice to a product" "product_images_asset_once" \
+  "$(as_role authenticated "$ADMIN_AAL2" "insert into public.product_images (product_id, asset_id, sort_order, src, width, height, alt) values ('kr-001', 'KR-001_01_main', 50, '/images/x.jpg', 1, 1, 'x');")"
+q "delete from public.products where id = 'test-draft'" >/dev/null
+if compare_db; then ok "after all refused changes the data still matches src/data"; else bad "data unchanged after refused writes" "$out"; fi
+
+echo
+echo "7b. PR #11 review fixes: one SELECT policy per role, FK indexes, specs, slug redirects"
+expect_eq "no two permissive policies for the same table, role and command (advisor multiple_permissive_policies)" "0" \
+  "$(q "select count(*) from (select p.tablename, r, c from pg_policies p, unnest(p.roles) r, unnest(case when p.cmd = 'ALL' then array['SELECT','INSERT','UPDATE','DELETE'] else array[p.cmd] end) c where p.schemaname = 'public' and p.permissive = 'PERMISSIVE' group by 1, 2, 3 having count(*) > 1) x")"
+expect_eq "products and product_images: anon and authenticated each have exactly one SELECT policy" \
+  "product_images:anon:product_images_public_read,product_images:authenticated:product_images_authenticated_read,products:anon:products_public_read,products:authenticated:products_authenticated_read" \
+  "$(q "select string_agg(tablename || ':' || r || ':' || policyname, ',' order by tablename, r) from pg_policies, unnest(roles) r where schemaname = 'public' and tablename in ('products', 'product_images') and cmd = 'SELECT'")"
+expect_eq "every foreign key in public has an index on its columns (advisor unindexed_foreign_keys)" "0" \
+  "$(q "select count(*) from pg_constraint c where c.contype = 'f' and c.connamespace = 'public'::regnamespace and not exists (select 1 from pg_index i where i.indrelid = c.conrelid and (string_to_array(i.indkey::text, ' ')::int2[])[1:cardinality(c.conkey)] = c.conkey)")"
+expect_eq "no duplicate indexes on catalog tables (advisor duplicate_index)" "0" \
+  "$(q "select count(*) from (select 1 from pg_index i join pg_class c on c.oid = i.indrelid where c.relnamespace = 'public'::regnamespace group by i.indrelid, i.indkey::text, i.indclass::text, coalesce(pg_get_expr(i.indexprs, i.indrelid), ''), coalesce(pg_get_expr(i.indpred, i.indrelid), '') having count(*) > 1) d")"
+expect_eq "index products_category_id_idx exists on products(category_id)" "CREATE INDEX products_category_id_idx ON public.products USING btree (category_id)" \
+  "$(q "select pg_get_indexdef('public.products_category_id_idx'::regclass)")"
+expect_eq "signed-in non-admin still sees exactly the 60 public photos" "60" \
+  "$(as_role authenticated "$USER_AAL2" "select count(*) from public.product_images;")"
+expect_eq "admin without MFA (aal1) still sees only 31 products and 60 photos" "31|60" \
+  "$(as_role authenticated "$ADMIN_AAL1" "select (select count(*) from public.products) || '|' || (select count(*) from public.product_images);")"
+expect_eq "admin with MFA (aal2) still sees all 88 photo rows" "88" \
+  "$(as_role authenticated "$ADMIN_AAL2" "select count(*) from public.product_images;")"
+
+expect_eq "no product repeats a dedicated spec inside attributes" "0" \
+  "$(q "select count(*) from public.products where jsonb_path_exists(attributes, '\$[*] ? (@.label == \"วัสดุ\" || @.label == \"น้ำหนักทอง\" || @.label == \"น้ำหนักเพชร\" || @.label == \"ไซซ์\")')")"
+expect_eq "9 spec values in dedicated columns, 4 additional specs in attributes (13 in total, as on the website)" "9|4" \
+  "$(q "select sum(num_nonnulls(material, gold_weight, diamond_weight, ring_size)) || '|' || sum(jsonb_array_length(attributes)) from public.products")"
+expect_eq "kr-009 keeps its four specs in the dedicated columns and nothing in attributes" "ทองคำ 18K|6.5 กรัม|40 ตัง|60|[]" \
+  "$(q "select concat_ws('|', material, gold_weight, diamond_weight, ring_size, attributes::text) from public.products where id = 'kr-009'")"
+expect_match "a dedicated spec cannot be stored again in attributes" "products_attributes_no_dedicated" \
+  "$(as_role authenticated "$ADMIN_AAL2" "update public.products set attributes = attributes || '[{\"label\":\"ไซซ์\",\"value\":\"52\"}]' where id = 'kr-001';")"
+expect_match "an additional spec must have a text label and value" "products_attributes_shape" \
+  "$(as_role authenticated "$ADMIN_AAL2" "update public.products set attributes = '[{\"label\":\"x\"}]' where id = 'kr-001';")"
+expect_match "a dedicated spec column cannot be blank" "products_ring_size_check" \
+  "$(as_role authenticated "$ADMIN_AAL2" "update public.products set ring_size = ' ' where id = 'kr-009';")"
+# W1 (owner-approved): blank = whitespace of any kind, the same rule (\s) for
+# the dedicated spec columns and for the label/value of an additional spec.
+expect_match "a dedicated spec column cannot be only a tab" "products_material_check" \
+  "$(as_role authenticated "$ADMIN_AAL2" "update public.products set material = E'\\t' where id = 'kr-009';")"
+expect_match "a dedicated spec column cannot be only newlines and spaces" "products_gold_weight_check" \
+  "$(as_role authenticated "$ADMIN_AAL2" "update public.products set gold_weight = E' \\n\\r\\n ' where id = 'kr-009';")"
+expect_match "a dedicated spec column cannot be an empty string" "products_diamond_weight_check" \
+  "$(as_role authenticated "$ADMIN_AAL2" "update public.products set diamond_weight = '' where id = 'kr-009';")"
+expect_match "an additional spec label cannot be only a tab" "products_attributes_shape" \
+  "$(as_role authenticated "$ADMIN_AAL2" "update public.products set attributes = jsonb_build_array(jsonb_build_object('label', E'\\t', 'value', 'x')) where id = 'kr-001';")"
+expect_match "an additional spec value cannot be only a newline" "products_attributes_shape" \
+  "$(as_role authenticated "$ADMIN_AAL2" "update public.products set attributes = jsonb_build_array(jsonb_build_object('label', 'x', 'value', E'\\n')) where id = 'kr-001';")"
+expect_eq "every current spec value passes the whitespace rule (13 values)" "13" \
+  "$(q "select (select count(*) from public.products p, lateral (values (p.material), (p.gold_weight), (p.diamond_weight), (p.ring_size)) v(x) where x is not null and x !~ '^\\s*\$') + (select count(*) from public.products p, jsonb_array_elements(p.attributes) a where a->>'label' !~ '^\\s*\$' and a->>'value' !~ '^\\s*\$')")"
+
+expect_eq "product_slug_redirects is empty after the seed" "0" "$(q "select count(*) from public.product_slug_redirects")"
+as_role authenticated "$ADMIN_AAL2" "update public.products set slug = 'rolex-oyster-perpetual-41' where id = 'kr-001';" >/dev/null
+expect_eq "changing a slug records the old slug as a redirect to the product" "kr-001>kr-001" \
+  "$(q "select string_agg(old_slug || '>' || product_id, ',') from public.product_slug_redirects")"
+expect_eq "anon can read the redirect of a published product" "kr-001" \
+  "$(as_role anon "$ANON" "select old_slug from public.product_slug_redirects;")"
+expect_eq "the redirect is in audit_log with the admin's user id" "$ADMIN_ID" \
+  "$(q "select actor_id from public.audit_log where table_name = 'product_slug_redirects' and record_id = 'kr-001' and action = 'INSERT' order by id desc limit 1")"
+expect_match "another product cannot take an old slug" "old URL of product kr-001" \
+  "$(as_role authenticated "$ADMIN_AAL2" "update public.products set slug = 'kr-001' where id = 'kr-002';")"
+expect_match "a new product cannot use an old slug" "old URL of product kr-001" \
+  "$(as_role authenticated "$ADMIN_AAL2" "insert into public.products (id, slug, sort_order) values ('test-x', 'kr-001', 998);")"
+expect_match "a redirect cannot shadow a live slug" "live slug of a product" \
+  "$(as_role authenticated "$ADMIN_AAL2" "insert into public.product_slug_redirects (old_slug, product_id) values ('kr-002', 'kr-001');")"
+expect_match "anon cannot add a redirect" "permission denied" \
+  "$(as_role anon "$ANON" "insert into public.product_slug_redirects (old_slug, product_id) values ('old-x', 'kr-001');")"
+expect_match "a signed-in non-admin cannot add a redirect" "row-level security" \
+  "$(as_role authenticated "$USER_AAL2" "insert into public.product_slug_redirects (old_slug, product_id) values ('old-x', 'kr-001');")"
+q "insert into public.products (id, slug, sort_order) values ('test-draft2', 'test-draft2', 997);
+   update public.products set slug = 'test-draft2-new' where id = 'test-draft2'" >/dev/null
+expect_eq "redirects of a draft are hidden from anon and non-admins, visible to the admin" "0|0|1" \
+  "$(as_role anon "$ANON" "select count(*) from public.product_slug_redirects where product_id = 'test-draft2';")|$(as_role authenticated "$USER_AAL2" "select count(*) from public.product_slug_redirects where product_id = 'test-draft2';")|$(as_role authenticated "$ADMIN_AAL2" "select count(*) from public.product_slug_redirects where product_id = 'test-draft2';")"
+q "delete from public.products where id = 'test-draft2'" >/dev/null
+expect_eq "deleting a product removes its redirects" "0" \
+  "$(q "select count(*) from public.product_slug_redirects where product_id = 'test-draft2'")"
+as_role authenticated "$ADMIN_AAL2" "update public.products set slug = 'kr-001' where id = 'kr-001';" >/dev/null
+expect_eq "moving back to its own old slug makes that URL live again and redirects the newer one" "rolex-oyster-perpetual-41>kr-001" \
+  "$(q "select string_agg(old_slug || '>' || product_id, ',') from public.product_slug_redirects")"
+q "delete from public.product_slug_redirects" >/dev/null
+if compare_db; then ok "after the review-fix tests are undone the data still matches src/data"; else bad "data matches after review-fix tests" "$out"; fi
+
+echo
+echo "8. Rollback"
+run_ok "rollback ran" postgres "$DOWN"
+expect_eq "no catalog tables left" "0" "$(q "select count(*) from pg_tables where schemaname = 'public'")"
+expect_eq "schema private removed" "0" "$(q "select count(*) from pg_namespace where nspname = 'private'")"
+expect_eq "0001's fix is untouched (anon still cannot EXECUTE rls_auto_enable)" "f" \
+  "$(q "select has_function_privilege('anon', 'public.rls_auto_enable()', 'EXECUTE')")"
+expect_eq "auth.users untouched" "2" "$(q "select count(*) from auth.users")"
+run_ok "rollback is safe to run twice" postgres "$DOWN"
+run_ok "0002 re-applies after rollback" postgres "$UP"
+if out="$(run_script postgres "$SEED")"; then ok "seed re-imports"; else bad "seed re-imports" "$out"; fi
+if compare_db; then ok "comparison passes again after rollback + re-apply"; else bad "comparison after re-apply" "$out"; fi
+
+echo
+echo "Result: $pass passed, $fail failed"
+[ "$fail" -eq 0 ]
