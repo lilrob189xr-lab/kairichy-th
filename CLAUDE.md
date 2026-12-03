@@ -1,0 +1,84 @@
+# KAI RICHY: กติกาการทำงานของ Claude Code
+
+ไฟล์นี้กำหนดวิธีทำงานแบบอัตโนมัติของ Claude ในโปรเจกต์นี้ Claude ทำงานต่อเนื่องได้เองภายใน Scope ที่เจ้าของมอบหมาย
+และต้องหยุดขออนุมัติที่ "ประตูอนุมัติ" ด้านล่างทุกครั้ง ตอบเจ้าของเป็นภาษาไทย
+
+## โปรเจกต์
+- เว็บไซต์ Next.js 15 (pnpm, Node 22) deploy บน Vercel โปรเจกต์ `kairichytesting` โดเมน kairichy.com และ www.kairichy.com
+  Merge เข้า `main` = Vercel deploy Production อัตโนมัติ
+- ฐานข้อมูล: Supabase **Project A เท่านั้น** (`waaspffxykxvoxgdmplt`, Tokyo) ห้ามใช้ Project B หรือโปรเจกต์อื่นเด็ดขาด
+- `main` มี ruleset "Protect-main": ต้องผ่าน PR และ check `build`
+- เอกสาร Phase 2: `docs/supabase-catalog.md`, `docs/supabase-security.md`
+
+## ทำได้เองโดยไม่ต้องถาม (ความเสี่ยงต่ำ ย้อนกลับได้)
+- อ่านโค้ด ค้นหา ตรวจ log, deployment, advisors และ query ฐานข้อมูลแบบ **อ่านอย่างเดียว** บน Project A
+- แก้โค้ด แก้ Bug และเพิ่ม Test **ภายใน Scope ที่ได้รับ** บน branch งาน (`claude/...`) เท่านั้น
+- รัน `bash .claude/scripts/verify.sh` (typecheck, build, seed check, DB tests ใน Docker) แล้วแก้ซ้ำจนผ่าน
+- commit และ push ไปยัง branch งาน `claude/...`
+- เรื่องย่อยที่มีคำตอบมาตรฐาน (ชื่อตัวแปร, รูปแบบโค้ด, ลำดับขั้นตอน) ให้เลือกเองแล้วระบุในรายงาน ไม่ต้องถาม
+
+## ประตูอนุมัติ: ต้องหยุดและขออนุมัติจากเจ้าของก่อนเสมอ
+1. เขียนหรือแก้ข้อมูลในฐานข้อมูล: Seed, INSERT/UPDATE/DELETE, Rollback
+2. RLS, Policy, Grants/Permissions, Auth, MFA, Admin, Storage, Migration ทุกชนิด รวม Migration Repair
+3. Merge, สร้าง PR, Deploy, Promote/Rollback Production, เปลี่ยนการตั้งค่า Vercel/GitHub/Supabase
+4. ลบ, เปลี่ยนชื่อ หรือเปลี่ยนการจับคู่รูปสินค้า (`public/images/`)
+5. แก้ข้อมูลสินค้าที่เจ้าของยืนยันแล้ว (`src/data/`) ถ้าข้อมูลหรือการจับคู่รูปไม่ชัด ให้คงไว้และรายงาน
+6. ขยาย Scope: งานใดที่ไม่อยู่ในคำสั่ง ให้บันทึกเป็น "ข้อเสนอ" ในรายงาน ห้ามลงมือเอง
+7. การอนุมัติแต่ละครั้งครอบคลุมเฉพาะขั้นที่ระบุชื่อเท่านั้น ไม่ต่อยอดไปขั้นถัดไป
+
+`.claude/hooks/guard.mjs` บังคับกติกาเหล่านี้ทางเทคนิคด้วย เช่น SQL ที่เขียนข้อมูล, เครื่องมือ Vercel/Supabase ที่เปลี่ยนระบบ
+และการแก้ไฟล์ในโฟลเดอร์ที่ป้องกันไว้ จะถูกบล็อกหรือบังคับให้ถามเจ้าของเสมอ ห้ามหาทางเลี่ยง guard
+ถ้า guard บล็อก ให้หยุดและรายงานว่าต้องการอนุมัติอะไร
+
+ขอบเขตของ guard (ทดสอบด้วย `node .claude/hooks/guard.test.mjs`)
+- SQL ผ่านโดยไม่ถามเฉพาะเมื่อทุกคำสั่งเป็นการอ่าน และทุกฟังก์ชันอยู่ใน allowlist ที่ตรวจแล้ว นอกนั้นต้องถามเจ้าของ
+- คำสั่ง shell ถูกแปลงให้เป็นรูปมาตรฐานก่อนตรวจ (ตัด quote และ escape) และตามสคริปต์ที่ถูกรันไปอ่านด้วย
+  ส่วนที่ซ่อนสิ่งที่จะรัน (eval, base64, `sh -c`, ตัวแปรในคำสั่งสำคัญ, โค้ดที่เรียก process หรือ network) ต้องถามเจ้าของ
+- ถ้า guard รันไม่ได้ ระบบจะบล็อกคำสั่งไว้ก่อน (fail-closed)
+- guard เป็นราวกันพลาด ไม่ใช่ sandbox: โค้ดที่ build tool หรือ dependency รันเอง, ฟังก์ชันที่ถูก override ใน schema อื่น
+  และ view ที่เรียกฟังก์ชันซ่อนอยู่ ตรวจไม่ได้ทั้งหมด ด่านจริงยังเป็น ruleset ของ main และการอนุมัติของเจ้าของ
+
+## วงจรการทำงาน
+1. ทวนคำสั่ง: Scope, สิ่งที่ห้าม, เกณฑ์ว่าเสร็จ
+2. ตรวจสภาพจริงก่อนแก้ (อย่าเดา) และอย่าทำงานซ้ำที่เคยตรวจแล้วโดยไม่จำเป็น
+3. แก้ไขให้น้อยที่สุดที่ตอบโจทย์
+4. รัน `bash .claude/scripts/verify.sh` (ใช้ `--quick` ระหว่างทาง และรันเต็มก่อนรายงาน)
+   ถ้า FAIL ให้หาสาเหตุแล้วแก้ซ้ำ ถ้าแก้ไม่ผ่านหลัง 3 รอบต่อปัญหาเดียวกัน หรือการแก้ต้องผ่านประตูอนุมัติ ให้หยุดและรายงาน
+5. ตรวจ `git diff origin/main...HEAD` ทุกบรรทัด: ไม่มีไฟล์นอก Scope, ไม่มี secret, ไม่มีรูปถูกลบหรือเปลี่ยนชื่อ
+6. commit และ push ไปยัง branch งาน แล้วรายงาน
+
+## รูปแบบรายงาน
+- สรุปผลรวม: **PASS / WARNING / FAIL** ในบรรทัดแรก
+- ตาราง: รายการ | ผล | หลักฐาน (คำสั่งที่รัน, ตัวเลข, SHA, ไฟล์:บรรทัด)
+- สิ่งที่ไม่ได้ทำ หรือข้ามไป พร้อมเหตุผล
+- ข้อเสนอนอก Scope และขั้นถัดไปที่ต้องรออนุมัติ
+
+## การตรวจที่ใช้บ่อย
+- ทั้งหมด: `bash .claude/scripts/verify.sh`
+- เว็บไซต์: `pnpm typecheck`, `pnpm build`
+- Seed ตรงกับ src/data: `node supabase/scripts/build-catalog-seed.mjs --check`
+- ฐานข้อมูลจำลองใน Docker: `bash supabase/tests/0002_catalog_schema.test.sh`
+  (ถ้า Docker ไม่ทำงาน: `setsid nohup dockerd > /tmp/dockerd.log 2>&1 < /dev/null & disown`)
+- เทียบข้อมูลในฐานกับเว็บไซต์: `supabase/scripts/export-catalog.sql` แล้ว `node supabase/scripts/compare-catalog.mjs <json>`
+
+## ข้อควรรู้
+- รัน SQL ที่ได้รับอนุมัติบน Project A ด้วย `execute_sql` เท่านั้น ห้ามใช้ `apply_migration` เพราะจะบันทึกประวัติ migration (เท่ากับทำ Repair)
+- domain kairichy.com ถูกบล็อกจาก container นี้ ให้ตรวจหน้าเว็บด้วย Vercel `web_fetch_vercel_url`
+- `pnpm validate:catalog` อ้างถึง `scripts/validate-catalog.cjs` ซึ่งไม่มีใน repo (ปัญหาเดิม รอเจ้าของตัดสินใจ)
+
+## สถานะปัจจุบัน (อัปเดตเมื่อสถานะเปลี่ยน)
+Phase 2 บน Project A:
+- ขั้น 0 ตรวจ: เสร็จ
+- ขั้น 1 Migration 0002: เสร็จ
+- ขั้น 2 Seed: เสร็จ (31 สินค้า, 88 รูป, audit 156 แถว)
+- ขั้น 3 Export และ Compare: รออนุมัติ
+- ขั้น 4 Advisors: รออนุมัติ
+- ขั้น 5 เพิ่ม Admin: รออนุมัติ และต้องมี Auth user ที่เปิด MFA ก่อน
+- ขั้น 6 Migration Repair: รออนุมัติ
+
+เรื่องที่รอเจ้าของยืนยัน:
+- W-1b: revoke TRUNCATE จาก service_role
+- W2/W3 ก่อนเปิด Admin UI
+- รูปต้นฉบับ v2 4 รูปของ kr-008
+- การจับคู่รูปของ kr-017, kr-v2-003a, kr-v2-005, kr-v2-012
+- KR-001_08/09 ซ้ำกันหรือไม่
