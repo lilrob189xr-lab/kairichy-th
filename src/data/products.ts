@@ -153,6 +153,7 @@ const DUPLICATE_PHOTOS = new Set<string>([
   "KR-V2-012_02_detail",
   "KR-V2-008_02_detail",
   "KR-V2-008_03_detail", "KR-V2-008_04_detail", // photo files are not in the repo yet: delete these two stems once KR-V2-008_03/04 (card, gallery, thumb) are uploaded
+  "KR-001_07_detail", // photo files (card, gallery, thumb) are not in the repo, so its gallery slot showed a broken image (owner-approved removal, Dec 3 2026). Delete this stem once KR-001_07 is uploaded.
 ]);
 const fromOwner = (manifest.groups as unknown as ManifestGroup[])
   .filter((g) => g.status === "integrated")
