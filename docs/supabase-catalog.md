@@ -1,0 +1,174 @@
+# KAI RICHY — Phase 2: โครงสร้างฐานข้อมูลสินค้า (Supabase Project A)
+
+**สถานะ:** เตรียมไว้และทดสอบบน Docker ในเครื่องแล้ว **ยังไม่ได้รันบน Project A**
+การรัน migration, seed หรือ SQL ใดๆ บน Project A ต้องได้รับอนุมัติจากเจ้าของแยกต่างหาก
+เว็บไซต์ไม่ได้ถูกแก้ไข (ไม่มีไฟล์ใน `src/` เปลี่ยน) และยังอ่านข้อมูลจาก `src/data` เหมือนเดิม
+
+Project: Supabase Project A เท่านั้น (`waaspffxykxvoxgdmplt`, Tokyo) ไม่ใช้ Project B
+
+---
+
+## 1. ผลการตรวจสอบก่อนเริ่ม (Step 1)
+
+| รายการ | ผล |
+|---|---|
+| Baseline | `main` @ `8822507` (merge PR #10, Phase 1) |
+| Project A ปัจจุบัน | `public` มี 0 ตาราง (ตรวจแบบ read-only ใน Phase 1 หลังได้รับอนุมัติ) ไม่ได้เชื่อมต่อซ้ำใน Phase 2 |
+| แหล่งข้อมูลจริง | `src/data/products.ts` + `categories.ts` + `catalog-manifest.json` (KAI_RICHY_DB_v4) |
+| `validateCatalog()` | ผ่าน 0 ข้อผิดพลาด |
+| เอกสาร “Phase A, B, C” | ไม่พบใน repo (ไม่มีโฟลเดอร์ `docs/` อื่นนอกจาก `supabase-security.md`) ไฟล์ที่ CHANGELOG อ้างถึง เช่น `docs/PRODUCT-MATCHING-2026-11-21.md`, `docs/IMAGE-INVENTORY-FINAL.csv` และโฟลเดอร์ `scripts/` ไม่อยู่ใน repo |
+| Branch `New-Richy`, `Richy` | ประวัติ git แยกจาก `main` (no merge base) ไม่ได้ใช้เป็นแหล่งข้อมูล |
+
+### จำนวนสินค้า
+
+`products.ts` สร้างสินค้าทั้งหมด **32 รายการ**: **31 รายการ published** (แสดงบนเว็บ) + **1 รายการ draft** (`kr-v2-008` นาฬิกา ยังไม่มีชื่อ จึงไม่แสดงบนเว็บ)
+
+ทั้ง 32 รายการถูก import ทั้งหมด โดย `kr-v2-008` ยังคงเป็น draft และ RLS ไม่ให้สาธารณะมองเห็น
+ไม่มีการเพิ่ม ลบ เปลี่ยนชื่อ หรือแก้ไขข้อมูลใดๆ
+
+- `draft-001` … `draft-006` (รูปถ่ายชุดแรก 1 รูป/รายการ, published)
+- `kr-001`–`kr-005`, `kr-008`–`kr-014`, `kr-017` (published)
+- `kr-v2-001`, `002`, `003a`, `004`, `005`, `006`, `009`–`014` (published), `kr-v2-008` (draft)
+
+**`kr-v2-003a` เป็นสินค้าชิ้นเดียว** (จี้กางเขนทอง): รูปจากกลุ่ม 003a, 003b, 003c รวมอยู่ในสินค้านี้ เรียงตามลำดับ 003a → 003b → 003c
+ไม่มีแถว `kr-v2-003b` / `kr-v2-003c` ในตาราง products (ตรงกับกฎของเจ้าของวันที่ 29 พ.ย. 2026 ใน products.ts)
+
+### กลุ่มรูปที่ไม่ได้ import เป็นสินค้า (ตามการตัดสินใจเดิมของเจ้าของ)
+
+| กลุ่ม | สถานะใน manifest | เหตุผล |
+|---|---|---|
+| KR-006, KR-007 | unpublished | กรอบทอง ยังไม่อนุญาตให้เผยแพร่ |
+| KR-015 | unpublished | จี้พระ ยังไม่อนุญาตให้เผยแพร่ |
+| KR-016 | duplicate | ซ้ำกับ KR-003_06 |
+| KR-STORE | about | รูปร้านสำหรับหน้า About ไม่ใช่สินค้า |
+
+### รูปภาพ
+
+- `product_images` เก็บ **88 แถว**: **61 รูป public** (ตรงกับรูปที่เว็บแสดงทุกรูป ตามลำดับเดิม) + **27 รูป hidden** (`is_public = false`)
+- สาธารณะ (anon) เห็น **60 รูป** เพราะ 1 ใน 61 รูปเป็นของ `kr-v2-008` ซึ่งเป็น draft
+- รูป hidden คือรูปใน `DUPLICATE_PHOTOS` ของ products.ts เก็บไว้เพื่อไม่ให้ความสัมพันธ์รูป-สินค้าหายไป และไม่แสดงต่อสาธารณะ
+  - `near-duplicate` (22 รูป): ไฟล์มีอยู่ใน `public/` แต่เป็นมุมซ้ำ
+  - `photo-file-missing` (5 รูป): ไฟล์ไม่อยู่ใน repo ได้แก่ `KR-001_07`, `KR-001_08`, `KR-001_09`, `KR-V2-008_03`, `KR-V2-008_04` — *KR-001_08/09 ไม่ได้ระบุใน comment ของโค้ดว่าไฟล์หาย (ระบุว่าเป็นรูปซ้ำ) แต่ตรวจแล้วไม่มีไฟล์จริง*
+- รูป public ทุกรูป (gallery, card, thumb) มีไฟล์อยู่จริงใน `public/` (ตรวจโดย compare script)
+
+---
+
+## 2. โครงสร้างฐานข้อมูล (migration `0002_catalog_schema.sql`)
+
+| ตาราง | หน้าที่ |
+|---|---|
+| `categories` | 6 หมวด (เหมือน `categories.ts`) |
+| `products` | 1 แถวต่อสินค้า, `id` เดิม (`kr-001`, `draft-001`, …), `sort_order` = ลำดับเดิมบนเว็บ, ธง `confirmed_*` ครบทุกช่อง |
+| `product_notes` | บันทึกภายใน (`internal` ใน products.ts) แยกตารางเพื่อให้เฉพาะ admin เห็น |
+| `product_images` | รูปของสินค้า, `asset_id` = ชื่อรูปเดิม, `source_group` = กลุ่มใน manifest, `md5`, ขนาดรูป gallery/card/thumb |
+| `admin_users` | ผู้ใช้ Supabase Auth ที่เป็น admin |
+| `audit_log` | บันทึกการเปลี่ยนแปลงทุกแถว (append-only) |
+
+ฟังก์ชัน `private.is_admin()` อยู่ใน schema `private` ซึ่งไม่ถูกเปิดผ่าน Data API
+
+### สิทธิ์การเข้าถึง
+
+| ผู้ใช้ | อ่าน | เขียน |
+|---|---|---|
+| สาธารณะ (anon) | categories, สินค้า **published** เท่านั้น, รูป public ของสินค้า published | ไม่ได้ |
+| ผู้ใช้ที่ login แต่ไม่ใช่ admin | เหมือน anon | ไม่ได้ |
+| admin ที่ **ยังไม่ผ่าน MFA (aal1)** | เหมือน anon | ไม่ได้ |
+| admin ที่ผ่าน MFA (aal2) | ทุกอย่าง รวม draft, รูป hidden, notes, audit_log, admin_users | categories, products, product_notes, product_images |
+| service_role / SQL ของเจ้าของ | ทุกอย่าง | จัดการ admin_users (API แก้ admin_users ไม่ได้ เพื่อกันการยกระดับสิทธิ์ตัวเอง) |
+
+- ตัด TRUNCATE / REFERENCES / TRIGGER ออกจาก anon และ authenticated (Project A ให้สิทธิ์เหล่านี้โดย default และ TRUNCATE ข้าม RLS ได้)
+- `audit_log`: ไม่มีใครแก้หรือลบได้ แม้แต่เจ้าของตาราง (trigger บล็อก UPDATE/DELETE/TRUNCATE) service_role อ่านได้อย่างเดียว
+
+### กฎความถูกต้องของข้อมูล (CHECK constraints ตาม `validate.ts`)
+
+- มีค่าในช่องใดได้ก็ต่อเมื่อธง `confirmed_*` ของช่องนั้นเป็น true (ชื่อ, หมวด, ประเภท, คำอธิบาย, รหัส, ราคา, คุณสมบัติ, วัสดุ/น้ำหนัก/ไซซ์)
+- สินค้า published ต้องมีชื่อและหมวดที่ยืนยันแล้ว
+- สินค้าที่ `photo-needs-owner-confirmation` ใส่รหัสสินค้าไม่ได้
+- รูป public ต้องมี alt text, รูปเดียวกันซ้ำในสินค้าเดียวกันไม่ได้, ลำดับรูปซ้ำไม่ได้
+- หมวดที่มีสินค้าใช้อยู่ลบไม่ได้, หมวดที่ไม่มีอยู่ใช้ไม่ได้
+
+---
+
+## 3. ไฟล์ใน PR นี้
+
+| ไฟล์ | หน้าที่ |
+|---|---|
+| `supabase/migrations/0002_catalog_schema.sql` | สร้างตาราง ฟังก์ชัน RLS สิทธิ์ audit (ไม่มีข้อมูล) |
+| `supabase/rollback/0002_catalog_schema.down.sql` | ย้อนกลับ (**ลบตารางและข้อมูลทั้งหมด**) |
+| `supabase/seed/catalog_seed.sql` | ข้อมูลสินค้า 32 รายการ **สร้างอัตโนมัติจาก src/data ห้ามแก้ด้วยมือ** |
+| `supabase/scripts/build-catalog-seed.mjs` | สร้าง seed จาก `src/data` (`--check` ตรวจว่า seed ไม่ล้าสมัย) |
+| `supabase/scripts/export-catalog.sql` | export ข้อมูลจาก DB เป็น JSON แบบ read-only |
+| `supabase/scripts/compare-catalog.mjs` | เปรียบเทียบ DB กับ `src/data` ทุกช่อง ทุกรูป ทุกลำดับ |
+| `supabase/scripts/lib/catalog-source.mjs` | compile `src/data` ด้วย TypeScript ของ repo แล้วแปลงเป็นแถวที่คาดหวัง |
+| `supabase/tests/0002_catalog_schema.test.sh` | ทดสอบทั้งหมดบน Docker |
+| `supabase/tests/fixtures/supabase_auth.sql` | จำลอง schema `auth` ของ Supabase สำหรับทดสอบ |
+| `supabase/tests/fixtures/supabase_baseline.sql` | เพิ่ม 1 บรรทัด: `postgres` สร้าง schema ได้ (เหมือน Supabase) |
+
+### compare script ตรวจอะไร
+
+1. **แถว**: ทุกแถวในทุกตารางตรงกับค่าที่คาดจาก `src/data` ทุกช่อง ไม่ขาด ไม่เกิน
+2. **สร้างกลับ**: สร้าง Product object จาก DB อย่างเดียว แล้วเทียบกับ object ที่เว็บใช้จริง (หลังกฎของเจ้าของทุกข้อใน products.ts ทำงานแล้ว) รวมรูปและลำดับรูป ส่วนนี้ไม่ได้ใช้โค้ดสร้าง seed
+3. **รูป**: รูปทุกรูปของกลุ่มที่ import อยู่ในสินค้าที่ถูกต้องเพียงครั้งเดียว ไม่มีรูปของกลุ่มที่ไม่ใช่สินค้า และไฟล์รูป public มีอยู่จริง
+
+การทดสอบยืนยันว่า script **จับความผิดพลาดได้จริง**: แก้ชื่อสินค้า, ย้ายรูปไปสินค้าอื่น, สลับลำดับรูป, แก้ notes → script FAIL ทุกกรณี
+
+---
+
+## 4. ผลการทดสอบ (รันจริงบน Docker postgres:17.12)
+
+`bash supabase/tests/0002_catalog_schema.test.sh` → **70 passed, 0 failed**
+`bash supabase/tests/0001_security_baseline.test.sh` → **37 passed, 0 failed** (หลังแก้ fixture)
+
+| กลุ่ม | ตรวจ |
+|---|---|
+| 0 | seed ตรงกับ build ใหม่จาก src/data |
+| 1 | รัน 0001 + 0002 ในฐานะ `postgres`, RLS เปิดทั้ง 6 ตาราง, สิทธิ์ anon, รันซ้ำแล้วหยุดโดยไม่เปลี่ยนอะไร |
+| 2 | seed: 32 สินค้า / 31 published, 003a = 1 สินค้า 3 รูป, audit ทุกแถว, compare PASS, seed ซ้ำถูกปฏิเสธ |
+| 3 | compare จับความต่าง 4 แบบ แล้ว PASS อีกครั้งหลังแก้กลับ |
+| 4 | anon: เห็น 31 สินค้า / 60 รูป / 6 หมวด, อ่าน notes/admin/audit ไม่ได้, เขียน/truncate/เรียก is_admin ไม่ได้ |
+| 5 | ผู้ใช้ login ที่ไม่ใช่ admin: เห็นเฉพาะ published, เขียนไม่ได้, ตั้งตัวเองเป็น admin ไม่ได้ |
+| 6 | admin aal1 ไม่ได้สิทธิ์ admin, admin aal2 อ่าน/แก้ได้, audit บันทึก user id + ค่าเก่า/ใหม่, audit แก้/ลบ/truncate ไม่ได้ |
+| 7 | CHECK constraints ทั้งหมด และข้อมูลยังตรง src/data หลังการเขียนที่ถูกปฏิเสธ |
+| 8 | rollback, rollback ซ้ำ, ไม่กระทบ 0001 และ auth.users, apply ใหม่ + seed + compare PASS |
+
+`pnpm typecheck` / `pnpm build`: ไม่ได้เปลี่ยนโค้ดเว็บ (ดูผลใน PR)
+Lint: `shellcheck` ผ่าน, `sqlfluff` ไม่มี parse error (มีแต่คำเตือนรูปแบบ เช่น การจัดคอลัมน์และความยาวบรรทัด)
+
+### ข้อจำกัดของการทดสอบ
+
+- fixture เป็นการจำลอง Supabase ไม่ใช่ Supabase จริง (`auth.uid()`/`auth.jwt()` อ่าน `request.jwt.claims` แบบเดียวกับของจริง) ไม่ได้ทดสอบผ่าน PostgREST/HTTP
+- fixture ให้สิทธิ์ default ทุกอย่างแก่ anon/authenticated (กรณีแย่ที่สุด) migration ถอนสิทธิ์ทั้งหมดก่อนแล้วให้ใหม่ จึงได้ผลเดียวกับ default จริงของ Project A (`anon=Dxtm`)
+
+---
+
+## 5. ขั้นตอนเมื่อเจ้าของอนุมัติให้รันบน Project A (ยังไม่ได้ทำ)
+
+แต่ละขั้นต้องได้รับอนุมัติ:
+
+0. ตรวจ read-only ว่า `public` ยังไม่มีตาราง `categories/products/product_notes/product_images/admin_users/audit_log` และไม่มี schema `private`
+1. รัน `0002_catalog_schema.sql` (ทั้งไฟล์ในธุรกรรมเดียว)
+2. รัน `catalog_seed.sql` (`psql -f` ไม่ใช้ `--single-transaction`)
+3. export แบบ read-only ด้วย `export-catalog.sql` แล้วรัน `compare-catalog.mjs` → ต้อง PASS
+4. ตรวจ advisors (security) ต้องไม่มี lint ใหม่
+5. เพิ่ม admin: เจ้าของบอก user id ของบัญชี Auth (ที่เปิด MFA แล้ว) แล้วรัน
+   `insert into public.admin_users (user_id, role) values ('<uuid>', 'owner');` ด้วย SQL ของเจ้าของ
+6. (แนะนำ) บันทึกประวัติ migration: `supabase migration repair --status applied 0001` และ `0002` เพราะการรันผ่าน SQL ไม่ได้บันทึกประวัติให้ CLI
+
+ถ้าขั้น 3 ไม่ PASS: หยุด รายงาน และพิจารณา rollback (ข้อมูลยังไม่ได้ถูกใช้โดยเว็บ จึงไม่กระทบเว็บไซต์)
+
+---
+
+## 6. เรื่องที่ต้องให้เจ้าของยืนยัน (ไม่ได้แก้ไข คงไว้ตามเดิม)
+
+1. **`kr-v2-008`** (นาฬิกา, draft): import เป็น draft ไม่แสดงบนเว็บ ตามข้อมูลเดิม ต้องการให้คงเป็น draft หรือไม่
+2. **การจับคู่รูปที่ยังรอยืนยัน** (`photo-needs-owner-confirmation`): `kr-017`, `kr-v2-003a`, `kr-v2-005`, `kr-v2-012` คงสถานะเดิม
+3. **รูปที่ไฟล์หาย 5 รูป** (ข้อ 1) เก็บเป็น hidden; ถ้าอัปโหลดไฟล์ภายหลังจึงค่อยเปิด
+4. **`product_notes` ของ `kr-v2-003a`**: `sourceAssetIds` ยังระบุเฉพาะรูป 003a (ตามข้อมูลเดิมใน products.ts) แม้รูปจะรวม 3 กลุ่มแล้ว ไม่ได้แก้
+5. **ต้องการ MFA สำหรับ admin**: `is_admin()` ให้สิทธิ์เฉพาะ session aal2 ถ้าเจ้าของไม่ต้องการเงื่อนไขนี้ ต้องแจ้งก่อน apply
+6. **สคริปต์ `pnpm validate:catalog` ใช้งานไม่ได้** (ใช้ flag `--ignoreConfig` ที่ TypeScript 5.9 ไม่มี และไม่มีไฟล์ `scripts/validate-catalog.cjs`) ไม่ได้แก้เพราะอยู่นอกขอบเขต; Phase 2 เรียก `validateCatalog()` โดยตรงแทน
+
+## 7. ความเสี่ยงที่เหลือ
+
+- รูปยังเสิร์ฟจาก `public/` บน Vercel ตาราง `product_images` เก็บ path เดิม การย้ายไป Supabase Storage เป็น Phase ถัดไป
+- หลัง apply แล้ว `src/data` และ DB จะเป็นสองแหล่งข้อมูลจนกว่าจะถึง Phase เชื่อมเว็บ: ถ้าแก้ `src/data` ต้องสร้าง seed ใหม่ (`build-catalog-seed.mjs --check` จะเตือน)
+- Supabase GitHub App ยังติดตั้งบน repo (Project A ไม่ได้เชื่อม repository) แนะนำให้ถอดสิทธิ์ เพื่อไม่ให้ migration ถูก deploy อัตโนมัติในอนาคต
