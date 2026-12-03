@@ -16,7 +16,9 @@
 --     on new tables in schema public. Event trigger functions are called by
 --     the server, not through EXECUTE grants, so the trigger keeps working.
 --   * It does not touch the event triggers owned by supabase_admin.
---   * It does not change service_role or postgres grants.
+--   * It does not revoke from service_role or postgres by name. Note: if the
+--     function's ACL is the Postgres default (NULL), service_role's EXECUTE
+--     came only through PUBLIC and goes away with it; the owner keeps it.
 --   * It creates no tables, buckets, policies or Auth settings.
 --
 -- Safety

@@ -192,5 +192,29 @@ expect_eq "nothing was changed (anon still has EXECUTE)" "t" \
   "$(q t_guard "select has_function_privilege('anon', 'public.rls_auto_enable()', 'EXECUTE')")"
 
 echo
+echo "9. Starting ACL is NULL (Postgres default: EXECUTE only through PUBLIC)"
+# The audit described Project A's ACL as the default. If proacl is NULL, every
+# role's EXECUTE comes from PUBLIC alone, including service_role's.
+q postgres "create database t_nullacl" >/dev/null
+q t_nullacl "grant usage, create on schema public to postgres" >/dev/null
+# shellcheck disable=SC2016  # $fn$ is a literal SQL dollar-quote tag
+sed -n '/^create function public.rls_auto_enable()/,/^\$fn\$;/p' "$FIXTURE" \
+  | docker exec -i "$NAME" psql -X -q -v ON_ERROR_STOP=1 -U postgres -d t_nullacl >/dev/null
+q t_nullacl "create event trigger ensure_rls on ddl_command_end
+             when tag in ('CREATE TABLE', 'CREATE TABLE AS', 'SELECT INTO')
+             execute function public.rls_auto_enable()" >/dev/null
+expect_eq "starting proacl is NULL" "" \
+  "$(q t_nullacl "select proacl from pg_proc where oid = 'public.rls_auto_enable()'::regprocedure")"
+expect_eq "before: all roles can EXECUTE (through PUBLIC)" "t,t,t,t,t" "$(privs t_nullacl)"
+run_ok "migration ran without error" postgres t_nullacl "$UP"
+expect_eq "after up: service_role also loses EXECUTE (only owner keeps it)" "f,f,f,f,t" "$(privs t_nullacl)"
+try_sql postgres t_nullacl "create table public.p1_nullacl (id int);" >/dev/null
+expect_eq "RLS auto-enable still works" "t" \
+  "$(q t_nullacl "select relrowsecurity from pg_class where relname = 'p1_nullacl'")"
+run_ok "rollback ran without error" postgres t_nullacl "$DOWN"
+expect_eq "after rollback: effective EXECUTE matches the start" "t,t,t,t,t" "$(privs t_nullacl)"
+echo "        ACL after rollback:  $(q t_nullacl "select proacl::text from pg_proc where oid = 'public.rls_auto_enable()'::regprocedure")"
+
+echo
 echo "Result: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]
