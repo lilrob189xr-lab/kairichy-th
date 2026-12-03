@@ -1,13 +1,13 @@
 # KAI RICHY: Supabase Security (Phase 1)
 
-**สถานะ:** PHASE 1 PREPARATION COMPLETE — WAITING FOR OWNER REVIEW
+**สถานะ:** PHASE 1 FINAL REVIEW COMPLETE — WAITING FOR OWNER MERGE APPROVAL
 
-PR นี้เตรียมไฟล์ไว้เท่านั้น **ยังไม่มีการรัน SQL บน Supabase** และไม่มีการแก้ Project A, Project B, Auth, Storage, Vercel หรือ Production
+PR นี้เตรียมไฟล์ไว้เท่านั้น **ยังไม่มีการรัน SQL บน Supabase** และไม่มีการแก้ Project A, Auth, Storage, Vercel หรือ Production
 
 | รายการ | ค่า |
 | --- | --- |
 | โปรเจกต์เป้าหมาย | Project A `waaspffxykxvoxgdmplt` (ap-northeast-1, Tokyo, Free, Postgres 17.12) |
-| โปรเจกต์ที่ห้ามแตะ | Project B (ซิดนีย์) |
+| Architecture | Supabase โปรเจกต์เดียว (Project A) ตามที่เจ้าของยืนยัน |
 | Migration | `supabase/migrations/0001_security_baseline.sql` |
 | Rollback | `supabase/rollback/0001_security_baseline.down.sql` |
 | Test | `supabase/tests/0001_security_baseline.test.sh` (Docker + Postgres 17 ในเครื่อง) |
@@ -90,7 +90,6 @@ revoke execute on function public.rls_auto_enable() from authenticated;
 | REST API | `POST /rest/v1/rpc/rls_auto_enable` ด้วย anon key หรือ session ผู้ใช้จะได้ permission denied แทน error ของ trigger |
 | Supabase Auth, Storage, Realtime | ไม่กระทบ |
 | เว็บไซต์ / Vercel / Production | ไม่กระทบ ไฟล์ใน PR นี้ไม่ถูก build หรือ import โดย Next.js |
-| Project B | ไม่เกี่ยวข้อง (เว้นแต่ Project B เชื่อม GitHub integration ไว้ ดูหัวข้อ 11) |
 
 ## 5. การรันซ้ำ (idempotency)
 
@@ -159,7 +158,7 @@ Static review:
 
 แต่ละขั้นต้องได้รับอนุมัติแยก
 
-0. **ยืนยันว่า Supabase GitHub integration ไม่ deploy อัตโนมัติ** (เจ้าของตรวจในแดชบอร์ด ดูหัวข้อ 11) ต้องทำก่อน Merge PR นี้
+0. ~~ยืนยันว่า Supabase GitHub integration ไม่ deploy อัตโนมัติ~~ **ผ่านแล้ว:** Project A แสดง "No repository connected" (หัวข้อ 11)
 
 1. **ตรวจซ้ำแบบอ่านอย่างเดียว** บน Project A ทุกคำสั่งเป็น `SELECT` ไม่เขียนข้อมูล และ**บันทึกผลทั้งหมดไว้** เพื่อเทียบหลังรันและหลัง rollback
 
@@ -251,16 +250,9 @@ Static review:
 | `package.json` | ไม่มี `postinstall` / `prebuild` / script ที่เกี่ยวกับ Supabase | [ยืนยันแล้ว] |
 | Vercel | ไม่มี `vercel.json` ใน repo; build log ของ PR นี้ (โปรเจกต์ `kairichytesting` ที่ถือโดเมน Production) รันแค่ `pnpm install` + `next build`; ทีมไม่มี Vercel integration ติดตั้ง (ไม่มี Supabase–Vercel integration) | [ยืนยันแล้ว] ไม่รัน migration |
 | Supabase branching | Project A ไม่มี branch | [ยืนยันแล้ว] |
-| **Supabase GitHub App** | **ติดตั้งอยู่บน repo นี้** ทุก commit รวมถึงบน `main` มี check suite `supabase` สถานะ queued แต่ไม่มี check run | **[ตรวจไม่ได้] ว่าเชื่อมกับโปรเจกต์ไหน และเปิด "Deploy to production" หรือไม่** |
+| Supabase GitHub App | ติดตั้งอยู่บน repo นี้ทุก commit รวมถึงบน `main` มี check suite `supabase` สถานะ queued แต่ไม่มี check run เลย | ดูด้านล่าง |
+| Supabase GitHub Integration ของ Project A | เจ้าของตรวจในแดชบอร์ด (Project Settings → Integrations → GitHub) แล้วแสดง **"No repository connected"** | [ยืนยันแล้ว โดยเจ้าของ 3 ธ.ค. 2026] ไม่มี deploy อัตโนมัติไปที่ Project A |
 
-**ทำไมสำคัญ:** ตามเอกสาร Supabase ถ้าโปรเจกต์ใดเชื่อม GitHub integration กับ repo นี้และเปิด **Deploy to production** การ push หรือ merge เข้า `main` จะรัน migration ใหม่ใน `supabase/migrations` บนโปรเจกต์นั้นอัตโนมัติ ใช้ได้ทุกแพ็กเกจรวมถึง Free ([เอกสาร](https://supabase.com/docs/guides/deployment/branching/github-integration)) ถ้าเป็นอย่างนั้น การ Merge PR นี้จะรัน 0001 บน Project A (หรือ Project B) ทันทีโดยไม่ผ่านขั้นตอนอนุมัติในหัวข้อ 8
+**สรุป:** การ Merge PR นี้เพิ่มไฟล์เข้า `main` เท่านั้น ไม่มีระบบใดรัน migration อัตโนมัติ เพราะ GitHub Actions และ Vercel ไม่มีขั้นตอนนี้ และ Project A ไม่ได้เชื่อม repo ผ่าน Supabase GitHub Integration ตามเอกสาร Supabase การ deploy อัตโนมัติจะเกิดได้ก็ต่อเมื่อโปรเจกต์เชื่อม repo และเปิด **Deploy to production** ([เอกสาร](https://supabase.com/docs/guides/deployment/branching/github-integration))
 
-การที่ไม่มี check run เลยในทุก commit บอกเป็นนัยว่ายังไม่มีโปรเจกต์ใดใช้งาน integration นี้ แต่ยังไม่ใช่หลักฐานยืนยัน
-
-**ก่อน Merge เจ้าของต้องตรวจ:**
-
-1. Supabase Dashboard → Project A → Project Settings → Integrations → GitHub Integration: ไม่ได้เชื่อม repo นี้ หรือถ้าเชื่อมอยู่ "Deploy to production" ต้องปิด
-2. ตรวจแบบเดียวกันใน Project B (ดูอย่างเดียว ห้ามแก้)
-3. ถ้าไม่ได้ใช้: GitHub → Settings → Integrations → Applications → Supabase ถอดสิทธิ์ repo นี้ได้ (ไม่บังคับ)
-
-**ทางเลือกถ้ายังไม่แน่ใจ:** ย้ายไฟล์ออกจาก `supabase/migrations/` ไปไว้ที่โฟลเดอร์ที่ integration ไม่อ่าน (เช่น `supabase/pending/`) ก่อน Merge แล้วค่อยย้ายกลับตอนได้รับอนุมัติให้รันจริง
+**ข้อแนะนำ (ไม่บังคับ):** Supabase GitHub App ยังมีสิทธิ์เข้าถึง repo นี้ ถ้าไม่ได้ใช้ ถอดสิทธิ์ได้ที่ GitHub → Settings → Applications → Supabase → Configure ซึ่งจะปิดช่องทาง deploy อัตโนมัติจาก Supabase ทั้งหมดที่ฝั่ง GitHub และทำให้ check suite `supabase` ที่ค้างอยู่หายไป
