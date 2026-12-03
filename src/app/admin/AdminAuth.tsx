@@ -91,6 +91,27 @@ export default function AdminAuth() {
     });
   };
 
+  // Passwordless sign-in: a one-time link to an existing account only
+  // (shouldCreateUser: false; public sign-up is also off in Supabase).
+  const sendMagicLink = () =>
+    run(async () => {
+      if (!email.trim()) return "กรอกอีเมลก่อน";
+      const { error } = await sb.auth.signInWithOtp({
+        email: email.trim(),
+        options: { shouldCreateUser: false, emailRedirectTo: `${window.location.origin}/admin` },
+      });
+      if (error) return "ส่งลิงก์ไม่สำเร็จ: " + error.message;
+      return "ส่งลิงก์เข้าสู่ระบบไปที่อีเมลแล้ว เปิดลิงก์จากอีเมลบนอุปกรณ์นี้";
+    });
+
+  const skipPassword = () =>
+    run(async () => {
+      setNeedPassword(false);
+      window.history.replaceState(null, "", "/admin");
+      const { data } = await sb.auth.getSession();
+      await route(data.session);
+    });
+
   const sendReset = () =>
     run(async () => {
       if (!email.trim()) return "กรอกอีเมลก่อน";
@@ -160,8 +181,10 @@ export default function AdminAuth() {
       {step === "signin" && (
         <form onSubmit={signIn}>
           <label>อีเมล<input style={field} type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required /></label>
+          <p><button className="btn btn--primary" type="button" onClick={sendMagicLink} disabled={busy}>ส่งลิงก์เข้าสู่ระบบทางอีเมล (ไม่ต้องใช้รหัสผ่าน)</button></p>
+          <p style={{ fontSize: 14 }}>หรือเข้าสู่ระบบด้วยรหัสผ่าน</p>
           <label>รหัสผ่าน<input style={field} type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required /></label>
-          <button className="btn btn--primary" type="submit" disabled={busy}>เข้าสู่ระบบ</button>{" "}
+          <button className="btn btn--secondary" type="submit" disabled={busy}>เข้าสู่ระบบ</button>{" "}
           <button className="btn btn--secondary" type="button" onClick={sendReset} disabled={busy}>ตั้งหรือลืมรหัสผ่าน</button>
         </form>
       )}
@@ -170,7 +193,8 @@ export default function AdminAuth() {
         <form onSubmit={setNewPassword}>
           <p>ตั้งรหัสผ่านใหม่สำหรับ {session?.user.email}</p>
           <label>รหัสผ่านใหม่ (อย่างน้อย 12 ตัวอักษร)<input style={field} type="password" autoComplete="new-password" minLength={12} value={password} onChange={(e) => setPassword(e.target.value)} required /></label>
-          <button className="btn btn--primary" type="submit" disabled={busy}>บันทึกรหัสผ่าน</button>
+          <button className="btn btn--primary" type="submit" disabled={busy}>บันทึกรหัสผ่าน</button>{" "}
+          <button className="btn btn--secondary" type="button" onClick={skipPassword} disabled={busy}>ข้าม (ใช้ลิงก์อีเมลเข้าสู่ระบบแทน)</button>
         </form>
       )}
 
