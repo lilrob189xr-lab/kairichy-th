@@ -8,6 +8,8 @@ import ProductGallery from "@/components/catalog/ProductGallery";
 import ProductNav from "@/components/catalog/ProductNav";
 import { catalogConfig, categoryOf, getProductBySlug, getVisibleProducts, titleOf } from "@/lib/catalog";
 import { productTypes } from "@/data/productTypes";
+import { defaultShareImage, pageSocial } from "@/lib/seo";
+import { shareDescriptions } from "@/lib/share-descriptions";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => getVisibleProducts().map((p) => ({ slug: p.slug }));
@@ -17,11 +19,18 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = getProductBySlug((await params).slug);
   if (!p) return {};
+  // Share image: the product's main photo, unless the owner has not yet confirmed which photo belongs to it.
+  const main = p.images[0];
+  const shareImage =
+    p.verification === "photo-needs-owner-confirmation" || !main
+      ? defaultShareImage
+      : { url: main.src, width: main.width, height: main.height, alt: main.alt };
+  const description = p.confirmed.description && p.description ? p.description : shareDescriptions[p.slug];
   return {
     title: titleOf(p),
-    alternates: { canonical: `/products/${p.slug}` },
+    ...pageSocial(`/products/${p.slug}`, { title: titleOf(p), description, image: shareImage }),
     ...(p.status === "draft" ? { robots: { index: false, follow: false } } : {}),
-    ...(p.confirmed.description && p.description ? { description: p.description } : {}),
+    ...(description ? { description } : {}),
   };
 }
 

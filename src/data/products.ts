@@ -295,3 +295,16 @@ for (const p of products) {
   p.images = p.images.map((im) => ({ ...im, alt: `${d.name} ภาพถ่ายสินค้าจริงของ KAI RICHY` }));
   p.confirmed = { ...p.confirmed, name: true, description: true, attributes: p.attributes.length > 0 };
 }
+
+// ---- Image alt text (owner-approved, Dec 3 2026) ----
+// Owner confirmed that every product photo on the site is a genuine photograph of a real product.
+// These products' alt text did not name the product; only the alt text changes here (names, categories and photos are untouched).
+const NAMED_PHOTO_ALT = new Set([
+  "draft-001", "draft-002", "draft-003", "draft-004", "draft-005", "draft-006",
+  "kr-003", "kr-010", "kr-011", "kr-012", "kr-013", "kr-014",
+]);
+for (const p of products) {
+  if (p.name && NAMED_PHOTO_ALT.has(p.id)) {
+    p.images = p.images.map((im) => ({ ...im, alt: `${p.name} ภาพถ่ายสินค้าจริงของ KAI RICHY` }));
+  }
+}

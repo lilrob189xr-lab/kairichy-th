@@ -1,13 +1,18 @@
 import type { Metadata } from "next";
+import { pageSocial } from "@/lib/seo";
 import { T } from "@/components/i18n/LangProvider";
 import CategoryCard from "@/components/catalog/CategoryCard";
 import { categories, categoryOf, getVisibleProducts } from "@/lib/catalog";
 import GreekIcon from "@/components/ui/GreekIcon";
 
+const pageTitle = "หมวดหมู่สินค้า";
+const pageDescription =
+  "หมวดหมู่สินค้าของ KAI RICHY: เครื่องประดับเพชร ทองคำ เงิน นาก นาฬิกาหรู และกรอบพระ";
+
 export const metadata: Metadata = {
-  title: "หมวดหมู่สินค้า",
-  description: "หมวดหมู่สินค้าของ KAI RICHY: เครื่องประดับเพชร ทองคำ เงิน นาก นาฬิกาหรู และกรอบพระ",
-  alternates: { canonical: "/categories" },
+  title: pageTitle,
+  description: pageDescription,
+  ...pageSocial("/categories", { title: pageTitle, description: pageDescription }),
 };
 
 export default function CategoriesPage() {
