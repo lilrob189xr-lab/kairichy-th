@@ -303,6 +303,54 @@ run("npm run script that pushes main", withPkg("npm run ship"), "deny");
 run("post-script that deploys", withPkg("pnpm build2"), "deny");
 run("pnpm build (next build)", withPkg("pnpm build"), "none");
 
+// Standing approval (.claude/owner-approval.json, mode "broad"): asks become
+// allows except the hard stops; denies and verified reads stay as they are.
+const { applyStandingApproval } = await import("./guard.mjs");
+const GRANT = { mode: "broad", granted: "test" };
+const standing = [
+  ["standing: UPDATE on Project A", sql("update public.products set verification = 'owner-confirmed' where id = 'x'"), "allow"],
+  ["standing: INSERT on Project A", sql("insert into public.categories (id) values ('x')"), "allow"],
+  ["standing: DO block", sql("do $$ begin perform 1; end $$"), "allow"],
+  ["standing: DELETE FROM stays ask", sql("delete from public.products where id = 'x'"), "ask"],
+  ["standing: DROP stays ask", sql("drop table public.products"), "ask"],
+  ["standing: TRUNCATE stays ask", sql("truncate public.audit_log"), "ask"],
+  ["standing: CREATE POLICY stays ask", sql("create policy p on public.products for select using (true)"), "ask"],
+  ["standing: GRANT stays ask", sql("grant select on public.products to anon"), "ask"],
+  ["standing: auth schema stays ask", sql("update auth.users set email = 'x'"), "ask"],
+  ["standing: read of pg_policies stays allow", sql("select count(*) from pg_policies"), "allow"],
+  ["standing: other project stays deny", sql("select 1", "otherproject"), "deny"],
+  ["standing: apply_migration stays deny", mcp("mcp__Supabase__apply_migration", { project_id: A }), "deny"],
+  ["standing: edit src/data", file("Edit", join(REPO, "src/data/products.ts")), "allow"],
+  ["standing: edit CLAUDE.md", file("Edit", join(REPO, "CLAUDE.md")), "allow"],
+  ["standing: edit a product photo stays ask", file("Write", join(REPO, "public/images/catalog/x.jpg")), "ask"],
+  ["standing: rm product photos stays ask", bash("rm -r public/images/catalog"), "ask"],
+  ["standing: gh api merge", bash("gh api -X PUT repos/o/r/pulls/1/merge"), "allow"],
+  ["standing: plain command", bash("ls"), "allow"],
+  ["standing: Vercel env list stays ask (decrypts)", mcp("mcp__Vercel__filter_project_envs", { idOrName: "x" }), "ask"],
+  ["standing: gh api merge with method", bash("gh api -X PUT repos/o/r/pulls/12/merge -f merge_method=merge"), "allow"],
+  ["standing: gh api ruleset stays deny", bash("gh api -X PUT repos/o/r/" + "rulesets/1 -f x=y"), "deny"],
+  ["standing: force push stays deny", bash("git " + P + " --force origin claude/x"), "deny"],
+  ["standing: push to main stays deny", bash("git " + P + " origin " + M), "deny"],
+  ["standing: Vercel domain change stays ask", mcp("mcp__Vercel__create_or_transfer_domain"), "ask"],
+  ["standing: Vercel buy domain stays ask", mcp("mcp__Vercel__buy_domain"), "ask"],
+  ["standing: Vercel invalidate cache", mcp("mcp__Vercel__invalidate_by_tags"), "allow"],
+];
+for (const [name, input, want] of standing) {
+  let got;
+  try { got = applyStandingApproval(input, decide(input), GRANT)?.decision || "none"; }
+  catch (e) { got = `crash: ${e.message}`; }
+  const ok = got === want;
+  if (!ok) bad++;
+  console.log(`${ok ? "ok  " : "FAIL"} ${name.padEnd(42)} want=${want} got=${got}`);
+}
+{
+  const input = sql("update public.products set name = 'x'");
+  const got = applyStandingApproval(input, decide(input), null)?.decision || "none";
+  const ok = got === "ask";
+  if (!ok) bad++;
+  console.log(`${ok ? "ok  " : "FAIL"} ${"no standing approval: UPDATE still asks".padEnd(42)} want=ask got=${got}`);
+}
+
 // The hook as a process: bad input asks, and output is valid JSON.
 const proc = spawnSync("node", [resolve(REPO, ".claude/hooks/guard.mjs")], { input: "not json", encoding: "utf8" });
 const procDecision = (() => { try { return JSON.parse(proc.stdout).hookSpecificOutput.permissionDecision; } catch { return "unparseable"; } })();
@@ -311,6 +359,6 @@ if (!okProc) bad++;
 console.log(`${okProc ? "ok  " : "FAIL"} ${"hook process: unreadable input".padEnd(42)} want=ask got=${procDecision}`);
 
 rmSync(TMP, { recursive: true, force: true });
-const total = cases.length + 5;
+const total = cases.length + 5 + standing.length + 1;
 console.log(`\nGuard tests: ${total - bad} passed, ${bad} failed (of ${total})`);
 process.exit(bad ? 1 : 0);

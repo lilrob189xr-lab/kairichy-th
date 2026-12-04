@@ -1,0 +1,6 @@
+{
+  "mode": "broad",
+  "granted": "2026-12-04",
+  "grantedBy": "owner (in chat: approve everything, do not ask for each command)",
+  "summary": "Claude may run every tool call without asking, except the hard stops listed in .claude/hooks/guard.mjs (standingApproval): deleting data or tables on Production, Auth/RLS/grant changes, deleting or renaming product photos, and Vercel domain, billing, environment-variable, alias, promote/rollback or firewall changes. Calls the guard denies stay denied. Set mode to \"off\" (or delete this file) to go back to asking at every approval gate."
+}
