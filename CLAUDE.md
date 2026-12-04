@@ -76,7 +76,9 @@ Phase 2 บน Project A:
   เจ้าของสั่งให้คงไว้: products_category_id_idx, product_slug_redirects_product_idx, audit_log_table_record_idx)
 - ขั้น 5 เพิ่ม Admin: เสร็จ (2026-12-03, เข้าสู่ระบบด้วยอีเมล + TOTP MFA verified, session aal2,
   admin_users 1 แถว role owner, audit_log บันทึก INSERT 1 แถว รวม 157 แถว)
-- ขั้น 6 Migration Repair: รออนุมัติ
+- ขั้น 6 Migration Repair: เสร็จ (2026-12-04, บันทึกประวัติด้วย execute_sql ไม่รัน migration ซ้ำ,
+  list_migrations แสดง 0001 security_baseline และ 0002 catalog_schema, ข้อมูลและ RLS ไม่เปลี่ยน)
+  Security Advisors หลังขั้นนี้: WARN auth_leaked_password_protection (การตั้งค่า Auth รอเจ้าของตัดสินใจ)
 
 เรื่องที่รอเจ้าของยืนยัน:
 - W-1b: revoke TRUNCATE จาก service_role
