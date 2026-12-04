@@ -227,9 +227,10 @@ const OWNER_NAMES: Record<string, { name: string; nameEn: string; category: Cate
   "kr-v2-001": { name: "เครื่องประดับ Cartier", nameEn: "Cartier Fine Jewelry", category: "gold", verification: "owner-confirmed" },
   // Owner (Nov 28 2026): show the remaining groups. 012 uses the owner's "CLASSIC DIAMOND RING" name (matched by appearance).
   // 003a/b/c and 005 have no owner-supplied name: plain descriptive names from the owner's database labels and the photos; replace when the owner supplies names.
-  "kr-v2-012": { name: "แหวนเพชรคลาสสิก", nameEn: "Classic Diamond Ring", category: "diamond", verification: "photo-needs-owner-confirmation" },
-  "kr-v2-005": { name: "แหวนโรสโกลด์ Bvlgari", nameEn: "Bvlgari Rose Gold Band Ring", category: "gold", verification: "photo-needs-owner-confirmation" },
-  "kr-v2-003a": { name: "จี้กางเขนทอง", nameEn: "Gold Crucifix Pendant", category: "gold", verification: "photo-needs-owner-confirmation" }, 
+  // Owner (Dec 4 2026): confirmed the photo pairing of 012, 005 and 003a (all photos on each product page show that item).
+  "kr-v2-012": { name: "แหวนเพชรคลาสสิก", nameEn: "Classic Diamond Ring", category: "diamond", verification: "owner-confirmed" },
+  "kr-v2-005": { name: "แหวนโรสโกลด์ Bvlgari", nameEn: "Bvlgari Rose Gold Band Ring", category: "gold", verification: "owner-confirmed" },
+  "kr-v2-003a": { name: "จี้กางเขนทอง", nameEn: "Gold Crucifix Pendant", category: "gold", verification: "owner-confirmed" }, 
     "kr-v2-014": { name: "นาฬิกา Chanel J12 เซรามิกขาว", nameEn: "Chanel J12 White Ceramic Watch", category: "watches", verification: "owner-confirmed" },
 };
 for (const p of products) {
@@ -270,7 +271,8 @@ for (const p of products) {
 // ---- Owner-confirmed product details (Nov 21 2026) ----
 // Source: owner's "Product Image Matching & Catalog Update" list. Only values the owner stated are set; everything else stays null.
 // productCode stays null for all of these: the owner has not issued product codes. `kr-0xx` ids are internal photo-group ids, not Product Codes.
-// Photo pairing: matched by inspecting the owner's photos. kr-017 (Jubilee gold ring) is matched by appearance only, so it is flagged.
+// Photo pairing: matched by inspecting the owner's photos. kr-017 (Jubilee gold ring) was matched by appearance only;
+// the owner confirmed its photo pairing on Dec 4 2026.
 interface OwnerDetail {
   name: string; nameEn: string; description: string;
   material?: string; goldWeight?: string; diamondWeight?: string; ringSize?: string;
@@ -283,7 +285,7 @@ const OWNER_DETAILS: Record<string, OwnerDetail> = {
   "kr-004": { name: "แหวนเพชร Jubilee ทรงหัวใจ", nameEn: "Jubilee Heart-Shaped Diamond Ring",
     description: "แหวนเพชร Jubilee ทรงหัวใจ", verification: "owner-confirmed" },
   "kr-017": { name: "แหวนทองประดับเพชรเม็ดใหญ่ Jubilee", nameEn: "Jubilee Gold Diamond Ring",
-    description: "แหวน Jubilee อีกหนึ่งวง ลักษณะเป็นแหวนทองประดับเพชรเม็ดใหญ่", verification: "photo-needs-owner-confirmation" },
+    description: "แหวน Jubilee อีกหนึ่งวง ลักษณะเป็นแหวนทองประดับเพชรเม็ดใหญ่", verification: "owner-confirmed" },
   "kr-009": { name: "แหวนทองคำ 18K ประดับเพชร 40 ตัง", nameEn: "18K Gold Diamond Ring",
     description: "แหวนทองฝังเพชรทรงสี่เหลี่ยม", material: "ทองคำ 18K", goldWeight: "6.5 กรัม", diamondWeight: "40 ตัง", ringSize: "60", verification: "owner-confirmed" },
   "kr-002": { name: "แหวน Cartier LOVE", nameEn: "Cartier LOVE Ring",
