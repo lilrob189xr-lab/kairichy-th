@@ -111,6 +111,15 @@ Phase 2 บน Project A:
   UPDATE ของ 4 สินค้า), สินค้าอื่น 27 รายการ, รูป, notes, grants, RLS policies 25 และ triggers 18 ไม่เปลี่ยน,
   compare-catalog PASS, Advisors ไม่มีรายการใหม่)
 
+- B1 เว็บอ่านแคตตาล็อกจาก Project A (เจ้าของอนุมัติ B1-1 ถึง B1-3, รีเฟรช 5 นาที, build ล้มเหลวถ้าอ่านฐานไม่ได้):
+  - B1-1 ตัวอ่านฐาน: เสร็จ (2026-12-04, PR #28 merge f861fb7, Docker section 7f, Production อ่านแบบ anon
+    check-site-catalog PASS 427 checks: 31 สินค้า, 60 รูปสาธารณะ, 6 หมวด, redirect 0)
+  - B1-2 สลับหน้าเว็บไปอ่านฐาน: merge แล้ว (2026-12-04, PR #29 merge 0dd3cc7, 46 หน้าแสดงผลเหมือนเดิม,
+    revalidate 300 ทั้ง 5 route, slug ไม่รู้จัก 404, slug เก่า 308) deploy ไม่ขึ้นเพราะ Vercel rate limit
+  - B1-3 ตรวจ Production: รอ deploy หลัง PR นี้
+- Vercel: เจ้าของถอดการเชื่อม Git ของ 4 โปรเจกต์ที่ไม่ได้ใช้ (aowjinglakairichy, justforpratice, kai,
+  lilrob189xr-lab-kairichy-th) 2026-12-04 repo เชื่อมกับ `kairichytesting` โปรเจกต์เดียว (1 deploy ต่อ push)
+
 เรื่องที่รอเจ้าของยืนยัน:
 - รูปต้นฉบับ v2 4 รูปของ kr-008 (เจ้าของยังไม่ได้ดูโฟลเดอร์ต้นฉบับ)
 - KR-001_08/09 ซ้ำกันหรือไม่ (เจ้าของยังไม่ได้ดูโฟลเดอร์ต้นฉบับ)
