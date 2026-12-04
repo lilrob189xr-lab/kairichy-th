@@ -23,6 +23,8 @@ UP="$ROOT/supabase/migrations/0002_catalog_schema.sql"
 DOWN="$ROOT/supabase/rollback/0002_catalog_schema.down.sql"
 M3="$ROOT/supabase/migrations/0003_revoke_service_role_truncate.sql"
 M3_DOWN="$ROOT/supabase/rollback/0003_revoke_service_role_truncate.down.sql"
+M4="$ROOT/supabase/migrations/0004_spec_normalize.sql"
+M4_DOWN="$ROOT/supabase/rollback/0004_spec_normalize.down.sql"
 SEED="$ROOT/supabase/seed/catalog_seed.sql"
 EXPORT="$ROOT/supabase/scripts/export-catalog.sql"
 COMPARE="$ROOT/supabase/scripts/compare-catalog.mjs"
@@ -411,6 +413,140 @@ expect_eq "after 0003 rollback: service_role has TRUNCATE on all 7 tables again"
 run_ok "0003 rollback is safe to run twice" postgres "$M3_DOWN"
 run_ok "0003 re-applies after rollback" postgres "$M3"
 expect_eq "after re-apply: service_role has TRUNCATE on 0 tables" "0" "$(sr_priv_count TRUNCATE)"
+
+echo
+echo "7d. 0004 (W2): spec text is cleaned before saving, refused if still wrong"
+# Fingerprints taken before 0004 and checked again after it and after its rollback.
+SPECS_SQL="select md5(string_agg(id || '|' || coalesce(material, '~') || '|' || coalesce(gold_weight, '~') || '|' || coalesce(diamond_weight, '~') || '|' || coalesce(ring_size, '~') || '|' || attributes::text || '|' || updated_at::text, E'\n' order by id)) from public.products where id not like 'test-%'"
+ACL_SQL="select md5(string_agg(c.relname || ':' || c.relrowsecurity || ':' || coalesce(c.relacl::text, ''), ';' order by c.relname)) from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind = 'r'"
+POL_SQL="select count(*) || ':' || md5(string_agg(tablename || policyname || cmd || array_to_string(roles, ',') || coalesce(qual, '') || coalesce(with_check, ''), ';' order by tablename, policyname)) from pg_policies"
+AUTH_SQL="select md5(string_agg(c.relname || ':' || coalesce(c.relacl::text, ''), ';' order by c.relname)) || ':' || (select count(*) from auth.users) from pg_class c where c.relnamespace = 'auth'::regnamespace"
+FN_ACL_SQL="select md5(string_agg(p.oid::regprocedure::text || ':' || coalesce(p.proacl::text, ''), ';' order by 1)) from pg_proc p where p.pronamespace in ('private'::regnamespace, 'public'::regnamespace) and p.proname not in ('spec_clean', 'spec_key', 'normalized_specs', 'normalize_product_specs')"
+COUNTS_SQL="select (select count(*) from public.products) || '/' || (select count(*) from public.product_images) || '/' || (select count(*) from public.admin_users) || '/' || (select count(*) from public.audit_log)"
+specs_before="$(q "$SPECS_SQL")"; acl_before="$(q "$ACL_SQL")"; pol_before="$(q "$POL_SQL")"
+auth_before="$(q "$AUTH_SQL")"; fn_acl_before="$(q "$FN_ACL_SQL")"; counts_before="$(q "$COUNTS_SQL")"
+run_ok "0004 ran" postgres "$M4"
+expect_eq "0004 changed no product spec, column or updated_at (31 products, byte for byte)" "$specs_before" "$(q "$SPECS_SQL")"
+expect_eq "0004 added no row anywhere (products/images/admins/audit_log)" "$counts_before" "$(q "$COUNTS_SQL")"
+expect_eq "0004 changed no table grant and no RLS flag" "$acl_before" "$(q "$ACL_SQL")"
+expect_eq "0004 changed no RLS policy" "$pol_before" "$(q "$POL_SQL")"
+expect_eq "0004 changed nothing in schema auth" "$auth_before" "$(q "$AUTH_SQL")"
+expect_eq "0004 changed no existing function's grants" "$fn_acl_before" "$(q "$FN_ACL_SQL")"
+if compare_db; then ok "after 0004 the data still matches src/data"; else bad "compare after 0004" "$out"; fi
+expect_eq "trigger normalize_specs is BEFORE INSERT OR UPDATE OF the 5 spec columns" \
+  "normalize_specs|attributes,diamond_weight,gold_weight,material,ring_size" \
+  "$(q "select t.tgname || '|' || string_agg(a.attname, ',' order by a.attname) from pg_trigger t join pg_attribute a on a.attrelid = t.tgrelid and a.attnum = any (t.tgattr) where t.tgrelid = 'public.products'::regclass and t.tgname = 'normalize_specs' and t.tgtype & 2 = 2 group by t.tgname")"
+expect_eq "no API role can EXECUTE the 4 new functions" "0" \
+  "$(q "select count(*) from pg_proc p, unnest(array['anon','authenticated','service_role']) r where p.pronamespace = 'private'::regnamespace and p.proname in ('spec_clean', 'spec_key', 'normalized_specs', 'normalize_product_specs') and has_function_privilege(r, p.oid, 'EXECUTE')")"
+expect_eq "all 4 new functions have an empty search_path; only the trigger is SECURITY DEFINER" \
+  "normalize_product_specs:t,normalized_specs:f,spec_clean:f,spec_key:f" \
+  "$(q "select string_agg(proname || ':' || case when prosecdef then 't' else 'f' end, ',' order by proname) from pg_proc where pronamespace = 'private'::regnamespace and proname in ('spec_clean', 'spec_key', 'normalized_specs', 'normalize_product_specs') and proconfig = array['search_path=\"\"']")"
+expect_match "anon cannot call private.spec_clean" "permission denied" \
+  "$(as_role anon "$ANON" "select private.spec_clean('x');")"
+
+# spec_clean / spec_key on their own
+expect_eq "cleaning: NBSP, tab, ZWSP and edge spaces" "ทองคำ 18K" \
+  "$(q "select private.spec_clean(E'  ​ทองคำ  \t18K　 ')")"
+expect_eq "Thai with tone marks is kept byte for byte" "t" \
+  "$(q "select private.spec_clean('น้ำหนักรวม 15 ตัง (ไซซ์)') = 'น้ำหนักรวม 15 ตัง (ไซซ์)'")"
+expect_eq "NFC, not NFKC: sara am stays one character and nikhahit+sara aa is not rewritten" "1|2" \
+  "$(q "select char_length(private.spec_clean(E'ำ')) || '|' || char_length(private.spec_clean(E'ํา'))")"
+expect_eq "NFC composes decomposed characters (e + combining acute -> é)" "1" \
+  "$(q "select char_length(private.spec_clean(E'é'))")"
+expect_eq "ZWJ is kept (emoji sequences stay whole)" "5" \
+  "$(q "select char_length(private.spec_clean(E'\U0001F468‍\U0001F469‍\U0001F467'))")"
+expect_eq "spec_key matches nikhahit+sara aa, case and spaces" "true|true|true" \
+  "$(q "select (private.spec_key(E'น้ําหนักทอง') = private.spec_key('น้ำหนักทอง')) || '|' || (private.spec_key(' Ring  SIZE ') = 'ringsize') || '|' || (private.spec_key('น้ำหนัก ทอง') = private.spec_key('น้ำหนักทอง'))")"
+
+# Writes through the API as an admin (aal2), with RLS and the audit log.
+q "insert into public.products (id, slug, sort_order) values ('test-specs', 'test-specs', 996)" >/dev/null
+admin_upd() { as_role authenticated "$ADMIN_AAL2" "update public.products set $1 where id = 'test-specs';"; }
+last_audit() { q "select action || '|' || ($1) from public.audit_log where table_name = 'products' and record_id = '$2' order by id desc limit 1"; }
+out="$(admin_upd "material = E'  ทองคำ  18K​  ', ring_size = E'\t60\n', confirmed_attributes = true")"
+expect_eq "UPDATE: material and ring_size are saved cleaned" "ทองคำ 18K|60" \
+  "$(q "select material || '|' || ring_size from public.products where id = 'test-specs'")"
+expect_eq "UPDATE: audit_log records the cleaned values" "UPDATE|ทองคำ 18K|60" \
+  "$(last_audit "new_data ->> 'material') || '|' || (new_data ->> 'ring_size'" test-specs)"
+J_DIRTY='[{"label":" ขนาดตัวเรือน ","value":"41​  มม."},{"label":"สี","value":"ทอง\t\tชมพู 👨‍👩‍👧"}]'
+J_CLEAN="$(q "select '[{\"label\":\"ขนาดตัวเรือน\",\"value\":\"41 มม.\"},{\"label\":\"สี\",\"value\":\"ทอง ชมพู 👨\\u200d👩\\u200d👧\"}]'::jsonb::text")"
+out="$(admin_upd "attributes = '$J_DIRTY'::jsonb")"
+expect_eq "UPDATE: attributes are saved cleaned, in order, Thai and emoji intact" "$J_CLEAN" \
+  "$(q "select attributes::text from public.products where id = 'test-specs'")"
+expect_eq "UPDATE: audit_log records the cleaned attributes" "UPDATE|$J_CLEAN" \
+  "$(last_audit "(new_data -> 'attributes')::text" test-specs)"
+out="$(as_role authenticated "$ADMIN_AAL2" "insert into public.products (id, slug, sort_order, gold_weight, confirmed_attributes, attributes) values ('test-specs2', 'test-specs2', 995, E' 6.6 กรัม ', true, '[{\"label\":\"สำหรับ \",\"value\":\" ผู้หญิง\"}]');")"
+expect_eq "INSERT: values are saved cleaned" '6.6 กรัม|[{"label": "สำหรับ", "value": "ผู้หญิง"}]' \
+  "$(q "select gold_weight || '|' || attributes::text from public.products where id = 'test-specs2'")"
+expect_eq "INSERT: audit_log records the cleaned values" "INSERT|6.6 กรัม" \
+  "$(last_audit "new_data ->> 'gold_weight'" test-specs2)"
+audit_n="$(q "select count(*) from public.audit_log")"
+out="$(admin_upd "description = null")"
+expect_eq "an UPDATE of other columns leaves specs alone" "ทองคำ 18K|$J_CLEAN" \
+  "$(q "select material || '|' || attributes::text from public.products where id = 'test-specs'")"
+
+# Refused after cleaning (the row keeps its old values)
+expect_match "blank after cleaning (NBSP/ZWSP only) is refused" "products_spec_blank" "$(admin_upd "material = E'​  \t'")"
+expect_match "blank label after cleaning is refused" "products_spec_blank" "$(admin_upd "attributes = '[{\"label\":\"\\u200b\",\"value\":\"x\"}]'")"
+expect_match "a column value over 120 characters is refused" "products_spec_too_long" "$(admin_upd "ring_size = repeat('ก', 121)")"
+expect_match "a value over 120 characters is refused" "products_spec_too_long" \
+  "$(admin_upd "attributes = jsonb_build_array(jsonb_build_object('label', 'x', 'value', repeat('ก', 121)))")"
+expect_match "a label over 40 characters is refused" "products_spec_too_long" \
+  "$(admin_upd "attributes = jsonb_build_array(jsonb_build_object('label', repeat('ก', 41), 'value', 'x'))")"
+out="$(admin_upd "attributes = jsonb_build_array(jsonb_build_object('label', repeat('ก', 40), 'value', repeat('ข', 120)))")"
+expect_eq "label of 40 and value of 120 characters are accepted" "40|120" \
+  "$(q "select char_length(attributes -> 0 ->> 'label') || '|' || char_length(attributes -> 0 ->> 'value') from public.products where id = 'test-specs'")"
+expect_match "21 additional specs are refused" "products_attributes_too_many" \
+  "$(admin_upd "attributes = (select jsonb_agg(jsonb_build_object('label', 'l' || i, 'value', 'v')) from generate_series(1, 21) i)")"
+out="$(admin_upd "attributes = (select jsonb_agg(jsonb_build_object('label', 'l' || i, 'value', 'v')) from generate_series(1, 20) i)")"
+expect_eq "20 additional specs are accepted" "20" "$(q "select jsonb_array_length(attributes) from public.products where id = 'test-specs'")"
+expect_match "an extra key is refused" "products_attributes_item_shape" "$(admin_upd "attributes = '[{\"label\":\"a\",\"value\":\"b\",\"x\":1}]'")"
+expect_match "a non-text value is refused" "products_attributes_item_shape" "$(admin_upd "attributes = '[{\"label\":\"a\",\"value\":1}]'")"
+expect_match "a non-object item is refused" "products_attributes_item_shape" "$(admin_upd "attributes = '[\"a\"]'")"
+expect_match "attributes that are not an array are still refused by 0002" "products_attributes_check" "$(admin_upd "attributes = '{}'")"
+expect_match "duplicate labels after cleaning are refused" "products_attributes_duplicate_label" \
+  "$(admin_upd "attributes = '[{\"label\":\"สี\",\"value\":\"a\"},{\"label\":\" สี\\u00a0\",\"value\":\"b\"}]'")"
+labels="$(node -e "import('$ROOT/supabase/scripts/lib/catalog-source.mjs').then(m => console.log(m.dedicatedSpecs.map(s => s.label).join('\n')))")"
+expect_eq "dedicatedSpecs in catalog-source.mjs has the 4 labels 0004 blocks" "วัสดุ|น้ำหนักทอง|น้ำหนักเพชร|ไซซ์" "$(printf '%s' "$labels" | paste -sd '|')"
+while IFS= read -r l; do
+  expect_match "dedicated label '$l' (from catalog-source.mjs, padded) is refused" "products_attributes_dedicated_label" \
+    "$(admin_upd "attributes = jsonb_build_array(jsonb_build_object('label', E' $l ', 'value', 'x'))")"
+done <<< "$labels"
+for l in 'ไซส์' 'ขนาดแหวน' 'Size' 'RING  size' 'วัสดุทำ' 'Material' 'น้ำหนักทองคำ' 'Gold Weight' 'น้ำหนักเพชร (กะรัต)' 'diamond weight'; do
+  expect_match "synonym '$l' is refused" "products_attributes_dedicated_label" \
+    "$(admin_upd "attributes = jsonb_build_array(jsonb_build_object('label', '$l', 'value', 'x'))")"
+done
+expect_match "nikhahit+sara aa spelling of a dedicated label is refused" "products_attributes_dedicated_label" \
+  "$(admin_upd "attributes = jsonb_build_array(jsonb_build_object('label', E'น้ําหนักทอง', 'value', 'x'))")"
+expect_eq "a different spec that only starts like a dedicated one is allowed (วัสดุตัวเรือน)" "วัสดุตัวเรือน" \
+  "$(admin_upd "attributes = '[{\"label\":\"วัสดุตัวเรือน\",\"value\":\"สแตนเลส\"}]'" >/dev/null; q "select attributes -> 0 ->> 'label' from public.products where id = 'test-specs'")"
+expect_eq "refused writes left no audit_log row (only the accepted ones did)" "4" \
+  "$(q "select count(*) - $audit_n from public.audit_log")"
+expect_eq "non-admins still cannot write specs (RLS unchanged)" "0" \
+  "$(as_role authenticated "$USER_AAL2" "update public.products set material = 'x' where id = 'test-specs' returning 1;" | grep -c '^1$' || true)"
+
+# The guard: 0004 refuses to install when an existing row is not clean.
+run_ok "0004 rollback ran" postgres "$M4_DOWN"
+expect_eq "after rollback: trigger and the 4 functions are gone" "0|0" \
+  "$(q "select (select count(*) from pg_trigger where tgname = 'normalize_specs') || '|' || (select count(*) from pg_proc where pronamespace = 'private'::regnamespace and proname in ('spec_clean', 'spec_key', 'normalized_specs', 'normalize_product_specs'))")"
+expect_eq "after rollback: data saved while 0004 was in place is unchanged" "สแตนเลส" \
+  "$(q "select attributes -> 0 ->> 'value' from public.products where id = 'test-specs'")"
+run_ok "0004 rollback is safe to run twice" postgres "$M4_DOWN"
+q "update public.products set material = ' ทองคำ 18K' where id = 'test-specs'" >/dev/null
+expect_match "0004 aborts when an existing row would change" "0004 aborted: existing product test-specs would be changed" \
+  "$(run_file postgres "$M4" || true)"
+expect_eq "the aborted 0004 left nothing behind" "0" \
+  "$(q "select count(*) from pg_proc where pronamespace = 'private'::regnamespace and proname in ('spec_clean', 'spec_key', 'normalized_specs', 'normalize_product_specs')")"
+q "update public.products set material = 'ทองคำ 18K', attributes = '[{\"label\":\"size\",\"value\":\"x\"}]' where id = 'test-specs'" >/dev/null
+expect_match "0004 aborts when an existing row breaks a rule" "0004 aborted: existing product test-specs breaks a spec rule" \
+  "$(run_file postgres "$M4" || true)"
+q "delete from public.products where id in ('test-specs', 'test-specs2')" >/dev/null
+run_ok "0004 re-applies after rollback" postgres "$M4"
+expect_match "after re-apply the trigger works again" "products_spec_blank" \
+  "$(as_role authenticated "$ADMIN_AAL2" "update public.products set ring_size = E' ' where id = 'kr-002';")"
+expect_eq "the 31 products are byte for byte as before 0004" "$specs_before" "$(q "$SPECS_SQL")"
+expect_eq "grants, RLS flags and policies are as before 0004" "$acl_before|$pol_before" "$(q "$ACL_SQL")|$(q "$POL_SQL")"
+if compare_db; then ok "the data still matches src/data"; else bad "compare after 0004 tests" "$out"; fi
+run_ok "0004 rolled back before the 0002 rollback (order: 0004, then 0002)" postgres "$M4_DOWN"
 
 echo
 echo "8. Rollback"
