@@ -83,9 +83,14 @@ Phase 2 บน Project A:
   รันด้วย execute_sql, list_migrations แสดง 0001-0003, service_role มี TRUNCATE 0/7 ตาราง,
   SELECT 7/7 และ INSERT/UPDATE/DELETE 6/6 คงเดิม, owner postgres คง TRUNCATE 7/7,
   ข้อมูล 31/88/1/157 แถวและ RLS policies 25 ไม่เปลี่ยน, Advisors ไม่มีรายการใหม่)
+- W2 ทำความสะอาดและตรวจสเปกสินค้า: เสร็จ (2026-12-04, Migration 0004_spec_normalize รันด้วย execute_sql
+  เป็น transaction เดียว, list_migrations แสดง 0001-0004, trigger normalize_specs เปิดใช้งาน,
+  ฟังก์ชันใหม่ 4 ตัวใน private ไม่มี API role เรียกได้, source ตรงกับ repo (md5 เทียบกับ Docker),
+  ข้อมูลสเปก 31 สินค้าตรงทุก byte, 31/88/1/157 แถว, grants, RLS policies 25 และ auth ไม่เปลี่ยน,
+  Advisors ไม่มีรายการใหม่) Admin UI ควรใช้กฎเดียวกันก่อนส่ง (docs/supabase-catalog.md หัวข้อ 2)
 
 เรื่องที่รอเจ้าของยืนยัน:
-- W2/W3 ก่อนเปิด Admin UI
+- W3 ก่อนเปิด Admin UI ให้ admin หลายคน
 - รูปต้นฉบับ v2 4 รูปของ kr-008
 - การจับคู่รูปของ kr-017, kr-v2-003a, kr-v2-005, kr-v2-012
 - KR-001_08/09 ซ้ำกันหรือไม่
