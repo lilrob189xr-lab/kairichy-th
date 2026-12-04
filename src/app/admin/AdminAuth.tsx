@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabaseBrowser } from "@/lib/supabase-browser";
+import AdminApp from "./AdminApp";
+import { box, field } from "./ui";
 
 // Steps: sign in (or set a password from an invite / reset email link)
 // -> enrol TOTP on first login -> verify the 6-digit code -> aal2 session.
@@ -15,11 +17,6 @@ type Enrollment = { factorId: string; qr: string; secret: string };
 // sign the user in without a password, so ask for one first.
 const linkType =
   typeof window === "undefined" ? null : new URLSearchParams(window.location.hash.slice(1)).get("type");
-
-const field: React.CSSProperties = {
-  display: "block", width: "100%", padding: "12px", margin: "6px 0 16px",
-  fontSize: 16, border: "1px solid #c9c2b0", borderRadius: 6, background: "#fff",
-};
 
 export default function AdminAuth() {
   const sb = supabaseBrowser();
@@ -173,8 +170,8 @@ export default function AdminAuth() {
   );
 
   return (
-    <div>
-      {message && <p role="status" style={{ padding: 12, background: "#f4efe3", borderRadius: 6 }}>{message}</p>}
+    <div style={step === "done" ? undefined : { maxWidth: 480 }}>
+      {message && <p role="status" style={box}>{message}</p>}
 
       {step === "loading" && <p>กำลังโหลด…</p>}
 
@@ -226,12 +223,18 @@ export default function AdminAuth() {
 
       {step === "done" && (
         <div>
-          <p>เข้าสู่ระบบแล้วด้วย MFA (aal2): {session?.user.email}</p>
-          <p>User UID: <code>{session?.user.id}</code></p>
-          <p>
-            สิทธิ์ Admin: {isAdmin ? "มี" : "ยังไม่มี (เจ้าของต้องอนุมัติการเพิ่มใน admin_users)"}
-          </p>
-          <button className="btn btn--secondary" type="button" onClick={signOut} disabled={busy}>ออกจากระบบ</button>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center", justifyContent: "space-between" }}>
+            <p style={{ margin: 0 }}>เข้าสู่ระบบแล้วด้วย MFA (aal2): {session?.user.email}</p>
+            <button className="btn btn--secondary" type="button" onClick={signOut} disabled={busy}>ออกจากระบบ</button>
+          </div>
+          {isAdmin && session ? (
+            <div style={{ marginTop: 24 }}><AdminApp userId={session.user.id} /></div>
+          ) : (
+            <div style={{ maxWidth: 480 }}>
+              <p>User UID: <code>{session?.user.id}</code></p>
+              <p>สิทธิ์ Admin: ยังไม่มี (เจ้าของต้องอนุมัติการเพิ่มใน admin_users)</p>
+            </div>
+          )}
         </div>
       )}
     </div>

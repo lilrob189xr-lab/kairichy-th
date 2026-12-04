@@ -32,6 +32,7 @@ SEED="$ROOT/supabase/seed/catalog_seed.sql"
 EXPORT="$ROOT/supabase/scripts/export-catalog.sql"
 COMPARE="$ROOT/supabase/scripts/compare-catalog.mjs"
 SITE_CHECK="$ROOT/supabase/scripts/check-site-catalog.mjs"
+SPEC_CHECK="$ROOT/supabase/scripts/check-spec-rules.mjs"
 FIX_BASE="$ROOT/supabase/tests/fixtures/supabase_baseline.sql"
 FIX_AUTH="$ROOT/supabase/tests/fixtures/supabase_auth.sql"
 IMAGE="${PG_IMAGE:-postgres:17}"
@@ -766,6 +767,108 @@ expect_eq "a redirect is visible to anon" "1" \
 if out="$(node "$SITE_CHECK" "$WORK/site-r.json" 2>&1)"; then ok "the redirect points at a current published slug"; else bad "redirect check" "$out"; fi
 q "delete from public.product_slug_redirects where old_slug = 'b1-old-slug'" >/dev/null
 expect_eq "test redirect removed" "0" "$(q "select count(*) from public.product_slug_redirects")"
+
+echo
+echo "7g. Phase 3a Admin UI: the UI's spec rules and its writes, by role"
+# (a) src/lib/spec-rules.ts (the UI's copy) gives exactly what 0004 gives.
+node "$SPEC_CHECK" --sql > "$WORK/spec.sql"
+docker exec -i "$NAME" psql -X -qAt -v ON_ERROR_STOP=1 -U supabase_admin -d "$DB" < "$WORK/spec.sql" > "$WORK/spec.json" 2>&1
+if out="$(node "$SPEC_CHECK" "$WORK/spec.json" 2>&1)"; then ok "spec-rules.ts = private.normalized_specs ($out)"; else bad "spec rules parity" "$out"; fi
+if out="$(node "$ROOT/supabase/scripts/check-admin-rules.mjs" 2>&1)"; then ok "admin-rules.ts unit checks ($out)"; else bad "admin-rules.ts" "$out"; fi
+
+# (b) The statements the UI sends through PostgREST, run as each role with its
+# JWT claims. Every transaction here ROLLS BACK: nothing is kept.
+as_role_rb() { # role claims-json sql -> output (errors included), always rolled back
+  docker exec -i "$NAME" psql -X -A -t -q -v ON_ERROR_STOP=1 -U postgres -d "$DB" 2>&1 <<SQL || true
+begin;
+select set_config('request.jwt.claims', '$2', true) \g /dev/null
+set local role $1;
+$3
+rollback;
+SQL
+}
+AUDIT_N0="$(q "select count(*) from public.audit_log")"
+UA="$(q "select updated_at from public.products where id = 'kr-017'")"
+upd() { # where-extra set-clause -> count of updated rows (UPDATE ... WHERE id AND updated_at, as the UI)
+  printf "with u as (update public.products set %s where id = 'kr-017' and updated_at = '%s'%s returning 1) select count(*) from u;" "$1" "$UA" "${2:-}"
+}
+expect_eq "admin aal2: save with the loaded updated_at changes 1 row" "1" "$(as_role_rb authenticated "$ADMIN_AAL2" "$(upd "name = name || ' ทดสอบ'")")"
+expect_eq "admin aal2: the change is logged with the admin as actor" "$ADMIN_ID|authenticated|UPDATE" \
+  "$(as_role_rb authenticated "$ADMIN_AAL2" "$(upd "name = name || ' ทดสอบ'" | sed 's/;$//') \\g /dev/null
+select actor_id || '|' || actor_role || '|' || action from public.audit_log where table_name = 'products' and record_id = 'kr-017' order by id desc limit 1;")"
+expect_eq "admin aal2: a stale updated_at (someone saved meanwhile) changes 0 rows" "0" \
+  "$(as_role_rb authenticated "$ADMIN_AAL2" "with u as (update public.products set name = 'x' where id = 'kr-017' and updated_at = '$UA'::timestamptz - interval '1 millisecond' returning 1) select count(*) from u;")"
+expect_eq "conflict: after one save, a second save with the old updated_at changes 0 rows" "1|0" \
+  "$(as_role_rb authenticated "$ADMIN_AAL2" "$(upd "name = name || ' a'")
+$(upd "name = name || ' b'")" | tr '\n' '|' | sed 's/|$//')"
+expect_eq "admin aal1 (no MFA): save changes 0 rows" "0" "$(as_role_rb authenticated "$ADMIN_AAL1" "$(upd "name = 'x'")")"
+expect_eq "normal user aal2: save changes 0 rows" "0" "$(as_role_rb authenticated "$USER_AAL2" "$(upd "name = 'x'")")"
+expect_match "anon: save is refused" "permission denied" "$(as_role_rb anon "$ANON" "$(upd "name = 'x'")")"
+
+# publish / unpublish
+expect_eq "admin aal2: unpublish then publish again (each with the new updated_at)" "draft|published" \
+  "$(as_role_rb authenticated "$ADMIN_AAL2" "update public.products set status = 'draft' where id = 'kr-017' and updated_at = '$UA' returning status;
+update public.products set status = 'published' where id = 'kr-017' and updated_at = now() returning status;" | tr '\n' '|' | sed 's/|$//')"
+expect_eq "normal user aal2: unpublish changes 0 rows" "0" "$(as_role_rb authenticated "$USER_AAL2" "$(upd "status = 'draft'")")"
+expect_eq "admin aal1: unpublish changes 0 rows" "0" "$(as_role_rb authenticated "$ADMIN_AAL1" "$(upd "status = 'draft'")")"
+
+# new draft products
+NEW="insert into public.products (id, slug, status, sort_order, name, confirmed_name) values ('admin-ui-test', 'admin-ui-test', 'draft', (select max(sort_order) + 1 from public.products), 'ทดสอบ', true) returning id, status;"
+expect_eq "admin aal2: create a draft" "admin-ui-test|draft" "$(as_role_rb authenticated "$ADMIN_AAL2" "$NEW")"
+expect_match "admin aal1: create a draft is refused" "row-level security" "$(as_role_rb authenticated "$ADMIN_AAL1" "$NEW")"
+expect_match "normal user aal2: create a draft is refused" "row-level security" "$(as_role_rb authenticated "$USER_AAL2" "$NEW")"
+expect_match "anon: create a draft is refused" "permission denied" "$(as_role_rb anon "$ANON" "$NEW")"
+expect_match "admin aal2: publishing a draft without a category is refused" "products_published_needs_name_and_category" \
+  "$(as_role_rb authenticated "$ADMIN_AAL2" "$NEW
+update public.products set status = 'published' where id = 'admin-ui-test';")"
+expect_match "admin aal2: an unconfirmed name is refused" "products_name_confirmed" \
+  "$(as_role_rb authenticated "$ADMIN_AAL2" "$(upd "confirmed_name = false")")"
+expect_match "admin aal2: a dedicated label in attributes is refused (0004 via the UI path)" "products_attributes_dedicated_label" \
+  "$(as_role_rb authenticated "$ADMIN_AAL2" "$(upd "attributes = '[{\"label\":\"Ring Size\",\"value\":\"52\"}]', confirmed_attributes = true")")"
+expect_eq "admin aal2: changing a slug records the old URL as a redirect" "kr-017-new|1" \
+  "$(as_role_rb authenticated "$ADMIN_AAL2" "$(upd "slug = 'kr-017-new'" | sed 's/;$//') \\g /dev/null
+select (select slug from public.products where id = 'kr-017') || '|' || (select count(*) from public.product_slug_redirects where old_slug = 'kr-017');")"
+
+# photos: hide (with a reason), show, alt, swap through a free place
+PID="$(q "select product_id from public.product_images where is_public group by product_id having count(*) >= 2 order by min(id) limit 1")"
+read -r I1 S1 U1 <<<"$(q "select id || ' ' || sort_order || ' ' || replace(updated_at::text, ' ', 'T') from public.product_images where product_id = '$PID' and is_public order by sort_order limit 1")"
+read -r I2 S2 U2 <<<"$(q "select id || ' ' || sort_order || ' ' || replace(updated_at::text, ' ', 'T') from public.product_images where product_id = '$PID' and is_public order by sort_order offset 1 limit 1")"
+IMAX="$(q "select max(sort_order) from public.product_images where product_id = '$PID'")"
+img_upd() { # id updated_at set-clause
+  printf "with u as (update public.product_images set %s where id = %s and updated_at = '%s' returning 1) select count(*) from u;" "$3" "$1" "$2"
+}
+expect_eq "admin aal2: hide a photo with a reason" "1" "$(as_role_rb authenticated "$ADMIN_AAL2" "$(img_upd "$I1" "$U1" "is_public = false, hidden_reason = 'near-duplicate'")")"
+expect_match "admin aal2: hiding without a reason is refused" "product_images_hidden_has_reason" \
+  "$(as_role_rb authenticated "$ADMIN_AAL2" "$(img_upd "$I1" "$U1" "is_public = false")")"
+expect_match "admin aal2: showing a photo without alt is refused" "product_images_public_has_alt" \
+  "$(as_role_rb authenticated "$ADMIN_AAL2" "$(img_upd "$I1" "$U1" "alt = ' '")")"
+expect_eq "admin aal2: edit alt" "1" "$(as_role_rb authenticated "$ADMIN_AAL2" "$(img_upd "$I1" "$U1" "alt = 'ทดสอบ alt'")")"
+expect_eq "admin aal2: hide then show again" "1|1" \
+  "$(as_role_rb authenticated "$ADMIN_AAL2" "$(img_upd "$I1" "$U1" "is_public = false, hidden_reason = 'exact-duplicate'")
+with u as (update public.product_images set is_public = true, hidden_reason = null where id = $I1 and updated_at = now() returning 1) select count(*) from u;" | tr '\n' '|' | sed 's/|$//')"
+expect_match "a one-statement swap breaks the unique photo order (why the UI uses 3 steps)" "product_images_order_once" \
+  "$(as_role_rb authenticated "$ADMIN_AAL2" "update public.product_images set sort_order = case id when $I1 then $S2 else $S1 end where id in ($I1, $I2);")"
+expect_eq "admin aal2: swap in 3 single-row steps (swapPlan)" "1|1|1|$I2,$I1" \
+  "$(as_role_rb authenticated "$ADMIN_AAL2" "$(img_upd "$I1" "$U1" "sort_order = $((IMAX + 1))")
+$(img_upd "$I2" "$U2" "sort_order = $S1")
+with u as (update public.product_images set sort_order = $S2 where id = $I1 and updated_at = now() returning 1) select count(*) from u;
+select string_agg(id::text, ',' order by sort_order) from public.product_images where id in ($I1, $I2);" | tr '\n' '|' | sed 's/|$//')"
+expect_eq "normal user aal2: photo change 0 rows" "0" "$(as_role_rb authenticated "$USER_AAL2" "$(img_upd "$I1" "$U1" "alt = 'x'")")"
+expect_eq "admin aal1: photo change 0 rows" "0" "$(as_role_rb authenticated "$ADMIN_AAL1" "$(img_upd "$I1" "$U1" "alt = 'x'")")"
+expect_match "anon: photo change is refused" "permission denied" "$(as_role_rb anon "$ANON" "$(img_upd "$I1" "$U1" "alt = 'x'")")"
+
+# audit log: the admin reads it; nobody edits it; others cannot read it
+expect_eq "admin aal2 reads the audit log" "$AUDIT_N0" "$(as_role_rb authenticated "$ADMIN_AAL2" "select count(*) from public.audit_log;")"
+expect_eq "admin aal1 reads no audit rows" "0" "$(as_role_rb authenticated "$ADMIN_AAL1" "select count(*) from public.audit_log;")"
+expect_eq "normal user reads no audit rows" "0" "$(as_role_rb authenticated "$USER_AAL2" "select count(*) from public.audit_log;")"
+expect_match "anon cannot read the audit log" "permission denied" "$(as_role_rb anon "$ANON" "select count(*) from public.audit_log;")"
+expect_match "admin aal2 cannot edit the audit log" "permission denied" \
+  "$(as_role_rb authenticated "$ADMIN_AAL2" "update public.audit_log set action = 'DELETE' where id = (select max(id) from public.audit_log);")"
+
+# nothing above was kept
+expect_eq "every 7g write was rolled back (audit_log count unchanged)" "$AUDIT_N0" "$(q "select count(*) from public.audit_log")"
+expect_eq "kr-017 updated_at unchanged" "$UA" "$(q "select updated_at from public.products where id = 'kr-017'")"
+if compare_db; then ok "the data still matches src/data after 7g"; else bad "compare after 7g" "$out"; fi
 run_ok "0005 rolled back first (order: 0005, 0004, then 0002)" postgres "$M5_DOWN"
 run_ok "0004 rolled back next" postgres "$M4_DOWN"
 

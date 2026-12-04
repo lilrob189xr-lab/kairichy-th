@@ -1,3 +1,32 @@
+// Supabase origin the admin screens talk to (same default as src/lib/supabase-config.ts).
+const supabaseOrigin = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL || "https://waaspffxykxvoxgdmplt.supabase.co").origin;
+const dev = process.env.NODE_ENV !== "production";
+
+// /admin only: no framing (clickjacking), no referrer, no MIME sniffing, and a
+// CSP that lets the page talk only to this site and Supabase. Next.js needs
+// inline scripts ('unsafe-inline'); the dev server also needs eval.
+const adminCsp = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self' data:",
+  `connect-src 'self' ${supabaseOrigin}${dev ? " ws:" : ""}`,
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join("; ");
+
+const adminHeaders = [
+  { key: "Content-Security-Policy", value: adminCsp },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Referrer-Policy", value: "no-referrer" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+  { key: "X-Robots-Tag", value: "noindex, nofollow" },
+];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -6,6 +35,12 @@ const nextConfig = {
   // /sitemap used to return 404; the generated sitemap lives at /sitemap.xml
   async redirects() {
     return [{ source: "/sitemap", destination: "/sitemap.xml", permanent: true }];
+  },
+  async headers() {
+    return [
+      { source: "/admin", headers: adminHeaders },
+      { source: "/admin/:path*", headers: adminHeaders },
+    ];
   },
 };
 export default nextConfig;

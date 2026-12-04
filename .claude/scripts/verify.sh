@@ -37,6 +37,7 @@ check "typecheck"                      pnpm typecheck
 # The build reads the catalog from Supabase (B1); Node fetch only uses HTTPS_PROXY with this flag.
 check "build (next build)"             env NODE_USE_ENV_PROXY=1 pnpm build
 check "seed matches src/data"          node supabase/scripts/build-catalog-seed.mjs --check
+check "admin UI rules"                 node supabase/scripts/check-admin-rules.mjs
 
 if [ -f scripts/validate-catalog.cjs ]; then
   check "catalog validation" pnpm validate:catalog

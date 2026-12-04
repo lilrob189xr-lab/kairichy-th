@@ -1,6 +1,13 @@
 #!/usr/bin/env node
 // Proves that the catalog in the database is exactly the website's catalog.
 //
+// SOURCE OF TRUTH (Phase 3a): Project A is the source of truth for products;
+// src/data is only the Phase 2 baseline (seed, Docker fixture, draft preview).
+// After an admin edits a product in the Admin UI, a difference here is EXPECTED
+// and means "the database moved on from the baseline". Never "fix" Production
+// from src/data or the seed because of it (the seed also refuses to run on a
+// non-empty catalog).
+//
 //   psql -qAt -f supabase/scripts/export-catalog.sql > catalog-db.json
 //   node supabase/scripts/compare-catalog.mjs catalog-db.json
 //
