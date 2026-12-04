@@ -94,9 +94,13 @@ Phase 2 บน Project A:
   ไม่มี API role เรียกฟังก์ชันได้, ข้อมูล 31 สินค้า (สเปก, slug, updated_at) ตรงทุก byte, 31/88/1/157 แถว,
   redirect 0 แถว, triggers 18 ตัว, grants, RLS policies 25, auth และ W-1b/W2 ไม่เปลี่ยน, Advisors ไม่มีรายการใหม่)
 
-- P1 ยืนยันการจับคู่รูป 4 สินค้า (โค้ด): เจ้าของยืนยัน 2026-12-04 ว่ารูปของ kr-017, kr-v2-003a, kr-v2-005,
-  kr-v2-012 ถูกต้อง, src/data และ seed เปลี่ยน verification เป็น owner-confirmed (PR รอ merge)
-  P2 (UPDATE 4 แถวบน Project A) ยังไม่ทำ รออนุมัติแยก: ระหว่างนี้ compare-catalog จะต่าง 4 ค่า verification
+- P1 ยืนยันการจับคู่รูป 4 สินค้า (โค้ด): เสร็จ (2026-12-04, PR #25 merge fbbc485) เจ้าของยืนยันว่ารูปของ kr-017,
+  kr-v2-003a, kr-v2-005, kr-v2-012 ถูกต้อง, src/data และ seed เปลี่ยน verification เป็น owner-confirmed,
+  ผลบนเว็บ: og:image ของ 4 หน้าเป็นรูปสินค้า (ตรวจบน Production แล้ว)
+- P2 ข้อมูลเดียวกันบน Project A: เสร็จ (2026-12-04, UPDATE ด้วย execute_sql เป็น transaction เดียว ยกเลิกถ้าไม่ใช่ 4 แถว,
+  verification ของ 4 สินค้าเป็น owner-confirmed, สินค้าที่ยังไม่ยืนยันรูป 0, 31/88/1/161 แถว (audit_log 158-161 เป็น
+  UPDATE ของ 4 สินค้า), สินค้าอื่น 27 รายการ, รูป, notes, grants, RLS policies 25 และ triggers 18 ไม่เปลี่ยน,
+  compare-catalog PASS, Advisors ไม่มีรายการใหม่)
 
 เรื่องที่รอเจ้าของยืนยัน:
 - รูปต้นฉบับ v2 4 รูปของ kr-008 (เจ้าของยังไม่ได้ดูโฟลเดอร์ต้นฉบับ)
