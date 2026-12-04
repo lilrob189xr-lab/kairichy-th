@@ -2,13 +2,16 @@ import type { Metadata } from "next";
 import { pageSocial } from "@/lib/seo";
 import { Suspense } from "react";
 import CatalogBrowser from "@/components/catalog/CatalogBrowser";
-import { catalogConfig, categories, confirmedTypes, getVisibleProducts, toCardModel } from "@/lib/catalog";
+import { catalogConfig, confirmedTypes, getCategories, getVisibleProducts, toCardModel } from "@/lib/catalog";
 import { T } from "@/components/i18n/LangProvider";
 import GreekIcon from "@/components/ui/GreekIcon";
 
 const pageTitle = "คอลเลกชันเครื่องประดับ";
 const pageDescription =
   "ชมคอลเลกชันเครื่องประดับของ KAI RICHY ทองคำ เพชร และอื่น ๆ สอบถามรายละเอียดสินค้าทาง LINE หรือโทรถึงสาขา";
+
+// Catalog pages are rebuilt from the database at most every 5 minutes (ISR).
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: pageTitle,
@@ -17,8 +20,9 @@ export const metadata: Metadata = {
   ...pageSocial("/products", { title: pageTitle, description: pageDescription }),
 };
 
-export default function ProductsPage() {
-  const items = getVisibleProducts().map(toCardModel);
+export default async function ProductsPage() {
+  const categories = await getCategories();
+  const items = (await getVisibleProducts()).map((p) => toCardModel(p, categories));
   const types = catalogConfig.showProductTypeFilter
     ? confirmedTypes().map((t) => ({ id: t.id, nameTh: t.nameTh }))
     : null;

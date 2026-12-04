@@ -4,8 +4,9 @@
 #   bash .claude/scripts/verify.sh          # everything
 #   bash .claude/scripts/verify.sh --quick  # skip the slow Docker database tests
 #
-# Read-only for the outside world: it builds and tests locally, never touches
-# Supabase Project A, Vercel or GitHub. Exit code 1 if any check FAILs.
+# Read-only for the outside world: it builds and tests locally. The build reads
+# the public catalog from Supabase Project A (anon, read only); it never writes
+# to Supabase, Vercel or GitHub. Exit code 1 if any check FAILs.
 set -uo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
@@ -33,7 +34,8 @@ echo "KAI RICHY verify  (git $(git rev-parse --short HEAD) on $(git branch --sho
 check "approval guard tests"           node .claude/hooks/guard.test.mjs
 check "dependencies (frozen lockfile)" pnpm install --frozen-lockfile
 check "typecheck"                      pnpm typecheck
-check "build (next build)"             pnpm build
+# The build reads the catalog from Supabase (B1); Node fetch only uses HTTPS_PROXY with this flag.
+check "build (next build)"             env NODE_USE_ENV_PROXY=1 pnpm build
 check "seed matches src/data"          node supabase/scripts/build-catalog-seed.mjs --check
 
 if [ -f scripts/validate-catalog.cjs ]; then

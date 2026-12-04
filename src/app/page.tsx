@@ -4,10 +4,9 @@ import type { Metadata } from "next";
 import { pageSocial } from "@/lib/seo";
 import { brand } from "@/data/brand";
 import { branches } from "@/data/branches";
-import { categories } from "@/data/categories";
 import { buyCategories } from "@/data/webuy";
 import { photos } from "@/data/photos";
-import { getVisibleProducts, toCardModel } from "@/lib/catalog";
+import { getCategories, getVisibleProducts, toCardModel } from "@/lib/catalog";
 import SectionHead from "@/components/ui/SectionHead";
 import Photo from "@/components/ui/Photo";
 import CategoryTile from "@/components/brand/CategoryTile";
@@ -22,16 +21,20 @@ const pageTitle = { absolute: "KAI RICHY | ทองคำ เพชร แล�
 const pageDescription =
   "KAI RICHY คัดสรรทองคำ เพชร และเครื่องประดับ พร้อมบริการด้านทองคำและโลหะมีค่า ณ สองสาขาในภูเก็ต: เซ็นทรัล ภูเก็ต ฟลอเรสต้า และตลาดท้ายรถนาคา";
 
+// Catalog pages are rebuilt from the database at most every 5 minutes (ISR).
+export const revalidate = 300;
+
 export const metadata: Metadata = {
   title: pageTitle,
   description: pageDescription,
   ...pageSocial("/", { title: pageTitle, description: pageDescription }),
 };
 
-export default function HomePage() {
+export default async function HomePage() {
   // Showcase uses published (owner-confirmed) products only; the section is hidden when there are none.
   const featuredIds = ["kr-001", "kr-004", "kr-v2-009", "kr-005"]; // best photographs first
-  const visible = getVisibleProducts().map(toCardModel).filter((p) => !p.isDraft);
+  const categories = await getCategories();
+  const visible = (await getVisibleProducts()).map((p) => toCardModel(p, categories)).filter((p) => !p.isDraft);
   const showcase = [...featuredIds.map((id) => visible.find((p) => p.id === id)), ...visible].filter((p, i, a): p is NonNullable<typeof p> => !!p && a.indexOf(p) === i).slice(0, 4);
 
   return (
