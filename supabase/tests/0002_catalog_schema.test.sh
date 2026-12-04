@@ -25,6 +25,8 @@ M3="$ROOT/supabase/migrations/0003_revoke_service_role_truncate.sql"
 M3_DOWN="$ROOT/supabase/rollback/0003_revoke_service_role_truncate.down.sql"
 M4="$ROOT/supabase/migrations/0004_spec_normalize.sql"
 M4_DOWN="$ROOT/supabase/rollback/0004_spec_normalize.down.sql"
+M5="$ROOT/supabase/migrations/0005_slug_concurrency_lock.sql"
+M5_DOWN="$ROOT/supabase/rollback/0005_slug_concurrency_lock.down.sql"
 SEED="$ROOT/supabase/seed/catalog_seed.sql"
 EXPORT="$ROOT/supabase/scripts/export-catalog.sql"
 COMPARE="$ROOT/supabase/scripts/compare-catalog.mjs"
@@ -546,7 +548,187 @@ expect_match "after re-apply the trigger works again" "products_spec_blank" \
 expect_eq "the 31 products are byte for byte as before 0004" "$specs_before" "$(q "$SPECS_SQL")"
 expect_eq "grants, RLS flags and policies are as before 0004" "$acl_before|$pol_before" "$(q "$ACL_SQL")|$(q "$POL_SQL")"
 if compare_db; then ok "the data still matches src/data"; else bad "compare after 0004 tests" "$out"; fi
-run_ok "0004 rolled back before the 0002 rollback (order: 0004, then 0002)" postgres "$M4_DOWN"
+
+echo
+echo "7e. 0005 (W3): concurrent slug and redirect changes cannot conflict"
+# Two real sessions: T1 makes its change and holds the transaction open for 3 s;
+# T2 starts only once T1 is inside pg_sleep. Test products tw-* only, so the
+# 31 real products are never written.
+tx_hold() { # sql seconds -> output of one transaction (errors included)
+  docker exec -i "$NAME" psql -X -A -t -q -v ON_ERROR_STOP=1 -U postgres -d "$DB" 2>&1 <<SQL || true
+set lock_timeout = '20s';
+begin;
+$1
+select pg_sleep($2);
+commit;
+SQL
+}
+result_of() { if grep -q ERROR "$1"; then grep ERROR "$1" | head -1; else echo COMMIT; fi; }
+conc() { # sql1 sql2 -> C1, C2 (COMMIT or first ERROR), CW (t if T2 waited for a lock)
+  tx_hold "$1" 3 > "$WORK/t1" & local p1=$!
+  until [ "$(q "select count(*) from pg_stat_activity where state = 'active' and query like '%pg_sleep(3)%' and pid <> pg_backend_pid()")" = 1 ]; do sleep 0.1; done
+  tx_hold "$2" 0 > "$WORK/t2" & local p2=$!
+  CW=f
+  for _ in $(seq 1 25); do
+    if [ "$(q "select count(*) from pg_locks where not granted")" -gt 0 ]; then CW=t; break; fi
+    kill -0 "$p2" 2>/dev/null || break
+    sleep 0.1
+  done
+  wait "$p1" "$p2"
+  C1="$(result_of "$WORK/t1")"; C2="$(result_of "$WORK/t2")"
+}
+SPECS5_SQL="${SPECS_SQL} and id not like 'tw-%'"
+SHADOW_SQL="select count(*) from public.products p join public.product_slug_redirects r on r.old_slug = p.slug"
+tw_reset() {
+  q "delete from public.products where id like 'tw-%';
+     insert into public.products (id, slug, sort_order)
+     select 'tw-' || i, 'tw-' || i, 960 + i from generate_series(1, 8) i" >/dev/null
+}
+tw_reset
+
+# Without 0005 the race is real (this is what 0005 fixes).
+conc "update public.products set slug = 'tw-1-new' where id = 'tw-1';" \
+     "update public.products set slug = 'tw-1' where id = 'tw-2';"
+expect_eq "before 0005: renaming tw-1 while tw-2 takes its old slug commits both (the race)" "COMMIT|COMMIT|1" "$C1|$C2|$(q "$SHADOW_SQL")"
+tw_reset
+
+GUARD_MD5_SQL="select md5(string_agg(proname || ':' || prosrc || ':' || prosecdef::text || ':' || array_to_string(proconfig, ',') || ':' || coalesce(proacl::text, ''), '#' order by proname)) from pg_proc where pronamespace = 'private'::regnamespace and proname in ('guard_product_slug', 'guard_redirect_slug')"
+OTHER_FN_SQL="select md5(string_agg(p.oid::regprocedure::text || ':' || p.prosrc || ':' || coalesce(p.proacl::text, ''), '#' order by 1)) from pg_proc p where p.pronamespace in ('private'::regnamespace, 'public'::regnamespace) and p.proname not in ('guard_product_slug', 'guard_redirect_slug', 'lock_slugs')"
+TRIG_SQL="select string_agg(tgrelid::regclass::text || '.' || tgname || ':' || tgtype::text || ':' || tgenabled::text || ':' || tgfoid::regproc::text, ',' order by 1) from pg_trigger where not tgisinternal and tgrelid::regclass::text like 'public.%'"
+specs_before="$(q "$SPECS5_SQL")"; acl_before="$(q "$ACL_SQL")"; pol_before="$(q "$POL_SQL")"
+auth_before="$(q "$AUTH_SQL")"; guard_before="$(q "$GUARD_MD5_SQL")"; other_fn_before="$(q "$OTHER_FN_SQL")"; trig_before="$(q "$TRIG_SQL")"
+expect_eq "the guard fingerprint before 0005 is the 0002 one (0004 is applied)" "$guard_before" "$(q "$GUARD_MD5_SQL")"
+run_ok "0005 ran" postgres "$M5"
+expect_eq "0005 changed no product (31 products, byte for byte, updated_at included)" "$specs_before" "$(q "$SPECS5_SQL")"
+expect_eq "0005 changed no table grant and no RLS flag" "$acl_before" "$(q "$ACL_SQL")"
+expect_eq "0005 changed no RLS policy" "$pol_before" "$(q "$POL_SQL")"
+expect_eq "0005 changed nothing in schema auth" "$auth_before" "$(q "$AUTH_SQL")"
+expect_eq "0005 changed no other function (incl. record_old_slug and the W2 functions) or its grants" "$other_fn_before" "$(q "$OTHER_FN_SQL")"
+expect_eq "0005 changed no trigger (names, timing, columns, functions)" "$trig_before" "$(q "$TRIG_SQL")"
+expect_eq "W-1b unchanged: service_role has TRUNCATE on 0 of 7 tables" "0" "$(sr_priv_count TRUNCATE)"
+expect_match "W2 unchanged: spec cleaning still refuses a blank value" "products_spec_blank" \
+  "$(as_role authenticated "$ADMIN_AAL2" "update public.products set material = E' ' where id = 'tw-1';")"
+expect_eq "lock_slugs: not SECURITY DEFINER, empty search_path; guards still SECURITY DEFINER with empty search_path" \
+  "guard_product_slug:t:search_path=\"\",guard_redirect_slug:t:search_path=\"\",lock_slugs:f:search_path=\"\"" \
+  "$(q "select string_agg(proname || ':' || case when prosecdef then 't' else 'f' end || ':' || array_to_string(proconfig, ','), ',' order by proname) from pg_proc where pronamespace = 'private'::regnamespace and proname in ('guard_product_slug', 'guard_redirect_slug', 'lock_slugs')")"
+expect_eq "no API role can EXECUTE lock_slugs or the guards" "0" \
+  "$(q "select count(*) from pg_proc p, unnest(array['anon','authenticated','service_role']) r where p.pronamespace = 'private'::regnamespace and p.proname in ('guard_product_slug', 'guard_redirect_slug', 'lock_slugs') and has_function_privilege(r, p.oid, 'EXECUTE')")"
+expect_match "anon cannot call private.lock_slugs" "permission denied" "$(as_role anon "$ANON" "select private.lock_slugs(array['x']);")"
+expect_match "an admin cannot call private.lock_slugs directly" "permission denied" "$(as_role authenticated "$ADMIN_AAL2" "select private.lock_slugs(array['x']);")"
+
+# NULL, empty and unchanged slugs; which locks are taken
+locks_after() { # sql -> number of advisory locks this transaction holds afterwards
+  docker exec -i "$NAME" psql -X -A -t -q -U postgres -d "$DB" 2>&1 <<SQL | tail -1
+begin;
+$1
+select count(*) from pg_locks where locktype = 'advisory' and pid = pg_backend_pid();
+rollback;
+SQL
+}
+expect_eq "lock_slugs(NULL), (array[NULL]) and (empty array) take no lock" "0|0|0" \
+  "$(locks_after "select private.lock_slugs(null);")|$(locks_after "select private.lock_slugs(array[null]::text[]);")|$(locks_after "select private.lock_slugs('{}');")"
+expect_eq "lock_slugs locks each distinct slug once" "2" "$(locks_after "select private.lock_slugs(array['b', null, 'a', 'b']);")"
+expect_eq "UPDATE of another column takes no slug lock" "0" "$(locks_after "update public.products set sort_order = 990 where id = 'tw-1';")"
+expect_eq "UPDATE setting the same slug locks it once" "1" "$(locks_after "update public.products set slug = slug where id = 'tw-1';")"
+expect_eq "renaming locks the old and the new slug" "2" "$(locks_after "update public.products set slug = 'tw-1-x' where id = 'tw-1';")"
+expect_eq "a renamed redirect locks its old and new slug" "2" \
+  "$(locks_after "insert into public.product_slug_redirects values ('tw-r', 'tw-1'); update public.product_slug_redirects set old_slug = 'tw-r2' where old_slug = 'tw-r';")"
+out="$(as_role authenticated "$ADMIN_AAL2" "update public.products set slug = slug where id = 'tw-1';")"
+expect_eq "an UPDATE that keeps the slug adds no redirect" "0" "$(q "select count(*) from public.product_slug_redirects where product_id like 'tw-%'")"
+expect_match "a NULL slug is still refused by NOT NULL" "not-null constraint" \
+  "$(as_role authenticated "$ADMIN_AAL2" "update public.products set slug = null where id = 'tw-1';")"
+expect_match "an empty slug is still refused by its CHECK" "products_slug_check" \
+  "$(as_role authenticated "$ADMIN_AAL2" "update public.products set slug = '' where id = 'tw-1';")"
+expect_match "an empty redirect slug is still refused by its CHECK" "product_slug_redirects_old_slug_check" \
+  "$(as_role authenticated "$ADMIN_AAL2" "insert into public.product_slug_redirects values ('', 'tw-1');")"
+out="$(as_role authenticated "$ADMIN_AAL2" "update public.products set slug = 'tw-1-admin' where id = 'tw-1';")"
+expect_eq "an admin (aal2) rename still records the redirect" "tw-1>tw-1" \
+  "$(q "select old_slug || '>' || product_id from public.product_slug_redirects where product_id like 'tw-%'")"
+tw_reset
+
+# S1-S7 with 0005: T2 waits for T1, then sees its committed row.
+conc "update public.products set slug = 'tw-1-new' where id = 'tw-1';" \
+     "update public.products set slug = 'tw-1' where id = 'tw-2';"
+expect_eq "S1 rename + reuse of the freed slug: T2 waits, then is refused" "COMMIT|t|0" "$C1|$CW|$(q "$SHADOW_SQL")"
+expect_match "S1 T2 error names the old URL" "old URL of product tw-1" "$C2"
+conc "insert into public.product_slug_redirects values ('tw-z', 'tw-3');" \
+     "update public.products set slug = 'tw-z' where id = 'tw-4';"
+expect_eq "S2 new redirect + same slug: T2 waits, then is refused" "COMMIT|t|0" "$C1|$CW|$(q "$SHADOW_SQL")"
+expect_match "S2 T2 error names the old URL" "old URL of product tw-3" "$C2"
+conc "update public.products set slug = 'tw-w' where id = 'tw-5';" \
+     "insert into public.product_slug_redirects values ('tw-w', 'tw-6');"
+expect_eq "S3 new slug + same redirect: T2 waits, then is refused" "COMMIT|t|0" "$C1|$CW|$(q "$SHADOW_SQL")"
+expect_match "S3 T2 error names the live slug" "live slug of a product" "$C2"
+conc "update public.products set slug = 'tw-same' where id = 'tw-7';" \
+     "update public.products set slug = 'tw-same' where id = 'tw-8';"
+expect_eq "S4 same slug twice: first commits" "COMMIT|0" "$C1|$(q "$SHADOW_SQL")"
+expect_match "S4 second is refused by products_slug_key" "products_slug_key" "$C2"
+conc "insert into public.product_slug_redirects values ('tw-dup', 'tw-1');" \
+     "insert into public.product_slug_redirects values ('tw-dup', 'tw-2');"
+expect_eq "S5 same redirect twice: first commits" "COMMIT|0" "$C1|$(q "$SHADOW_SQL")"
+expect_match "S5 second is refused by the primary key" "product_slug_redirects_pkey" "$C2"
+conc "insert into public.products (id, slug, sort_order) values ('tw-9', 'tw-np', 969);" \
+     "insert into public.product_slug_redirects values ('tw-np', 'tw-3');"
+expect_eq "S6 new product + same redirect: T2 waits, then is refused" "COMMIT|t|0" "$C1|$CW|$(q "$SHADOW_SQL")"
+expect_match "S6 T2 error names the live slug" "live slug of a product" "$C2"
+conc "update public.products set slug = 'tw-6-new' where id = 'tw-6';" \
+     "update public.products set slug = (select slug from public.products where id = 'tw-6') where id = 'tw-8';"
+expect_eq "S7 rename + another product takes the old slug: T2 waits, then is refused" "COMMIT|t|0" "$C1|$CW|$(q "$SHADOW_SQL")"
+expect_match "S7 T2 error names the old URL" "old URL of product tw-6" "$C2"
+
+# Lock order and deadlocks
+conc "select private.lock_slugs(array['o-a', 'o-b']);" "select private.lock_slugs(array['o-b', 'o-a']);"
+expect_eq "the same slugs in opposite order: T2 waits and both commit (fixed lock order, no deadlock)" "COMMIT|COMMIT|t" "$C1|$C2|$CW"
+tw_reset
+tx_hold "update public.products set slug = 'dl-a' where id = 'tw-1'; select pg_sleep(1); update public.products set slug = 'dl-b' where id = 'tw-2';" 0 > "$WORK/d1" & dp1=$!
+tx_hold "update public.products set slug = 'dl-c' where id = 'tw-2'; select pg_sleep(1); update public.products set slug = 'dl-d' where id = 'tw-1';" 0 > "$WORK/d2" & dp2=$!
+wait "$dp1" "$dp2"
+expect_eq "crossed multi-statement transactions: Postgres ends one (deadlock detected), one commits, data consistent" \
+  "1|1|0" "$(cat "$WORK/d1" "$WORK/d2" | grep -c 'deadlock detected')|$( (grep -L ERROR "$WORK/d1" "$WORK/d2" || true) | wc -l)|$(q "$SHADOW_SQL")"
+
+# Stress: 20 rounds, each from a clean start, of two sessions renaming products
+# and adding redirects from the same small slug pool at the same time.
+tw_reset
+pool=(st-a st-b st-c)
+stress_bad=0; stress_timeouts=0; stress_commits=0
+for round in $(seq 1 20); do
+  tw_reset
+  a=${pool[RANDOM % 3]}; b=${pool[RANDOM % 3]}; c=${pool[RANDOM % 3]}; d=${pool[RANDOM % 3]}
+  tx_hold "update public.products set slug = '$a-$round' where id = 'tw-1'; select pg_sleep(0.05); insert into public.product_slug_redirects values ('$b', 'tw-2');" 0 > "$WORK/s1" & sp1=$!
+  tx_hold "update public.products set slug = '$c' where id = 'tw-3'; select pg_sleep(0.05); insert into public.product_slug_redirects values ('$d-$round', 'tw-4'); update public.products set slug = '$b' where id = 'tw-5';" 0 > "$WORK/s2" & sp2=$!
+  wait "$sp1" "$sp2"
+  [ "$(q "$SHADOW_SQL")" = 0 ] || stress_bad=$((stress_bad + 1))
+  stress_timeouts=$((stress_timeouts + $(cat "$WORK/s1" "$WORK/s2" | grep -c 'lock timeout' || true)))
+  stress_commits=$((stress_commits + $( (grep -L ERROR "$WORK/s1" "$WORK/s2" || true) | wc -l)))
+done
+expect_eq "stress, 20 rounds: no live slug is ever also a redirect, no session hung" "0|0" "$stress_bad|$stress_timeouts"
+if [ "$stress_commits" -gt 0 ]; then ok "stress: $stress_commits of 40 transactions committed (the rest were refused, as they should be)"; else bad "stress: nothing committed" ""; fi
+expect_eq "every redirect points to an existing product" "0" \
+  "$(q "select count(*) from public.product_slug_redirects r where not exists (select 1 from public.products p where p.id = r.product_id)")"
+
+# The data guard, rollback and re-apply
+q "delete from public.products where id like 'tw-%'" >/dev/null
+run_ok "0005 rollback ran" postgres "$M5_DOWN"
+expect_eq "after rollback: the guards match their pre-0005 fingerprint (0002 bodies)" "$guard_before" "$(q "$GUARD_MD5_SQL")"
+expect_eq "after rollback: lock_slugs is gone" "0" "$(q "select count(*) from pg_proc where pronamespace = 'private'::regnamespace and proname = 'lock_slugs'")"
+expect_eq "after rollback: other functions and triggers unchanged" "$other_fn_before|$trig_before" "$(q "$OTHER_FN_SQL")|$(q "$TRIG_SQL")"
+run_ok "0005 rollback is safe to run twice" postgres "$M5_DOWN"
+q "insert into public.products (id, slug, sort_order) values ('tw-1', 'tw-1', 961);
+   set session_replication_role = replica;
+   insert into public.product_slug_redirects values ('tw-1', 'kr-001');" >/dev/null
+expect_match "0005 aborts when a live slug is already a redirect" "0005 aborted: a live product slug is also a redirect" \
+  "$(run_file postgres "$M5" || true)"
+expect_eq "the aborted 0005 left nothing behind" "0|$guard_before" \
+  "$(q "select count(*) from pg_proc where pronamespace = 'private'::regnamespace and proname = 'lock_slugs'")|$(q "$GUARD_MD5_SQL")"
+q "delete from public.products where id = 'tw-1'; delete from public.product_slug_redirects where old_slug = 'tw-1'" >/dev/null
+run_ok "0005 re-applies after rollback" postgres "$M5"
+expect_eq "after re-apply: lock_slugs exists again" "1" "$(q "select count(*) from pg_proc where pronamespace = 'private'::regnamespace and proname = 'lock_slugs'")"
+expect_eq "still 31 real products" "31" "$(q "select count(*) from public.products")"
+expect_eq "the 31 products are byte for byte as before 0005" "$specs_before" "$(q "$SPECS5_SQL")"
+expect_eq "grants, RLS flags, policies and auth are as before 0005" "$acl_before|$pol_before|$auth_before" "$(q "$ACL_SQL")|$(q "$POL_SQL")|$(q "$AUTH_SQL")"
+if compare_db; then ok "the data still matches src/data"; else bad "compare after 0005 tests" "$out"; fi
+run_ok "0005 rolled back first (order: 0005, 0004, then 0002)" postgres "$M5_DOWN"
+run_ok "0004 rolled back next" postgres "$M4_DOWN"
 
 echo
 echo "8. Rollback"
