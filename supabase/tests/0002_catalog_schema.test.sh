@@ -7,6 +7,7 @@
 # Supabase Project A (roles, default privileges, auto-RLS event trigger and a
 # small auth schema), applies 0001 + 0002 as role postgres, imports the seed,
 # and checks the data, RLS, grants, audit log, constraints and rollback.
+# Section 7c applies 0003 (W-1b, no TRUNCATE for service_role) and its rollback.
 #
 # It never connects to Supabase. It needs Docker, Node and `pnpm install`.
 #
@@ -20,6 +21,8 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 M1="$ROOT/supabase/migrations/0001_security_baseline.sql"
 UP="$ROOT/supabase/migrations/0002_catalog_schema.sql"
 DOWN="$ROOT/supabase/rollback/0002_catalog_schema.down.sql"
+M3="$ROOT/supabase/migrations/0003_revoke_service_role_truncate.sql"
+M3_DOWN="$ROOT/supabase/rollback/0003_revoke_service_role_truncate.down.sql"
 SEED="$ROOT/supabase/seed/catalog_seed.sql"
 EXPORT="$ROOT/supabase/scripts/export-catalog.sql"
 COMPARE="$ROOT/supabase/scripts/compare-catalog.mjs"
@@ -353,6 +356,52 @@ expect_eq "moving back to its own old slug makes that URL live again and redirec
   "$(q "select string_agg(old_slug || '>' || product_id, ',') from public.product_slug_redirects")"
 q "delete from public.product_slug_redirects" >/dev/null
 if compare_db; then ok "after the review-fix tests are undone the data still matches src/data"; else bad "data matches after review-fix tests" "$out"; fi
+
+echo
+echo "7c. 0003 (W-1b): service_role cannot TRUNCATE"
+TABLES7="categories products product_notes product_images product_slug_redirects admin_users audit_log"
+sr_priv_count() { # privilege -> number of the 7 tables on which service_role has it
+  q "select count(*) from unnest(string_to_array('$TABLES7', ' ')) t where has_table_privilege('service_role', format('public.%I', t), '$1')"
+}
+# Run as service_role in a transaction that is always rolled back.
+as_service_role() { # sql
+  docker exec -i "$NAME" psql -X -A -t -q -U postgres -d "$DB" 2>&1 <<SQL || true
+begin;
+set local role service_role;
+$1
+rollback;
+SQL
+}
+rows_before="$(q "select (select count(*) from public.products) || '/' || (select count(*) from public.product_images) || '/' || (select count(*) from public.admin_users) || '/' || (select count(*) from public.audit_log)")"
+expect_eq "before 0003: service_role has TRUNCATE on all 7 tables" "7" "$(sr_priv_count TRUNCATE)"
+run_ok "0003 ran" postgres "$M3"
+run_ok "0003 is safe to run twice" postgres "$M3"
+expect_eq "service_role has TRUNCATE on 0 tables" "0" "$(sr_priv_count TRUNCATE)"
+for t in $TABLES7; do
+  expect_match "service_role cannot truncate $t" "permission denied" \
+    "$(as_service_role "truncate public.$t cascade;")"
+done
+expect_eq "service_role still has SELECT on all 7 tables" "7" "$(sr_priv_count SELECT)"
+TABLES6="categories products product_notes product_images product_slug_redirects admin_users"
+for p in INSERT UPDATE DELETE; do
+  expect_eq "service_role still has $p on the 6 catalog tables" "6" \
+    "$(q "select count(*) from unnest(string_to_array('$TABLES6', ' ')) t where has_table_privilege('service_role', format('public.%I', t), '$p')")"
+done
+expect_eq "service_role can still read every product" "31" \
+  "$(as_service_role "select count(*) from public.products;")"
+expect_match "service_role can still update a product (rolled back)" "kr-008" \
+  "$(as_service_role "update public.products set name = name where id = 'kr-008' returning id;")"
+expect_eq "anon and authenticated have no TRUNCATE (unchanged)" "0" \
+  "$(q "select count(*) from unnest(string_to_array('$TABLES7', ' ')) t, unnest(array['anon','authenticated']) r where has_table_privilege(r, format('public.%I', t), 'TRUNCATE')")"
+expect_eq "the owner postgres keeps TRUNCATE" "7" \
+  "$(q "select count(*) from unnest(string_to_array('$TABLES7', ' ')) t where has_table_privilege('postgres', format('public.%I', t), 'TRUNCATE')")"
+expect_eq "no rows changed by 0003" "$rows_before" \
+  "$(q "select (select count(*) from public.products) || '/' || (select count(*) from public.product_images) || '/' || (select count(*) from public.admin_users) || '/' || (select count(*) from public.audit_log)")"
+run_ok "0003 rollback ran" postgres "$M3_DOWN"
+expect_eq "after 0003 rollback: service_role has TRUNCATE on all 7 tables again" "7" "$(sr_priv_count TRUNCATE)"
+run_ok "0003 rollback is safe to run twice" postgres "$M3_DOWN"
+run_ok "0003 re-applies after rollback" postgres "$M3"
+expect_eq "after re-apply: service_role has TRUNCATE on 0 tables" "0" "$(sr_priv_count TRUNCATE)"
 
 echo
 echo "8. Rollback"
