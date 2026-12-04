@@ -1,6 +1,8 @@
 import { products, type Product, type ProductImage } from "@/data/products";
 import { categories, type Category } from "@/data/categories";
 import { productTypes } from "@/data/productTypes";
+// The publish rule lives with the database mapper so both use the same rule.
+import { isPublishable } from "./catalog-rows";
 
 export const catalogConfig = {
   /** Draft intake records are visible only when NEXT_PUBLIC_CATALOG_PREVIEW=1 (internal review). */
@@ -8,9 +10,6 @@ export const catalogConfig = {
   /** Jewelry types are preliminary. Flip to true only after the owner confirms them. */
   showProductTypeFilter: false,
 } as const;
-
-const isPublishable = (p: Product) =>
-  p.status === "published" && !!p.name && p.confirmed.name && !!p.category && p.confirmed.category && p.images.length > 0;
 
 export const getVisibleProducts = (): Product[] =>
   products.filter((p) => isPublishable(p) || (catalogConfig.previewDrafts && p.status === "draft"));
