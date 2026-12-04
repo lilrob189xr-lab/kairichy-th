@@ -70,6 +70,8 @@
 
 ## ข้อควรรู้
 - รัน SQL ที่ได้รับอนุมัติบน Project A ด้วย `execute_sql` เท่านั้น ห้ามใช้ `apply_migration` เพราะจะบันทึกประวัติ migration (เท่ากับทำ Repair)
+- เว็บอ่านแคตตาล็อกจาก Project A ตอน build (B1) build ใน container ต้องมี `NODE_USE_ENV_PROXY=1` (อยู่ใน verify.sh แล้ว)
+  และ environment "kairichy-th" ที่อนุญาต host `waaspffxykxvoxgdmplt.supabase.co` ถ้าอ่านฐานไม่ได้ build จะล้มเหลวตามที่ออกแบบ
 - domain kairichy.com ถูกบล็อกจาก container นี้ ให้ตรวจหน้าเว็บด้วย Vercel `web_fetch_vercel_url`
 - `pnpm validate:catalog` อ้างถึง `scripts/validate-catalog.cjs` ซึ่งไม่มีใน repo (ปัญหาเดิม รอเจ้าของตัดสินใจ)
 

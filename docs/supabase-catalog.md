@@ -264,8 +264,22 @@ Lint: `shellcheck` ผ่าน, `sqlfluff` ไม่มี parse error (มี�
    - **ทำแล้ว:** migration `0005_slug_concurrency_lock.sql` + rollback ทดสอบใน Docker (section 7e: S1-S7 แบบ 2 session จริง, ลำดับ lock, deadlock, stress 20 รอบ, rollback และ apply ใหม่) รายละเอียดดู "Slug redirects" ในหัวข้อ 2
    - **ติดตั้งบน Project A แล้ว 2026-12-04 (W3 ขั้น 2):** รันด้วย `execute_sql` เป็น transaction เดียวพร้อมบันทึกประวัติ `list_migrations` แสดง 0001 security_baseline, 0002 catalog_schema, 0003 revoke_service_role_truncate, 0004 spec_normalize, 0005 slug_concurrency_lock ผลตรวจก่อน/หลัง: ข้อมูลสินค้า, จำนวนแถว 31/88/1/157 และ redirect 0, grants, RLS policies 25, auth, ฟังก์ชันอื่น และ triggers 18 ตัวไม่เปลี่ยน, slug ที่ชนกับ redirect 0, md5 source ของ `lock_slugs` และ guard ทั้งสองตรงกับที่ได้จาก repo ใน Docker, Advisors ไม่มีรายการใหม่
 
+## 7b. เว็บไซต์อ่านแคตตาล็อกจากฐานข้อมูล (B1, เจ้าของอนุมัติ 2026-12-04)
+
+- หน้าแรก, `/products`, `/products/[slug]`, `/categories` และ `sitemap.xml` อ่านสินค้าและหมวดหมู่จาก Project A ผ่าน REST ด้วย publishable key (role anon, RLS ใช้งาน) ไม่ใช่จาก `src/data` แล้ว
+  - `src/lib/catalog-rows.ts` แปลงแถวเป็น Product/Category (ไม่มี network ทดสอบได้)
+  - `src/lib/catalog-db.ts` เรียก REST, cache 300 วินาที tag `catalog`, ไม่ยอมรับรายการไม่ครบ
+  - `src/lib/catalog.ts` จุดเดียวที่หน้าเว็บเรียก
+- **รีเฟรช 5 นาที (ISR, `revalidate = 300`):** แก้ข้อมูลในฐานแล้วหน้าเว็บอัปเดตภายในประมาณ 5 นาทีโดยไม่ต้อง deploy สินค้าที่เผยแพร่ใหม่สร้างหน้าเมื่อมีคนเข้าครั้งแรก (`dynamicParams = true`)
+- **อ่านฐานไม่ได้ = build ล้มเหลว:** ฐานล่ม, ตอบ error หรือได้สินค้า/หมวดหมู่ 0 รายการ จะ throw ตอน build ทำให้ Vercel ไม่ deploy (Production เดิมยังทำงาน) ระหว่างใช้งานจริง ISR เสิร์ฟหน้าเดิมที่ดีล่าสุดต่อ
+- **slug เก่า:** URL ของ slug ใน `product_slug_redirects` redirect แบบถาวร (308) ไปยัง slug ปัจจุบัน slug ที่ไม่รู้จักได้ 404
+- **โหมดตรวจฉบับร่าง** (`NEXT_PUBLIC_CATALOG_PREVIEW=1`) ยังอ่านจาก `src/data` เพราะฉบับร่างและ `internal` ไม่เปิดเผยในฐาน
+- `src/data` ยังเป็นต้นทางของ seed และเทสต์ จนกว่าจะมี Admin UI ถ้าแก้ `src/data` ต้องแก้ข้อมูลบน Project A ให้ตรงด้วย มิฉะนั้นเว็บจะแสดงตามฐาน
+- ตรวจ: `node supabase/scripts/check-site-catalog.mjs --sql` สร้าง query จากคอลัมน์ที่เว็บอ่าน รันเป็น anon แล้ว `check-site-catalog.mjs <json>` เทียบกับ `src/data` (Docker section 7f และบน Production แบบอ่านอย่างเดียว)
+- build ใน container ของ Claude ต้องมี `NODE_USE_ENV_PROXY=1` (ตั้งไว้ใน `verify.sh` แล้ว) และ environment ที่อนุญาต host `waaspffxykxvoxgdmplt.supabase.co`
+
 ## 8. ความเสี่ยงที่เหลือ
 
 - รูปยังเสิร์ฟจาก `public/` บน Vercel ตาราง `product_images` เก็บ path เดิม การย้ายไป Supabase Storage เป็น Phase ถัดไป
-- หลัง apply แล้ว `src/data` และ DB จะเป็นสองแหล่งข้อมูลจนกว่าจะถึง Phase เชื่อมเว็บ: ถ้าแก้ `src/data` ต้องสร้าง seed ใหม่ (`build-catalog-seed.mjs --check` จะเตือน)
+- `src/data` และ DB ยังเป็นสองแหล่งข้อมูล: เว็บแสดงตาม DB (B1) ส่วน `src/data` ใช้สร้าง seed และเทสต์ ถ้าแก้ `src/data` ต้องสร้าง seed ใหม่ (`build-catalog-seed.mjs --check` จะเตือน) และแก้ข้อมูลบน Project A ให้ตรง
 - Supabase GitHub App ยังติดตั้งบน repo (Project A ไม่ได้เชื่อม repository) แนะนำให้ถอดสิทธิ์ เพื่อไม่ให้ migration ถูก deploy อัตโนมัติในอนาคต
