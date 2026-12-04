@@ -111,7 +111,7 @@ Index: ทุก foreign key มี index (รวม `products_category_id_idx` 
 - รายการสเปกที่เว็บแสดง = คอลัมน์เฉพาะที่มีค่า (ตามลำดับข้างบน) ต่อด้วย `attributes` ซึ่งตรงกับ `Product.attributes` ใน products.ts (compare script ตรวจ)
 - ข้อมูลปัจจุบัน: 9 ค่าในคอลัมน์เฉพาะ (3 สินค้า) + 4 สเปกเพิ่มเติมใน `attributes` (`kr-001`, `kr-v2-014`) = 13 แถวเท่ากับบนเว็บ
 
-### กฎทำความสะอาดสเปก (migration `0004_spec_normalize.sql`, W2: เตรียมแล้ว ยังไม่รันบน Project A)
+### กฎทำความสะอาดสเปก (migration `0004_spec_normalize.sql`, W2: รันบน Project A แล้ว 2026-12-04)
 
 trigger `normalize_specs` (BEFORE INSERT / UPDATE OF `material`, `gold_weight`, `diamond_weight`, `ring_size`, `attributes`) ทำความสะอาดก่อนบันทึก แล้วปฏิเสธถ้ายังผิดกฎ audit_log จึงบันทึกค่าที่ทำความสะอาดแล้ว
 
@@ -250,10 +250,10 @@ Lint: `shellcheck` ผ่าน, `sqlfluff` ไม่มี parse error (มี�
 
 ## 7. ข้อกำหนดก่อนเปิดใช้งาน Admin UI (Phase 3) จาก Final Review
 
-ยังไม่ได้แก้ใน migration (เจ้าของสั่งให้บันทึกเป็นข้อกำหนด 3 ธ.ค. 2026):
+เจ้าของสั่งให้บันทึกเป็นข้อกำหนด 3 ธ.ค. 2026 (W2 ทำแล้วด้วย migration 0004, W3 ยังไม่ได้แก้):
 
 1. **W2: normalize และ validate สเปกก่อนบันทึก** constraint `products_attributes_no_dedicated` เทียบ label แบบตรงตัวอักษร label ที่ต่างเล็กน้อย เช่น `"ไซซ์ "` (มีช่องว่างท้าย), `"ไซส์"` (สะกดต่าง) หรือมีอักขระที่มองไม่เห็นจะหลุดผ่านได้
-   - **ขั้น 1 (เตรียมแล้ว ยังไม่รันบน Project A):** migration `0004_spec_normalize.sql` + rollback `supabase/rollback/0004_spec_normalize.down.sql` ทดสอบใน Docker (section 7d) รายละเอียดดู "กฎทำความสะอาดสเปก (0004)" ในหัวข้อ 2
+   - **ทำแล้ว:** migration `0004_spec_normalize.sql` + rollback `supabase/rollback/0004_spec_normalize.down.sql` ทดสอบใน Docker (section 7d) และรันบน Project A แล้ว 2026-12-04 (ข้อมูลเดิมไม่เปลี่ยน หลักฐานอยู่ใน CLAUDE.md) รายละเอียดดู "กฎทำความสะอาดสเปก (0004)" ในหัวข้อ 2
    - Admin UI ใน Phase 3 ควรทำความสะอาดแบบเดียวกันก่อนส่ง เพื่อแสดงข้อผิดพลาดให้ผู้ใช้เห็นก่อนถึงฐานข้อมูล
    - ใช้รายชื่อ label เดียวกับ `dedicatedSpecs` (`supabase/scripts/lib/catalog-source.mjs`), constraint `products_attributes_no_dedicated` (0002) และรายการ `blocked` ใน 0004 ถ้าเว็บเปลี่ยนข้อความ label ต้องแก้ทุกจุดพร้อมกัน (เทสต์ 7d อ่าน `dedicatedSpecs` มาตรวจ)
 2. **W3: ป้องกัน race condition ของ slug และ redirect ก่อนเปิดให้ admin หลายคนแก้พร้อมกัน** trigger `guard_product_slug` / `guard_redirect_slug` ตรวจแบบ READ COMMITTED โดยไม่ lock ถ้า 2 ธุรกรรมทำพร้อมกัน (คนหนึ่งเพิ่ม redirect `x` อีกคนตั้ง slug `x`) อาจผ่านทั้งคู่ ตอนนี้มี admin คนเดียวจึงยอมรับได้ ก่อนเพิ่ม admin คนที่สองต้องเพิ่มการป้องกัน เช่น `pg_advisory_xact_lock(hashtext(slug))` ในทั้งสอง trigger (migration ใหม่ ต้องขออนุมัติ) พร้อมเทสต์ที่รัน 2 ธุรกรรมพร้อมกัน
