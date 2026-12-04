@@ -115,8 +115,10 @@ Phase 2 บน Project A:
   - B1-1 ตัวอ่านฐาน: เสร็จ (2026-12-04, PR #28 merge f861fb7, Docker section 7f, Production อ่านแบบ anon
     check-site-catalog PASS 427 checks: 31 สินค้า, 60 รูปสาธารณะ, 6 หมวด, redirect 0)
   - B1-2 สลับหน้าเว็บไปอ่านฐาน: merge แล้ว (2026-12-04, PR #29 merge 0dd3cc7, 46 หน้าแสดงผลเหมือนเดิม,
-    revalidate 300 ทั้ง 5 route, slug ไม่รู้จัก 404, slug เก่า 308) deploy ไม่ขึ้นเพราะ Vercel rate limit
-  - B1-3 ตรวจ Production: รอ deploy หลัง PR นี้
+    revalidate 300 ทั้ง 5 route, slug ไม่รู้จัก 404, slug เก่า 308)
+  - B1-3 ตรวจ Production: เสร็จ (2026-12-04, deploy dpl_6348rcNvi7fKkGeHC9YeT3VBNmk9 จาก 263e489 READY บน
+    kairichy.com, sitemap มี 31 สินค้า, /products/does-not-exist ตอบ 404, kr-017 ตอบ 200 พร้อม og:image รูปสินค้า,
+    header x-nextjs-stale-time 300)
 - Vercel: เจ้าของถอดการเชื่อม Git ของ 4 โปรเจกต์ที่ไม่ได้ใช้ (aowjinglakairichy, justforpratice, kai,
   lilrob189xr-lab-kairichy-th) 2026-12-04 repo เชื่อมกับ `kairichytesting` โปรเจกต์เดียว (1 deploy ต่อ push)
 
