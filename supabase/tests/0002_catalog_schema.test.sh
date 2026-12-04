@@ -423,7 +423,7 @@ SPECS_SQL="select md5(string_agg(id || '|' || coalesce(material, '~') || '|' || 
 ACL_SQL="select md5(string_agg(c.relname || ':' || c.relrowsecurity || ':' || coalesce(c.relacl::text, ''), ';' order by c.relname)) from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind = 'r'"
 POL_SQL="select count(*) || ':' || md5(string_agg(tablename || policyname || cmd || array_to_string(roles, ',') || coalesce(qual, '') || coalesce(with_check, ''), ';' order by tablename, policyname)) from pg_policies"
 AUTH_SQL="select md5(string_agg(c.relname || ':' || coalesce(c.relacl::text, ''), ';' order by c.relname)) || ':' || (select count(*) from auth.users) from pg_class c where c.relnamespace = 'auth'::regnamespace"
-FN_ACL_SQL="select md5(string_agg(p.oid::regprocedure::text || ':' || coalesce(p.proacl::text, ''), ';' order by 1)) from pg_proc p where p.pronamespace in ('private'::regnamespace, 'public'::regnamespace) and p.proname not in ('spec_clean', 'spec_key', 'normalized_specs', 'normalize_product_specs')"
+FN_ACL_SQL="select md5(string_agg(p.oid::regprocedure::text || ':' || coalesce(p.proacl::text, ''), ';' order by p.oid::regprocedure::text)) from pg_proc p where p.pronamespace in ('private'::regnamespace, 'public'::regnamespace) and p.proname not in ('spec_clean', 'spec_key', 'normalized_specs', 'normalize_product_specs')"
 COUNTS_SQL="select (select count(*) from public.products) || '/' || (select count(*) from public.product_images) || '/' || (select count(*) from public.admin_users) || '/' || (select count(*) from public.audit_log)"
 specs_before="$(q "$SPECS_SQL")"; acl_before="$(q "$ACL_SQL")"; pol_before="$(q "$POL_SQL")"
 auth_before="$(q "$AUTH_SQL")"; fn_acl_before="$(q "$FN_ACL_SQL")"; counts_before="$(q "$COUNTS_SQL")"
@@ -593,10 +593,15 @@ expect_eq "before 0005: renaming tw-1 while tw-2 takes its old slug commits both
 tw_reset
 
 GUARD_MD5_SQL="select md5(string_agg(proname || ':' || prosrc || ':' || prosecdef::text || ':' || array_to_string(proconfig, ',') || ':' || coalesce(proacl::text, ''), '#' order by proname)) from pg_proc where pronamespace = 'private'::regnamespace and proname in ('guard_product_slug', 'guard_redirect_slug')"
-OTHER_FN_SQL="select md5(string_agg(p.oid::regprocedure::text || ':' || p.prosrc || ':' || coalesce(p.proacl::text, ''), '#' order by 1)) from pg_proc p where p.pronamespace in ('private'::regnamespace, 'public'::regnamespace) and p.proname not in ('guard_product_slug', 'guard_redirect_slug', 'lock_slugs')"
-TRIG_SQL="select string_agg(tgrelid::regclass::text || '.' || tgname || ':' || tgtype::text || ':' || tgenabled::text || ':' || tgfoid::regproc::text, ',' order by 1) from pg_trigger where not tgisinternal and tgrelid::regclass::text like 'public.%'"
+OTHER_FN_SQL="select md5(string_agg(p.oid::regprocedure::text || ':' || p.prosrc || ':' || coalesce(p.proacl::text, ''), '#' order by p.oid::regprocedure::text)) from pg_proc p where p.pronamespace in ('private'::regnamespace, 'public'::regnamespace) and p.proname not in ('guard_product_slug', 'guard_redirect_slug', 'lock_slugs')"
+# Triggers on tables in schema public, matched by pg_class.relnamespace (a
+# regclass printed as text has no "public." prefix while public is on the
+# search_path, so a text filter would match nothing). Ends with the count.
+TRIG_SQL="select md5(string_agg(t.tgrelid::regclass::text || '.' || t.tgname || ':' || t.tgtype::text || ':' || t.tgenabled::text || ':' || t.tgfoid::regproc::text || ':' || t.tgattr::text, ',' order by t.tgrelid::regclass::text, t.tgname)) || ':' || count(*) from pg_trigger t join pg_class c on c.oid = t.tgrelid where not t.tgisinternal and c.relnamespace = 'public'::regnamespace"
+TRIG_COUNT_SQL="select count(*) from pg_trigger t join pg_class c on c.oid = t.tgrelid where not t.tgisinternal and c.relnamespace = 'public'::regnamespace"
 specs_before="$(q "$SPECS5_SQL")"; acl_before="$(q "$ACL_SQL")"; pol_before="$(q "$POL_SQL")"
 auth_before="$(q "$AUTH_SQL")"; guard_before="$(q "$GUARD_MD5_SQL")"; other_fn_before="$(q "$OTHER_FN_SQL")"; trig_before="$(q "$TRIG_SQL")"
+expect_eq "before 0005 the trigger check sees all 18 triggers in public (as on Project A)" "18" "$(q "$TRIG_COUNT_SQL")"
 expect_eq "the guard fingerprint before 0005 is the 0002 one (0004 is applied)" "$guard_before" "$(q "$GUARD_MD5_SQL")"
 run_ok "0005 ran" postgres "$M5"
 expect_eq "0005 changed no product (31 products, byte for byte, updated_at included)" "$specs_before" "$(q "$SPECS5_SQL")"
@@ -605,6 +610,7 @@ expect_eq "0005 changed no RLS policy" "$pol_before" "$(q "$POL_SQL")"
 expect_eq "0005 changed nothing in schema auth" "$auth_before" "$(q "$AUTH_SQL")"
 expect_eq "0005 changed no other function (incl. record_old_slug and the W2 functions) or its grants" "$other_fn_before" "$(q "$OTHER_FN_SQL")"
 expect_eq "0005 changed no trigger (names, timing, columns, functions)" "$trig_before" "$(q "$TRIG_SQL")"
+expect_eq "after 0005 there are still 18 triggers in public" "18" "$(q "$TRIG_COUNT_SQL")"
 expect_eq "W-1b unchanged: service_role has TRUNCATE on 0 of 7 tables" "0" "$(sr_priv_count TRUNCATE)"
 expect_match "W2 unchanged: spec cleaning still refuses a blank value" "products_spec_blank" \
   "$(as_role authenticated "$ADMIN_AAL2" "update public.products set material = E' ' where id = 'tw-1';")"
@@ -712,6 +718,7 @@ run_ok "0005 rollback ran" postgres "$M5_DOWN"
 expect_eq "after rollback: the guards match their pre-0005 fingerprint (0002 bodies)" "$guard_before" "$(q "$GUARD_MD5_SQL")"
 expect_eq "after rollback: lock_slugs is gone" "0" "$(q "select count(*) from pg_proc where pronamespace = 'private'::regnamespace and proname = 'lock_slugs'")"
 expect_eq "after rollback: other functions and triggers unchanged" "$other_fn_before|$trig_before" "$(q "$OTHER_FN_SQL")|$(q "$TRIG_SQL")"
+expect_eq "after rollback there are still 18 triggers in public" "18" "$(q "$TRIG_COUNT_SQL")"
 run_ok "0005 rollback is safe to run twice" postgres "$M5_DOWN"
 q "insert into public.products (id, slug, sort_order) values ('tw-1', 'tw-1', 961);
    set session_replication_role = replica;

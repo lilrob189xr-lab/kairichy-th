@@ -135,7 +135,7 @@ trigger `normalize_specs` (BEFORE INSERT / UPDATE OF `material`, `gold_weight`, 
 - ถ้าสินค้ากลับไปใช้ slug เก่าของตัวเอง redirect ของ slug นั้นถูกลบ (URL กลับมาใช้งาน)
 - ลบสินค้า → redirect ของสินค้านั้นถูกลบตาม (cascade)
 - ฟังก์ชัน trigger ทั้ง 3 เป็น SECURITY DEFINER ใน schema `private`, `search_path = ''`, ไม่มี role ใดได้ EXECUTE
-- **แก้พร้อมกันหลาย admin (migration `0005_slug_concurrency_lock.sql`, W3: เตรียมแล้ว ยังไม่รันบน Project A):** `guard_product_slug` และ `guard_redirect_slug` lock slug ที่เกี่ยวข้อง (slug ใหม่ และ slug เดิมเมื่อ UPDATE) ด้วย `pg_advisory_xact_lock` ผ่าน `private.lock_slugs` ก่อนตรวจ transaction ที่สองที่ใช้ slug เดียวกันจะรอจนอันแรกจบ แล้วตรวจกับข้อมูลที่ commit แล้ว จึงไม่มีทางเกิด slug ที่ใช้งานอยู่และเป็น redirect พร้อมกัน lock เรียงตาม hash เสมอ (ไม่ deadlock ภายในคำสั่งเดียว) และปลดเองเมื่อ commit/rollback
+- **แก้พร้อมกันหลาย admin (migration `0005_slug_concurrency_lock.sql`, W3: รันบน Project A แล้ว 2026-12-04):** `guard_product_slug` และ `guard_redirect_slug` lock slug ที่เกี่ยวข้อง (slug ใหม่ และ slug เดิมเมื่อ UPDATE) ด้วย `pg_advisory_xact_lock` ผ่าน `private.lock_slugs` ก่อนตรวจ transaction ที่สองที่ใช้ slug เดียวกันจะรอจนอันแรกจบ แล้วตรวจกับข้อมูลที่ commit แล้ว จึงไม่มีทางเกิด slug ที่ใช้งานอยู่และเป็น redirect พร้อมกัน lock เรียงตาม hash เสมอ (ไม่ deadlock ภายในคำสั่งเดียว) และปลดเองเมื่อ commit/rollback
   - ก่อน 0005 ทดสอบใน Docker แล้วเกิดจริง 5 กรณี (เปลี่ยน slug + อีกคนใช้ slug ที่เพิ่งว่าง, เพิ่ม redirect + ตั้ง slug เดียวกัน, ตั้ง slug + เพิ่ม redirect เดียวกัน, สินค้าใหม่ + redirect เดียวกัน) ส่วน slug ซ้ำและ redirect ซ้ำถูก UNIQUE/PK กันอยู่แล้ว
   - redirect ชี้ไปที่ `product_id` ไม่ใช่ slug จึงวนลูปหรือต่อกันหลายทอดไม่ได้
   - rollback: `supabase/rollback/0005_slug_concurrency_lock.down.sql` คืนฟังก์ชันแบบ 0002 ทุก byte (ลำดับ rollback: 0005, 0004, 0002)
@@ -254,14 +254,15 @@ Lint: `shellcheck` ผ่าน, `sqlfluff` ไม่มี parse error (มี�
 
 ## 7. ข้อกำหนดก่อนเปิดใช้งาน Admin UI (Phase 3) จาก Final Review
 
-เจ้าของสั่งให้บันทึกเป็นข้อกำหนด 3 ธ.ค. 2026 (W2 ทำแล้วด้วย migration 0004, W3 เตรียม migration 0005 แล้ว ยังไม่รันบน Project A):
+เจ้าของสั่งให้บันทึกเป็นข้อกำหนด 3 ธ.ค. 2026 (W2 ทำแล้วด้วย migration 0004, W3 ทำแล้วด้วย migration 0005):
 
 1. **W2: normalize และ validate สเปกก่อนบันทึก** constraint `products_attributes_no_dedicated` เทียบ label แบบตรงตัวอักษร label ที่ต่างเล็กน้อย เช่น `"ไซซ์ "` (มีช่องว่างท้าย), `"ไซส์"` (สะกดต่าง) หรือมีอักขระที่มองไม่เห็นจะหลุดผ่านได้
    - **ทำแล้ว:** migration `0004_spec_normalize.sql` + rollback `supabase/rollback/0004_spec_normalize.down.sql` ทดสอบใน Docker (section 7d) และรันบน Project A แล้ว 2026-12-04 (ข้อมูลเดิมไม่เปลี่ยน หลักฐานอยู่ใน CLAUDE.md) รายละเอียดดู "กฎทำความสะอาดสเปก (0004)" ในหัวข้อ 2
    - Admin UI ใน Phase 3 ควรทำความสะอาดแบบเดียวกันก่อนส่ง เพื่อแสดงข้อผิดพลาดให้ผู้ใช้เห็นก่อนถึงฐานข้อมูล
    - ใช้รายชื่อ label เดียวกับ `dedicatedSpecs` (`supabase/scripts/lib/catalog-source.mjs`), constraint `products_attributes_no_dedicated` (0002) และรายการ `blocked` ใน 0004 ถ้าเว็บเปลี่ยนข้อความ label ต้องแก้ทุกจุดพร้อมกัน (เทสต์ 7d อ่าน `dedicatedSpecs` มาตรวจ)
 2. **W3: ป้องกัน race condition ของ slug และ redirect ก่อนเปิดให้ admin หลายคนแก้พร้อมกัน** trigger `guard_product_slug` / `guard_redirect_slug` ตรวจแบบ READ COMMITTED โดยไม่ lock ถ้า 2 ธุรกรรมทำพร้อมกัน (คนหนึ่งเพิ่ม redirect `x` อีกคนตั้ง slug `x`) อาจผ่านทั้งคู่ ตอนนี้มี admin คนเดียวจึงยอมรับได้ ก่อนเพิ่ม admin คนที่สองต้องเพิ่มการป้องกัน เช่น `pg_advisory_xact_lock(hashtext(slug))` ในทั้งสอง trigger (migration ใหม่ ต้องขออนุมัติ) พร้อมเทสต์ที่รัน 2 ธุรกรรมพร้อมกัน
-   - **ขั้น 1 (เตรียมแล้ว ยังไม่รันบน Project A):** migration `0005_slug_concurrency_lock.sql` + rollback ทดสอบใน Docker (section 7e: S1-S7 แบบ 2 session จริง, ลำดับ lock, deadlock, stress 20 รอบ, rollback และ apply ใหม่) รายละเอียดดู "Slug redirects" ในหัวข้อ 2
+   - **ทำแล้ว:** migration `0005_slug_concurrency_lock.sql` + rollback ทดสอบใน Docker (section 7e: S1-S7 แบบ 2 session จริง, ลำดับ lock, deadlock, stress 20 รอบ, rollback และ apply ใหม่) รายละเอียดดู "Slug redirects" ในหัวข้อ 2
+   - **ติดตั้งบน Project A แล้ว 2026-12-04 (W3 ขั้น 2):** รันด้วย `execute_sql` เป็น transaction เดียวพร้อมบันทึกประวัติ `list_migrations` แสดง 0001 security_baseline, 0002 catalog_schema, 0003 revoke_service_role_truncate, 0004 spec_normalize, 0005 slug_concurrency_lock ผลตรวจก่อน/หลัง: ข้อมูลสินค้า, จำนวนแถว 31/88/1/157 และ redirect 0, grants, RLS policies 25, auth, ฟังก์ชันอื่น และ triggers 18 ตัวไม่เปลี่ยน, slug ที่ชนกับ redirect 0, md5 source ของ `lock_slugs` และ guard ทั้งสองตรงกับที่ได้จาก repo ใน Docker, Advisors ไม่มีรายการใหม่
 
 ## 8. ความเสี่ยงที่เหลือ
 
