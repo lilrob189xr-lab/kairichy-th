@@ -1,7 +1,8 @@
 -- ============================================================================
 -- Test fixture: a minimal stand-in for a fresh Supabase Project A database.
--- Used ONLY by supabase/tests/0001_security_baseline.test.sh against a
--- throwaway local Postgres 17 container. Never run this against Supabase.
+-- Used ONLY by supabase/tests/0001_security_baseline.test.sh and
+-- 0002_catalog_schema.test.sh against a throwaway local Postgres 17
+-- container. Never run this against Supabase.
 --
 -- Run as a superuser (the test container's supabase_admin).
 --
@@ -9,6 +10,7 @@
 --   * role postgres is NOT a superuser and owns public.rls_auto_enable()
 --   * roles anon, authenticated, service_role, with Supabase-style default
 --     privileges that grant EXECUTE on new public functions to all three
+--     and TRUNCATE/REFERENCES/TRIGGER/MAINTAIN on new public tables
 --   * public.rls_auto_enable(): SECURITY DEFINER, search_path = pg_catalog,
 --     returns event_trigger, enables RLS on new tables in schema public
 --   * event trigger ensure_rls on CREATE TABLE, CREATE TABLE AS, SELECT INTO
@@ -34,8 +36,13 @@ grant anon, authenticated, service_role to postgres;
 
 alter default privileges for role postgres in schema public
   grant all on functions to anon, authenticated, service_role;
+-- Tables: Project A's default privileges for role postgres in schema public
+-- give the API roles only TRUNCATE, REFERENCES, TRIGGER and MAINTAIN
+-- (pg_default_acl: anon=Dxtm, authenticated=Dxtm, service_role=Dxtm,
+-- read-only check on 2026-12-04). SELECT/INSERT/UPDATE/DELETE come only from
+-- explicit grants in the migrations.
 alter default privileges for role postgres in schema public
-  grant all on tables to anon, authenticated, service_role;
+  grant truncate, references, trigger, maintain on tables to anon, authenticated, service_role;
 
 set role postgres;
 

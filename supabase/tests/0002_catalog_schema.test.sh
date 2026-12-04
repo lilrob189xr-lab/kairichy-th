@@ -374,6 +374,11 @@ SQL
 }
 rows_before="$(q "select (select count(*) from public.products) || '/' || (select count(*) from public.product_images) || '/' || (select count(*) from public.admin_users) || '/' || (select count(*) from public.audit_log)")"
 expect_eq "before 0003: service_role has TRUNCATE on all 7 tables" "7" "$(sr_priv_count TRUNCATE)"
+# ACLs as read on Project A after 0002 (2026-12-04): the fixture must match.
+expect_eq "before 0003: audit_log ACL for service_role matches Project A (rDxtm)" "service_role=rDxtm/postgres" \
+  "$(q "select a from unnest((select relacl from pg_class where oid = 'public.audit_log'::regclass)::text[]) a where a like 'service_role=%'")"
+expect_eq "before 0003: products ACL for service_role matches Project A (arwdDxtm)" "service_role=arwdDxtm/postgres" \
+  "$(q "select a from unnest((select relacl from pg_class where oid = 'public.products'::regclass)::text[]) a where a like 'service_role=%'")"
 run_ok "0003 ran" postgres "$M3"
 run_ok "0003 is safe to run twice" postgres "$M3"
 expect_eq "service_role has TRUNCATE on 0 tables" "0" "$(sr_priv_count TRUNCATE)"
@@ -387,6 +392,10 @@ for p in INSERT UPDATE DELETE; do
   expect_eq "service_role still has $p on the 6 catalog tables" "6" \
     "$(q "select count(*) from unnest(string_to_array('$TABLES6', ' ')) t where has_table_privilege('service_role', format('public.%I', t), '$p')")"
 done
+expect_eq "service_role cannot INSERT, UPDATE or DELETE audit_log (as on Project A)" "f|f|f" \
+  "$(q "select has_table_privilege('service_role', 'public.audit_log', 'INSERT')::text || '|' || has_table_privilege('service_role', 'public.audit_log', 'UPDATE')::text || '|' || has_table_privilege('service_role', 'public.audit_log', 'DELETE')::text" | sed 's/false/f/g; s/true/t/g')"
+expect_eq "after 0003: audit_log ACL for service_role matches Project A (rxtm)" "service_role=rxtm/postgres" \
+  "$(q "select a from unnest((select relacl from pg_class where oid = 'public.audit_log'::regclass)::text[]) a where a like 'service_role=%'")"
 expect_eq "service_role can still read every product" "31" \
   "$(as_service_role "select count(*) from public.products;")"
 expect_match "service_role can still update a product (rolled back)" "kr-008" \
