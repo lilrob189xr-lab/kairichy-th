@@ -275,7 +275,7 @@ expect_match "unknown category is refused" "foreign key" \
 expect_match "a category in use cannot be deleted" "foreign key" \
   "$(as_role authenticated "$ADMIN_AAL2" "delete from public.categories where id = 'gold';")"
 expect_match "a photo-unverified product cannot get a product code" "products_unverified_photo_has_no_code" \
-  "$(as_role authenticated "$ADMIN_AAL2" "update public.products set product_code = 'X1', confirmed_product_code = true where id = 'kr-017';")"
+  "$(as_role authenticated "$ADMIN_AAL2" "update public.products set verification = 'photo-needs-owner-confirmation' where id = 'kr-017'; update public.products set product_code = 'X1', confirmed_product_code = true where id = 'kr-017';")"
 expect_match "a public photo needs alt text" "product_images_public_has_alt" \
   "$(as_role authenticated "$ADMIN_AAL2" "update public.product_images set alt = null where product_id = 'kr-001' and sort_order = 0;")"
 expect_match "the same photo cannot be added twice to a product" "product_images_asset_once" \
