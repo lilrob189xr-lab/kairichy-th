@@ -203,7 +203,7 @@ Lint: `shellcheck` ผ่าน, `sqlfluff` ไม่มี parse error (มี�
 
 ---
 
-## 5. ขั้นตอนเมื่อเจ้าของอนุมัติให้รันบน Project A (ยังไม่ได้ทำ)
+## 5. ขั้นตอนเมื่อเจ้าของอนุมัติให้รันบน Project A (ทำครบแล้ว 2026-12-04, สถานะและหลักฐานอยู่ใน CLAUDE.md)
 
 แต่ละขั้นต้องได้รับอนุมัติ:
 
@@ -215,6 +215,7 @@ Lint: `shellcheck` ผ่าน, `sqlfluff` ไม่มี parse error (มี�
 5. เพิ่ม admin: เจ้าของบอก user id ของบัญชี Auth (ที่เปิด MFA แล้ว) แล้วรัน
    `insert into public.admin_users (user_id, role) values ('<uuid>', 'owner');` ด้วย SQL ของเจ้าของ
 6. (แนะนำ) บันทึกประวัติ migration: `supabase migration repair --status applied 0001` และ `0002` เพราะการรันผ่าน SQL ไม่ได้บันทึกประวัติให้ CLI
+   ทำจริงโดยใช้ `execute_sql` สร้าง `supabase_migrations.schema_migrations` แล้วบันทึก 0001 และ 0002 (ไม่ได้รัน migration ซ้ำ)
 
 ถ้าขั้น 3 ไม่ PASS: หยุด รายงาน และพิจารณา rollback (ข้อมูลยังไม่ได้ถูกใช้โดยเว็บ จึงไม่กระทบเว็บไซต์)
 
