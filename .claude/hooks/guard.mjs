@@ -630,11 +630,64 @@ export function decide(input) {
   return null;
 }
 
+// ======================================================= standing approval
+// The owner can grant a standing approval in .claude/owner-approval.json
+// ({"mode": "broad"}). Then every call that would ask (or would fall to the
+// normal permission prompt) runs without a prompt, EXCEPT these hard stops,
+// which still ask: deleting data or tables on Production, Auth / RLS / grant
+// changes, deleting or renaming product photos, and Vercel domain, billing,
+// environment-variable, alias, promote/rollback or firewall changes.
+// A deny stays a deny. Mode "off" or no file: the gates work as before.
+export function loadStandingApproval(repoRoot) {
+  try {
+    const j = JSON.parse(readFileSync(resolve(repoRoot, ".claude/owner-approval.json"), "utf8"));
+    return j && j.mode === "broad" ? j : null;
+  } catch {
+    return null;
+  }
+}
+const HARD_STOP_SQL = /\b(drop|truncate)\b|\bdelete\s+from\b|\bauth\s*\.|\b(policy|policies|grant|revoke)\b|\brow\s+level\s+security\b|\balter\s+(role|user|default\s+privileges)\b/i;
+const HARD_STOP_VERCEL = /domain|buy|purchase|billing|order|transfer|env|alias|promote|rollback|pause|firewall|record|cert|delete|remove|member|team|access_group|protection|bypass/i;
+export function hardStop(input, result) {
+  const tool = String(input.tool_name || "");
+  const ti = input.tool_input || {};
+  if (tool === "mcp__Supabase__execute_sql") {
+    const m = HARD_STOP_SQL.exec(String(ti.query || ""));
+    return m ? `the SQL uses "${m[0].trim()}" (delete data or tables, Auth, RLS or grants on Production)` : null;
+  }
+  if (tool.startsWith("mcp__Vercel__") && HARD_STOP_VERCEL.test(tool)) {
+    return `${tool} changes Vercel domains, billing, environment variables, aliases, production promotion or access`;
+  }
+  const reason = result ? String(result.reason || "") : "";
+  if (/product photos/.test(reason)) return "it would delete, rename or change product photos";
+  if (["Edit", "Write", "NotebookEdit", "MultiEdit"].includes(tool) &&
+      /(^|\/)public\/images(\/|$)/.test(String(ti.file_path || ti.notebook_path || ""))) {
+    return "it would change product photos";
+  }
+  return null;
+}
+export function applyStandingApproval(input, result, approval) {
+  if (!approval) return result;
+  // The one deny the standing approval lifts: merging a pull request through
+  // the REST API (main still changes only through a PR that passed `build`).
+  const cmd = input.tool_name === "Bash" ? flatten(String((input.tool_input || {}).command || "")) : "";
+  if (result && result.decision === "deny" && /^\s*gh\s+api\s+(-X\s+PUT\s+)?repos\/[^\s/]+\/[^\s/]+\/pulls\/\d+\/merge(\s+-X\s+PUT)?(\s+-f\s+merge_method=(merge|squash|rebase))?\s*$/.test(cmd)) {
+    return ALLOW(`owner standing approval (.claude/owner-approval.json, ${approval.granted || "undated"}): merging a pull request.`);
+  }
+  // Verified read-only calls stay as they are; a deny stays a deny.
+  if (result && (result.decision === "deny" || result.decision === "allow")) return result;
+  const stop = hardStop(input, result);
+  if (stop) return ASK(`standing approval does not cover this: ${stop}. It needs the owner's approval.`);
+  return ALLOW(`owner standing approval (.claude/owner-approval.json, ${approval.granted || "undated"})` +
+    (result && result.decision === "ask" ? `; without it: ${result.reason}` : "."));
+}
+
 function main() {
   let result;
   try {
     const input = JSON.parse(readFileSync(0, "utf8"));
-    result = decide(input);
+    const repoRoot = process.env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd();
+    result = applyStandingApproval(input, decide(input), loadStandingApproval(repoRoot));
   } catch (e) {
     result = ASK(`the guard could not check this call (${e && e.message}); asking the owner to be safe.`);
   }
