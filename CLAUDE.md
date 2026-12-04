@@ -79,9 +79,12 @@ Phase 2 บน Project A:
 - ขั้น 6 Migration Repair: เสร็จ (2026-12-04, บันทึกประวัติด้วย execute_sql ไม่รัน migration ซ้ำ,
   list_migrations แสดง 0001 security_baseline และ 0002 catalog_schema, ข้อมูลและ RLS ไม่เปลี่ยน)
   Security Advisors หลังขั้นนี้: WARN auth_leaked_password_protection (การตั้งค่า Auth รอเจ้าของตัดสินใจ)
+- W-1b revoke TRUNCATE จาก service_role: เสร็จ (2026-12-04, Migration 0003_revoke_service_role_truncate
+  รันด้วย execute_sql, list_migrations แสดง 0001-0003, service_role มี TRUNCATE 0/7 ตาราง,
+  SELECT 7/7 และ INSERT/UPDATE/DELETE 6/6 คงเดิม, owner postgres คง TRUNCATE 7/7,
+  ข้อมูล 31/88/1/157 แถวและ RLS policies 25 ไม่เปลี่ยน, Advisors ไม่มีรายการใหม่)
 
 เรื่องที่รอเจ้าของยืนยัน:
-- W-1b: revoke TRUNCATE จาก service_role
 - W2/W3 ก่อนเปิด Admin UI
 - รูปต้นฉบับ v2 4 รูปของ kr-008
 - การจับคู่รูปของ kr-017, kr-v2-003a, kr-v2-005, kr-v2-012
