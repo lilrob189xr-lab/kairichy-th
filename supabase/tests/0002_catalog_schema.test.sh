@@ -8,6 +8,7 @@
 # small auth schema), applies 0001 + 0002 as role postgres, imports the seed,
 # and checks the data, RLS, grants, audit log, constraints and rollback.
 # Section 7c applies 0003 (W-1b, no TRUNCATE for service_role) and its rollback.
+# Section 7f checks the website's database reader (B1) as the anon role.
 #
 # It never connects to Supabase. It needs Docker, Node and `pnpm install`.
 #
@@ -30,6 +31,7 @@ M5_DOWN="$ROOT/supabase/rollback/0005_slug_concurrency_lock.down.sql"
 SEED="$ROOT/supabase/seed/catalog_seed.sql"
 EXPORT="$ROOT/supabase/scripts/export-catalog.sql"
 COMPARE="$ROOT/supabase/scripts/compare-catalog.mjs"
+SITE_CHECK="$ROOT/supabase/scripts/check-site-catalog.mjs"
 FIX_BASE="$ROOT/supabase/tests/fixtures/supabase_baseline.sql"
 FIX_AUTH="$ROOT/supabase/tests/fixtures/supabase_auth.sql"
 IMAGE="${PG_IMAGE:-postgres:17}"
@@ -734,6 +736,36 @@ expect_eq "still 31 real products" "31" "$(q "select count(*) from public.produc
 expect_eq "the 31 products are byte for byte as before 0005" "$specs_before" "$(q "$SPECS5_SQL")"
 expect_eq "grants, RLS flags, policies and auth are as before 0005" "$acl_before|$pol_before|$auth_before" "$(q "$ACL_SQL")|$(q "$POL_SQL")|$(q "$AUTH_SQL")"
 if compare_db; then ok "the data still matches src/data"; else bad "compare after 0005 tests" "$out"; fi
+
+echo
+echo "7f. B1: the website's database reader, as the anon role"
+# The query is built from SITE_COLUMNS / SITE_ORDER in src/lib/catalog-rows.ts
+# (what the site asks the REST API for) and runs as anon, so RLS and column
+# grants apply exactly as on the site. Read only, rolled back.
+node "$SITE_CHECK" --sql > "$WORK/site.sql"
+out="$(as_role anon "$ANON" "$(cat "$WORK/site.sql")")"
+printf '%s\n' "$out" > "$WORK/site.json"
+if node -e 'JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"))' "$WORK/site.json" 2>/dev/null; then
+  ok "anon can read every column the website asks for"
+  expect_eq "anon sees published products / public photos / categories / redirects" "31|60|6|0" \
+    "$(node -e 'const j=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));console.log([j.products.length,j.product_images.length,j.categories.length,j.product_slug_redirects.length].join("|"))' "$WORK/site.json")"
+  if out="$(node "$SITE_CHECK" "$WORK/site.json" 2>&1)"; then ok "the site rebuilt from the database equals the site from src/data"; else bad "site catalog from the database" "$out"; fi
+  # The check must catch a difference: one changed name, one dropped photo.
+  node -e 'const f=process.argv[1],j=JSON.parse(require("fs").readFileSync(f,"utf8"));j.products[0].name+="x";j.product_images.pop();require("fs").writeFileSync(process.argv[2],JSON.stringify(j))' "$WORK/site.json" "$WORK/site-bad.json"
+  out="$(node "$SITE_CHECK" "$WORK/site-bad.json" 2>&1)" && bad "check catches a changed row" "it passed: $out" \
+    || expect_match "check catches a changed name and a missing photo" "name: database.*images: database" "$(printf '%s' "$out" | tr '\n' ' ')"
+else
+  bad "anon export of the website columns" "$out"
+fi
+expect_match "anon cannot read product_notes" "permission denied" "$(as_role anon "$ANON" "select count(*) from public.product_notes;")"
+# A redirect of a published product reaches the site; then undone.
+as_role postgres '{}' "insert into public.product_slug_redirects (old_slug, product_id) values ('b1-old-slug', 'kr-017');" >/dev/null
+out="$(as_role anon "$ANON" "$(cat "$WORK/site.sql")")"; printf '%s\n' "$out" > "$WORK/site-r.json"
+expect_eq "a redirect is visible to anon" "1" \
+  "$(node -e 'console.log(JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).product_slug_redirects.length)' "$WORK/site-r.json" 2>&1)"
+if out="$(node "$SITE_CHECK" "$WORK/site-r.json" 2>&1)"; then ok "the redirect points at a current published slug"; else bad "redirect check" "$out"; fi
+q "delete from public.product_slug_redirects where old_slug = 'b1-old-slug'" >/dev/null
+expect_eq "test redirect removed" "0" "$(q "select count(*) from public.product_slug_redirects")"
 run_ok "0005 rolled back first (order: 0005, 0004, then 0002)" postgres "$M5_DOWN"
 run_ok "0004 rolled back next" postgres "$M4_DOWN"
 
