@@ -88,9 +88,13 @@ Phase 2 บน Project A:
   ฟังก์ชันใหม่ 4 ตัวใน private ไม่มี API role เรียกได้, source ตรงกับ repo (md5 เทียบกับ Docker),
   ข้อมูลสเปก 31 สินค้าตรงทุก byte, 31/88/1/157 แถว, grants, RLS policies 25 และ auth ไม่เปลี่ยน,
   Advisors ไม่มีรายการใหม่) Admin UI ควรใช้กฎเดียวกันก่อนส่ง (docs/supabase-catalog.md หัวข้อ 2)
+- W3 ป้องกัน race condition ของ slug และ redirect: เสร็จ (2026-12-04, Migration 0005_slug_concurrency_lock
+  รันด้วย execute_sql เป็น transaction เดียว, list_migrations แสดง 0001-0005, guard_product_slug และ
+  guard_redirect_slug lock slug ด้วย advisory lock ผ่าน private.lock_slugs, source ตรงกับ repo (md5 เทียบกับ Docker),
+  ไม่มี API role เรียกฟังก์ชันได้, ข้อมูล 31 สินค้า (สเปก, slug, updated_at) ตรงทุก byte, 31/88/1/157 แถว,
+  redirect 0 แถว, triggers 18 ตัว, grants, RLS policies 25, auth และ W-1b/W2 ไม่เปลี่ยน, Advisors ไม่มีรายการใหม่)
 
 เรื่องที่รอเจ้าของยืนยัน:
-- W3 ก่อนเปิด Admin UI ให้ admin หลายคน
 - รูปต้นฉบับ v2 4 รูปของ kr-008
 - การจับคู่รูปของ kr-017, kr-v2-003a, kr-v2-005, kr-v2-012
 - KR-001_08/09 ซ้ำกันหรือไม่
