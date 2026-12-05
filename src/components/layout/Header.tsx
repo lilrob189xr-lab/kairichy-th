@@ -63,7 +63,7 @@ export default function Header() {
           </ul>
         </nav>
 
-        <LineLink className="btn btn--on-green header-cta"><T th="สอบถามทาง LINE" en="Enquire on LINE" /></LineLink>
+        <LineLink className="btn btn--on-green header-cta" placement="header"><T th="สอบถามทาง LINE" en="Enquire on LINE" /></LineLink>
 
         <LangToggle />
 
@@ -103,7 +103,7 @@ export default function Header() {
           </ul>
         </nav>
         <div className="mobile-actions">
-          <LineLink className="btn btn--on-green" tabIndex={open ? 0 : -1}><T th="สอบถามทาง LINE" en="Enquire on LINE" /></LineLink>
+          <LineLink className="btn btn--on-green" tabIndex={open ? 0 : -1} placement="header_menu"><T th="สอบถามทาง LINE" en="Enquire on LINE" /></LineLink>
           {branches.map((b) => (
             <a key={b.id} className="btn btn--on-green" href={b.phoneHref} tabIndex={open ? 0 : -1}>
               Contact Us · {b.brandName} · {b.phoneDisplay}

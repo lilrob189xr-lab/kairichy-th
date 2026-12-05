@@ -5,6 +5,7 @@ import { contact } from "@/data/contact";
 import { brand } from "@/data/brand";
 import { T } from "@/components/i18n/LangProvider";
 import { GreekKey } from "@/components/ui/GreekIcon";
+import ConsentSettingsLink from "@/components/analytics/ConsentSettingsLink";
 
 const quickLinks = [
   { label: "คอลเลกชัน", en: "Collection", href: "/products" },
@@ -64,7 +65,7 @@ export default function Footer() {
           </nav>
         </div>
 
-        <div className="footer-bottom">© {new Date().getFullYear()} KAI RICHY. <T th="สงวนลิขสิทธิ์" en="All rights reserved" /></div>
+        <div className="footer-bottom">© {new Date().getFullYear()} KAI RICHY. <T th="สงวนลิขสิทธิ์" en="All rights reserved" /> <ConsentSettingsLink /></div>
       </div>
     </footer>
   );
