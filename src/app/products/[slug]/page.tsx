@@ -10,6 +10,7 @@ import { catalogConfig, categoryOf, getCategories, getProductBySlug, getRedirect
 import { productTypes } from "@/data/productTypes";
 import { defaultShareImage, pageSocial } from "@/lib/seo";
 import { shareDescriptions } from "@/lib/share-descriptions";
+import { siteUrl } from "@/lib/site";
 
 // Published products are built ahead; a product published later is built on its first visit.
 // An old slug (product renamed) redirects permanently; anything else is a 404.
@@ -83,8 +84,10 @@ export default async function ProductPage({ params }: Props) {
             {!isDraft && (
               <>
                 <hr className="rule-gold" />
+                {/* Owner-confirmed (2026-12-05): every piece is genuine; most are pre-owned. Condition per piece is asked on LINE. */}
+                <p className="pdetail__assure">สินค้าแท้ทุกชิ้น คัดสรรและตรวจสอบโดย KAI RICHY สินค้าส่วนใหญ่เป็นสินค้ามือสอง สอบถามสภาพของแต่ละชิ้นได้ทาง LINE</p>
                 <p>สนใจสินค้าชิ้นนี้ สอบถามรายละเอียดได้ที่สาขา</p>
-                <InquiryActions />
+                <InquiryActions product={{ name: titleOf(p), url: `${siteUrl}/products/${p.slug}` }} />
               </>
             )}
 
