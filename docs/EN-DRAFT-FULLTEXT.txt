@@ -1,9 +1,9 @@
 ##### /en
 THE ART OF TIMELESS VALUE
-Fine Jewelry, Gold & Diamonds in Phuket
-Jewelry, gold and diamonds, with precious-metal services, at two branches in Phuket.
-Explore Collection
-Our Branches
+[H1] Fine Jewellery, Gold & Diamonds in Phuket
+KAI RICHY is a jewellery store in Phuket for diamond and gold jewellery, with precious-metal services, at two branches: Central Phuket Floresta and Naka Market.
+Explore the Collection
+Visit Our Branches
 Open Daily
 Both branches
 2 Branches
@@ -11,49 +11,54 @@ Based in Phuket
 X-Ray
 Precious Metal Inspection
 Our Story
-Considered Jewelry, Personal Care
-KAI RICHY presents a considered selection of diamond and gold jewelry, complemented by precious-metal services in Phuket. Discover our collections and receive personal assistance at our two locations.
+[H2] Considered Jewellery, Personal Care
+KAI RICHY presents a considered selection of diamond jewellery, gold and fine jewellery, complemented by precious-metal services. Visit our boutique on the 3rd floor of Central Phuket Floresta, or RICHY GOLD at Naka Market, for personal advice.
 Our Story
 Categories
-Browse by Category
+[H2] Explore the Collection by Category
 01
-Diamond Jewelry
+Diamond Jewellery
 02
-Gold & Gold Jewelry
+Gold & Gold Jewellery
 03
-Silver Jewelry
+Silver Jewellery
 04
-Nak Jewelry
+Nak Jewellery
 05
 Luxury Watches
 06
 Amulet & Gemstone Frames
 All Categories
 Selected
-Selected Pieces
+[H2] Selected Pieces
 Luxury Watches
+[H3]
 Rolex Oyster Perpetual 41
 Product Enquiry
-Diamond Jewelry
+Diamond Jewellery
+[H3]
 Jubilee Heart-Shaped Diamond Ring
 Product Enquiry
-Gold & Gold Jewelry
+Gold & Gold Jewellery
+[H3]
 Van Cleef Fine Jewelry Set
 Product Enquiry
-Diamond Jewelry
+Diamond Jewellery
+[H3]
 Rosendorff Piaget Diamond Band Ring
 Product Enquiry
-Explore Collection
+View the Full Collection
 We Buy
-WE BUY
-We buy gold, diamonds and jewelry. Ask about the pieces you would like to sell by LINE, or contact a branch.
-How We Buy
+[H2] WE BUY
+Thinking of selling gold, diamonds, jewellery or a luxury watch? KAI RICHY buys a wide range of valuables in Phuket. Tell us about your piece on LINE, or ask at either branch.
+Sell to KAI RICHY
+X-Ray precious metal testing
 01
 Gold
 02
-Diamond Jewelry
+Diamond Jewellery
 03
-Luxury Branded Jewelry
+Luxury Branded Jewellery
 04
 Rings, Necklaces & Bracelets
 05
@@ -63,19 +68,19 @@ Buddhist Amulets & Amulet Frames
 07
 Other Items
 Gold Price Reference
-Reference Gold Price
+[H2] Reference Gold Price
 Loading gold prices…
 Prices shown are reference prices from the Gold Traders Association of Thailand. Actual purchase offers depend on the type of item, weight, gold purity and the shop's inspection results.
 View our gold & precious metals buying service
 Our Stores
-Inside KAI RICHY
-Naka Market Branch
+[H2] Inside Our Phuket Stores
+RICHY GOLD, Naka Market
 RICHY GOLD Storefront
-Naka Market Branch Counter
+Naka Market Counter
 Our Branches
-Our Branches in Phuket
+[H2] Visit Us in Phuket
 Branch 01
-KAI RICHY
+[H3] KAI RICHY
 KAI RICHY Boutique — Central Phuket Floresta (3rd Floor)
 Opening hours
 Open daily 10:00–20:00
@@ -85,7 +90,7 @@ Contact Us
 Directions
 Branch Details
 Branch 02
-RICHY GOLD
+[H3] RICHY GOLD
 RICHY GOLD — Naka Market Branch
 Opening hours
 Open daily 09:00–19:30
@@ -94,34 +99,36 @@ Telephone
 Contact Us
 Directions
 Branch Details
+
 ##### /en/we-buy
 We Buy
 WE BUY
-We buy gold, diamonds and jewelry. Ask about the pieces you would like to sell by LINE, or contact a branch.
+[H1] Sell Gold, Diamonds & Luxury Watches in Phuket
+KAI RICHY buys gold, diamond jewellery, gemstones and pre-owned luxury watches. Tell us about your piece on LINE, or visit a branch for an on-site valuation.
 Enquire on LINE
-Our Branches
+Find a Branch
 01
-Diamond & Fine Jewelry
-Buying Diamonds & Fine Jewelry
-We buy genuine diamond jewelry, genuine gold, loose diamonds, old diamonds and valuable gemstones of every kind, including antique jewelry.
-Genuine diamond jewelry and loose diamonds
-Old diamonds and antique diamond jewelry
+Diamond & Fine Jewellery
+[H2] Sell Diamonds & Fine Jewellery
+We buy genuine diamond jewellery, genuine gold, loose diamonds, old diamonds and valuable gemstones of every kind, including antique jewellery.
+Genuine diamond jewellery and loose diamonds
+Old diamonds and antique diamond jewellery
 Gemstones, rubies, emeralds, yellow sapphires (Bussaracam) and blue sapphires (Pailin)
-Jewelry from leading brands such as JUBILEE, DILAVIE, ANANTA, REGENT and PRIMA DIAMOND
-Jewelry with a certificate and without a certificate
-Jewelry from every brand and every source, regardless of which shop it was bought from
+Jewellery from leading brands such as JUBILEE, DILAVIE, ANANTA, REGENT and PRIMA DIAMOND
+Jewellery with a certificate and without a certificate
+Jewellery from every brand and every source, regardless of which shop it was bought from
 02
 Gold & Precious Metals
-Buying Gold & Precious Metals
-We buy genuine gold and many kinds of precious metals, including gold jewelry, old gold, antique gold and damaged gold.
-Types of gold
-Gold jewelry and genuine gold
+[H2] Sell Gold & Precious Metals
+We buy genuine gold and many kinds of precious metals, including gold jewellery, old gold, antique gold and damaged gold.
+[H3] Types of gold
+Gold jewellery and genuine gold
 GOLD MASTER, PRIMA GOLD
 Thong Haeng gold, Italian gold and karat gold
 Scrap gold, old gold and antique gold
 Gold belts and damaged gold
 9K, 14K, 18K and 24K gold
-Other precious metals
+[H3] Other precious metals
 Nak and Nak belts
 Silver (925)
 Platinum (PT)
@@ -129,60 +136,61 @@ Palladium (PD)
 Rhodium (RH)
 03
 Luxury Watches
-Buying Hi-End Luxury Watches
-We buy pre-owned luxury watches from leading brands, and consider watches both with a complete set of accessories and without.
-Brands we buy
+[H2] Sell Your Luxury Watch
+We buy pre-owned luxury watches from leading brands, including Rolex, Patek Philippe, Audemars Piguet and TAG Heuer, with or without the full set of accessories.
+[H3] Brands we buy
 ROLEX
 PATEK PHILIPPE
 AUDEMARS PIGUET (AP)
 TAG HEUER
-Preliminary appraisal from photos
+[H3] Preliminary appraisal from photos
 Customers can send photos of their watch for an immediate preliminary price estimate, without needing to open the watch or arrange an inspection elsewhere.
-How We Buy
-How We Buy
+How It Works
+[H2] How Selling Works
 01
-Tell us what you have
-Contact us on LINE or by phone and let us know what type of item you would like to sell.
+[H3] Tell us about your piece
+Contact us on LINE or by phone and let us know what you would like to sell.
 02
-Choose a convenient branch
-See each branch's address, opening hours and map on our Branches page.
+[H3] Choose a branch
+Find the address, opening hours and map for each branch on our Branches page.
 03
-Valuation at the branch
-We offer on-site valuation of your items. Ask the branch for more details.
+[H3] On-site valuation
+Bring your piece to the branch for an on-site valuation. Ask the branch for further details.
 FAQ
-Frequently Asked Questions
-What we buy
-What types of items does KAI RICHY buy?
-KAI RICHY buys gold, diamond jewelry, luxury branded jewelry, rings, necklaces and bracelets, gemstones and precious stones, Buddhist amulets and amulet frames, as well as other items.
-My item is not in the listed categories. Can I still ask?
-Yes. We also buy other items. If you are not sure whether we buy your item, please send us the details on LINE or call a branch directly.
-Valuation
-Do you offer item valuation?
-Yes. We offer on-site valuation. Ask the branch for details about your item.
-Do you offer precious metal testing?
+[H2] Selling to KAI RICHY: Frequently Asked Questions
+[H3] What we buy
+[Q] What does KAI RICHY buy?
+KAI RICHY buys gold, diamond jewellery, luxury branded jewellery, rings, necklaces and bracelets, gemstones and precious stones, Buddhist amulets and amulet frames, as well as other items.
+[Q] My piece is not listed. Can I still ask?
+Yes. We also buy other items. If you are not sure whether we buy your piece, please send us the details on LINE or call a branch directly.
+[H3] Valuation
+[Q] Do you offer valuations?
+Yes. We offer on-site valuation. Please ask the branch for details about your piece.
+[Q] Do you offer precious metal testing?
 Yes. Both branches offer non-destructive precious metal testing with an X-Ray machine.
-How are buying prices set?
-This website does not show buying prices, because every item is different. Please contact a branch to ask about the item you would like to sell.
-What documents do I need, how am I paid, and how long does it take?
-To get accurate information for your item, please ask the branch you plan to visit about documents, payment methods and processing time, on LINE or by phone.
-Branches & contact
-How can I contact you before visiting a branch?
+About X-Ray precious metal testing
+[Q] Do you show buying prices online?
+No. Every piece is different, so buying prices are not shown on this website. Please contact a branch about the piece you would like to sell.
+[Q] What documents do I need, how am I paid, and how long does it take?
+For accurate information about your piece, please ask the branch you plan to visit about documents, payment methods and processing time, on LINE or by phone.
+[H3] Branches & contact
+[Q] How can I contact you before visiting a branch?
 Contact us on LINE, or call a branch directly.
 Central Phuket Floresta branch (KAI RICHY): 093-415-9898
 Naka Market branch (RICHY GOLD): 082-974-4242
-Where are the branches and when are they open?
-Central Phuket Floresta branch (KAI RICHY): 3rd Floor, Central Phuket Floresta shopping center, opposite Boots. Open daily 10:00–20:00.
-Naka Market branch (RICHY GOLD): 97/148 Wirat Hongyok Road, Moo 3, Wichit Subdistrict, Mueang Phuket District, Phuket 83120, Thailand. Open daily 09:00–19:30.
-See the map for each branch on our Branches page.
-Which branch should I bring my item to?
-For your convenience and peace of mind, please contact the branch you would like to visit before you travel, and tell them what type of item you want to sell.
-Other services
-Do you offer gold melting?
+[Q] Where are the branches and when are they open?
+KAI RICHY: 3rd Floor, Central Phuket Floresta shopping centre, opposite Boots. Open daily 10:00–20:00.
+RICHY GOLD: Naka Market, 97/148 Wirat Hongyok Road, Moo 3, Wichit Subdistrict, Mueang Phuket District, Phuket 83120, Thailand. Open daily 09:00–19:30.
+Addresses, opening hours and maps
+[Q] Which branch should I visit?
+For your convenience, please contact the branch you would like to visit before you travel, and let them know what you would like to sell.
+[H3] Other services
+[Q] Do you offer gold melting?
 Yes. Gold melting is available only at the Naka Market branch (RICHY GOLD). Call 082-974-4242.
-Can I order or pay through the website?
-No. This website is only for viewing KAI RICHY's products and information. There is no online ordering or payment. If you are interested in a product or service, please ask on LINE or call a branch.
+[Q] Can I order or pay through the website?
+No. This website is for browsing KAI RICHY's collection and information only. There is no online ordering or payment. If a piece or service interests you, please ask on LINE or call a branch.
 Contact
-Product & Service Enquiries
+[H2] Product & Service Enquiries
 Reach us on LINE or call the branch most convenient for you.
 Enquire on LINE
 Call
@@ -191,16 +199,19 @@ KAI RICHY
 Call
 RICHY GOLD
 082-974-4242
+
 ##### /en/locations
 Our Branches
-Our Branches
-Two branches in Phuket, ready to advise and look after you.
+[H1] Our Jewellery & Gold Shops in Phuket
+Find our jewellery boutique on the 3rd floor of Central Phuket Floresta, and our gold shop, RICHY GOLD, at Naka Market. Both branches are open daily and offer X-Ray precious metal testing.
+Sell gold, diamonds or watches
+X-Ray precious metal testing
 01
 Branch 01
-KAI RICHY
+[H2] KAI RICHY
 KAI RICHY Boutique — Central Phuket Floresta (3rd Floor)
 Location
-3rd Floor, Central Phuket Floresta shopping center, opposite Boots
+3rd Floor, Central Phuket Floresta shopping centre, opposite Boots
 Address
 199 Moo 4, Wichit Songkhram Road, Wichit Subdistrict, Mueang Phuket District, Phuket, Thailand
 Opening hours
@@ -209,11 +220,13 @@ Telephone
 093-415-9898
 X-Ray inspection
 Available
+·
+About the service
 Contact Us
 Directions on Google Maps
 02
 Branch 02
-RICHY GOLD
+[H2] RICHY GOLD
 RICHY GOLD — Naka Market Branch
 Address
 97/148 Wirat Hongyok Road, Moo 3, Wichit Subdistrict, Mueang Phuket District, Phuket 83120, Thailand
@@ -223,12 +236,14 @@ Telephone
 082-974-4242
 X-Ray inspection
 Available
+·
+About the service
 Gold melting
 Available (this branch only)
 Contact Us
 Directions on Google Maps
 Contact
-Product & Service Enquiries
+[H2] Product & Service Enquiries
 Reach us on LINE or call the branch most convenient for you.
 Enquire on LINE
 Call
@@ -237,20 +252,21 @@ KAI RICHY
 Call
 RICHY GOLD
 082-974-4242
+
 ##### /en/services/x-ray
-X-Ray Testing
-Precious metal testing with an X-Ray machine
-Non-destructive precious metal testing with an X-Ray machine, for added customer confidence.
-About the service
-Available at both branches
-KAI RICHY offers precious metal testing with an X-Ray machine. Customers can use the service at the Central Phuket Floresta branch (KAI RICHY) and the Naka market branch (RICHY GOLD).
-Ask for details on LINE or call the branch.
+X-Ray Inspection
+[H1] Precious Metal Testing in Phuket
+X-Ray inspection of precious metals that does not damage your piece, for added peace of mind.
+About the Service
+[H2] X-Ray Inspection at Both Branches
+KAI RICHY offers precious metal testing with an X-Ray machine. The inspection is non-destructive, so your piece is tested without being damaged.
+The service is available at our boutique in Central Phuket Floresta (KAI RICHY) and at RICHY GOLD, Naka Market. For details, ask us on LINE or call either branch.
 Enquire on LINE
-All services
+Sell Gold & Diamonds
 Branches
-Branches offering X-Ray testing
+[H2] Where to Find X-Ray Testing in Phuket
 Branch 01
-KAI RICHY
+[H3] KAI RICHY
 KAI RICHY Boutique — Central Phuket Floresta (3rd Floor)
 ✓
 Available at this branch
@@ -265,7 +281,7 @@ Call
 093-415-9898
 Open Google Maps
 Branch 02
-RICHY GOLD
+[H3] RICHY GOLD
 RICHY GOLD — Naka Market Branch
 ✓
 Available at this branch
@@ -279,3 +295,5 @@ Phone
 Call
 082-974-4242
 Open Google Maps
+Addresses, opening hours and maps for both branches
+

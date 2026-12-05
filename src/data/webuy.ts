@@ -8,8 +8,8 @@ export interface BuyCategory { id: string; nameTh: string; nameEn: string; }
 // The seven officially confirmed purchasing categories (owner, Nov 2026).
 export const buyCategories: BuyCategory[] = [
   { id: "gold", nameTh: "ทองคำ", nameEn: "Gold" },
-  { id: "diamond", nameTh: "เครื่องประดับเพชร", nameEn: "Diamond Jewelry" },
-  { id: "luxury-branded", nameTh: "เครื่องประดับแบรนด์หรู", nameEn: "Luxury Branded Jewelry" },
+  { id: "diamond", nameTh: "เครื่องประดับเพชร", nameEn: "Diamond Jewellery" },
+  { id: "luxury-branded", nameTh: "เครื่องประดับแบรนด์หรู", nameEn: "Luxury Branded Jewellery" },
   { id: "rings-necklaces-bracelets", nameTh: "แหวน สร้อยคอ และกำไล", nameEn: "Rings, Necklaces & Bracelets" },
   { id: "gemstones", nameTh: "อัญมณีและพลอย", nameEn: "Gemstones & Precious Stones" },
   { id: "amulets", nameTh: "พระเครื่องและกรอบพระ", nameEn: "Buddhist Amulets & Amulet Frames" },
@@ -22,14 +22,14 @@ export interface Step { no: string; title: string; text: string; titleEn: string
 // General inquiry process. States no prices, methods, timing or conditions.
 export const buySteps: Step[] = [
   { no: "01", title: "แจ้งความสนใจ", text: "ติดต่อเราทาง LINE หรือโทรศัพท์ และแจ้งประเภทสินค้าที่สนใจขาย",
-    titleEn: "Tell us what you have", textEn: "Contact us on LINE or by phone and let us know what type of item you would like to sell." },
+    titleEn: "Tell us about your piece", textEn: "Contact us on LINE or by phone and let us know what you would like to sell." },
   { no: "02", title: "เลือกสาขาที่สะดวก", text: "ดูที่อยู่ เวลาเปิดทำการ และแผนที่ของแต่ละสาขาได้ที่หน้าสาขาของเรา",
-    titleEn: "Choose a convenient branch", textEn: "See each branch's address, opening hours and map on our Branches page." },
+    titleEn: "Choose a branch", textEn: "Find the address, opening hours and map for each branch on our Branches page." },
   { no: "03", title: "ประเมินมูลค่า ณ สาขา", text: "เรามีบริการประเมินมูลค่าสินค้าหน้างาน สอบถามรายละเอียดเพิ่มเติมได้ที่สาขา",
-    titleEn: "Valuation at the branch", textEn: "We offer on-site valuation of your items. Ask the branch for more details." },
+    titleEn: "On-site valuation", textEn: "Bring your piece to the branch for an on-site valuation. Ask the branch for further details." },
 ];
 
-export interface FaqItem { q: string; a: string[]; qEn: string; aEn: string[]; }
+export interface FaqItem { q: string; a: string[]; qEn: string; aEn: string[]; /** English pages only: related internal link after the answer. */ linkEn?: "testing" | "branches"; }
 export interface FaqGroup { title: string; titleEn: string; items: FaqItem[]; }
 
 const fl = getBranch("kai-richy-floresta");
@@ -43,14 +43,14 @@ export const faqGroups: FaqGroup[] = [
       {
         q: "KAI RICHY รับซื้อสินค้าประเภทใดบ้าง",
         a: ["KAI RICHY รับซื้อทองคำ เครื่องประดับเพชร เครื่องประดับแบรนด์หรู แหวน สร้อยคอ และกำไล อัญมณีและพลอย พระเครื่องและกรอบพระ รวมถึงสินค้าอื่น ๆ"],
-        qEn: "What types of items does KAI RICHY buy?",
-        aEn: ["KAI RICHY buys gold, diamond jewelry, luxury branded jewelry, rings, necklaces and bracelets, gemstones and precious stones, Buddhist amulets and amulet frames, as well as other items."],
+        qEn: "What does KAI RICHY buy?",
+        aEn: ["KAI RICHY buys gold, diamond jewellery, luxury branded jewellery, rings, necklaces and bracelets, gemstones and precious stones, Buddhist amulets and amulet frames, as well as other items."],
       },
       {
         q: "สินค้าของฉันไม่ตรงกับหมวดที่ระบุไว้ สอบถามได้หรือไม่",
         a: ["สอบถามได้ เรารับซื้อสินค้าอื่น ๆ ด้วย หากไม่แน่ใจว่าสินค้าของคุณอยู่ในรายการที่รับซื้อหรือไม่ กรุณาแจ้งรายละเอียดผ่าน LINE หรือโทรสอบถามสาขาได้โดยตรง"],
-        qEn: "My item is not in the listed categories. Can I still ask?",
-        aEn: ["Yes. We also buy other items. If you are not sure whether we buy your item, please send us the details on LINE or call a branch directly."],
+        qEn: "My piece is not listed. Can I still ask?",
+        aEn: ["Yes. We also buy other items. If you are not sure whether we buy your piece, please send us the details on LINE or call a branch directly."],
       },
     ],
   },
@@ -61,26 +61,27 @@ export const faqGroups: FaqGroup[] = [
       {
         q: "มีบริการประเมินมูลค่าสินค้าหรือไม่",
         a: ["มี เรามีบริการประเมินมูลค่าสินค้าหน้างาน สอบถามรายละเอียดสำหรับสินค้าของคุณได้ที่สาขา"],
-        qEn: "Do you offer item valuation?",
-        aEn: ["Yes. We offer on-site valuation. Ask the branch for details about your item."],
+        qEn: "Do you offer valuations?",
+        aEn: ["Yes. We offer on-site valuation. Please ask the branch for details about your piece."],
       },
       {
         q: "มีบริการตรวจสอบโลหะมีค่าหรือไม่",
         a: ["มี ทั้งสองสาขามีบริการตรวจสอบโลหะมีค่าด้วยเครื่อง X-Ray แบบไม่ทำลายชิ้นงาน"],
         qEn: "Do you offer precious metal testing?",
         aEn: ["Yes. Both branches offer non-destructive precious metal testing with an X-Ray machine."],
+        linkEn: "testing",
       },
       {
         q: "ราคารับซื้อเป็นอย่างไร",
         a: ["เว็บไซต์นี้ไม่ได้แสดงราคารับซื้อ เนื่องจากสินค้าแต่ละชิ้นมีรายละเอียดแตกต่างกัน กรุณาติดต่อสาขาเพื่อสอบถามสินค้าที่คุณสนใจขาย"],
-        qEn: "How are buying prices set?",
-        aEn: ["This website does not show buying prices, because every item is different. Please contact a branch to ask about the item you would like to sell."],
+        qEn: "Do you show buying prices online?",
+        aEn: ["No. Every piece is different, so buying prices are not shown on this website. Please contact a branch about the piece you would like to sell."],
       },
       {
         q: "ต้องเตรียมเอกสาร วิธีรับชำระเงิน และระยะเวลาดำเนินการอย่างไร",
         a: ["เพื่อให้ได้ข้อมูลที่ถูกต้องตรงกับสินค้าของคุณ กรุณาสอบถามเรื่องเอกสาร วิธีรับชำระเงิน และระยะเวลาดำเนินการกับสาขาที่คุณสะดวกใช้บริการ ผ่าน LINE หรือโทรศัพท์"],
         qEn: "What documents do I need, how am I paid, and how long does it take?",
-        aEn: ["To get accurate information for your item, please ask the branch you plan to visit about documents, payment methods and processing time, on LINE or by phone."],
+        aEn: ["For accurate information about your piece, please ask the branch you plan to visit about documents, payment methods and processing time, on LINE or by phone."],
       },
     ],
   },
@@ -111,16 +112,16 @@ export const faqGroups: FaqGroup[] = [
         ],
         qEn: "Where are the branches and when are they open?",
         aEn: [
-          `Central Phuket Floresta branch (${fl.brandName}): ${fl.locationNoteEn}. ${fl.hoursEn}.`,
-          `Naka Market branch (${nk.brandName}): ${nk.addressEn}. ${nk.hoursEn}.`,
-          "See the map for each branch on our Branches page.",
+          `${fl.brandName}: ${fl.locationNoteEn}. ${fl.hoursEn}.`,
+          `${nk.brandName}: Naka Market, ${nk.addressEn}. ${nk.hoursEn}.`,
         ],
+        linkEn: "branches",
       },
       {
         q: "ควรนำสินค้าไปที่สาขาใด",
         a: ["เพื่อความสะดวกและความแน่ใจ กรุณาติดต่อสาขาที่ต้องการใช้บริการก่อนเดินทาง พร้อมแจ้งประเภทสินค้าที่ต้องการขาย"],
-        qEn: "Which branch should I bring my item to?",
-        aEn: ["For your convenience and peace of mind, please contact the branch you would like to visit before you travel, and tell them what type of item you want to sell."],
+        qEn: "Which branch should I visit?",
+        aEn: ["For your convenience, please contact the branch you would like to visit before you travel, and let them know what you would like to sell."],
       },
     ],
   },
@@ -138,7 +139,7 @@ export const faqGroups: FaqGroup[] = [
         q: "สั่งซื้อหรือชำระเงินผ่านเว็บไซต์ได้หรือไม่",
         a: ["ไม่ได้ เว็บไซต์นี้ใช้สำหรับชมสินค้าและข้อมูลของ KAI RICHY เท่านั้น ไม่มีระบบสั่งซื้อหรือชำระเงินออนไลน์ หากสนใจสินค้าหรือบริการ กรุณาสอบถามทาง LINE หรือโทรหาสาขา"],
         qEn: "Can I order or pay through the website?",
-        aEn: ["No. This website is only for viewing KAI RICHY's products and information. There is no online ordering or payment. If you are interested in a product or service, please ask on LINE or call a branch."],
+        aEn: ["No. This website is for browsing KAI RICHY's collection and information only. There is no online ordering or payment. If a piece or service interests you, please ask on LINE or call a branch."],
       },
     ],
   },

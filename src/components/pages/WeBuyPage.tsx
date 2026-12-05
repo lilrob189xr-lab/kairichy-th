@@ -9,6 +9,7 @@ import GreekIcon, { GreekKey } from "@/components/ui/GreekIcon";
 import ContactCta from "@/components/brand/ContactCta";
 import LineLink from "@/components/i18n/LineLink";
 import { T } from "@/components/i18n/LangProvider";
+import { weBuyEn } from "@/data/en-pages";
 
 // WE BUY page body, shared by /we-buy (Thai) and /en/we-buy (English draft).
 // Rebuilt Nov 30 2026. Buying categories (01-03) are the owner-approved texts in src/data/services.ts, rendered verbatim;
@@ -23,12 +24,22 @@ export default function WeBuyPage({ lang }: { lang: Lang }) {
         <div className="container">
           <div>
             <p className="label gold"><GreekIcon name="scales" size={18} />We Buy</p>
-            <h1 className="wb-hero__title">WE BUY</h1>
-            {!en && <p className="wb-hero__th">รับซื้อ</p>}
-            <p className="reading lead"><T th="เรารับซื้อทองคำ เพชร และเครื่องประดับ สอบถามสินค้าที่สนใจขายได้ทาง LINE หรือติดต่อสาขา" en="We buy gold, diamonds and jewelry. Ask about the pieces you would like to sell by LINE, or contact a branch." /></p>
+            {en ? (
+              // English: the large "WE BUY" stays as the visual title; the H1 states the search intent (same styles as before).
+              <>
+                <p className="wb-hero__title wb-hero__display" aria-hidden="true">{weBuyEn.display}</p>
+                <h1 className="wb-hero__th wb-hero__h1">{weBuyEn.h1}</h1>
+              </>
+            ) : (
+              <>
+                <h1 className="wb-hero__title">WE BUY</h1>
+                <p className="wb-hero__th">รับซื้อ</p>
+              </>
+            )}
+            <p className="reading lead"><T th="เรารับซื้อทองคำ เพชร และเครื่องประดับ สอบถามสินค้าที่สนใจขายได้ทาง LINE หรือติดต่อสาขา" en={weBuyEn.lead} /></p>
             <div className="inquiry">
-              <LineLink className="btn btn--primary"><T th="สอบถามทาง LINE" en="Enquire on LINE" /></LineLink>
-              <Link className="btn btn--secondary" href="/locations"><T th="สาขาในภูเก็ต" en="Our Branches" /></Link>
+              <LineLink className="btn btn--primary"><T th="สอบถามทาง LINE" en={weBuyEn.ctaLine} /></LineLink>
+              <Link className="btn btn--secondary" href="/locations"><T th="สาขาในภูเก็ต" en={weBuyEn.ctaBranches} /></Link>
             </div>
           </div>
           <div className="page-hero__media frame-offset wb-hero__media">
@@ -39,14 +50,14 @@ export default function WeBuyPage({ lang }: { lang: Lang }) {
       <GreekKey />
 
       {/* What we buy: owner-approved categories 01-03 */}
-      {buyingCategories.map((c, i) => <ServiceCategorySection key={c.id} c={c} dark={i % 2 === 1} />)}
+      {buyingCategories.map((c, i) => <ServiceCategorySection key={c.id} c={c} dark={i % 2 === 1} enOverride={weBuyEn.categories[c.id]} />)}
 
       {/* Steps */}
       <section className="section section--white">
         <div className="container">
           <header className="shead">
-            <p className="label shead__label shead__label--green"><GreekIcon name="laurel" size={18} />How We Buy</p>
-            <h2><T th="รายละเอียดการรับซื้อ" en="How We Buy" /></h2>
+            <p className="label shead__label shead__label--green"><GreekIcon name="laurel" size={18} />{en ? weBuyEn.stepsLabel : "How We Buy"}</p>
+            <h2><T th="รายละเอียดการรับซื้อ" en={weBuyEn.stepsH2} /></h2>
           </header>
           <ol className="steps">
             {buySteps.map((s) => (
@@ -66,7 +77,7 @@ export default function WeBuyPage({ lang }: { lang: Lang }) {
           <div className="faq-layout">
             <header className="faq-aside shead">
               <p className="label shead__label"><GreekIcon name="column" size={18} />FAQ</p>
-              <h2>{en ? "Frequently Asked Questions" : "คำถามที่พบบ่อย"}</h2>
+              <h2>{en ? weBuyEn.faqH2 : "คำถามที่พบบ่อย"}</h2>
             </header>
             <div>
               {faqGroups.map((g) => (
@@ -76,7 +87,10 @@ export default function WeBuyPage({ lang }: { lang: Lang }) {
                     {g.items.map((it) => (
                       <details key={it.q} className="faq__item">
                         <summary>{en ? it.qEn : it.q}</summary>
-                        <div className="faq__a">{(en ? it.aEn : it.a).map((p, i) => <p key={i}>{p}</p>)}</div>
+                        <div className="faq__a">
+                          {(en ? it.aEn : it.a).map((p, i) => <p key={i}>{p}</p>)}
+                          {en && it.linkEn && <p><Link className="link-gold" href={weBuyEn.faqLinks[it.linkEn].href}>{weBuyEn.faqLinks[it.linkEn].label}</Link></p>}
+                        </div>
                       </details>
                     ))}
                   </div>

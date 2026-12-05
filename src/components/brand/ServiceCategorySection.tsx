@@ -2,16 +2,17 @@ import type { ServiceCategory } from "@/data/services";
 import { T } from "@/components/i18n/LangProvider";
 
 /** One owner-approved services category (same markup as the Services page). Used by the WE BUY page. */
-export default function ServiceCategorySection({ c, dark }: { c: ServiceCategory; dark: boolean }) {
+/** `enOverride`: page-specific English heading/intro (English pages only; the Thai text is unaffected). */
+export default function ServiceCategorySection({ c, dark, enOverride }: { c: ServiceCategory; dark: boolean; enOverride?: { title: string; intro?: string } }) {
   return (
     <section id={c.id} className={`section svcx ${dark ? "section--white svcx--dark" : "section--ivory svcx--light"}`} aria-labelledby={`${c.id}-h`}>
       <div className="container svcx__grid">
         <header className="svcx__head">
           <span className="svcx__no en" aria-hidden="true">{c.no}</span>
           <p className="svcx__eyebrow en">{c.labelEn}</p>
-          <h2 id={`${c.id}-h`} className="svcx__title"><T th={c.title.th} en={c.title.en} /></h2>
+          <h2 id={`${c.id}-h`} className="svcx__title"><T th={c.title.th} en={enOverride?.title ?? c.title.en} /></h2>
           <span className="eyebrow-rule" />
-          <p className="svcx__intro"><T th={c.intro.th} en={c.intro.en} /></p>
+          <p className="svcx__intro"><T th={c.intro.th} en={enOverride?.intro ?? c.intro.en} /></p>
         </header>
         <div className="svcx__body">
           {c.groups.map((g, gi) => (

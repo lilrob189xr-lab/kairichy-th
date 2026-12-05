@@ -1244,3 +1244,8 @@ html { scroll-padding-top: calc(var(--header-h) + env(safe-area-inset-top, 0px) 
 @media (min-width: 768px) { .facts-bar__icon { width: 26px; height: 26px; margin-bottom: 10px; } }
 .btn .icon { color: currentColor; }
 .ab-close .icon { color: var(--gold-400); }
+
+/* English WE BUY hero (/en/we-buy): the large "WE BUY" is a <p> and the search-intent line is the <h1>.
+   Keep the original look: display face for "WE BUY", gold-accent line for the H1 (readable on the dark hero). */
+.air .wb-hero .wb-hero__display { font-family: var(--font-display), var(--font-thai); font-weight: 300; }
+.air .wb-hero h1.wb-hero__h1 { color: var(--gold-400); font-weight: 400; line-height: 1.3; }

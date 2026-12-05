@@ -3,6 +3,7 @@ import Image from "next/image";
 import type { CardModel } from "@/lib/catalog";
 import DiamondMark from "./DiamondMark";
 import { T } from "@/components/i18n/LangProvider";
+import { ukSpelling } from "@/lib/uk";
 
 export default function ProductCard({ item, priority = false }: { item: CardModel; priority?: boolean }) {
   return (
@@ -23,7 +24,7 @@ export default function ProductCard({ item, priority = false }: { item: CardMode
         {item.isDraft && <span className="badge-draft">ฉบับร่าง · รอเจ้าของร้านยืนยัน</span>}
       </Link>
       <div className="pcard__body">
-        {item.categoryTh && <p className="pcard__cat label"><T th={item.categoryTh} en={item.categoryEn ?? item.categoryTh} /></p>}
+        {item.categoryTh && <p className="pcard__cat label"><T th={item.categoryTh} en={item.categoryEn ? ukSpelling(item.categoryEn) : item.categoryTh} /></p>}
         <h3 className="pcard__title"><Link href={`/products/${item.slug}`}><T th={item.title} en={item.titleEn ?? item.title} /></Link></h3>
         {!item.isDraft && <Link href={`/products/${item.slug}`} className="link-gold pcard__cta"><T th="สอบถามสินค้า" en="Product Enquiry" /></Link>}
       </div>

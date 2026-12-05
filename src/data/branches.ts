@@ -30,7 +30,7 @@ export const branches: Branch[] = [
     nameTh: "หน้าร้าน KAI RICHY ศูนย์การค้าเซ็นทรัล ภูเก็ต ฟลอเรสต้า (ชั้น 3)",
     nameEn: "KAI RICHY Boutique — Central Phuket Floresta (3rd Floor)",
     locationNote: "ชั้น 3 ศูนย์การค้า Central Phuket Floresta ตรงข้าม Boots",
-    locationNoteEn: "3rd Floor, Central Phuket Floresta shopping center, opposite Boots",
+    locationNoteEn: "3rd Floor, Central Phuket Floresta shopping centre, opposite Boots",
     address:
       "199 หมู่ 4 ถนนวิชิตสงคราม ตำบลวิชิต อำเภอเมืองภูเก็ต จังหวัดภูเก็ต ประเทศไทย",
     addressEn: "199 Moo 4, Wichit Songkhram Road, Wichit Subdistrict, Mueang Phuket District, Phuket, Thailand",

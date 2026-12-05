@@ -7,10 +7,10 @@ import { siteUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: { default: "KAI RICHY | Fine Jewelry, Gold & Diamonds in Phuket", template: "%s | KAI RICHY" },
+  title: { default: "KAI RICHY | Fine Jewellery, Gold & Diamonds in Phuket", template: "%s | KAI RICHY" },
   description:
-    "KAI RICHY presents gold, diamonds and jewelry, with precious-metal services, at two branches in Phuket: Central Phuket Floresta and RICHY GOLD at Naka Market.",
-  openGraph: { type: "website", locale: "en_US", alternateLocale: ["th_TH"], siteName: "KAI RICHY" },
+    "KAI RICHY presents gold, diamonds and jewellery, with precious-metal services, at two branches in Phuket: Central Phuket Floresta and RICHY GOLD at Naka Market.",
+  openGraph: { type: "website", locale: "en_GB", alternateLocale: ["th_TH"], siteName: "KAI RICHY" },
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#0B241D", viewportFit: "cover" };

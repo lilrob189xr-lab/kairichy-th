@@ -7,6 +7,8 @@ import OpenStatus from "@/components/i18n/OpenStatus";
 import ContactCta from "@/components/brand/ContactCta";
 import { T } from "@/components/i18n/LangProvider";
 import GreekIcon from "@/components/ui/GreekIcon";
+import Link from "@/components/i18n/LocalLink";
+import { locationsEn } from "@/data/en-pages";
 
 // Locations page body, shared by /locations (Thai) and /en/locations (English draft).
 // Structured data uses verified branch facts only: no ratings, reviews or prices.
@@ -15,7 +17,7 @@ const jsonLdFor = (lang: Lang) => branches.map((b) => ({
   "@context": "https://schema.org",
   "@type": "JewelryStore",
   name: lang === "en"
-    ? (b.id === "kai-richy-floresta" ? "KAI RICHY Central Phuket Floresta" : "RICHY GOLD Naka Market")
+    ? locationsEn.jsonLdNames[b.id]
     : (b.id === "kai-richy-floresta" ? "KAI RICHY สาขาเซ็นทรัล ภูเก็ต ฟลอเรสต้า" : "ริชชี่โกลด์หลอมทอง สาขาตลาดท้ายรถนาคา (RICHY GOLD)"),
   telephone: b.phoneHref.replace("tel:", ""),
   address: lang === "en"
@@ -38,8 +40,13 @@ export default function LocationsPage({ lang }: { lang: Lang }) {
       <section className="page-hero">
         <div className="container">
           <p className="label gold"><GreekIcon name="column" size={18} />Our Branches</p>
-          <h1><T th="สาขาในภูเก็ต" en="Our Branches" /></h1>
-          <p className="reading lead"><T th="สองสาขาในจังหวัดภูเก็ต พร้อมให้คำแนะนำและดูแลคุณ" en="Two branches in Phuket, ready to advise and look after you." /></p>
+          <h1><T th="สาขาในภูเก็ต" en={locationsEn.h1} /></h1>
+          <p className="reading lead"><T th="สองสาขาในจังหวัดภูเก็ต พร้อมให้คำแนะนำและดูแลคุณ" en={locationsEn.lead} /></p>
+          {en && (
+            <p className="reading" style={{ display: "flex", flexWrap: "wrap", gap: "var(--sp-2) var(--sp-5)" }}>
+              {locationsEn.related.map((r) => <Link key={r.href} className="link-gold" href={r.href}>{r.label}</Link>)}
+            </p>
+          )}
         </div>
       </section>
 
@@ -61,7 +68,7 @@ export default function LocationsPage({ lang }: { lang: Lang }) {
                   <dt><T th="ที่อยู่" en="Address" /></dt><dd>{en ? b.addressEn ?? b.address : b.address}</dd>
                   <dt><T th="เวลาเปิดทำการ" en="Opening hours" /></dt><dd><T th={b.hours} en={b.hoursEn} /><OpenStatus openMin={b.openMin} closeMin={b.closeMin} /></dd>
                   <dt><T th="โทรศัพท์" en="Telephone" /></dt><dd><a href={b.phoneHref}>{b.phoneDisplay}</a></dd>
-                  {b.services.xray && (<><dt><T th="ตรวจสอบด้วยเครื่อง X-Ray" en="X-Ray inspection" /></dt><dd><T th="มีบริการ" en="Available" /></dd></>)}
+                  {b.services.xray && (<><dt><T th="ตรวจสอบด้วยเครื่อง X-Ray" en="X-Ray inspection" /></dt><dd><T th="มีบริการ" en="Available" />{en && <> · <Link className="link-gold" href="/services/x-ray">{locationsEn.xrayLink}</Link></>}</dd></>)}
                   {b.services.goldMelting && (<><dt><T th="บริการหลอมทอง" en="Gold melting" /></dt><dd><T th="มีบริการ (เฉพาะสาขานี้)" en="Available (this branch only)" /></dd></>)}
                 </dl>
                 <div className="inquiry">

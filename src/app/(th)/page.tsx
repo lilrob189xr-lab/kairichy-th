@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   title: { absolute: title },
   description,
   alternates: localeAlternates("/", "th"),
-  openGraph: { type: "website", locale: "th_TH", alternateLocale: ["en_US"], siteName: "KAI RICHY", title, description, url: "/" },
+  openGraph: { type: "website", locale: "th_TH", alternateLocale: ["en_GB"], siteName: "KAI RICHY", title, description, url: "/" },
 };
 
 export default function Page() {

@@ -16,6 +16,7 @@ import GoldPrice from "@/components/brand/GoldPrice";
 import { T } from "@/components/i18n/LangProvider";
 import ProductCard from "@/components/catalog/ProductCard";
 import GreekIcon, { GreekKey } from "@/components/ui/GreekIcon";
+import { homeEn } from "@/data/en-pages";
 
 // Home page body, shared by / (Thai) and /en (English). Thai text is unchanged; English is a draft for owner approval.
 export default function HomePage({ lang }: { lang: Lang }) {
@@ -32,16 +33,16 @@ export default function HomePage({ lang }: { lang: Lang }) {
         <div className="container lux-hero__grid">
           <div className="lux-hero__text">
             <p className="lux-hero__label en">{brand.tagline}</p>
-            <h1><T th="ทองคำ เพชร และเครื่องประดับใน&#8288;ภูเก็ต" en="Fine Jewelry, Gold & Diamonds in Phuket" /></h1>
-            <p className="lux-hero__lead"><T th="KAI RICHY คัดสรรทองคำ เพชร และเครื่องประดับ พร้อมบริการด้านทองคำและโลหะมีค่า สองสาขาในจังหวัดภูเก็ต" en="Jewelry, gold and diamonds, with precious-metal services, at two branches in Phuket." /></p>
+            <h1><T th="ทองคำ เพชร และเครื่องประดับใน&#8288;ภูเก็ต" en={homeEn.h1} /></h1>
+            <p className="lux-hero__lead"><T th="KAI RICHY คัดสรรทองคำ เพชร และเครื่องประดับ พร้อมบริการด้านทองคำและโลหะมีค่า สองสาขาในจังหวัดภูเก็ต" en={homeEn.lead} /></p>
             <div className="inquiry">
-              <Link className="btn btn--primary" href="/products"><T th="ชมคอลเลกชัน" en="Explore Collection" /></Link>
-              <Link className="btn btn--secondary" href="/locations"><T th="สาขาในภูเก็ต" en="Our Branches" /></Link>
+              <Link className="btn btn--primary" href="/products"><T th="ชมคอลเลกชัน" en={homeEn.ctaCollection} /></Link>
+              <Link className="btn btn--secondary" href="/locations"><T th="สาขาในภูเก็ต" en={homeEn.ctaBranches} /></Link>
             </div>
           </div>
           <div className="lux-hero__art">
             <div className="lux-hero__store">
-              <Image src="/images/brand/hero-store.jpg" alt={t("บรรยากาศร้านเครื่องประดับโทนเขียวมรกตและทองเหลืองแชมเปญ (ภาพประกอบ)", "Jewelry boutique atmosphere in emerald green and champagne brass (illustration)")} width={975} height={1170} priority sizes="(min-width: 1024px) 34vw, 78vw" />
+              <Image src="/images/brand/hero-store.jpg" alt={t("บรรยากาศร้านเครื่องประดับโทนเขียวมรกตและทองเหลืองแชมเปญ (ภาพประกอบ)", homeEn.heroAlt)} width={975} height={1170} priority sizes="(min-width: 1024px) 34vw, 78vw" />
             </div>
             <div className="lux-hero__hands">
               <Image src="/images/brand/hero-hands.jpg" alt="" aria-hidden="true" width={550} height={1020} sizes="(min-width: 1024px) 15vw, 34vw" />
@@ -64,10 +65,10 @@ export default function HomePage({ lang }: { lang: Lang }) {
           </div>
           <div className="editorial__text">
             <p className="label"><GreekIcon name="laurel" size={18} />Our Story</p>
-            <h2 className="display"><T th="เครื่องประดับคัดสรร พร้อมการดูแลอย่างใส่ใจ" en="Considered Jewelry, Personal Care" /></h2>
+            <h2 className="display"><T th="เครื่องประดับคัดสรร พร้อมการดูแลอย่างใส่ใจ" en={homeEn.storyH2} /></h2>
             <span className="eyebrow-rule" />
-            <p><T th="KAI RICHY คัดสรรเครื่องประดับเพชร ทองคำ และเครื่องประดับหลากหลายรูปแบบ พร้อมบริการด้านทองคำและโลหะมีค่าในจังหวัดภูเก็ต เราพร้อมให้คำแนะนำและดูแลทุกความต้องการ ณ สองสาขาของเรา" en="KAI RICHY presents a considered selection of diamond and gold jewelry, complemented by precious-metal services in Phuket. Discover our collections and receive personal assistance at our two locations." /></p>
-            <Link className="btn btn--secondary" href="/about"><T th="เรื่องราวของเรา" en="Our Story" /></Link>
+            <p><T th="KAI RICHY คัดสรรเครื่องประดับเพชร ทองคำ และเครื่องประดับหลากหลายรูปแบบ พร้อมบริการด้านทองคำและโลหะมีค่าในจังหวัดภูเก็ต เราพร้อมให้คำแนะนำและดูแลทุกความต้องการ ณ สองสาขาของเรา" en={homeEn.storyBody} /></p>
+            <Link className="btn btn--secondary" href="/about"><T th="เรื่องราวของเรา" en={homeEn.storyCta} /></Link>
           </div>
         </div>
       </section>
@@ -76,11 +77,11 @@ export default function HomePage({ lang }: { lang: Lang }) {
       <section className="section section--white">
         <div className="container lux-rel">
           <div className="lux-accent lux-accent--orchid" aria-hidden="true"><Image src="/images/brand/lux-detail-orchid.jpg" alt="" width={315} height={330} sizes="160px" /></div>
-          <SectionHead label="Categories" title={t("เลือกชมตามหมวดหมู่", "Browse by Category")} />
+          <SectionHead label="Categories" title={t("เลือกชมตามหมวดหมู่", homeEn.categoriesH2)} />
           <div className="tiles">
             {categories.map((c, i) => <CategoryTile key={c.id} category={c} index={i} lang={lang} />)}
           </div>
-          <p style={{ marginTop: "var(--sp-5)" }}><Link className="link-gold" href="/categories"><T th="ทุกหมวดหมู่" en="All Categories" /></Link></p>
+          <p style={{ marginTop: "var(--sp-5)" }}><Link className="link-gold" href="/categories"><T th="ทุกหมวดหมู่" en={homeEn.categoriesLink} /></Link></p>
         </div>
       </section>
 
@@ -97,9 +98,9 @@ export default function HomePage({ lang }: { lang: Lang }) {
       {showcase.length > 0 && (
         <section className="section section--ivory">
           <div className="container">
-            <SectionHead label="Selected" title={t("สินค้าคัดสรร", "Selected Pieces")} />
+            <SectionHead label="Selected" title={t("สินค้าคัดสรร", homeEn.selectedH2)} />
             <div className="pgrid">{showcase.map((p) => <ProductCard key={p.id} item={p} />)}</div>
-            <p style={{ marginTop: "var(--sp-6)" }}><Link className="btn btn--secondary" href="/products"><T th="ชมคอลเลกชันทั้งหมด" en="Explore Collection" /></Link></p>
+            <p style={{ marginTop: "var(--sp-6)" }}><Link className="btn btn--secondary" href="/products"><T th="ชมคอลเลกชันทั้งหมด" en={homeEn.selectedCta} /></Link></p>
           </div>
         </section>
       )}
@@ -111,8 +112,9 @@ export default function HomePage({ lang }: { lang: Lang }) {
             <p className="label"><GreekIcon name="scales" size={18} />We Buy</p>
             <h2 className="display">WE BUY{lang === "th" && <> <em>รับซื้อ</em></>}</h2>
             <span className="eyebrow-rule" />
-            <p><T th="เรารับซื้อทองคำ เพชร และเครื่องประดับ สอบถามสินค้าที่สนใจขายได้ทาง LINE หรือติดต่อสาขา" en="We buy gold, diamonds and jewelry. Ask about the pieces you would like to sell by LINE, or contact a branch." /></p>
-            <Link className="btn btn--secondary" href="/we-buy"><T th="รายละเอียดการรับซื้อ" en="How We Buy" /></Link>
+            <p><T th="เรารับซื้อทองคำ เพชร และเครื่องประดับ สอบถามสินค้าที่สนใจขายได้ทาง LINE หรือติดต่อสาขา" en={homeEn.weBuyBody} /></p>
+            <Link className="btn btn--secondary" href="/we-buy"><T th="รายละเอียดการรับซื้อ" en={homeEn.weBuyCta} /></Link>
+            {lang === "en" && <p style={{ marginTop: "var(--sp-4)" }}><Link className="link-gold" href="/services/x-ray">{homeEn.weBuyXrayLink}</Link></p>}
             <div className="lux-accent lux-accent--palm" aria-hidden="true"><Image src="/images/brand/lux-detail-palm.jpg" alt="" width={490} height={540} sizes="200px" /></div>
           </div>
           <ul className="dlist">
@@ -132,11 +134,11 @@ export default function HomePage({ lang }: { lang: Lang }) {
       {/* 7. From our branches */}
       <section className="section section--white">
         <div className="container">
-          <SectionHead label="Our Stores" title={t("บรรยากาศร้าน KAI RICHY", "Inside KAI RICHY")} />
+          <SectionHead label="Our Stores" title={t("บรรยากาศร้าน KAI RICHY", homeEn.storesH2)} />
           <div className="mosaic">
-            <div className="mosaic__a"><Photo photo={photos["4329AD16"]} ratio="4 / 3" sizes="(min-width:1024px) 60vw, 100vw" tag={t("สาขาตลาดท้ายรถนาคา", "Naka Market Branch")} /></div>
-            <div className="mosaic__b"><Photo photo={photos["636A36E8"]} ratio="4 / 5" sizes="(min-width:1024px) 30vw, 50vw" focus="center 30%" tag={t("หน้าร้านริชชี่โกลด์หลอมทอง", "RICHY GOLD Storefront")} /></div>
-            <div className="mosaic__c"><Photo photo={photos["D7C57040"]} ratio="4 / 5" sizes="(min-width:1024px) 30vw, 50vw" tag={t("เคาน์เตอร์สาขาตลาดท้ายรถนาคา", "Naka Market Branch Counter")} /></div>
+            <div className="mosaic__a"><Photo photo={photos["4329AD16"]} ratio="4 / 3" sizes="(min-width:1024px) 60vw, 100vw" tag={t("สาขาตลาดท้ายรถนาคา", homeEn.tags.naka)} /></div>
+            <div className="mosaic__b"><Photo photo={photos["636A36E8"]} ratio="4 / 5" sizes="(min-width:1024px) 30vw, 50vw" focus="center 30%" tag={t("หน้าร้านริชชี่โกลด์หลอมทอง", homeEn.tags.storefront)} /></div>
+            <div className="mosaic__c"><Photo photo={photos["D7C57040"]} ratio="4 / 5" sizes="(min-width:1024px) 30vw, 50vw" tag={t("เคาน์เตอร์สาขาตลาดท้ายรถนาคา", homeEn.tags.counter)} /></div>
           </div>
         </div>
       </section>
@@ -144,7 +146,7 @@ export default function HomePage({ lang }: { lang: Lang }) {
       {/* 8. Branches */}
       <section className="section section--ivory">
         <div className="container">
-          <SectionHead label="Our Branches" title={t("สาขาในภูเก็ต", "Our Branches in Phuket")} />
+          <SectionHead label="Our Branches" title={t("สาขาในภูเก็ต", homeEn.branchesH2)} />
           <div className="bgrid">
             {branches.map((b) => <BranchCard key={b.id} branch={b} />)}
           </div>
