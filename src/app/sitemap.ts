@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { siteUrl } from "@/lib/site";
 import { getUpdatedAt, getVisibleProducts } from "@/lib/catalog";
+import { articles } from "@/data/articles";
 
 const base = siteUrl;
 
@@ -20,6 +21,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/about",
     "/locations",
     "/contact",
+    "/articles",
   ];
   const updatedAt = await getUpdatedAt();
   const products = (await getVisibleProducts())
@@ -29,6 +31,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const latest = products.reduce<Date | undefined>((m, p) => (p.lastModified && (!m || p.lastModified > m) ? p.lastModified : m), undefined);
   return [
     ...pages.map((path) => ({ url: `${base}${path}`, ...(path === "/products" && latest ? { lastModified: latest } : {}) })),
+    ...articles.map((a) => ({ url: `${base}/articles/${a.slug}`, lastModified: new Date(`${a.published}T00:00:00+07:00`) })),
     ...products,
   ];
 }

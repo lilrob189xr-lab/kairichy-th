@@ -7,10 +7,13 @@ import Photo from "@/components/ui/Photo";
 import BranchServiceCard from "@/components/brand/BranchServiceCard";
 import LineLink from "@/components/i18n/LineLink";
 import { T } from "@/components/i18n/LangProvider";
+import FaqSection from "@/components/brand/FaqSection";
+import ArticleList from "@/components/brand/ArticleList";
+import { xrayFaq } from "@/data/service-faq";
 
-const pageTitle = "ตรวจสอบโลหะมีค่าด้วยเครื่อง X-Ray";
+const pageTitle = "ตรวจทองแท้ เช็คทองปลอมด้วย X-Ray ภูเก็ต";
 const pageDescription =
-  "บริการตรวจสอบโลหะมีค่าด้วยเครื่อง X-Ray แบบไม่ทำลายชิ้นงาน ให้บริการที่สาขาเซ็นทรัล ภูเก็ต ฟลอเรสต้า และสาขาตลาดท้ายรถนาคา";
+  "ตรวจทองแท้ เช็คทองปลอม และตรวจสอบโลหะมีค่าด้วยเครื่อง X-Ray แบบไม่ทำลายชิ้นงาน ในภูเก็ต 2 สาขา: เซ็นทรัล ภูเก็ต ฟลอเรสต้า และตลาดท้ายรถนาคา";
 
 export const metadata: Metadata = {
   title: pageTitle,
@@ -59,6 +62,12 @@ export default function XRayPage() {
           <div className="contact-grid" style={{ marginTop: "var(--sp-5)" }}>
             {offering.map((b) => <BranchServiceCard key={b.id} branch={b} service="xray" />)}
           </div>
+        </div>
+      </section>
+      <FaqSection groups={xrayFaq} tone="white" />
+      <section className="section section--white svc-guides">
+        <div className="container">
+          <ArticleList slugs={["how-to-check-real-gold", "sell-gold-diamonds-phuket"]} heading="บทความที่เกี่ยวข้อง" />
         </div>
       </section>
     </div>

@@ -10,6 +10,7 @@ export const organizationLd = () => ({
   "@context": "https://schema.org",
   "@type": "Organization",
   name: siteName,
+  alternateName: "ไก่ ริชชี่",
   url: siteUrl,
   logo: `${siteUrl}${brand.logoArtwork.src}`,
   slogan: brand.tagline,
