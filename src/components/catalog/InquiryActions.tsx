@@ -6,7 +6,7 @@ import LineLink from "@/components/i18n/LineLink";
 export default function InquiryActions({ compact = false }: { compact?: boolean }) {
   return (
     <div className={`inquiry${compact ? " inquiry--compact" : ""}`}>
-      <LineLink className="btn btn--primary"><T th="สอบถามทาง LINE" en="Enquire on LINE" /></LineLink>
+      <LineLink className="btn btn--primary" placement="product_inquiry"><T th="สอบถามทาง LINE" en="Enquire on LINE" /></LineLink>
       {!compact &&
         branches.map((b) => (
           <a key={b.id} className="btn btn--secondary" href={b.phoneHref}>

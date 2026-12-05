@@ -1242,3 +1242,16 @@ html { scroll-padding-top: calc(var(--header-h) + env(safe-area-inset-top, 0px) 
 @media (min-width: 768px) { .facts-bar__icon { width: 26px; height: 26px; margin-bottom: 10px; } }
 .btn .icon { color: currentColor; }
 .ab-close .icon { color: var(--gold-400); }
+
+/* Cookie consent (GA4). Sits above the phone dock and floating contact button; no layout shift. */
+.consent {
+  position: fixed; left: 12px; right: 12px; bottom: calc(52px + 12px + env(safe-area-inset-bottom, 0px)); z-index: 250;
+  display: grid; gap: var(--sp-3); padding: 16px 18px; max-width: 640px; margin-inline: auto;
+  background: var(--ivory); color: var(--green-900); border: 1px solid var(--gold-400); box-shadow: var(--shadow-soft);
+}
+.consent__text { margin: 0; font-size: 14px; line-height: 1.6; }
+.consent__actions { display: flex; gap: var(--sp-2); justify-content: flex-end; flex-wrap: wrap; }
+.consent__actions .btn { min-height: 44px; }
+@media (min-width: 900px) { .consent { bottom: 24px; grid-template-columns: 1fr auto; align-items: center; } }
+.consent-link { background: none; border: 0; padding: 0; margin-left: var(--sp-2); font: inherit; color: inherit; text-decoration: underline; cursor: pointer; }
+.consent-link:hover { color: var(--gold-400); }

@@ -43,7 +43,7 @@ export default function FloatingContact() {
     <div className="fc" ref={root} data-open={open}>
       <ul id="fc-panel" className="fc__panel" hidden={!open} aria-label="ช่องทางติดต่อ / Contact">
         <li>
-          <LineLink className="fc__item">
+          <LineLink className="fc__item" placement="floating">
             <span className="fc__t"><T th="สอบถามทาง LINE" en="Enquire on LINE" /></span>
             <span className="fc__s">LINE</span>
           </LineLink>

@@ -10,6 +10,8 @@ import { LangProvider } from "@/components/i18n/LangProvider";
 import { siteUrl } from "@/lib/site";
 import { defaultSocial } from "@/lib/seo";
 import { Analytics } from "@vercel/analytics/next";
+import GoogleAnalytics from "@/components/analytics/GoogleAnalytics";
+import ConsentBanner from "@/components/analytics/ConsentBanner";
 
 const cormorant = Cormorant_Garamond({ subsets: ["latin"], weight: ["300", "400", "500", "600"], variable: "--font-cormorant", display: "swap" });
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -40,8 +42,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Footer />
           <MobileDock />
           <FloatingContact />
+          <ConsentBanner />
         </LangProvider>
         <Analytics />
+        <GoogleAnalytics />
       </body>
     </html>
   );

@@ -6,6 +6,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import InquiryActions from "@/components/catalog/InquiryActions";
 import ProductGallery from "@/components/catalog/ProductGallery";
 import ProductNav from "@/components/catalog/ProductNav";
+import ViewItem from "@/components/analytics/ViewItem";
 import { catalogConfig, categoryOf, getCategories, getProductBySlug, getRedirectSlug, getVisibleProducts, titleOf } from "@/lib/catalog";
 import { productTypes } from "@/data/productTypes";
 import { defaultShareImage, pageSocial } from "@/lib/seo";
@@ -82,6 +83,12 @@ export default async function ProductPage({ params }: Props) {
 
             {!isDraft && (
               <>
+                <ViewItem
+                  id={p.id}
+                  name={titleOf(p)}
+                  category={cat?.nameEn || cat?.nameTh}
+                  price={p.confirmed.price && p.price !== null ? p.price : undefined}
+                />
                 <hr className="rule-gold" />
                 <p>สนใจสินค้าชิ้นนี้ สอบถามรายละเอียดได้ที่สาขา</p>
                 <InquiryActions />

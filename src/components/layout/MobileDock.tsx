@@ -8,7 +8,7 @@ import LineLink from "@/components/i18n/LineLink";
 export default function MobileDock() {
   return (
     <div className="dock" role="navigation" aria-label="Quick contact">
-      <LineLink><T th="สอบถามทาง LINE" en="Enquire on LINE" /></LineLink>
+      <LineLink placement="mobile_dock"><T th="สอบถามทาง LINE" en="Enquire on LINE" /></LineLink>
       {branches.map((b) => (
         <a key={b.id} href={b.phoneHref}>
           <T th={`โทร ${b.brandName}`} en={`Call ${b.brandName}`} />
