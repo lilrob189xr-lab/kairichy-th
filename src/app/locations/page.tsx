@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { pageSocial } from "@/lib/seo";
-import { branches } from "@/data/branches";
+import { branches, type Branch } from "@/data/branches";
 import { photosOf } from "@/data/photos";
-import { siteUrl } from "@/lib/site";
+import { siteName, siteUrl } from "@/lib/site";
+import { jsonLd as ldScript } from "@/lib/jsonld";
 import Photo from "@/components/ui/Photo";
 import OpenStatus from "@/components/i18n/OpenStatus";
 import ContactCta from "@/components/brand/ContactCta";
@@ -19,6 +20,10 @@ export const metadata: Metadata = {
   ...pageSocial("/locations", { title: pageTitle, description: pageDescription }),
 };
 
+// Lead photograph per branch (the rest follow in a uniform grid).
+const LEAD: Record<string, string> = { "kai-richy-floresta": "CEBE7D37", "richy-gold-naka": "636A36E8" };
+const leadPhoto = (id: Branch["id"]) => { const all = photosOf(id); return all.find((p) => p.id === LEAD[id]) ?? all[0]; };
+
 // Structured data uses verified branch facts only: no ratings, reviews or prices.
 const jsonLd = branches.map((b) => ({
   "@context": "https://schema.org",
@@ -28,16 +33,15 @@ const jsonLd = branches.map((b) => ({
   address: { "@type": "PostalAddress", streetAddress: b.address, addressRegion: "ภูเก็ต", addressCountry: "TH" },
   openingHours: b.id === "kai-richy-floresta" ? "Mo-Su 10:00-20:00" : "Mo-Su 09:00-19:30",
   hasMap: b.mapsUrl,
+  ...(leadPhoto(b.id) ? { image: `${siteUrl}${leadPhoto(b.id).src}` } : {}),
   ...(siteUrl ? { url: siteUrl + "/locations" } : {}),
+  parentOrganization: { "@type": "Organization", name: siteName, url: siteUrl },
 }));
-
-// Lead photograph per branch (the rest follow in a uniform grid).
-const LEAD: Record<string, string> = { "kai-richy-floresta": "CEBE7D37", "richy-gold-naka": "636A36E8" };
 
 export default function LocationsPage() {
   return (
     <div className="air">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={ldScript(jsonLd)} />
       <section className="page-hero">
         <div className="container">
           <p className="label gold"><GreekIcon name="column" size={18} />Our Branches</p>
