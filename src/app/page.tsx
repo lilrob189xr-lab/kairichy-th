@@ -16,6 +16,7 @@ import GoldPrice from "@/components/brand/GoldPrice";
 import { T } from "@/components/i18n/LangProvider";
 import ProductCard from "@/components/catalog/ProductCard";
 import GreekIcon, { GreekKey } from "@/components/ui/GreekIcon";
+import { jsonLd, organizationLd } from "@/lib/jsonld";
 
 const pageTitle = { absolute: "KAI RICHY | ทองคำ เพชร และเครื่องประดับในภูเก็ต" };
 const pageDescription =
@@ -39,6 +40,7 @@ export default async function HomePage() {
 
   return (
     <div className="air">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(organizationLd())} />
       {/* 1. Hero: AI brand visuals (atmosphere only, no jewelry) beside a quiet statement. Text never sits on a photo. */}
       <section className="lux-hero">
         <div className="container lux-hero__grid">
