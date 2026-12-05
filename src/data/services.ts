@@ -53,11 +53,11 @@ export const servicesIntro: Bi = {
 
 export const serviceCategories: ServiceCategory[] = [
   {
-    id: "diamond-fine-jewelry", no: "01", labelEn: "Diamond & Fine Jewellery",
+    id: "diamond-fine-jewelry", no: "01", labelEn: "Diamond & Fine Jewelry",
     title: { th: "รับซื้อเครื่องประดับเพชรและอัญมณี", en: "Buying Diamonds & Fine Jewellery" },
     intro: {
       th: "รับซื้อเครื่องประดับเพชรแท้ ทองแท้ เพชรร่วง เพชรเก่า และอัญมณีมีค่าทุกประเภท รวมถึงงานเครื่องประดับโบราณ",
-      en: "We buy genuine diamond jewellery, genuine gold, loose diamonds, old diamonds and valuable gemstones of every kind, including antique jewellery.",
+      en: "We buy genuine diamond jewellery, genuine gold, loose diamonds, old diamonds and many kinds of valuable gemstones, including antique jewellery.",
     },
     groups: [{ items: [
       { th: "เครื่องประดับเพชรแท้และเพชรร่วง", en: "Genuine diamond jewellery and loose diamonds" },
@@ -65,7 +65,7 @@ export const serviceCategories: ServiceCategory[] = [
       { th: "พลอย ทับทิม มรกต บุษราคัม และไพลิน", en: "Gemstones, rubies, emeralds, yellow sapphires (Bussaracam) and blue sapphires (Pailin)" },
       { th: "เครื่องประดับแบรนด์ชั้นนำ เช่น JUBILEE, DILAVIE, ANANTA, REGENT และ PRIMA DIAMOND", en: "Jewellery from leading brands such as JUBILEE, DILAVIE, ANANTA, REGENT and PRIMA DIAMOND" },
       { th: "เครื่องประดับที่มีใบรับรอง (Certificate) และไม่มีใบรับรอง", en: "Jewellery with a certificate and without a certificate" },
-      { th: "เครื่องประดับจากทุกแบรนด์และทุกแหล่งที่มา ไม่จำกัดว่าซื้อจากร้านใด", en: "Jewellery from every brand and every source, regardless of which shop it was bought from" },
+      { th: "เครื่องประดับจากทุกแบรนด์และทุกแหล่งที่มา ไม่จำกัดว่าซื้อจากร้านใด", en: "We consider jewellery from a wide range of brands and sources, including pieces bought elsewhere" /* Final review: softened from "every brand and every source"; Thai unchanged */ },
     ] }],
   },
   {
@@ -107,10 +107,10 @@ export const serviceCategories: ServiceCategory[] = [
       { th: "TAG HEUER", en: "TAG HEUER" },
     ] }],
     callout: {
-      title: { th: "บริการประเมินเบื้องต้นจากภาพถ่าย", en: "Preliminary appraisal from photos" },
+      title: { th: "บริการประเมินเบื้องต้นจากภาพถ่าย", en: "Initial estimate from photos" },
       body: {
         th: "ลูกค้าสามารถส่งรูปนาฬิกาเพื่อประเมินราคาเบื้องต้นได้ทันที โดยไม่จำเป็นต้องแกะเครื่องหรือนัดตรวจในสถานที่อื่น",
-        en: "Customers can send photos of their watch for an immediate preliminary price estimate, without needing to open the watch or arrange an inspection elsewhere.",
+        en: "Customers can send photos of their watch for an initial estimate, without needing to open the watch or arrange an inspection elsewhere. The final price depends on inspection of the actual watch.",
       },
     },
   },

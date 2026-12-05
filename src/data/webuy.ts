@@ -8,8 +8,8 @@ export interface BuyCategory { id: string; nameTh: string; nameEn: string; }
 // The seven officially confirmed purchasing categories (owner, Nov 2026).
 export const buyCategories: BuyCategory[] = [
   { id: "gold", nameTh: "ทองคำ", nameEn: "Gold" },
-  { id: "diamond", nameTh: "เครื่องประดับเพชร", nameEn: "Diamond Jewellery" },
-  { id: "luxury-branded", nameTh: "เครื่องประดับแบรนด์หรู", nameEn: "Luxury Branded Jewellery" },
+  { id: "diamond", nameTh: "เครื่องประดับเพชร", nameEn: "Diamond Jewelry" },
+  { id: "luxury-branded", nameTh: "เครื่องประดับแบรนด์หรู", nameEn: "Luxury Branded Jewelry" },
   { id: "rings-necklaces-bracelets", nameTh: "แหวน สร้อยคอ และกำไล", nameEn: "Rings, Necklaces & Bracelets" },
   { id: "gemstones", nameTh: "อัญมณีและพลอย", nameEn: "Gemstones & Precious Stones" },
   { id: "amulets", nameTh: "พระเครื่องและกรอบพระ", nameEn: "Buddhist Amulets & Amulet Frames" },

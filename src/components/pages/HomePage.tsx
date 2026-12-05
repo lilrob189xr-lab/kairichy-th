@@ -17,6 +17,7 @@ import { T } from "@/components/i18n/LangProvider";
 import ProductCard from "@/components/catalog/ProductCard";
 import GreekIcon, { GreekKey } from "@/components/ui/GreekIcon";
 import { homeEn } from "@/data/en-pages";
+import { ukSpelling } from "@/lib/uk";
 
 // Home page body, shared by / (Thai) and /en (English). Thai text is unchanged; English is a draft for owner approval.
 export default function HomePage({ lang }: { lang: Lang }) {
@@ -121,7 +122,7 @@ export default function HomePage({ lang }: { lang: Lang }) {
             {buyCategories.map((c, i) => (
               <li key={c.id}>
                 <span className="dlist__no en">{String(i + 1).padStart(2, "0")}</span>
-                <span className="dlist__th">{lang === "en" ? c.nameEn : <>{c.nameTh}<span className="dlist__en en">{c.nameEn}</span></>}</span>
+                <span className="dlist__th">{lang === "en" ? ukSpelling(c.nameEn) : <>{c.nameTh}<span className="dlist__en en">{c.nameEn}</span></>}</span>
               </li>
             ))}
           </ul>

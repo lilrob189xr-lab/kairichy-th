@@ -1,5 +1,6 @@
 import type { ServiceCategory } from "@/data/services";
 import { T } from "@/components/i18n/LangProvider";
+import { ukSpelling } from "@/lib/uk";
 
 /** One owner-approved services category (same markup as the Services page). Used by the WE BUY page. */
 /** `enOverride`: page-specific English heading/intro (English pages only; the Thai text is unaffected). */
@@ -9,7 +10,7 @@ export default function ServiceCategorySection({ c, dark, enOverride }: { c: Ser
       <div className="container svcx__grid">
         <header className="svcx__head">
           <span className="svcx__no en" aria-hidden="true">{c.no}</span>
-          <p className="svcx__eyebrow en">{c.labelEn}</p>
+          <p className="svcx__eyebrow en"><T th={c.labelEn} en={ukSpelling(c.labelEn)} /></p>
           <h2 id={`${c.id}-h`} className="svcx__title"><T th={c.title.th} en={enOverride?.title ?? c.title.en} /></h2>
           <span className="eyebrow-rule" />
           <p className="svcx__intro"><T th={c.intro.th} en={enOverride?.intro ?? c.intro.en} /></p>
