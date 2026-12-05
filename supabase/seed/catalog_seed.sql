@@ -7,7 +7,10 @@
 --
 -- Target:  Supabase Project A (waaspffxykxvoxgdmplt) ONLY, after migration
 --          0002_catalog_schema.sql.
--- Status:  PREPARED, NOT APPLIED. Running it needs separate owner approval.
+-- Status:  APPLIED ONCE to Project A (Phase 2 step 2). Since Phase 3a
+--          the database is the source of truth for products and the
+--          Admin UI edits it; this file is only the initial baseline (and the
+--          Docker test fixture). Never run it against Project A again.
 --
 -- Contents: 6 categories, 31 products (31 published, 0 draft),
 --           31 product_notes rows, 88 product_images rows (60 public, 28 hidden).

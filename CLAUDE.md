@@ -73,6 +73,8 @@
 - เว็บอ่านแคตตาล็อกจาก Project A ตอน build (B1) build ใน container ต้องมี `NODE_USE_ENV_PROXY=1` (อยู่ใน verify.sh แล้ว)
   และ environment "kairichy-th" ที่อนุญาต host `waaspffxykxvoxgdmplt.supabase.co` ถ้าอ่านฐานไม่ได้ build จะล้มเหลวตามที่ออกแบบ
 - domain kairichy.com ถูกบล็อกจาก container นี้ ให้ตรวจหน้าเว็บด้วย Vercel `web_fetch_vercel_url`
+- ตั้งแต่ Phase 3a ข้อมูลสินค้าบน Project A คือ Source of Truth (Admin แก้ผ่าน `/admin`) ส่วน `src/data` และ seed เป็นฐานอ้างอิงของ Phase 2
+  ผลต่างจาก compare-catalog หรือ check-site-catalog หลัง Admin แก้ข้อมูลเป็นเรื่องปกติ ห้ามใช้ไปเขียนทับ Production และห้ามรัน seed กับ Project A อีก
 - `pnpm validate:catalog` อ้างถึง `scripts/validate-catalog.cjs` ซึ่งไม่มีใน repo (ปัญหาเดิม รอเจ้าของตัดสินใจ)
 
 ## สถานะปัจจุบัน (อัปเดตเมื่อสถานะเปลี่ยน)
@@ -121,6 +123,10 @@ Phase 2 บน Project A:
     header x-nextjs-stale-time 300)
 - Vercel: เจ้าของถอดการเชื่อม Git ของ 4 โปรเจกต์ที่ไม่ได้ใช้ (aowjinglakairichy, justforpratice, kai,
   lilrob189xr-lab-kairichy-th) 2026-12-04 repo เชื่อมกับ `kairichytesting` โปรเจกต์เดียว (1 deploy ต่อ push)
+
+- Phase 3a Admin UI (เจ้าของอนุมัติ 2026-12-04): พัฒนาแล้วบน branch งาน และเปิด PR แยก **ยังไม่ Merge และยังไม่ Deploy (ต้องได้รับอนุมัติแยก)**
+  มีเพิ่ม/แก้/ค้นหา/กรองสินค้า, จัดการรูปเดิม, เผยแพร่และยกเลิก, audit อ่านอย่างเดียว, กันการเขียนทับ และ security headers
+  ไม่มี migration และไม่เปลี่ยน RLS, grants หรือ policies ไม่ได้เขียนข้อมูล Production, Docker 317/317 (section 7g) รายละเอียดอยู่ใน docs/supabase-catalog.md หัวข้อ 7c
 
 เรื่องที่รอเจ้าของยืนยัน:
 - รูปต้นฉบับ v2 4 รูปของ kr-008 (เจ้าของยังไม่ได้ดูโฟลเดอร์ต้นฉบับ)

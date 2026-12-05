@@ -4,6 +4,13 @@
 // today from src/data: the same published products, in the same order, with
 // the same photos, specs and flags, and the same categories.
 //
+// SOURCE OF TRUTH (Phase 3a): Project A is the source of truth for products;
+// src/data is only the Phase 2 baseline (seed, Docker fixture, draft preview).
+// After an admin edits a product in the Admin UI, a difference here is EXPECTED
+// and means "the database moved on from the baseline". Never "fix" Production
+// from src/data or the seed because of it (the seed also refuses to run on a
+// non-empty catalog).
+//
 //   node supabase/scripts/check-site-catalog.mjs --sql > site-export.sql
 //   (run site-export.sql as role anon; it prints one JSON document)
 //   node supabase/scripts/check-site-catalog.mjs site-rows.json

@@ -274,12 +274,56 @@ Lint: `shellcheck` ผ่าน, `sqlfluff` ไม่มี parse error (มี�
 - **อ่านฐานไม่ได้ = build ล้มเหลว:** ฐานล่ม, ตอบ error หรือได้สินค้า/หมวดหมู่ 0 รายการ จะ throw ตอน build ทำให้ Vercel ไม่ deploy (Production เดิมยังทำงาน) ระหว่างใช้งานจริง ISR เสิร์ฟหน้าเดิมที่ดีล่าสุดต่อ
 - **slug เก่า:** URL ของ slug ใน `product_slug_redirects` redirect แบบถาวร (308) ไปยัง slug ปัจจุบัน slug ที่ไม่รู้จักได้ 404
 - **โหมดตรวจฉบับร่าง** (`NEXT_PUBLIC_CATALOG_PREVIEW=1`) ยังอ่านจาก `src/data` เพราะฉบับร่างและ `internal` ไม่เปิดเผยในฐาน
-- `src/data` ยังเป็นต้นทางของ seed และเทสต์ จนกว่าจะมี Admin UI ถ้าแก้ `src/data` ต้องแก้ข้อมูลบน Project A ให้ตรงด้วย มิฉะนั้นเว็บจะแสดงตามฐาน
+- ตั้งแต่ Phase 3a ฐานข้อมูลเป็นแหล่งข้อมูลหลัก (ดูหัวข้อ 7c) `src/data` เป็นเพียงฐานอ้างอิงของ seed, เทสต์ และโหมดตรวจฉบับร่าง
 - ตรวจ: `node supabase/scripts/check-site-catalog.mjs --sql` สร้าง query จากคอลัมน์ที่เว็บอ่าน รันเป็น anon แล้ว `check-site-catalog.mjs <json>` เทียบกับ `src/data` (Docker section 7f และบน Production แบบอ่านอย่างเดียว)
 - build ใน container ของ Claude ต้องมี `NODE_USE_ENV_PROXY=1` (ตั้งไว้ใน `verify.sh` แล้ว) และ environment ที่อนุญาต host `waaspffxykxvoxgdmplt.supabase.co`
+
+## 7c. Admin UI (Phase 3a, เจ้าของอนุมัติ 2026-12-04)
+
+**แหล่งข้อมูลหลัก (Source of Truth):** ข้อมูลสินค้าบน Project A คือข้อมูลจริง Admin แก้ผ่านหน้า `/admin`
+- `src/data` และ `supabase/seed/catalog_seed.sql` เป็นเพียงฐานอ้างอิงของ Phase 2 (seed ครั้งแรก, fixture ของเทสต์ Docker, โหมดตรวจฉบับร่าง)
+- `compare-catalog.mjs` และ `check-site-catalog.mjs` เทียบฐานกับ `src/data` หลัง Admin แก้ข้อมูล ผลต่าง **เป็นเรื่องปกติ** และหมายถึง "ฐานเปลี่ยนจากฐานอ้างอิงแล้ว" **ห้ามใช้ผลนี้ไปแก้ Production ให้กลับเป็นค่าใน src/data** (ข้อความนี้อยู่ในหัวไฟล์ของทั้งสองสคริปต์ด้วย)
+- ไม่มีช่องทางใดเขียน `src/data` ทับฐานอัตโนมัติ:
+  - `build-catalog-seed.mjs` เขียนไฟล์ในเครื่องเท่านั้น
+  - `catalog_seed.sql` ปฏิเสธการรันถ้าตารางแคตตาล็อกมีข้อมูล (ทดสอบใน Docker) และหัวไฟล์ระบุว่าห้ามรันกับ Project A อีก
+  - compare และ check-site อ่านอย่างเดียว
+  - การ build เว็บอ่านฐานแบบ anon
+
+**สิ่งที่ Admin ทำได้ (สิทธิ์ตรวจในฐานข้อมูลด้วย RLS + `private.is_admin()` ซึ่งต้องมีแถวใน `admin_users` และ session MFA aal2):**
+- ค้นหาและกรองสินค้า (สถานะ, หมวดหมู่) รวมฉบับร่าง
+- เพิ่มสินค้าใหม่เป็นฉบับร่างเสมอ (`id = slug`, `sort_order` ต่อท้าย)
+- แก้ไขข้อมูลสินค้า พร้อมช่องติ๊กยืนยันตามกฎ `confirmed_*`
+- จัดการรูปที่มีอยู่แล้ว: เรียงลำดับ, แสดง/ซ่อน (ซ่อนต้องเลือกเหตุผลตาม constraint), แก้ alt
+- เผยแพร่และยกเลิกการเผยแพร่ (มีกล่องยืนยันทั้งสองทาง)
+- ดูประวัติจาก `audit_log` แบบอ่านอย่างเดียว
+
+**สิ่งที่ไม่มีในรอบนี้:** ลบสินค้า, อัปโหลดรูป, Storage, migration ใหม่, เปลี่ยน RLS/grants/policies/`is_admin()`, service_role ใน browser
+
+**ป้องกันการเขียนทับกัน:** ทุก UPDATE ส่ง `updated_at` ที่โหลดมาเป็นเงื่อนไข (`.eq("updated_at", ...)`)
+- ถ้ามีคนบันทึกก่อน จะไม่มีแถวถูกแก้ หน้าจอแจ้งและให้โหลดข้อมูลล่าสุด
+- ถ้าแถวยังเหมือนเดิมแต่แก้ไม่ได้ แปลว่าฐานปฏิเสธสิทธิ์
+- การสลับลำดับรูปทำ 3 ขั้นผ่านตำแหน่งว่าง เพราะ `(product_id, sort_order)` ไม่ซ้ำและตรวจทีละแถว
+- มีคำเตือนเมื่อปิดแท็บหรือเปลี่ยนสินค้าขณะมีการแก้ไขที่ยังไม่บันทึก
+
+**ตรวจก่อนส่ง:** `src/lib/spec-rules.ts` คือกฎ 0004 ในรูป TypeScript และ `src/lib/admin-rules.ts` คือกฎ CHECK ของ 0002 ทั้งสองใช้แสดงข้อผิดพลาดก่อนส่งเท่านั้น ฐานยังเป็นด่านจริง
+
+**Security headers ของ `/admin`** (`next.config.mjs`):
+- CSP: `connect-src` เฉพาะเว็บนี้และ Supabase, `frame-ancestors 'none'`
+- `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`
+- `Permissions-Policy`, `X-Robots-Tag: noindex`
+- หน้า admin เป็น `force-dynamic` (ไม่ cache)
+
+**เทสต์:**
+- Docker section 7g:
+  - `check-spec-rules.mjs` เทียบ 38 กรณีกับ `private.normalized_specs`
+  - `check-admin-rules.mjs`
+  - คำสั่งเขียนแบบเดียวกับที่ UI ส่ง โดยรันเป็น admin aal2, admin aal1, ผู้ใช้ทั่วไป aal2 และ anon ทุก transaction rollback
+  - ตรวจว่า audit_log และข้อมูลไม่เปลี่ยน
+- ยังไม่มีการทดสอบที่เขียนข้อมูลจริงบน Production (ต้องขออนุมัติแยก)
 
 ## 8. ความเสี่ยงที่เหลือ
 
 - รูปยังเสิร์ฟจาก `public/` บน Vercel ตาราง `product_images` เก็บ path เดิม การย้ายไป Supabase Storage เป็น Phase ถัดไป
-- `src/data` และ DB ยังเป็นสองแหล่งข้อมูล: เว็บแสดงตาม DB (B1) ส่วน `src/data` ใช้สร้าง seed และเทสต์ ถ้าแก้ `src/data` ต้องสร้าง seed ใหม่ (`build-catalog-seed.mjs --check` จะเตือน) และแก้ข้อมูลบน Project A ให้ตรง
+- `src/data` กับฐานจะต่างกันมากขึ้นเรื่อย ๆ หลัง Admin แก้ข้อมูล (ตั้งใจ ดูหัวข้อ 7c) โหมดตรวจฉบับร่าง (`NEXT_PUBLIC_CATALOG_PREVIEW=1`) ยังแสดงตาม `src/data` จึงอาจไม่ตรงกับเว็บจริง
+- Admin UI ไม่มีการลบสินค้าและไม่มีการเพิ่มรูป: สินค้าใหม่จึงเผยแพร่ไม่ได้จนกว่าจะมี Phase 3b (อัปโหลดรูปต้องมี Storage bucket และ policies ซึ่งต้องขออนุมัติ)
 - Supabase GitHub App ยังติดตั้งบน repo (Project A ไม่ได้เชื่อม repository) แนะนำให้ถอดสิทธิ์ เพื่อไม่ให้ migration ถูก deploy อัตโนมัติในอนาคต

@@ -47,7 +47,10 @@ const sql = `-- ================================================================
 --
 -- Target:  Supabase Project A (waaspffxykxvoxgdmplt) ONLY, after migration
 --          0002_catalog_schema.sql.
--- Status:  PREPARED, NOT APPLIED. Running it needs separate owner approval.
+-- Status:  APPLIED ONCE to Project A (Phase 2 step 2). Since Phase 3a
+--          the database is the source of truth for products and the
+--          Admin UI edits it; this file is only the initial baseline (and the
+--          Docker test fixture). Never run it against Project A again.
 --
 -- Contents: ${rows.categories.length} categories, ${rows.products.length} products (${published} published, ${rows.products.length - published} draft),
 --           ${rows.product_notes.length} product_notes rows, ${rows.product_images.length} product_images rows (${publicImages} public, ${rows.product_images.length - publicImages} hidden).
