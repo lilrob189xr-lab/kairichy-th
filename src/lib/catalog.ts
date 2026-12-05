@@ -33,6 +33,9 @@ export const getProductBySlug = async (slug: string) => (await getVisibleProduct
 /** The current slug for an old one (product renamed), if any. */
 export const getRedirectSlug = async (slug: string): Promise<string | undefined> => (await loadCatalog()).redirects[slug];
 
+/** When a product was last changed in the database (ISO), if known. */
+export const getUpdatedAt = async (): Promise<Record<string, string>> => (await loadCatalog()).updatedAt ?? {};
+
 export const categoryOf = (p: Product, categories: Category[]): Category | undefined =>
   p.confirmed.category && p.category ? categories.find((c) => c.id === p.category) : undefined;
 

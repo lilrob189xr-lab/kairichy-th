@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { pageSocial } from "@/lib/seo";
-import { Suspense } from "react";
 import CatalogBrowser from "@/components/catalog/CatalogBrowser";
 import { catalogConfig, confirmedTypes, getCategories, getVisibleProducts, toCardModel } from "@/lib/catalog";
 import { T } from "@/components/i18n/LangProvider";
@@ -41,13 +40,11 @@ export default async function ProductsPage() {
       </section>
       <section className="section section--white" style={{ paddingTop: "var(--sp-7)" }}>
         <div className="container">
-          <Suspense fallback={null}>
-            <CatalogBrowser
-              items={items}
-              categories={categories.map((c) => ({ slug: c.slug, nameTh: c.nameTh, nameEn: c.nameEn }))}
-              types={types}
-            />
-          </Suspense>
+          <CatalogBrowser
+            items={items}
+            categories={categories.map((c) => ({ slug: c.slug, nameTh: c.nameTh, nameEn: c.nameEn }))}
+            types={types}
+          />
         </div>
       </section>
     </>

@@ -19,7 +19,7 @@ export const SITE_COLUMNS = {
     "id", "slug", "status", "sort_order", "name", "name_en", "category_id", "product_type", "description",
     "product_code", "price", "attributes", "material", "gold_weight", "diamond_weight", "ring_size", "verification",
     "confirmed_name", "confirmed_category", "confirmed_product_type", "confirmed_description",
-    "confirmed_product_code", "confirmed_price", "confirmed_attributes",
+    "confirmed_product_code", "confirmed_price", "confirmed_attributes", "updated_at",
   ],
   product_images: [
     "product_id", "asset_id", "sort_order", "is_public", "src", "width", "height", "alt",
@@ -46,6 +46,7 @@ interface ProductRow {
   gold_weight: string | null; diamond_weight: string | null; ring_size: string | null; verification: string | null;
   confirmed_name: boolean; confirmed_category: boolean; confirmed_product_type: boolean; confirmed_description: boolean;
   confirmed_product_code: boolean; confirmed_price: boolean; confirmed_attributes: boolean;
+  updated_at?: string | null;
 }
 interface ImageRow {
   product_id: string; asset_id: string; sort_order: number; is_public: boolean; src: string; width: number;
@@ -66,6 +67,8 @@ export interface SiteCatalog {
   products: Product[];
   /** old slug -> current slug, for published products only. */
   redirects: Record<string, string>;
+  /** product id -> when it was last changed (ISO), for the sitemap. Absent for src/data. */
+  updatedAt?: Record<string, string>;
 }
 
 /** A product the public site may show (same rule as before the database). */
@@ -144,5 +147,8 @@ export function rowsToCatalog(rows: CatalogRows): SiteCatalog {
     if (to && r.old_slug !== to) redirects[r.old_slug] = to;
   }
 
-  return { categories, products, redirects };
+  const updatedAt: Record<string, string> = {};
+  for (const p of rows.products) if (p.updated_at) updatedAt[p.id] = p.updated_at;
+
+  return { categories, products, redirects, updatedAt };
 }

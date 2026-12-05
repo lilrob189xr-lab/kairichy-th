@@ -13,8 +13,11 @@ import { Analytics } from "@vercel/analytics/next";
 
 const cormorant = Cormorant_Garamond({ subsets: ["latin"], weight: ["300", "400", "500", "600"], variable: "--font-cormorant", display: "swap" });
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
-const plexThai = IBM_Plex_Sans_Thai({ subsets: ["thai", "latin"], weight: ["300", "400", "500", "600"], variable: "--font-plex-thai", display: "swap" });
-const notoThai = Noto_Sans_Thai({ subsets: ["thai"], variable: "--font-noto-thai", display: "swap" });
+// Preload only what the first screen needs (6 files instead of 11). `subsets` picks what is preloaded; every
+// subset stays declared and loads on demand. Latin text uses Inter first, so Plex's Latin files are not
+// preloaded, and Noto Sans Thai is only a fallback for glyphs Plex lacks.
+const plexThai = IBM_Plex_Sans_Thai({ subsets: ["thai"], weight: ["300", "400", "500", "600"], variable: "--font-plex-thai", display: "swap" });
+const notoThai = Noto_Sans_Thai({ subsets: ["thai"], variable: "--font-noto-thai", display: "swap", preload: false });
 
 const defaultTitle = "KAI RICHY | ทองคำ เพชร และเครื่องประดับในภูเก็ต";
 const defaultDescription =
