@@ -124,9 +124,15 @@ Phase 2 บน Project A:
 - Vercel: เจ้าของถอดการเชื่อม Git ของ 4 โปรเจกต์ที่ไม่ได้ใช้ (aowjinglakairichy, justforpratice, kai,
   lilrob189xr-lab-kairichy-th) 2026-12-04 repo เชื่อมกับ `kairichytesting` โปรเจกต์เดียว (1 deploy ต่อ push)
 
-- Phase 3a Admin UI (เจ้าของอนุมัติ 2026-12-04): พัฒนาแล้วบน branch งาน และเปิด PR แยก **ยังไม่ Merge และยังไม่ Deploy (ต้องได้รับอนุมัติแยก)**
-  มีเพิ่ม/แก้/ค้นหา/กรองสินค้า, จัดการรูปเดิม, เผยแพร่และยกเลิก, audit อ่านอย่างเดียว, กันการเขียนทับ และ security headers
-  ไม่มี migration และไม่เปลี่ยน RLS, grants หรือ policies ไม่ได้เขียนข้อมูล Production, Docker 317/317 (section 7g) รายละเอียดอยู่ใน docs/supabase-catalog.md หัวข้อ 7c
+- Phase 3a Admin UI (เจ้าของอนุมัติ 2026-12-04): เสร็จ (2026-12-05, PR #32 merge 96ad499,
+  deploy dpl_Eaj26g5RRz75u5TV5YfpbP3Ut3m8 READY บน kairichy.com และ www)
+  มีเพิ่ม/แก้/ค้นหา/กรองสินค้า, จัดการรูปเดิม (เรียง, แสดง/ซ่อน, alt), เผยแพร่และยกเลิก (มีกล่องยืนยัน),
+  audit อ่านอย่างเดียว, กันการเขียนทับด้วย updated_at และ security headers ของ /admin
+  ไม่มี migration และไม่เปลี่ยน RLS, grants หรือ policies, Docker 317/317 (section 7g), mock e2e 24/24
+  ตรวจ Production แบบอ่านอย่างเดียวหลัง deploy: /admin ส่ง CSP, X-Frame-Options DENY, no-referrer, nosniff
+  และ no-store, sitemap 31 สินค้า, kr-017 ตอบ 200 (og:image รูปสินค้า, ไม่มี admin CSP), slug ไม่รู้จัก 404,
+  ฐานไม่เปลี่ยน (31/88/1/161 แถว, policies 25, triggers 18) รายละเอียดอยู่ใน docs/supabase-catalog.md หัวข้อ 7c
+  ยังไม่มีการทดสอบแก้ข้อมูลจริงผ่าน /admin (รอเจ้าของลองใช้) ไม่มีลบสินค้าและอัปโหลดรูป (Phase 3b ต้องขออนุมัติแยก)
 
 เรื่องที่รอเจ้าของยืนยัน:
 - รูปต้นฉบับ v2 4 รูปของ kr-008 (เจ้าของยังไม่ได้ดูโฟลเดอร์ต้นฉบับ)
