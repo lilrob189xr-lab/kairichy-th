@@ -1,5 +1,8 @@
 import GreekIcon from "@/components/ui/GreekIcon";
 import { jsonLd } from "@/lib/jsonld";
+import LineLink from "@/components/i18n/LineLink";
+import { T } from "@/components/i18n/LangProvider";
+import Link from "next/link";
 
 export interface FaqItem { q: string; a: string[] }
 export interface FaqGroup { title?: string; items: FaqItem[] }
@@ -19,8 +22,10 @@ export const faqLd = (groups: FaqGroup[]) => ({
 export default function FaqSection({ groups, title = "คำถามที่พบบ่อย", intro, tone = "ivory" }: {
   groups: FaqGroup[]; title?: string; intro?: string; tone?: "ivory" | "white";
 }) {
+  let n = 0;
+  const total = groups.reduce((sum, g) => sum + g.items.length, 0);
   return (
-    <section className={`section section--${tone}`}>
+    <section className={`section section--${tone} faqx`}>
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(faqLd(groups))} />
       <div className="container">
         <div className="faq-layout">
@@ -28,18 +33,34 @@ export default function FaqSection({ groups, title = "คำถามที่�
             <p className="label shead__label"><GreekIcon name="column" size={18} />FAQ</p>
             <h2>{title}</h2>
             {intro && <p>{intro}</p>}
+            <p className="faqx__count"><span className="en">{String(total).padStart(2, "0")}</span> <T th="คำถาม" en="questions" /></p>
+            <div className="faqx__help">
+              <p className="faqx__help-title"><T th="ไม่พบคำตอบที่ต้องการ?" en="Can’t find your answer?" /></p>
+              <p className="faqx__help-text"><T th="ส่งรูปหรือรายละเอียดมาถามทาง LINE หรือโทรหาสาขาได้โดยตรง" en="Send us photos or details on LINE, or call a branch directly." /></p>
+              <div className="faqx__help-actions">
+                <LineLink className="btn btn--primary"><T th="ถามทาง LINE" en="Ask on LINE" /></LineLink>
+                <Link className="btn btn--secondary" href="/locations"><T th="โทรหาสาขา" en="Call a branch" /></Link>
+              </div>
+            </div>
           </header>
           <div>
             {groups.map((g, gi) => (
               <div key={g.title ?? gi} className="faq-group">
                 {g.title && <h3 className="faq-group__title">{g.title}</h3>}
-                <div className="faq">
-                  {g.items.map((it) => (
-                    <details key={it.q} className="faq__item">
-                      <summary>{it.q}</summary>
-                      <div className="faq__a">{it.a.map((p, i) => <p key={i}>{p}</p>)}</div>
-                    </details>
-                  ))}
+                <div className="faq faqx__list">
+                  {g.items.map((it) => {
+                    n += 1;
+                    return (
+                      <details key={it.q} className="faq__item faqx__item">
+                        <summary>
+                          <span className="faqx__no en" aria-hidden="true">{String(n).padStart(2, "0")}</span>
+                          <span className="faqx__q">{it.q}</span>
+                          <span className="faqx__icon" aria-hidden="true" />
+                        </summary>
+                        <div className="faq__a faqx__a">{it.a.map((p, i) => <p key={i}>{p}</p>)}</div>
+                      </details>
+                    );
+                  })}
                 </div>
               </div>
             ))}
