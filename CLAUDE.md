@@ -75,7 +75,7 @@
 - domain kairichy.com ถูกบล็อกจาก container นี้ ให้ตรวจหน้าเว็บด้วย Vercel `web_fetch_vercel_url`
 - ตั้งแต่ Phase 3a ข้อมูลสินค้าบน Project A คือ Source of Truth (Admin แก้ผ่าน `/admin`) ส่วน `src/data` และ seed เป็นฐานอ้างอิงของ Phase 2
   ผลต่างจาก compare-catalog หรือ check-site-catalog หลัง Admin แก้ข้อมูลเป็นเรื่องปกติ ห้ามใช้ไปเขียนทับ Production และห้ามรัน seed กับ Project A อีก
-- `pnpm validate:catalog` อ้างถึง `scripts/validate-catalog.cjs` ซึ่งไม่มีใน repo (ปัญหาเดิม รอเจ้าของตัดสินใจ)
+- `pnpm validate:catalog` อ้างถึง `scripts/validate-catalog.cjs` ซึ่งไม่มีใน repo (ปัญหาเดิม นำออกจากแผนแล้ว ไม่ต้องแก้)
 
 ## สถานะปัจจุบัน (อัปเดตเมื่อสถานะเปลี่ยน)
 Phase 2 บน Project A:
@@ -89,7 +89,7 @@ Phase 2 บน Project A:
   admin_users 1 แถว role owner, audit_log บันทึก INSERT 1 แถว รวม 157 แถว)
 - ขั้น 6 Migration Repair: เสร็จ (2026-12-04, บันทึกประวัติด้วย execute_sql ไม่รัน migration ซ้ำ,
   list_migrations แสดง 0001 security_baseline และ 0002 catalog_schema, ข้อมูลและ RLS ไม่เปลี่ยน)
-  Security Advisors หลังขั้นนี้: WARN auth_leaked_password_protection (การตั้งค่า Auth รอเจ้าของตัดสินใจ)
+  Security Advisors หลังขั้นนี้: WARN auth_leaked_password_protection (การตั้งค่า Auth นำออกจากแผนแล้ว คงปิดไว้)
 - W-1b revoke TRUNCATE จาก service_role: เสร็จ (2026-12-04, Migration 0003_revoke_service_role_truncate
   รันด้วย execute_sql, list_migrations แสดง 0001-0003, service_role มี TRUNCATE 0/7 ตาราง,
   SELECT 7/7 และ INSERT/UPDATE/DELETE 6/6 คงเดิม, owner postgres คง TRUNCATE 7/7,
@@ -145,3 +145,6 @@ Phase 2 บน Project A:
 - Phase 3b อัปโหลดรูป (Storage bucket และ policies)
 - รูปต้นฉบับ v2 4 รูปของ kr-008 (รูปยังซ่อนอยู่ตามเดิม)
 - KR-001_08/09 ซ้ำกันหรือไม่ (รูปยังซ่อนอยู่ตามเดิม)
+- WARN auth_leaked_password_protection (การตั้งค่า Auth คงปิดไว้, Advisors จะยังแสดงรายการนี้)
+- `pnpm validate:catalog` ใช้งานไม่ได้ (ไม่แก้และไม่ลบ)
+- `product_notes.sourceAssetIds` ของ kr-v2-003a ระบุรูปต้นทางไม่ครบ (ข้อมูลภายใน คงไว้)
