@@ -1245,3 +1245,6 @@ html { scroll-padding-top: calc(var(--header-h) + env(safe-area-inset-top, 0px) 
 
 /* Product detail: authenticity and condition note above the enquiry buttons (owner-confirmed wording, 2026-12-05) */
 .pdetail__assure { margin: 0 0 var(--sp-3); padding-left: 12px; border-left: 2px solid var(--gold-400); font-size: 15px; line-height: 1.6; color: rgba(245,241,232,.86); }
+
+/* 404 page: keep the footer below the fold on short screens */
+.not-found { min-height: 55vh; }

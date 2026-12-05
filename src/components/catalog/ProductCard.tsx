@@ -3,6 +3,8 @@ import Image from "next/image";
 import type { CardModel } from "@/lib/catalog";
 import DiamondMark from "./DiamondMark";
 import { T } from "@/components/i18n/LangProvider";
+import LineLink from "@/components/i18n/LineLink";
+import { siteUrl } from "@/lib/site";
 
 export default function ProductCard({ item, priority = false }: { item: CardModel; priority?: boolean }) {
   return (
@@ -25,7 +27,12 @@ export default function ProductCard({ item, priority = false }: { item: CardMode
       <div className="pcard__body">
         {item.categoryTh && <p className="pcard__cat label">{item.categoryTh}</p>}
         <h3 className="pcard__title"><Link href={`/products/${item.slug}`}>{item.title}</Link></h3>
-        {!item.isDraft && <Link href={`/products/${item.slug}`} className="link-gold pcard__cta"><T th="สอบถามสินค้า" en="Product Enquiry" /></Link>}
+        {/* One tap to LINE, with this piece's name and page link copied for the chat. */}
+        {!item.isDraft && (
+          <LineLink className="link-gold pcard__cta" product={{ name: item.title, url: `${siteUrl}/products/${item.slug}` }}>
+            <T th="สอบถามทาง LINE" en="Enquire on LINE" />
+          </LineLink>
+        )}
       </div>
     </article>
   );

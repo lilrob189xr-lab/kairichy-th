@@ -207,7 +207,7 @@ export default function AboutPage() {
           <p className="ab-close__line"><T th="ความไว้วางใจที่เติบโตจากรุ่นสู่รุ่น" en="Trust that grows from generation to generation" /></p>
           <div className="inquiry inquiry--center">
             <Link className="btn btn--primary" href="/locations"><T th="สาขาในภูเก็ต" en="Our Branches" /></Link>
-            <Link className="btn btn--secondary" href="/contact">Contact Us</Link>
+            <Link className="btn btn--secondary" href="/contact"><T th="ติดต่อเรา" en="Contact Us" /></Link>
           </div>
         </div>
       </section>

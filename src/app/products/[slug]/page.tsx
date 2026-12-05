@@ -11,6 +11,7 @@ import { productTypes } from "@/data/productTypes";
 import { defaultShareImage, pageSocial } from "@/lib/seo";
 import { shareDescriptions } from "@/lib/share-descriptions";
 import { siteUrl } from "@/lib/site";
+import { breadcrumbLd, jsonLd } from "@/lib/jsonld";
 
 // Published products are built ahead; a product published later is built on its first visit.
 // An old slug (product renamed) redirects permanently; anything else is a 404.
@@ -52,10 +53,17 @@ export default async function ProductPage({ params }: Props) {
   const all = await getVisibleProducts();
   const at = all.findIndex((x) => x.id === p.id);
   const target = (x?: typeof p) => (x ? { slug: x.slug, title: titleOf(x) } : undefined);
+  const crumbs = breadcrumbLd([
+    { name: "หน้าแรก", path: "" },
+    { name: "สินค้าและเครื่องประดับ", path: "/products" },
+    ...(cat ? [{ name: cat.nameTh, path: `/products?category=${cat.slug}` }] : []),
+    { name: titleOf(p), path: `/products/${p.slug}` },
+  ]);
 
   return (
     <section className="section section--white" style={{ paddingTop: "var(--sp-7)" }}>
       <div className="container">
+        {!isDraft && <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(crumbs)} />}
         <nav className="crumbs" aria-label="เส้นทาง">
           <Link href="/products">สินค้าและเครื่องประดับ</Link>
           {cat && <> <span aria-hidden="true">/</span> <Link href={`/products?category=${cat.slug}`}>{cat.nameTh}</Link></>}

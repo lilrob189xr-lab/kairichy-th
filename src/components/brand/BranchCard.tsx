@@ -26,7 +26,7 @@ export default function BranchCard({ branch, cover, detailLink = true }: { branc
           <dt><T th="โทรศัพท์" en="Telephone" /></dt><dd><a href={branch.phoneHref}>{branch.phoneDisplay}</a></dd>
         </dl>
         <div className="inquiry">
-          <a className="btn btn--primary" href={branch.phoneHref} aria-label={`โทร ${branch.phoneDisplay}`}><Icon name="phone" size={16} />Contact Us</a>
+          <a className="btn btn--primary" href={branch.phoneHref} aria-label={`โทร ${branch.phoneDisplay}`}><Icon name="phone" size={16} /><T th="โทรหาสาขา" en="Call" /></a>
           <a className="btn btn--secondary" href={branch.mapsUrl} target="_blank" rel="noopener noreferrer"><T th="นำทาง" en="Directions" /></a>
           {detailLink && <Link className="link-gold bcard__more" href={`/locations#${branch.id}`}><T th="ข้อมูลสาขา" en="Branch Details" /></Link>}
         </div>
