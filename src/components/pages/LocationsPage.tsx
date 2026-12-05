@@ -1,5 +1,4 @@
-import type { Metadata } from "next";
-import { pageSocial } from "@/lib/seo";
+import type { Lang } from "@/components/i18n/LangProvider";
 import { branches, type Branch } from "@/data/branches";
 import { photosOf } from "@/data/photos";
 import { siteName, siteUrl } from "@/lib/site";
@@ -9,44 +8,49 @@ import OpenStatus from "@/components/i18n/OpenStatus";
 import ContactCta from "@/components/brand/ContactCta";
 import { T } from "@/components/i18n/LangProvider";
 import GreekIcon from "@/components/ui/GreekIcon";
+import Link from "@/components/i18n/LocalLink";
+import { locationsEn } from "@/data/en-pages";
 
-const pageTitle = { absolute: "ร้านทอง เซ็นทรัล ภูเก็ต ฟลอเรสต้า และตลาดนาคา | สาขา KAI RICHY" };
-const pageDescription =
-  "ร้านทอง KAI RICHY ศูนย์การค้าเซ็นทรัล ภูเก็ต ฟลอเรสต้า ชั้น 3 (ตรงข้าม Boots) และ RICHY GOLD ริชชี่โกลด์หลอมทอง ตลาดท้ายรถนาคา ที่อยู่ เวลาเปิดทำการ เบอร์โทรศัพท์ และแผนที่";
-
-export const metadata: Metadata = {
-  title: pageTitle,
-  description: pageDescription,
-  ...pageSocial("/locations", { title: pageTitle, description: pageDescription }),
-};
-
+// Locations page body, shared by /locations (Thai) and /en/locations (English draft).
 // Lead photograph per branch (the rest follow in a uniform grid).
 const LEAD: Record<string, string> = { "kai-richy-floresta": "CEBE7D37", "richy-gold-naka": "636A36E8" };
 const leadPhoto = (id: Branch["id"]) => { const all = photosOf(id); return all.find((p) => p.id === LEAD[id]) ?? all[0]; };
 
 // Structured data uses verified branch facts only: no ratings, reviews or prices.
-const jsonLd = branches.map((b) => ({
+// English pages use the English branch names and addresses; hours, phones and maps are the same facts.
+const jsonLdFor = (lang: Lang) => branches.map((b) => ({
   "@context": "https://schema.org",
   "@type": "JewelryStore",
-  name: b.id === "kai-richy-floresta" ? "KAI RICHY สาขาเซ็นทรัล ภูเก็ต ฟลอเรสต้า" : "ริชชี่โกลด์หลอมทอง สาขาตลาดท้ายรถนาคา (RICHY GOLD)",
+  name: lang === "en"
+    ? locationsEn.jsonLdNames[b.id]
+    : (b.id === "kai-richy-floresta" ? "KAI RICHY สาขาเซ็นทรัล ภูเก็ต ฟลอเรสต้า" : "ริชชี่โกลด์หลอมทอง สาขาตลาดท้ายรถนาคา (RICHY GOLD)"),
   telephone: b.phoneHref.replace("tel:", ""),
-  address: { "@type": "PostalAddress", streetAddress: b.address, addressRegion: "ภูเก็ต", addressCountry: "TH" },
+  address: lang === "en"
+    ? { "@type": "PostalAddress", streetAddress: b.addressEn ?? b.address, addressRegion: "Phuket", addressCountry: "TH" }
+    : { "@type": "PostalAddress", streetAddress: b.address, addressRegion: "ภูเก็ต", addressCountry: "TH" },
   openingHours: b.id === "kai-richy-floresta" ? "Mo-Su 10:00-20:00" : "Mo-Su 09:00-19:30",
   hasMap: b.mapsUrl,
   ...(leadPhoto(b.id) ? { image: `${siteUrl}${leadPhoto(b.id).src}` } : {}),
-  ...(siteUrl ? { url: siteUrl + "/locations" } : {}),
+  ...(siteUrl ? { url: siteUrl + (lang === "en" ? "/en/locations" : "/locations") } : {}),
   parentOrganization: { "@type": "Organization", name: siteName, url: siteUrl },
 }));
 
-export default function LocationsPage() {
+export default function LocationsPage({ lang }: { lang: Lang }) {
+  const en = lang === "en";
+  const jsonLd = jsonLdFor(lang);
   return (
     <div className="air">
       <script type="application/ld+json" dangerouslySetInnerHTML={ldScript(jsonLd)} />
       <section className="page-hero">
         <div className="container">
           <p className="label gold"><GreekIcon name="column" size={18} />Our Branches</p>
-          <h1><T th="สาขาในภูเก็ต" en="Our Branches" /></h1>
-          <p className="reading lead"><T th="สองสาขาในจังหวัดภูเก็ต พร้อมให้คำแนะนำและดูแลคุณ" en="Two branches in Phuket, ready to advise and look after you." /></p>
+          <h1><T th="สาขาในภูเก็ต" en={locationsEn.h1} /></h1>
+          <p className="reading lead"><T th="สองสาขาในจังหวัดภูเก็ต พร้อมให้คำแนะนำและดูแลคุณ" en={locationsEn.lead} /></p>
+          {en && (
+            <p className="reading" style={{ display: "flex", flexWrap: "wrap", gap: "var(--sp-2) var(--sp-5)" }}>
+              {locationsEn.related.map((r) => <Link key={r.href} className="link-gold" href={r.href}>{r.label}</Link>)}
+            </p>
+          )}
         </div>
       </section>
 
@@ -64,15 +68,15 @@ export default function LocationsPage() {
                 <h2>{b.brandName}</h2>
                 <p className="bcard__name"><T th={b.nameTh} en={b.nameEn ?? b.nameTh} /></p>
                 <dl className="facts facts--large">
-                  {b.locationNote && (<><dt><T th="ตำแหน่ง" en="Location" /></dt><dd>{b.locationNote}</dd></>)}
-                  <dt><T th="ที่อยู่" en="Address" /></dt><dd>{b.address}</dd>
+                  {b.locationNote && (<><dt><T th="ตำแหน่ง" en="Location" /></dt><dd>{en ? b.locationNoteEn ?? b.locationNote : b.locationNote}</dd></>)}
+                  <dt><T th="ที่อยู่" en="Address" /></dt><dd>{en ? b.addressEn ?? b.address : b.address}</dd>
                   <dt><T th="เวลาเปิดทำการ" en="Opening hours" /></dt><dd><T th={b.hours} en={b.hoursEn} /><OpenStatus openMin={b.openMin} closeMin={b.closeMin} /></dd>
                   <dt><T th="โทรศัพท์" en="Telephone" /></dt><dd><a href={b.phoneHref}>{b.phoneDisplay}</a></dd>
-                  {b.services.xray && (<><dt><T th="ตรวจสอบด้วยเครื่อง X-Ray" en="X-Ray inspection" /></dt><dd><T th="มีบริการ" en="Available" /></dd></>)}
+                  {b.services.xray && (<><dt><T th="ตรวจสอบด้วยเครื่อง X-Ray" en="X-Ray inspection" /></dt><dd><T th="มีบริการ" en="Available" />{en && <> · <Link className="link-gold" href="/services/x-ray">{locationsEn.xrayLink}</Link></>}</dd></>)}
                   {b.services.goldMelting && (<><dt><T th="บริการหลอมทอง" en="Gold melting" /></dt><dd><T th="มีบริการ (เฉพาะสาขานี้)" en="Available (this branch only)" /></dd></>)}
                 </dl>
                 <div className="inquiry">
-                  <a className="btn btn--primary" href={b.phoneHref} aria-label={`โทร ${b.phoneDisplay}`}><T th="โทรหาสาขา" en="Call" /></a>
+                  <a className="btn btn--primary" href={b.phoneHref} aria-label={en ? `Call ${b.phoneDisplay}` : `โทร ${b.phoneDisplay}`}><T th="โทรหาสาขา" en="Call" /></a>
                   <a className="btn btn--secondary" href={b.mapsUrl} target="_blank" rel="noopener noreferrer"><T th="นำทางด้วย Google Maps" en="Directions on Google Maps" /></a>
                 </div>
               </div>

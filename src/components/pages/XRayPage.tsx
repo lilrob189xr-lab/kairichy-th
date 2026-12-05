@@ -1,0 +1,73 @@
+import Link from "@/components/i18n/LocalLink";
+import type { Lang } from "@/components/i18n/LangProvider";
+import { branches } from "@/data/branches";
+import { photos } from "@/data/photos";
+import Photo from "@/components/ui/Photo";
+import BranchServiceCard from "@/components/brand/BranchServiceCard";
+import LineLink from "@/components/i18n/LineLink";
+import { T } from "@/components/i18n/LangProvider";
+import FaqSection from "@/components/brand/FaqSection";
+import ArticleList from "@/components/brand/ArticleList";
+import { xrayFaq } from "@/data/service-faq";
+import { xrayEn } from "@/data/en-pages";
+
+// X-Ray page body, shared by /services/x-ray (Thai) and /en/services/x-ray (English draft).
+export default function XRayPage({ lang }: { lang: Lang }) {
+  const en = lang === "en";
+  const offering = branches.filter((b) => b.services.xray);
+  return (
+    <div className="air">
+      <section className="page-hero">
+        <div className="container">
+          <p className="label gold">{en ? xrayEn.eyebrow : "X-Ray Testing"}</p>
+          <h1><T th="ตรวจสอบโลหะมีค่าด้วยเครื่อง X-Ray" en={xrayEn.h1} /></h1>
+          <p className="reading lead"><T th="บริการตรวจสอบโลหะมีค่าด้วยเครื่อง X-Ray แบบไม่ทำลายชิ้นงาน เพื่อเพิ่มความมั่นใจให้กับลูกค้า" en={xrayEn.lead} /></p>
+        </div>
+      </section>
+
+      <section className="section section--forest">
+        <div className="container editorial xray">
+          <div className="xray__media">
+            <Photo photo={photos["XRAY"]} ratio="3 / 4" priority sizes="(min-width:1024px) 34vw, 90vw" focus="center 60%" />
+          </div>
+          <div>
+            <p className="label">{en ? xrayEn.aboutLabel : "About the service"}</p>
+            <h2 className="ab-h2"><T th="มีบริการทั้งสองสาขา" en={xrayEn.aboutH2} /></h2>
+            <span className="eyebrow-rule" />
+            <div className="ab-prose">
+              <p><T th="KAI RICHY มีบริการตรวจสอบโลหะมีค่าด้วยเครื่อง X-Ray ลูกค้าสามารถใช้บริการได้ที่สาขาเซ็นทรัล ภูเก็ต ฟลอเรสต้า (KAI RICHY) และสาขาตลาดท้ายรถนาคา (RICHY GOLD)" en={xrayEn.aboutBody[0]} /></p>
+              <p><T th="สอบถามรายละเอียดการใช้บริการได้ทาง LINE หรือโทรหาสาขา" en={xrayEn.aboutBody[1]} /></p>
+            </div>
+            <div className="inquiry" style={{ marginTop: "var(--sp-5)" }}>
+              <LineLink className="btn btn--on-green"><T th="สอบถามทาง LINE" en={xrayEn.ctaLine} /></LineLink>
+              {en
+                ? <Link className="btn btn--on-green" href="/we-buy">{xrayEn.ctaWeBuy}</Link>
+                : <Link className="btn btn--on-green" href="/services"><T th="บริการทั้งหมด" en="All services" /></Link>}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="section section--ivory" aria-labelledby="xray-branches">
+        <div className="container">
+          <p className="label">{en ? xrayEn.branchesLabel : "Branches"}</p>
+          <h2 id="xray-branches" className="ab-h2"><T th="สาขาที่ให้บริการ X-Ray" en={xrayEn.branchesH2} /></h2>
+          <span className="eyebrow-rule" />
+          <div className="contact-grid" style={{ marginTop: "var(--sp-5)" }}>
+            {offering.map((b) => <BranchServiceCard key={b.id} branch={b} service="xray" lang={lang} />)}
+          </div>
+          {en && <p style={{ marginTop: "var(--sp-5)" }}><Link className="link-gold" href="/locations">{xrayEn.branchesLink}</Link></p>}
+        </div>
+      </section>
+      {en ? <FaqSection groups={xrayEn.faq} title={xrayEn.faqH2} tone="white" /> : <FaqSection groups={xrayFaq} tone="white" />}
+      {/* Related articles are Thai-only, so they are not shown on the English page. */}
+      {!en && (
+        <section className="section section--white svc-guides">
+          <div className="container">
+            <ArticleList slugs={["how-to-check-real-gold", "sell-gold-diamonds-phuket"]} heading="บทความที่เกี่ยวข้อง" />
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}

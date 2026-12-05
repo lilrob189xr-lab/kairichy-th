@@ -1,10 +1,14 @@
-import Link from "next/link";
+"use client";
+
+import Link from "@/components/i18n/LocalLink";
 import { brand } from "@/data/brand";
+import { useLang } from "@/components/i18n/LangProvider";
 
 /** Typographic wordmark for the header. The original logo artwork is used unaltered elsewhere. */
 export default function Wordmark() {
+  const { lang } = useLang();
   return (
-    <Link href="/" className="wordmark" aria-label="KAI RICHY หน้าแรก">
+    <Link href="/" className="wordmark" aria-label={lang === "en" ? "KAI RICHY home" : "KAI RICHY หน้าแรก"}>
       <span className="wordmark__name">{brand.name}</span>
       <span className="wordmark__sub">{brand.descriptor}</span>
     </Link>

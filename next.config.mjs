@@ -31,6 +31,8 @@ const adminHeaders = [
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Two root layouts ((th) and en): unknown URLs use src/app/global-not-found.tsx so the 404 keeps the site chrome.
+  experimental: { globalNotFound: true },
   images: { formats: ["image/avif", "image/webp"] },
   // /sitemap used to return 404; the generated sitemap lives at /sitemap.xml
   async redirects() {

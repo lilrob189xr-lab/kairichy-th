@@ -1,0 +1,254 @@
+/**
+ * English SEO copy for the four English pages (/en, /en/we-buy, /en/locations, /en/services/x-ray).
+ * DRAFT: awaiting owner approval before production. British English throughout.
+ *
+ * Rules: only facts already on the site (branches.ts, services.ts, webuy.ts, the Thai pages). No prices, no price or
+ * valuation guarantees, no new services. Thai text lives in the page components and is not changed by this file.
+ * FAQ answers translate the Thai FAQ in webuy.ts / service-faq.ts (same facts, nothing added).
+ */
+
+import type { FaqGroup } from "@/components/brand/FaqSection";
+import { getBranch } from "./branches";
+
+const fl = getBranch("kai-richy-floresta");
+const nk = getBranch("richy-gold-naka");
+
+export interface PageSeo {
+  title: string;        // <title> (absolute, already ends with the brand)
+  description: string;  // meta description, ~150-160 characters
+  ogImage: { src: string; width: number; height: number; alt: string };
+  keywords: { primary: string; secondary: string[] }; // documentation only: not rendered (Google ignores meta keywords)
+}
+
+export const homeEn = {
+  seo: {
+    title: "KAI RICHY | Jewellery Store in Phuket – Gold & Diamonds",
+    description:
+      "Discover fine jewellery, gold and diamonds at KAI RICHY, a jewellery store in Phuket with branches at Central Phuket Floresta and Naka Market.",
+    ogImage: { src: "/images/branches/CEBE7D37.jpg", width: 1320, height: 982, alt: "KAI RICHY jewellery display counter at Central Phuket Floresta" },
+    keywords: {
+      primary: "jewellery store Phuket",
+      secondary: ["fine jewellery Phuket", "diamond jewellery Phuket", "gold and diamonds Phuket", "Central Phuket Floresta jewellery"],
+    },
+  } satisfies PageSeo,
+  heroAlt: "Jewellery boutique interior in emerald green and champagne brass (illustration)",
+  h1: "Fine Jewellery, Gold & Diamonds in Phuket",
+  lead:
+    "KAI RICHY is a jewellery store in Phuket offering diamond and gold jewellery alongside precious-metal services, at two branches: Central Phuket Floresta and Naka Market.",
+  ctaCollection: "Explore the Collection",
+  ctaBranches: "Visit Our Branches",
+  storyH2: "Considered Jewellery, Personal Care",
+  storyBody:
+    "KAI RICHY presents a considered selection of diamond jewellery, gold and fine jewellery, complemented by precious-metal services. Visit our boutique on the 3rd floor of Central Phuket Floresta, or RICHY GOLD at Naka Market, for personal advice.",
+  storyCta: "Our Story",
+  categoriesH2: "Explore the Collection by Category",
+  categoriesLink: "All Categories",
+  selectedH2: "Selected Pieces",
+  selectedCta: "View the Full Collection",
+  weBuyBody:
+    "Thinking of selling gold, diamonds, jewellery or a luxury watch? KAI RICHY buys a wide range of valuables in Phuket. Tell us about your piece on LINE, or ask at either branch.",
+  weBuyCta: "Sell to KAI RICHY",
+  weBuyXrayLink: "X-Ray precious metal testing",
+  storesH2: "Inside Our Phuket Stores",
+  tags: { naka: "RICHY GOLD, Naka Market", storefront: "RICHY GOLD Storefront", counter: "Naka Market Counter" },
+  branchesH2: "Visit Us in Phuket",
+};
+
+export const weBuyEn = {
+  seo: {
+    title: "Sell Gold, Diamonds & Luxury Watches in Phuket | KAI RICHY",
+    description:
+      "Sell gold, diamond jewellery and luxury watches such as Rolex in Phuket. KAI RICHY offers on-site valuation and X-Ray precious metal testing. Enquire on LINE.",
+    ogImage: { src: "/images/branches/4329AD16.jpg", width: 1477, height: 1108, alt: "Inside RICHY GOLD at Naka Market, Phuket" },
+    keywords: {
+      primary: "sell gold Phuket",
+      secondary: ["sell diamonds Phuket", "sell Rolex Phuket", "sell luxury watches Phuket", "jewellery buyer Phuket"],
+    },
+  } satisfies PageSeo,
+  eyebrow: "We Buy",
+  display: "WE BUY",
+  h1: "Sell Gold, Diamonds & Luxury Watches in Phuket",
+  lead:
+    "KAI RICHY buys gold, diamond jewellery, gemstones, pre-owned luxury watches and old coins in Phuket. Tell us about your piece on LINE, or visit a branch for an on-site valuation.",
+  ctaLine: "Enquire on LINE",
+  ctaBranches: "Find a Branch",
+  /** Search-intent headings for the three owner-approved buying categories (body lists come from services.ts). */
+  categories: {
+    "diamond-fine-jewelry": { title: "Sell Diamonds & Fine Jewellery" },
+    "gold-precious-metals": { title: "Sell Gold & Precious Metals" },
+    "luxury-watches": {
+      title: "Sell Your Luxury Watch",
+      intro:
+        "We buy pre-owned luxury watches from leading brands, including Rolex, Patek Philippe, Audemars Piguet and TAG Heuer, with or without the full set of accessories.",
+    },
+  } as Record<string, { title: string; intro?: string }>,
+  stepsLabel: "How It Works",
+  stepsH2: "How Selling Works",
+  faqH2: "Selling to KAI RICHY: Frequently Asked Questions",
+  steps: [
+    { no: "01", title: "Tell us about your piece", text: "Contact us on LINE or by phone and let us know what you would like to sell." },
+    { no: "02", title: "Choose a branch", text: "Find the address, opening hours and map for each branch on our Branches page." },
+    { no: "03", title: "On-site valuation", text: "Bring your piece to the branch for an on-site valuation. Ask the branch for further details." },
+  ],
+  faq: [
+    {
+      title: "What we buy",
+      items: [
+        {
+          q: "What does KAI RICHY buy?",
+          a: ["KAI RICHY buys gold, diamond jewellery, luxury branded jewellery, rings, necklaces and bracelets, gemstones and precious stones, luxury watches, Buddhist amulets and amulet frames, old coins, as well as other items."],
+        },
+        {
+          q: "Where can I sell diamonds or a diamond ring in Phuket?",
+          a: [
+            "KAI RICHY buys genuine diamond jewellery, diamond rings, loose diamonds and old diamonds, with or without a certificate, including pieces bought from other shops.",
+            `We have two branches in Phuket: the 3rd floor of Central Phuket Floresta and Naka Market. Please contact the branch before you visit (${fl.phoneDisplay} / ${nk.phoneDisplay}) or ask us on LINE.`,
+          ],
+        },
+        {
+          q: "Do you buy pre-owned luxury watches in Phuket?",
+          a: [
+            "Yes. The brands we buy are ROLEX, PATEK PHILIPPE, AUDEMARS PIGUET (AP) and TAG HEUER, with or without the full set of accessories.",
+            "Send photos of your watch on LINE for an initial estimate, without opening the watch. The final price depends on inspection of the actual watch.",
+          ],
+        },
+        {
+          q: "Do you buy old coins?",
+          a: ["Yes. Please send details or photos of the coins on LINE, or call the branch before you visit."],
+        },
+        {
+          q: "My piece is not listed. Can I still ask?",
+          a: ["Yes. We also buy other items. If you are not sure whether we buy your piece, please send us the details on LINE or call a branch directly."],
+        },
+      ],
+    },
+    {
+      title: "Valuation",
+      items: [
+        { q: "Do you offer valuations?", a: ["Yes. We offer on-site valuation. Please ask the branch for details about your piece."] },
+        {
+          q: "Do you offer precious metal testing?",
+          a: ["Yes. Both branches offer non-destructive precious metal testing with an X-Ray machine."],
+          link: { href: "/en/services/x-ray", label: "About X-Ray precious metal testing" },
+        },
+        { q: "Do you show buying prices online?", a: ["No. Every piece is different, so buying prices are not shown on this website. Please contact a branch about the piece you would like to sell."] },
+        {
+          q: "What documents do I need, how am I paid, and how long does it take?",
+          a: ["For accurate information about your piece, please ask the branch you plan to visit about documents, payment methods and processing time, on LINE or by phone."],
+        },
+      ],
+    },
+    {
+      title: "Branches & contact",
+      items: [
+        {
+          q: "How can I contact you before visiting a branch?",
+          a: [
+            "Contact us on LINE, or call a branch directly.",
+            `Central Phuket Floresta branch (${fl.brandName}): ${fl.phoneDisplay}`,
+            `Naka Market branch (${nk.brandName}): ${nk.phoneDisplay}`,
+          ],
+        },
+        {
+          q: "Where are the branches and when are they open?",
+          a: [
+            `${fl.brandName}: ${fl.locationNoteEn}. ${fl.hoursEn}.`,
+            `${nk.brandName}: Naka Market. ${nk.hoursEn}.`,
+          ],
+          link: { href: "/en/locations", label: "Addresses, opening hours and maps" },
+        },
+        {
+          q: "Which branch should I visit?",
+          a: ["For your convenience, please contact the branch you would like to visit before you travel, and let them know what you would like to sell."],
+        },
+      ],
+    },
+    {
+      title: "Other services",
+      items: [
+        { q: "Do you offer gold melting?", a: [`Yes. Gold melting is available only at the Naka Market branch (${nk.brandName}). Call ${nk.phoneDisplay}.`] },
+        {
+          q: "Can I order or pay through the website?",
+          a: ["No. This website is for browsing KAI RICHY's collection and information only. There is no online ordering or payment. If a piece or service interests you, please ask on LINE or call a branch."],
+        },
+      ],
+    },
+  ] satisfies FaqGroup[],
+};
+
+export const locationsEn = {
+  seo: {
+    title: "Jewellery & Gold Shop Branches in Phuket | KAI RICHY",
+    description:
+      "Visit KAI RICHY at Central Phuket Floresta (3rd floor, opposite Boots) or RICHY GOLD at Naka Market. Addresses, opening hours, phone numbers and directions.",
+    ogImage: { src: "/images/about/brand-sign.jpg", width: 2048, height: 1365, alt: "Kai Richy Diamond logo sign at the KAI RICHY storefront" },
+    keywords: {
+      primary: "jewellery Central Phuket Floresta",
+      secondary: ["gold shop Phuket", "jewellery shop Phuket", "RICHY GOLD Naka Market", "jewellery store opening hours Phuket"],
+    },
+  } satisfies PageSeo,
+  eyebrow: "Our Branches",
+  h1: "Our Jewellery & Gold Shops in Phuket",
+  lead:
+    "Find our jewellery boutique on the 3rd floor of Central Phuket Floresta, and our gold shop, RICHY GOLD, at Naka Market. Both branches are open daily and offer X-Ray precious metal testing.",
+  related: [
+    { href: "/en/we-buy", label: "Sell gold, diamonds or watches" },
+    { href: "/en/services/x-ray", label: "X-Ray precious metal testing" },
+  ],
+  xrayLink: "About X-Ray testing",
+  jsonLdNames: { "kai-richy-floresta": "KAI RICHY – Central Phuket Floresta", "richy-gold-naka": "RICHY GOLD – Naka Market" } as Record<string, string>,
+};
+
+export const xrayEn = {
+  seo: {
+    title: "X-Ray Precious Metal Testing in Phuket | KAI RICHY",
+    description:
+      "Non-destructive X-Ray inspection of precious metals at KAI RICHY in Phuket, available at both branches: Central Phuket Floresta and RICHY GOLD, Naka Market.",
+    ogImage: { src: "/images/services/xray-machine.jpg", width: 1108, height: 1477, alt: "X-Ray precious metal testing machine at KAI RICHY, Phuket" },
+    keywords: {
+      primary: "precious metal testing Phuket",
+      secondary: ["X-Ray inspection Phuket", "non-destructive precious metal testing", "X-Ray metal testing Central Phuket Floresta"],
+    },
+  } satisfies PageSeo,
+  eyebrow: "X-Ray Inspection",
+  h1: "Precious Metal Testing in Phuket",
+  lead: "X-Ray inspection of precious metals that does not damage your piece, for added peace of mind.",
+  aboutLabel: "About the Service",
+  aboutH2: "X-Ray Inspection at Both Branches",
+  aboutBody: [
+    "KAI RICHY offers precious metal testing with an X-Ray machine. The inspection is non-destructive, so your piece is tested without being damaged.",
+    "The service is available at our boutique in Central Phuket Floresta (KAI RICHY) and at RICHY GOLD, Naka Market. For details, ask us on LINE or call either branch.",
+  ],
+  ctaLine: "Enquire on LINE",
+  ctaWeBuy: "Sell Gold & Diamonds",
+  branchesLabel: "Branches",
+  branchesH2: "Where to Find X-Ray Testing in Phuket",
+  branchesLink: "Addresses, opening hours and maps for both branches",
+  faqH2: "X-Ray Testing: Frequently Asked Questions",
+  faq: [
+    {
+      items: [
+        {
+          q: "Where can I check whether gold is genuine in Phuket?",
+          a: [
+            "KAI RICHY offers precious metal testing with an X-Ray machine at both branches in Phuket.",
+            `Central Phuket Floresta branch (${fl.brandName}): ${fl.locationNoteEn}. ${fl.hoursEn}. Tel. ${fl.phoneDisplay}`,
+            `Naka Market branch (${nk.brandName}): ${nk.hoursEn}. Tel. ${nk.phoneDisplay}`,
+          ],
+        },
+        {
+          q: "Will X-Ray testing damage my piece?",
+          a: ["No. The inspection is non-destructive: there is no scratching, cutting or acid applied to the gold."],
+        },
+        {
+          q: "Can you test gold jewellery and other jewellery?",
+          a: ["The X-Ray machine is used to test precious metals. If you are not sure whether your piece can be tested, send photos or details on LINE and ask us first."],
+        },
+        {
+          q: "Is there a fee, and do I need an appointment?",
+          a: ["Please ask the branch you would like to visit about fees and a convenient time, on LINE or by phone."],
+        },
+      ],
+    },
+  ] satisfies FaqGroup[],
+};

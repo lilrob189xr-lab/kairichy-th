@@ -2,9 +2,10 @@ import GreekIcon from "@/components/ui/GreekIcon";
 import { jsonLd } from "@/lib/jsonld";
 import LineLink from "@/components/i18n/LineLink";
 import { T } from "@/components/i18n/LangProvider";
-import Link from "next/link";
+import Link from "@/components/i18n/LocalLink";
 
-export interface FaqItem { q: string; a: string[] }
+/** `link`: optional related internal link shown after the answer (used by the English pages). */
+export interface FaqItem { q: string; a: string[]; link?: { href: string; label: string } }
 export interface FaqGroup { title?: string; items: FaqItem[] }
 
 /** FAQPage structured data: the same questions and answers the page shows, nothing more. */
@@ -57,7 +58,10 @@ export default function FaqSection({ groups, title = "คำถามที่�
                           <span className="faqx__q">{it.q}</span>
                           <span className="faqx__icon" aria-hidden="true" />
                         </summary>
-                        <div className="faq__a faqx__a">{it.a.map((p, i) => <p key={i}>{p}</p>)}</div>
+                        <div className="faq__a faqx__a">
+                          {it.a.map((p, i) => <p key={i}>{p}</p>)}
+                          {it.link && <p><Link className="link-gold" href={it.link.href}>{it.link.label}</Link></p>}
+                        </div>
                       </details>
                     );
                   })}

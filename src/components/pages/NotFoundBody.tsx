@@ -1,13 +1,10 @@
 import Link from "next/link";
-import type { Metadata } from "next";
 import { T } from "@/components/i18n/LangProvider";
 import LineLink from "@/components/i18n/LineLink";
 import GreekIcon from "@/components/ui/GreekIcon";
 
-// Shown for any unknown URL, including a product that is no longer on the site. Next.js sends 404 and noindex.
-export const metadata: Metadata = { title: "ไม่พบหน้าที่คุณค้นหา" };
-
-export default function NotFound() {
+// 404 body, used by (th)/not-found.tsx (notFound() inside Thai pages) and app/global-not-found.tsx (unknown URLs).
+export default function NotFoundBody() {
   return (
     <section className="page-hero not-found">
       <div className="container">

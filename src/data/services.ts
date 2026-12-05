@@ -48,24 +48,24 @@ export interface ServiceCategory {
 
 export const servicesIntro: Bi = {
   th: "KAI RICHY รับซื้อเครื่องประดับและของมีค่าหลากหลายประเภท พร้อมบริการดูแล ซ่อมแซม และปรับแต่งเครื่องประดับ ด้วยความใส่ใจในรายละเอียดและคุณค่าของทุกชิ้นงาน",
-  en: "KAI RICHY buys a wide range of jewelry and valuables, and offers jewelry care, repair and customization, with close attention to the detail and value of every piece.",
+  en: "KAI RICHY buys a wide range of jewellery and valuables, and offers jewellery care, repair and customisation, with close attention to the detail and value of every piece.",
 };
 
 export const serviceCategories: ServiceCategory[] = [
   {
     id: "diamond-fine-jewelry", no: "01", labelEn: "Diamond & Fine Jewelry",
-    title: { th: "รับซื้อเครื่องประดับเพชรและอัญมณี", en: "Buying Diamonds & Fine Jewelry" },
+    title: { th: "รับซื้อเครื่องประดับเพชรและอัญมณี", en: "Buying Diamonds & Fine Jewellery" },
     intro: {
       th: "รับซื้อเครื่องประดับเพชรแท้ ทองแท้ เพชรร่วง เพชรเก่า และอัญมณีมีค่าทุกประเภท รวมถึงงานเครื่องประดับโบราณ",
-      en: "We buy genuine diamond jewelry, genuine gold, loose diamonds, old diamonds and valuable gemstones of every kind, including antique jewelry.",
+      en: "We buy genuine diamond jewellery, genuine gold, loose diamonds, old diamonds and many kinds of valuable gemstones, including antique jewellery.",
     },
     groups: [{ items: [
-      { th: "เครื่องประดับเพชรแท้และเพชรร่วง", en: "Genuine diamond jewelry and loose diamonds" },
-      { th: "เพชรเก่าและเครื่องประดับเพชรโบราณ", en: "Old diamonds and antique diamond jewelry" },
+      { th: "เครื่องประดับเพชรแท้และเพชรร่วง", en: "Genuine diamond jewellery and loose diamonds" },
+      { th: "เพชรเก่าและเครื่องประดับเพชรโบราณ", en: "Old diamonds and antique diamond jewellery" },
       { th: "พลอย ทับทิม มรกต บุษราคัม และไพลิน", en: "Gemstones, rubies, emeralds, yellow sapphires (Bussaracam) and blue sapphires (Pailin)" },
-      { th: "เครื่องประดับแบรนด์ชั้นนำ เช่น JUBILEE, DILAVIE, ANANTA, REGENT และ PRIMA DIAMOND", en: "Jewelry from leading brands such as JUBILEE, DILAVIE, ANANTA, REGENT and PRIMA DIAMOND" },
-      { th: "เครื่องประดับที่มีใบรับรอง (Certificate) และไม่มีใบรับรอง", en: "Jewelry with a certificate and without a certificate" },
-      { th: "เครื่องประดับจากทุกแบรนด์และทุกแหล่งที่มา ไม่จำกัดว่าซื้อจากร้านใด", en: "Jewelry from every brand and every source, regardless of which shop it was bought from" },
+      { th: "เครื่องประดับแบรนด์ชั้นนำ เช่น JUBILEE, DILAVIE, ANANTA, REGENT และ PRIMA DIAMOND", en: "Jewellery from leading brands such as JUBILEE, DILAVIE, ANANTA, REGENT and PRIMA DIAMOND" },
+      { th: "เครื่องประดับที่มีใบรับรอง (Certificate) และไม่มีใบรับรอง", en: "Jewellery with a certificate and without a certificate" },
+      { th: "เครื่องประดับจากทุกแบรนด์และทุกแหล่งที่มา ไม่จำกัดว่าซื้อจากร้านใด", en: "We consider jewellery from a wide range of brands and sources, including pieces bought elsewhere" /* Final review: softened from "every brand and every source"; Thai unchanged */ },
     ] }],
   },
   {
@@ -73,11 +73,11 @@ export const serviceCategories: ServiceCategory[] = [
     title: { th: "รับซื้อทองคำและโลหะมีค่า", en: "Buying Gold & Precious Metals" },
     intro: {
       th: "ให้บริการรับซื้อทองคำแท้และโลหะมีค่าหลากหลายประเภท ทั้งทองรูปพรรณ ทองเก่า ทองโบราณ และทองชำรุด",
-      en: "We buy genuine gold and many kinds of precious metals, including gold jewelry, old gold, antique gold and damaged gold.",
+      en: "We buy genuine gold and many kinds of precious metals, including gold jewellery, old gold, antique gold and damaged gold.",
     },
     groups: [
       { title: { th: "ประเภททองคำ", en: "Types of gold" }, items: [
-        { th: "ทองรูปพรรณ และทองคำแท้", en: "Gold jewelry and genuine gold" },
+        { th: "ทองรูปพรรณ และทองคำแท้", en: "Gold jewellery and genuine gold" },
         { th: "GOLD MASTER, PRIMA GOLD", en: "GOLD MASTER, PRIMA GOLD" },
         { th: "ทองแห่ง ทองอิตาลี และทองเค", en: "Thong Haeng gold, Italian gold and karat gold" /* REVIEW: "ทองแห่ง" */ },
         { th: "เศษทอง ทองเก่า และทองโบราณ", en: "Scrap gold, old gold and antique gold" },
@@ -108,16 +108,16 @@ export const serviceCategories: ServiceCategory[] = [
       { th: "TAG HEUER", en: "TAG HEUER" },
     ] }],
     callout: {
-      title: { th: "บริการประเมินเบื้องต้นจากภาพถ่าย", en: "Preliminary appraisal from photos" },
+      title: { th: "บริการประเมินเบื้องต้นจากภาพถ่าย", en: "Initial estimate from photos" },
       body: {
         th: "ลูกค้าสามารถส่งรูปนาฬิกาเพื่อประเมินราคาเบื้องต้นได้ทันที โดยไม่จำเป็นต้องแกะเครื่องหรือนัดตรวจในสถานที่อื่น",
-        en: "Customers can send photos of their watch for an immediate preliminary price estimate, without needing to open the watch or arrange an inspection elsewhere.",
+        en: "Customers can send photos of their watch for an initial estimate, without needing to open the watch or arrange an inspection elsewhere. The final price depends on inspection of the actual watch.",
       },
     },
   },
   {
     id: "jewelry-care", no: "04", labelEn: "Jewelry Care",
-    title: { th: "บริการซ่อมแซมและดูแลเครื่องประดับ", en: "Jewelry Repair & Care" },
+    title: { th: "บริการซ่อมแซมและดูแลเครื่องประดับ", en: "Jewellery Repair & Care" },
     intro: {
       th: "บริการซ่อมแซม ย้ำตัวเรือน และฝังเพชรหรือพลอยหลากหลายประเภท พร้อมบริการจัดหาเพชรใหม่ตามความต้องการของลูกค้า",
       en: "Repair, mounting reinforcement (Yam Tua Ruean) and setting of diamonds or gemstones in many styles, plus sourcing of new diamonds to the customer's needs." /* REVIEW: "ย้ำตัวเรือน" */,
@@ -131,11 +131,11 @@ export const serviceCategories: ServiceCategory[] = [
         { th: "ฝังไร้หนาม", en: "Prong-free setting" },
       ] },
       { title: { th: "บริการเพิ่มเติม", en: "Additional services" }, items: [
-        { th: "ซ่อมแซมเครื่องประดับ", en: "Jewelry repair" },
+        { th: "ซ่อมแซมเครื่องประดับ", en: "Jewellery repair" },
         { th: "ย้ำและปรับแต่งตัวเรือน", en: "Reinforcing and adjusting mountings" },
         { th: "ฝังเพชรและพลอย", en: "Setting diamonds and gemstones" },
         { th: "จัดหาเพชรใหม่ตามความต้องการ", en: "Sourcing new diamonds to your needs" },
-        { th: "ดูแลและปรับแต่งเครื่องประดับแบบครบวงจร", en: "Complete jewelry care and customization" },
+        { th: "ดูแลและปรับแต่งเครื่องประดับแบบครบวงจร", en: "Complete jewellery care and customisation" },
       ] },
     ],
   },
@@ -146,7 +146,7 @@ export const servicesContact = {
   title: { th: "ติดต่อสอบถามและใช้บริการ", en: "Enquiries & Services" } as Bi,
   body: {
     th: "หากสนใจขายเครื่องประดับ ทองคำ นาฬิกาหรู หรือสอบถามบริการดูแลเครื่องประดับ ติดต่อ KAI RICHY ผ่านช่องทางทางการของเรา หรือสอบถามรายละเอียดกับสาขาที่สะดวกได้",
-    en: "To ask about selling jewelry, gold or luxury watches, or about our jewelry care services, contact KAI RICHY through our official channels, or ask the most convenient branch for details.",
+    en: "To ask about selling jewellery, gold or luxury watches, or about our jewellery care services, contact KAI RICHY through our official channels, or ask the most convenient branch for details.",
   } as Bi,
 };
 

@@ -5,15 +5,19 @@ import DiamondMark from "./DiamondMark";
 import { T } from "@/components/i18n/LangProvider";
 import LineLink from "@/components/i18n/LineLink";
 import { siteUrl } from "@/lib/site";
+import { ukSpelling } from "@/lib/uk";
 
-export default function ProductCard({ item, priority = false }: { item: CardModel; priority?: boolean }) {
+/** `lang="en"` (English pages): the link label and image alt use the English product name when it exists.
+ *  Product data is not changed; Thai pages pass no `lang` and render exactly as before. */
+export default function ProductCard({ item, priority = false, lang }: { item: CardModel; priority?: boolean; lang?: "th" | "en" }) {
+  const enName = lang === "en" ? item.titleEn : null;
   return (
     <article className={`pcard${item.isDraft ? " pcard--draft" : ""}`}>
-      <Link href={`/products/${item.slug}`} className="pcard__media" aria-label={item.title}>
+      <Link href={`/products/${item.slug}`} className="pcard__media" aria-label={enName ?? item.title}>
         {item.image ? (
           <Image
             src={item.image.card?.src ?? item.image.src}
-            alt={item.image.alt}
+            alt={enName ? `${enName}, actual product photograph from KAI RICHY` : item.image.alt}
             fill
             sizes="(min-width:1024px) 25vw, (min-width:768px) 33vw, 50vw"
             style={{ objectFit: "cover", objectPosition: item.image.focus ?? "center" }}
@@ -25,8 +29,8 @@ export default function ProductCard({ item, priority = false }: { item: CardMode
         {item.isDraft && <span className="badge-draft">ฉบับร่าง · รอเจ้าของร้านยืนยัน</span>}
       </Link>
       <div className="pcard__body">
-        {item.categoryTh && <p className="pcard__cat label">{item.categoryTh}</p>}
-        <h3 className="pcard__title"><Link href={`/products/${item.slug}`}>{item.title}</Link></h3>
+        {item.categoryTh && <p className="pcard__cat label"><T th={item.categoryTh} en={item.categoryEn ? ukSpelling(item.categoryEn) : item.categoryTh} /></p>}
+        <h3 className="pcard__title"><Link href={`/products/${item.slug}`}><T th={item.title} en={item.titleEn ?? item.title} /></Link></h3>
         {/* One tap to LINE, with this piece's name and page link copied for the chat. */}
         {!item.isDraft && (
           <LineLink className="link-gold pcard__cta" product={{ name: item.title, url: `${siteUrl}/products/${item.slug}` }}>
