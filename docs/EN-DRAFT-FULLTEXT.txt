@@ -1,5 +1,5 @@
 English draft: full visible text of the 4 English pages, as served (main content only; header/footer menus are shared).
-Generated from the local production build of PR #43 after the final review.
+Generated from the local production build after the internal-links round (owner-approved fact fixes A–F applied).
 
 ##### /en
 [TITLE] KAI RICHY | Jewellery Store in Phuket – Gold & Diamonds
@@ -132,7 +132,7 @@ Diamond & Fine Jewellery
 We buy genuine diamond jewellery, genuine gold, loose diamonds, old diamonds and many kinds of valuable gemstones, including antique jewellery.
 Genuine diamond jewellery and loose diamonds
 Old diamonds and antique diamond jewellery
-Gemstones, rubies, emeralds, yellow sapphires (Bussaracam) and blue sapphires (Pailin)
+Gemstones, rubies, emeralds, yellow sapphires (Butsarakham) and blue sapphires (Phailin)
 Jewellery from leading brands such as JUBILEE, DILAVIE, ANANTA, REGENT and PRIMA DIAMOND
 Jewellery with a certificate and without a certificate
 We consider jewellery from a wide range of brands and sources, including pieces bought elsewhere
@@ -143,12 +143,12 @@ We buy genuine gold and many kinds of precious metals, including gold jewellery,
 [H3] Types of gold
 Gold jewellery and genuine gold
 GOLD MASTER, PRIMA GOLD
-Thong Haeng gold, Italian gold and karat gold
+Gold bars, Italian gold and karat gold
 Scrap gold, old gold and antique gold
 Gold belts and damaged gold
 9K, 14K, 18K and 24K gold
 [H3] Other precious metals
-Nak and Nak belts
+Nak (rose-gold alloy) and Nak belts
 Silver (925)
 Platinum (PT)
 Palladium (PD)
@@ -225,7 +225,6 @@ Naka Market branch (RICHY GOLD): 082-974-4242
 Where are the branches and when are they open?
 KAI RICHY: 3rd Floor, Central Phuket Floresta shopping centre, opposite Boots. Open daily 10:00–20:00.
 RICHY GOLD: Naka Market. Open daily 09:00–19:30.
-Addresses, opening hours and maps
 12
 Which branch should I visit?
 For your convenience, please contact the branch you would like to visit before you travel, and let them know what you would like to sell.
@@ -259,14 +258,13 @@ KAI RICHY Boutique — Central Phuket Floresta (3rd Floor)
 Location
 3rd Floor, Central Phuket Floresta shopping centre, opposite Boots
 Address
-199 Moo 4, Wichit Songkhram Road, Wichit Subdistrict, Mueang Phuket District, Phuket, Thailand
+199 Moo 4, Wichit Songkhram Road, Wichit Subdistrict, Mueang Phuket District, Phuket 83000, Thailand
 Opening hours
 Open daily 10:00–20:00
 Telephone
 093-415-9898
 X-Ray inspection
-Available ·
-About X-Ray testing
+Available
 Call
 Directions on Google Maps
 [alt] KAI RICHY jewellery display counter at Central Phuket Floresta
@@ -278,14 +276,13 @@ Branch 02
 [H2] RICHY GOLD
 RICHY GOLD — Naka Market Branch
 Address
-97/148 Wirat Hongyok Road, Moo 3, Wichit Subdistrict, Mueang Phuket District, Phuket 83120, Thailand
+97/148 Wirat Hong Yok Road, Moo 3, Wichit Subdistrict, Mueang Phuket District, Phuket 83000, Thailand
 Opening hours
 Open daily 09:00–19:30
 Telephone
 082-974-4242
 X-Ray inspection
-Available ·
-About X-Ray testing
+Available
 Gold melting
 Available (this branch only)
 Call
@@ -324,7 +321,7 @@ Branch 01
 KAI RICHY Boutique — Central Phuket Floresta (3rd Floor)
 ✓ Available at this branch
 Address
-199 Moo 4, Wichit Songkhram Road, Wichit Subdistrict, Mueang Phuket District, Phuket, Thailand
+199 Moo 4, Wichit Songkhram Road, Wichit Subdistrict, Mueang Phuket District, Phuket 83000, Thailand
 Hours
 Open daily 10:00–20:00
 Status
@@ -337,7 +334,7 @@ Branch 02
 RICHY GOLD — Naka Market Branch
 ✓ Available at this branch
 Address
-97/148 Wirat Hongyok Road, Moo 3, Wichit Subdistrict, Mueang Phuket District, Phuket 83120, Thailand
+97/148 Wirat Hong Yok Road, Moo 3, Wichit Subdistrict, Mueang Phuket District, Phuket 83000, Thailand
 Hours
 Open daily 09:00–19:30
 Status

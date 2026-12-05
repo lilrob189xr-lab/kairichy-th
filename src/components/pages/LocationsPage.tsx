@@ -12,6 +12,13 @@ import Link from "@/components/i18n/LocalLink";
 import { locationsEn } from "@/data/en-pages";
 
 // Locations page body, shared by /locations (Thai) and /en/locations (English draft).
+// Related pages under the Thai lead (the English list is locationsEn.related). The gold-melting page is Thai-only,
+// so it is linked from the Thai page only.
+const relatedTh = [
+  { href: "/we-buy", label: "รับซื้อทอง เพชร และนาฬิกาหรู" },
+  { href: "/services/x-ray", label: "ตรวจทองแท้ด้วยเครื่อง X-Ray" },
+];
+
 // Lead photograph per branch (the rest follow in a uniform grid).
 const LEAD: Record<string, string> = { "kai-richy-floresta": "CEBE7D37", "richy-gold-naka": "636A36E8" };
 const leadPhoto = (id: Branch["id"]) => { const all = photosOf(id); return all.find((p) => p.id === LEAD[id]) ?? all[0]; };
@@ -46,11 +53,9 @@ export default function LocationsPage({ lang }: { lang: Lang }) {
           <p className="label gold"><GreekIcon name="column" size={18} />Our Branches</p>
           <h1><T th="สาขาในภูเก็ต" en={locationsEn.h1} /></h1>
           <p className="reading lead"><T th="สองสาขาในจังหวัดภูเก็ต พร้อมให้คำแนะนำและดูแลคุณ" en={locationsEn.lead} /></p>
-          {en && (
-            <p className="reading" style={{ display: "flex", flexWrap: "wrap", gap: "var(--sp-2) var(--sp-5)" }}>
-              {locationsEn.related.map((r) => <Link key={r.href} className="link-gold" href={r.href}>{r.label}</Link>)}
-            </p>
-          )}
+          <p className="reading" style={{ display: "flex", flexWrap: "wrap", gap: "var(--sp-2) var(--sp-5)" }}>
+            {(en ? locationsEn.related : relatedTh).map((r) => <Link key={r.href} className="link-gold" href={r.href}>{r.label}</Link>)}
+          </p>
         </div>
       </section>
 
@@ -72,8 +77,8 @@ export default function LocationsPage({ lang }: { lang: Lang }) {
                   <dt><T th="ที่อยู่" en="Address" /></dt><dd>{en ? b.addressEn ?? b.address : b.address}</dd>
                   <dt><T th="เวลาเปิดทำการ" en="Opening hours" /></dt><dd><T th={b.hours} en={b.hoursEn} /><OpenStatus openMin={b.openMin} closeMin={b.closeMin} /></dd>
                   <dt><T th="โทรศัพท์" en="Telephone" /></dt><dd><a href={b.phoneHref}>{b.phoneDisplay}</a></dd>
-                  {b.services.xray && (<><dt><T th="ตรวจสอบด้วยเครื่อง X-Ray" en="X-Ray inspection" /></dt><dd><T th="มีบริการ" en="Available" />{en && <> · <Link className="link-gold" href="/services/x-ray">{locationsEn.xrayLink}</Link></>}</dd></>)}
-                  {b.services.goldMelting && (<><dt><T th="บริการหลอมทอง" en="Gold melting" /></dt><dd><T th="มีบริการ (เฉพาะสาขานี้)" en="Available (this branch only)" /></dd></>)}
+                  {b.services.xray && (<><dt><T th="ตรวจสอบด้วยเครื่อง X-Ray" en="X-Ray inspection" /></dt><dd><T th="มีบริการ" en="Available" /></dd></>)}
+                  {b.services.goldMelting && (<><dt><T th="บริการหลอมทอง" en="Gold melting" /></dt><dd><T th="มีบริการ (เฉพาะสาขานี้)" en="Available (this branch only)" />{!en && <> · <Link className="link-gold" href="/services/gold-melting">รายละเอียดบริการหลอมทอง</Link></>}</dd></>)}
                 </dl>
                 <div className="inquiry">
                   <a className="btn btn--primary" href={b.phoneHref} aria-label={en ? `Call ${b.phoneDisplay}` : `โทร ${b.phoneDisplay}`}><T th="โทรหาสาขา" en="Call" /></a>

@@ -36,6 +36,13 @@ export function localizeHref(href: string, lang: "th" | "en"): string {
   return (lang === "en" ? pair.en : pair.th) + rest;
 }
 
+/** True for an internal href whose page exists only in Thai (no English pair). Used to mark such links hreflang="th". */
+export function isThaiOnlyHref(href: string): boolean {
+  if (!href.startsWith("/")) return false;
+  const path = strip(href.match(/^([^?#]*)/)![1] || "/");
+  return !LOCALE_PAIRS.some((p) => p.th === path || p.en === path);
+}
+
 /**
  * canonical + hreflang for a paired page. Thai is the x-default (the site's primary language).
  * Absolute URLs so the tags are correct whatever metadataBase resolves to.

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/i18n/LocalLink";
 import Image from "next/image";
 import type { CardModel } from "@/lib/catalog";
 import DiamondMark from "./DiamondMark";

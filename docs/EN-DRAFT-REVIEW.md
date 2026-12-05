@@ -59,7 +59,7 @@
 - H (ข้อ 8) ใช้คำว่า "gold shop" เรียก RICHY GOLD: **ok**
 - I (ข้อ 9) คำแปล FAQ ใหม่: **ok**
 - J (ข้อ 10) OG image หน้า X-Ray ใช้รูปเดิม: **ok**
-- A–F (ชื่อถนน, รูปแบบที่อยู่, รหัสไปรษณีย์ รวมถึง 83120 ของสาขานาคาที่ research พบว่าน่าจะเป็น 83000, ทองแห่ง, นาค, Bussaracam/Pailin): **ยังไม่ได้รับคำตอบ ไม่ได้เปลี่ยน**
+- A–F: เจ้าของตอบ "เอาตามที่คุณว่าเลย" ทำแล้ว (PR internal links): Wirat Hong Yok Road; คง Wichit Songkhram Road; เพิ่ม 83000 ให้ฟลอเรสต้า; สาขานาคา 83120 → 83000 (ไทยและอังกฤษ); ทองแห่ง → ทองแท่ง (Gold bars); นาค → นาก (Nak (rose-gold alloy)); Butsarakham / Phailin
 
 ## 3. SEO ต่อหน้า (หลังแก้)
 
@@ -96,3 +96,16 @@ Structured data: /en Organization, /en/we-buy และ /en/services/x-ray FAQPa
 ## ข้อบกพร่องเดิมในหน้าไทย /we-buy (เจ้าของอนุมัติให้แก้ใน PR #43)
 - คำว่า "รับซื้อ" ใต้ "WE BUY" เดิมเป็นสีเขียวเข้มบนพื้นเขียวเข้ม (contrast 1.13:1) **แก้แล้ว** เป็นสีทอง gold-400 เหมือนหน้าอังกฤษ (contrast 7.53:1) ฟอนต์ ขนาด และน้ำหนักตัวอักษรเท่าเดิม ข้อความไม่เปลี่ยน
 - Title ชื่อแบรนด์ซ้ำ: main แก้ไปแล้วก่อนหน้านี้ ปัจจุบันคือ "รับซื้อทอง เพชร ภูเก็ต | รับซื้อนาฬิกา Rolex | KAI RICHY" (แบรนด์ครั้งเดียว ทั้ง title, og:title, twitter:title) จึงไม่ต้องแก้เพิ่ม
+
+## Internal Links (รอบ 5)
+หน้าไทยใช้ URL ไทย หน้าอังกฤษใช้ URL อังกฤษ (`LocalLink`) ลิงก์จากหน้าอังกฤษไปหน้าที่มีแต่ภาษาไทย (สินค้า, เกี่ยวกับเรา, บริการ ฯลฯ) ติด `hreflang="th"` ให้ชัดว่าตั้งใจ
+| หน้า | ภาษา | ลิงก์ที่เพิ่ม / แก้ |
+|---|---|---|
+| / | TH | + "ตรวจทองแท้ด้วยเครื่อง X-Ray" → /services/x-ray (ส่วน WE BUY) |
+| /en | EN | แก้ "View our gold & precious metals buying service" → /en/we-buy#gold-precious-metals (เดิมไป /services ภาษาไทย) |
+| /we-buy | TH | + "รายละเอียดบริการตรวจทองแท้ด้วยเครื่อง X-Ray" → /services/x-ray (FAQ); + "บริการหลอมทองที่ RICHY GOLD ตลาดนาคา" → /services/gold-melting (FAQ) |
+| /en/we-buy | EN | − ลิงก์ซ้ำครั้งที่ 3 ไป /en/locations ใน FAQ (ยังมีปุ่ม Find a Branch และ Call a branch) |
+| /locations | TH | + "รับซื้อทอง เพชร และนาฬิกาหรู" → /we-buy; + "ตรวจทองแท้ด้วยเครื่อง X-Ray" → /services/x-ray; + "รายละเอียดบริการหลอมทอง" → /services/gold-melting (สาขานาคา) |
+| /en/locations | EN | − ลิงก์ซ้ำ "About X-Ray testing" 2 จุดในข้อมูลสาขา (คงลิงก์ใต้คำนำ) |
+| /services/x-ray | TH | + "ที่อยู่ เวลาเปิดทำการ และแผนที่ของทั้งสองสาขา" → /locations; + "รับซื้อทอง เพชร และนาฬิกาหรู" → /we-buy |
+| /en/services/x-ray | EN | ไม่เปลี่ยน (มี /en/we-buy และ /en/locations แล้ว) |
