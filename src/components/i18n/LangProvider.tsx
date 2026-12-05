@@ -1,6 +1,8 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { counterpartOf, isEnPath, isPairedThPath } from "@/lib/i18n-routes";
 
 export type Lang = "th" | "en";
 /** Default language. V5 content is Thai-first; change to "en" to start in English like the static Redesign. */
@@ -19,7 +21,13 @@ const LangContext = createContext<LangCtx>({ lang: DEFAULT_LANG, toggle: () => {
 export const useLang = () => useContext(LangContext);
 
 export function LangProvider({ children }: { children: ReactNode }) {
-  const [lang, setLang] = useState<Lang>(DEFAULT_LANG);
+  const pathname = usePathname() || "/";
+  const router = useRouter();
+  // Pages with a separate English URL (src/lib/i18n-routes.ts) take their language from the URL, so the server HTML
+  // is already in the right language for search engines. Other pages keep the saved on-page choice as before.
+  const urlLang: Lang | null = isEnPath(pathname) ? "en" : isPairedThPath(pathname) ? "th" : null;
+  const [savedLang, setLang] = useState<Lang>(DEFAULT_LANG);
+  const lang: Lang = urlLang ?? savedLang;
   const [toast, setToast] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -31,6 +39,13 @@ export function LangProvider({ children }: { children: ReactNode }) {
     } catch {}
   }, []);
 
+  // Visiting an English URL counts as choosing English (and a Thai one as Thai) for the Thai-only pages that follow.
+  useEffect(() => {
+    if (!urlLang) return;
+    setLang(urlLang);
+    try { localStorage.setItem(STORAGE_KEY, urlLang); } catch {}
+  }, [urlLang]);
+
   useEffect(() => {
     document.documentElement.lang = lang;
   }, [lang]);
@@ -39,7 +54,10 @@ export function LangProvider({ children }: { children: ReactNode }) {
     const next: Lang = lang === "th" ? "en" : "th";
     setLang(next);
     try { localStorage.setItem(STORAGE_KEY, next); } catch {}
-  }, [lang]);
+    // Paired page: go to the same page in the other language (keeps the #section if any).
+    const target = counterpartOf(pathname);
+    if (target) router.push(target + (typeof window !== "undefined" ? window.location.hash : ""));
+  }, [lang, pathname, router]);
 
   const notify = useCallback((message: string) => {
     setToast(message);
@@ -63,12 +81,27 @@ export function T({ th, en }: { th: ReactNode; en?: ReactNode }) {
   return <>{lang === "en" && en !== undefined ? en : th}</>;
 }
 
-/** TH / EN switch. The label shows the language you will switch to. */
+/** TH / EN switch. The label shows the language you will switch to. On pages with an English URL it is a real link
+ *  (crawlable, works without JavaScript) to the same page in the other language; elsewhere it switches the text in place. */
 export function LangToggle() {
   const { lang, toggle } = useLang();
+  const pathname = usePathname() || "/";
+  const target = counterpartOf(pathname);
+  const label = lang === "th" ? "EN" : "TH";
+  const aria = lang === "th" ? "Switch to English" : "เปลี่ยนเป็นภาษาไทย";
+  if (target) {
+    return (
+      <a
+        className="lang-toggle" href={target} hrefLang={lang === "th" ? "en" : "th"} aria-label={aria}
+        onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; e.preventDefault(); toggle(); }}
+      >
+        {label}
+      </a>
+    );
+  }
   return (
-    <button type="button" className="lang-toggle" onClick={toggle} aria-label={lang === "th" ? "Switch to English" : "เปลี่ยนเป็นภาษาไทย"}>
-      {lang === "th" ? "EN" : "TH"}
+    <button type="button" className="lang-toggle" onClick={toggle} aria-label={aria}>
+      {label}
     </button>
   );
 }

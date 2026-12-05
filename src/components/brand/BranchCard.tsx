@@ -1,12 +1,15 @@
-import Link from "next/link";
+"use client";
+
+import Link from "@/components/i18n/LocalLink";
 import type { Branch } from "@/data/branches";
 import { photosOf, type Photo as PhotoData } from "@/data/photos";
 import OpenStatus from "@/components/i18n/OpenStatus";
 import Photo from "@/components/ui/Photo";
-import { T } from "@/components/i18n/LangProvider";
+import { T, useLang } from "@/components/i18n/LangProvider";
 import Icon from "@/components/ui/Icon";
 
 export default function BranchCard({ branch, cover, detailLink = true }: { branch: Branch; cover?: PhotoData; detailLink?: boolean }) {
+  const { lang } = useLang();
   const photo = cover ?? photosOf(branch.id)[0];
   return (
     <article className="bcard">
@@ -26,7 +29,7 @@ export default function BranchCard({ branch, cover, detailLink = true }: { branc
           <dt><T th="โทรศัพท์" en="Telephone" /></dt><dd><a href={branch.phoneHref}>{branch.phoneDisplay}</a></dd>
         </dl>
         <div className="inquiry">
-          <a className="btn btn--primary" href={branch.phoneHref} aria-label={`โทร ${branch.phoneDisplay}`}><Icon name="phone" size={16} />Contact Us</a>
+          <a className="btn btn--primary" href={branch.phoneHref} aria-label={lang === "en" ? `Call ${branch.phoneDisplay}` : `โทร ${branch.phoneDisplay}`}><Icon name="phone" size={16} />Contact Us</a>
           <a className="btn btn--secondary" href={branch.mapsUrl} target="_blank" rel="noopener noreferrer"><T th="นำทาง" en="Directions" /></a>
           {detailLink && <Link className="link-gold bcard__more" href={`/locations#${branch.id}`}><T th="ข้อมูลสาขา" en="Branch Details" /></Link>}
         </div>

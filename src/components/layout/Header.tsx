@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/i18n/LocalLink";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import Wordmark from "./Wordmark";
@@ -8,9 +8,12 @@ import { mainNav } from "@/data/navigation";
 import { branches } from "@/data/branches";
 import { T, LangToggle, useLang } from "@/components/i18n/LangProvider";
 import LineLink from "@/components/i18n/LineLink";
+import { counterpartOf, isEnPath } from "@/lib/i18n-routes";
 
 export default function Header() {
-  const pathname = usePathname();
+  const rawPath = usePathname() || "/";
+  // Menu items use Thai hrefs (LocalLink maps them); compare against the Thai path so English pages highlight too.
+  const pathname = isEnPath(rawPath) ? counterpartOf(rawPath) ?? rawPath : rawPath;
   const [open, setOpen] = useState(false);
   const { lang } = useLang();
 
@@ -18,7 +21,7 @@ export default function Header() {
     href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
 
   // Close the menu after navigation.
-  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => setOpen(false), [rawPath]);
 
   // Lock page scroll while the menu is open; close on Escape.
   useEffect(() => {
@@ -36,7 +39,7 @@ export default function Header() {
       <div className="container site-header__bar">
         <Wordmark />
 
-        <nav className="desktop-nav" aria-label="เมนูหลัก">
+        <nav className="desktop-nav" aria-label={lang === "en" ? "Main menu" : "เมนูหลัก"}>
           <ul>
             {mainNav.map((item) =>
               item.children ? (
@@ -80,7 +83,7 @@ export default function Header() {
       </div>
 
       <div id="mobile-panel" className={`mobile-panel${open ? " is-open" : ""}`} aria-hidden={!open}>
-        <nav aria-label="เมนูมือถือ">
+        <nav aria-label={lang === "en" ? "Mobile menu" : "เมนูมือถือ"}>
           <ul className="mobile-nav">
             {mainNav.map((item) => (
               <li key={item.href}>

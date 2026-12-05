@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Lang } from "@/components/i18n/LangProvider";
 import { branches } from "@/data/branches";
 import { photosOf } from "@/data/photos";
 import { siteUrl } from "@/lib/site";
@@ -8,27 +8,30 @@ import ContactCta from "@/components/brand/ContactCta";
 import { T } from "@/components/i18n/LangProvider";
 import GreekIcon from "@/components/ui/GreekIcon";
 
-export const metadata: Metadata = {
-  title: "สาขาในภูเก็ต",
-  description: "สองสาขาในภูเก็ต: KAI RICHY เซ็นทรัล ภูเก็ต ฟลอเรสต้า และริชชี่โกลด์หลอมทอง ตลาดท้ายรถนาคา ที่อยู่ เวลาเปิดทำการ และเบอร์โทรศัพท์",
-};
-
+// Locations page body, shared by /locations (Thai) and /en/locations (English draft).
 // Structured data uses verified branch facts only: no ratings, reviews or prices.
-const jsonLd = branches.map((b) => ({
+// English pages use the English branch names and addresses; hours, phones and maps are the same facts.
+const jsonLdFor = (lang: Lang) => branches.map((b) => ({
   "@context": "https://schema.org",
   "@type": "JewelryStore",
-  name: b.id === "kai-richy-floresta" ? "KAI RICHY สาขาเซ็นทรัล ภูเก็ต ฟลอเรสต้า" : "ริชชี่โกลด์หลอมทอง สาขาตลาดท้ายรถนาคา (RICHY GOLD)",
+  name: lang === "en"
+    ? (b.id === "kai-richy-floresta" ? "KAI RICHY Central Phuket Floresta" : "RICHY GOLD Naka Market")
+    : (b.id === "kai-richy-floresta" ? "KAI RICHY สาขาเซ็นทรัล ภูเก็ต ฟลอเรสต้า" : "ริชชี่โกลด์หลอมทอง สาขาตลาดท้ายรถนาคา (RICHY GOLD)"),
   telephone: b.phoneHref.replace("tel:", ""),
-  address: { "@type": "PostalAddress", streetAddress: b.address, addressRegion: "ภูเก็ต", addressCountry: "TH" },
+  address: lang === "en"
+    ? { "@type": "PostalAddress", streetAddress: b.addressEn ?? b.address, addressRegion: "Phuket", addressCountry: "TH" }
+    : { "@type": "PostalAddress", streetAddress: b.address, addressRegion: "ภูเก็ต", addressCountry: "TH" },
   openingHours: b.id === "kai-richy-floresta" ? "Mo-Su 10:00-20:00" : "Mo-Su 09:00-19:30",
   hasMap: b.mapsUrl,
-  ...(siteUrl ? { url: siteUrl + "/locations" } : {}),
+  ...(siteUrl ? { url: siteUrl + (lang === "en" ? "/en/locations" : "/locations") } : {}),
 }));
 
 // Lead photograph per branch (the rest follow in a uniform grid).
 const LEAD: Record<string, string> = { "kai-richy-floresta": "CEBE7D37", "richy-gold-naka": "636A36E8" };
 
-export default function LocationsPage() {
+export default function LocationsPage({ lang }: { lang: Lang }) {
+  const en = lang === "en";
+  const jsonLd = jsonLdFor(lang);
   return (
     <div className="air">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
@@ -54,15 +57,15 @@ export default function LocationsPage() {
                 <h2>{b.brandName}</h2>
                 <p className="bcard__name"><T th={b.nameTh} en={b.nameEn ?? b.nameTh} /></p>
                 <dl className="facts facts--large">
-                  {b.locationNote && (<><dt><T th="ตำแหน่ง" en="Location" /></dt><dd>{b.locationNote}</dd></>)}
-                  <dt><T th="ที่อยู่" en="Address" /></dt><dd>{b.address}</dd>
+                  {b.locationNote && (<><dt><T th="ตำแหน่ง" en="Location" /></dt><dd>{en ? b.locationNoteEn ?? b.locationNote : b.locationNote}</dd></>)}
+                  <dt><T th="ที่อยู่" en="Address" /></dt><dd>{en ? b.addressEn ?? b.address : b.address}</dd>
                   <dt><T th="เวลาเปิดทำการ" en="Opening hours" /></dt><dd><T th={b.hours} en={b.hoursEn} /><OpenStatus openMin={b.openMin} closeMin={b.closeMin} /></dd>
                   <dt><T th="โทรศัพท์" en="Telephone" /></dt><dd><a href={b.phoneHref}>{b.phoneDisplay}</a></dd>
                   {b.services.xray && (<><dt><T th="ตรวจสอบด้วยเครื่อง X-Ray" en="X-Ray inspection" /></dt><dd><T th="มีบริการ" en="Available" /></dd></>)}
                   {b.services.goldMelting && (<><dt><T th="บริการหลอมทอง" en="Gold melting" /></dt><dd><T th="มีบริการ (เฉพาะสาขานี้)" en="Available (this branch only)" /></dd></>)}
                 </dl>
                 <div className="inquiry">
-                  <a className="btn btn--primary" href={b.phoneHref} aria-label={`โทร ${b.phoneDisplay}`}>Contact Us</a>
+                  <a className="btn btn--primary" href={b.phoneHref} aria-label={en ? `Call ${b.phoneDisplay}` : `โทร ${b.phoneDisplay}`}>Contact Us</a>
                   <a className="btn btn--secondary" href={b.mapsUrl} target="_blank" rel="noopener noreferrer"><T th="นำทางด้วย Google Maps" en="Directions on Google Maps" /></a>
                 </div>
               </div>

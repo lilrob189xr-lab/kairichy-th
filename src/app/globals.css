@@ -791,6 +791,8 @@ p { color: inherit; }
   transition: border-color .2s;
 }
 .lang-toggle:hover { border-color: var(--gold-400); }
+/* On pages with an English URL the switch is a link; keep it looking exactly like the button. */
+a.lang-toggle { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; color: var(--ivory); }
 @media (min-width: 1360px) { .lang-toggle { margin-left: 0; } }
 @media (min-width: 1200px) and (max-width: 1359px) { .lang-toggle { margin-left: 0; } }
 

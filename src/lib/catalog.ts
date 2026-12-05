@@ -27,6 +27,8 @@ export interface CardModel {
   id: string;
   slug: string;
   title: string;
+  /** Owner-confirmed English name, if any (shown when reading in English). */
+  titleEn: string | null;
   isDraft: boolean;
   categorySlug: string | null;
   categoryTh: string | null;
@@ -44,6 +46,7 @@ export const toCardModel = (p: Product): CardModel => {
     id: p.id,
     slug: p.slug,
     title,
+    titleEn: p.confirmed.name && p.nameEn ? p.nameEn : null,
     isDraft: p.status === "draft",
     categorySlug: cat?.slug ?? null,
     categoryTh: cat?.nameTh ?? null,

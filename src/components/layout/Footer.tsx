@@ -1,9 +1,11 @@
-import Link from "next/link";
+"use client";
+
+import Link from "@/components/i18n/LocalLink";
 import Image from "next/image";
 import { branches } from "@/data/branches";
 import { contact } from "@/data/contact";
 import { brand } from "@/data/brand";
-import { T } from "@/components/i18n/LangProvider";
+import { T, useLang } from "@/components/i18n/LangProvider";
 import { GreekKey } from "@/components/ui/GreekIcon";
 
 const quickLinks = [
@@ -18,28 +20,30 @@ const quickLinks = [
 ];
 
 export default function Footer() {
+  const { lang } = useLang();
+  const en = lang === "en";
   return (
     <footer className="site-footer">
       <GreekKey className="greek-key--dark" />
       <div className="container">
         <div className="footer-grid">
           <div className="footer-brand">
-            <Link href="/" aria-label="KAI RICHY หน้าแรก">
-              <Image src={brand.logoArtwork.src} alt={brand.logoArtwork.alt} width={brand.logoArtwork.width} height={brand.logoArtwork.height} sizes="132px" />
+            <Link href="/" aria-label={en ? "KAI RICHY home" : "KAI RICHY หน้าแรก"}>
+              <Image src={brand.logoArtwork.src} alt={en ? "Kai Richy Diamond logo" : brand.logoArtwork.alt} width={brand.logoArtwork.width} height={brand.logoArtwork.height} sizes="132px" />
             </Link>
             <p className="en">{brand.tagline}</p>
             <p><T th={brand.taglineTh} en={brand.taglineEn} /></p>
           </div>
 
           {branches.map((b) => (
-            <section key={b.id} className="footer-branch" aria-label={b.nameTh}>
+            <section key={b.id} className="footer-branch" aria-label={en ? b.nameEn ?? b.nameTh : b.nameTh}>
               <span className="label"><T th={`สาขา ${b.number}`} en={`Branch ${b.number}`} /></span>
               <h3>{b.brandName}</h3>
               <address>
                 <strong><T th={b.nameTh} en={b.nameEn ?? b.nameTh} /></strong>
-                {b.locationNote && <><br />{b.locationNote}</>}
+                {b.locationNote && <><br />{en ? b.locationNoteEn ?? b.locationNote : b.locationNote}</>}
                 <br />
-                {b.address}
+                {en ? b.addressEn ?? b.address : b.address}
               </address>
               <dl>
                 <dt><T th="เวลาเปิดทำการ" en="Opening hours" /></dt>
@@ -52,7 +56,7 @@ export default function Footer() {
             </section>
           ))}
 
-          <nav className="footer-links" aria-label="ลิงก์ด่วน">
+          <nav className="footer-links" aria-label={en ? "Quick links" : "ลิงก์ด่วน"}>
             <h3><T th="เมนู" en="Menu" /></h3>
             <ul>
               {quickLinks.map((l) => (

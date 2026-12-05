@@ -1,5 +1,5 @@
-import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/i18n/LocalLink";
+import type { Lang } from "@/components/i18n/LangProvider";
 import { branches } from "@/data/branches";
 import { photos } from "@/data/photos";
 import Photo from "@/components/ui/Photo";
@@ -7,12 +7,8 @@ import BranchServiceCard from "@/components/brand/BranchServiceCard";
 import LineLink from "@/components/i18n/LineLink";
 import { T } from "@/components/i18n/LangProvider";
 
-export const metadata: Metadata = {
-  title: "ตรวจสอบโลหะมีค่าด้วยเครื่อง X-Ray",
-  description: "บริการตรวจสอบโลหะมีค่าด้วยเครื่อง X-Ray แบบไม่ทำลายชิ้นงาน ให้บริการที่สาขาเซ็นทรัล ภูเก็ต ฟลอเรสต้า และสาขาตลาดท้ายรถนาคา",
-};
-
-export default function XRayPage() {
+// X-Ray page body, shared by /services/x-ray (Thai) and /en/services/x-ray (English draft).
+export default function XRayPage({ lang }: { lang: Lang }) {
   const offering = branches.filter((b) => b.services.xray);
   return (
     <div className="air">
@@ -51,7 +47,7 @@ export default function XRayPage() {
           <h2 id="xray-branches" className="ab-h2"><T th="สาขาที่ให้บริการ X-Ray" en="Branches offering X-Ray testing" /></h2>
           <span className="eyebrow-rule" />
           <div className="contact-grid" style={{ marginTop: "var(--sp-5)" }}>
-            {offering.map((b) => <BranchServiceCard key={b.id} branch={b} service="xray" />)}
+            {offering.map((b) => <BranchServiceCard key={b.id} branch={b} service="xray" lang={lang} />)}
           </div>
         </div>
       </section>

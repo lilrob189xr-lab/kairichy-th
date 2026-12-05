@@ -1,6 +1,6 @@
+import type { Lang } from "@/components/i18n/LangProvider";
 import Image from "next/image";
-import Link from "next/link";
-import type { Metadata } from "next";
+import Link from "@/components/i18n/LocalLink";
 import { brand } from "@/data/brand";
 import { branches } from "@/data/branches";
 import { categories } from "@/data/categories";
@@ -17,12 +17,9 @@ import { T } from "@/components/i18n/LangProvider";
 import ProductCard from "@/components/catalog/ProductCard";
 import GreekIcon, { GreekKey } from "@/components/ui/GreekIcon";
 
-export const metadata: Metadata = {
-  title: { absolute: "KAI RICHY | ทองคำ เพชร และเครื่องประดับในภูเก็ต" },
-  description: "KAI RICHY คัดสรรทองคำ เพชร และเครื่องประดับ พร้อมบริการด้านทองคำและโลหะมีค่า ณ สองสาขาในภูเก็ต: เซ็นทรัล ภูเก็ต ฟลอเรสต้า และตลาดท้ายรถนาคา",
-};
-
-export default function HomePage() {
+// Home page body, shared by / (Thai) and /en (English). Thai text is unchanged; English is a draft for owner approval.
+export default function HomePage({ lang }: { lang: Lang }) {
+  const t = (th: string, en: string) => (lang === "en" ? en : th);
   // Showcase uses published (owner-confirmed) products only; the section is hidden when there are none.
   const featuredIds = ["kr-001", "kr-004", "kr-v2-009", "kr-005"]; // best photographs first
   const visible = getVisibleProducts().map(toCardModel).filter((p) => !p.isDraft);
@@ -44,7 +41,7 @@ export default function HomePage() {
           </div>
           <div className="lux-hero__art">
             <div className="lux-hero__store">
-              <Image src="/images/brand/hero-store.jpg" alt="บรรยากาศร้านเครื่องประดับโทนเขียวมรกตและทองเหลืองแชมเปญ (ภาพประกอบ)" width={975} height={1170} priority sizes="(min-width: 1024px) 34vw, 78vw" />
+              <Image src="/images/brand/hero-store.jpg" alt={t("บรรยากาศร้านเครื่องประดับโทนเขียวมรกตและทองเหลืองแชมเปญ (ภาพประกอบ)", "Jewelry boutique atmosphere in emerald green and champagne brass (illustration)")} width={975} height={1170} priority sizes="(min-width: 1024px) 34vw, 78vw" />
             </div>
             <div className="lux-hero__hands">
               <Image src="/images/brand/hero-hands.jpg" alt="" aria-hidden="true" width={550} height={1020} sizes="(min-width: 1024px) 15vw, 34vw" />
@@ -79,9 +76,9 @@ export default function HomePage() {
       <section className="section section--white">
         <div className="container lux-rel">
           <div className="lux-accent lux-accent--orchid" aria-hidden="true"><Image src="/images/brand/lux-detail-orchid.jpg" alt="" width={315} height={330} sizes="160px" /></div>
-          <SectionHead label="Categories" title="เลือกชมตามหมวดหมู่" />
+          <SectionHead label="Categories" title={t("เลือกชมตามหมวดหมู่", "Browse by Category")} />
           <div className="tiles">
-            {categories.map((c, i) => <CategoryTile key={c.id} category={c} index={i} />)}
+            {categories.map((c, i) => <CategoryTile key={c.id} category={c} index={i} lang={lang} />)}
           </div>
           <p style={{ marginTop: "var(--sp-5)" }}><Link className="link-gold" href="/categories"><T th="ทุกหมวดหมู่" en="All Categories" /></Link></p>
         </div>
@@ -100,7 +97,7 @@ export default function HomePage() {
       {showcase.length > 0 && (
         <section className="section section--ivory">
           <div className="container">
-            <SectionHead label="Selected" title="สินค้าคัดสรร" />
+            <SectionHead label="Selected" title={t("สินค้าคัดสรร", "Selected Pieces")} />
             <div className="pgrid">{showcase.map((p) => <ProductCard key={p.id} item={p} />)}</div>
             <p style={{ marginTop: "var(--sp-6)" }}><Link className="btn btn--secondary" href="/products"><T th="ชมคอลเลกชันทั้งหมด" en="Explore Collection" /></Link></p>
           </div>
@@ -112,7 +109,7 @@ export default function HomePage() {
         <div className="container editorial editorial--wide-first">
           <div className="editorial__text">
             <p className="label"><GreekIcon name="scales" size={18} />We Buy</p>
-            <h2 className="display">WE BUY <em>รับซื้อ</em></h2>
+            <h2 className="display">WE BUY{lang === "th" && <> <em>รับซื้อ</em></>}</h2>
             <span className="eyebrow-rule" />
             <p><T th="เรารับซื้อทองคำ เพชร และเครื่องประดับ สอบถามสินค้าที่สนใจขายได้ทาง LINE หรือติดต่อสาขา" en="We buy gold, diamonds and jewelry. Ask about the pieces you would like to sell by LINE, or contact a branch." /></p>
             <Link className="btn btn--secondary" href="/we-buy"><T th="รายละเอียดการรับซื้อ" en="How We Buy" /></Link>
@@ -122,7 +119,7 @@ export default function HomePage() {
             {buyCategories.map((c, i) => (
               <li key={c.id}>
                 <span className="dlist__no en">{String(i + 1).padStart(2, "0")}</span>
-                <span className="dlist__th">{c.nameTh}<span className="dlist__en en">{c.nameEn}</span></span>
+                <span className="dlist__th">{lang === "en" ? c.nameEn : <>{c.nameTh}<span className="dlist__en en">{c.nameEn}</span></>}</span>
               </li>
             ))}
           </ul>
@@ -135,11 +132,11 @@ export default function HomePage() {
       {/* 7. From our branches */}
       <section className="section section--white">
         <div className="container">
-          <SectionHead label="Our Stores" title="บรรยากาศร้าน KAI RICHY" />
+          <SectionHead label="Our Stores" title={t("บรรยากาศร้าน KAI RICHY", "Inside KAI RICHY")} />
           <div className="mosaic">
-            <div className="mosaic__a"><Photo photo={photos["4329AD16"]} ratio="4 / 3" sizes="(min-width:1024px) 60vw, 100vw" tag="สาขาตลาดท้ายรถนาคา" /></div>
-            <div className="mosaic__b"><Photo photo={photos["636A36E8"]} ratio="4 / 5" sizes="(min-width:1024px) 30vw, 50vw" focus="center 30%" tag="หน้าร้านริชชี่โกลด์หลอมทอง" /></div>
-            <div className="mosaic__c"><Photo photo={photos["D7C57040"]} ratio="4 / 5" sizes="(min-width:1024px) 30vw, 50vw" tag="เคาน์เตอร์สาขาตลาดท้ายรถนาคา" /></div>
+            <div className="mosaic__a"><Photo photo={photos["4329AD16"]} ratio="4 / 3" sizes="(min-width:1024px) 60vw, 100vw" tag={t("สาขาตลาดท้ายรถนาคา", "Naka Market Branch")} /></div>
+            <div className="mosaic__b"><Photo photo={photos["636A36E8"]} ratio="4 / 5" sizes="(min-width:1024px) 30vw, 50vw" focus="center 30%" tag={t("หน้าร้านริชชี่โกลด์หลอมทอง", "RICHY GOLD Storefront")} /></div>
+            <div className="mosaic__c"><Photo photo={photos["D7C57040"]} ratio="4 / 5" sizes="(min-width:1024px) 30vw, 50vw" tag={t("เคาน์เตอร์สาขาตลาดท้ายรถนาคา", "Naka Market Branch Counter")} /></div>
           </div>
         </div>
       </section>
@@ -147,7 +144,7 @@ export default function HomePage() {
       {/* 8. Branches */}
       <section className="section section--ivory">
         <div className="container">
-          <SectionHead label="Our Branches" title="สาขาในภูเก็ต" />
+          <SectionHead label="Our Branches" title={t("สาขาในภูเก็ต", "Our Branches in Phuket")} />
           <div className="bgrid">
             {branches.map((b) => <BranchCard key={b.id} branch={b} />)}
           </div>

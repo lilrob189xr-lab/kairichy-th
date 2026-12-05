@@ -23,8 +23,8 @@ export default function ProductCard({ item, priority = false }: { item: CardMode
         {item.isDraft && <span className="badge-draft">ฉบับร่าง · รอเจ้าของร้านยืนยัน</span>}
       </Link>
       <div className="pcard__body">
-        {item.categoryTh && <p className="pcard__cat label">{item.categoryTh}</p>}
-        <h3 className="pcard__title"><Link href={`/products/${item.slug}`}>{item.title}</Link></h3>
+        {item.categoryTh && <p className="pcard__cat label"><T th={item.categoryTh} en={item.categoryEn ?? item.categoryTh} /></p>}
+        <h3 className="pcard__title"><Link href={`/products/${item.slug}`}><T th={item.title} en={item.titleEn ?? item.title} /></Link></h3>
         {!item.isDraft && <Link href={`/products/${item.slug}`} className="link-gold pcard__cta"><T th="สอบถามสินค้า" en="Product Enquiry" /></Link>}
       </div>
     </article>

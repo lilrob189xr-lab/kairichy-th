@@ -1,5 +1,7 @@
+"use client";
+
 import { branches } from "@/data/branches";
-import { T } from "@/components/i18n/LangProvider";
+import { T, useLang } from "@/components/i18n/LangProvider";
 import Icon from "@/components/ui/Icon";
 
 /**
@@ -7,10 +9,11 @@ import Icon from "@/components/ui/Icon";
  * Phase 7A.2: single-line strip (daily opening, branch count, X-Ray) — replaces the separate Home highlights.
  */
 export default function FactsBar() {
+  const { lang } = useLang();
   const everyDay = branches.every((b) => b.hours.startsWith("ทุกวัน"));
   const xrayBoth = branches.every((b) => b.services.xray);
   return (
-    <section className="facts-bar" aria-label="ข้อมูลโดยสรุป">
+    <section className="facts-bar" aria-label={lang === "en" ? "At a glance" : "ข้อมูลโดยสรุป"}>
       <div className="container">
         <ul className="facts-bar__grid facts-bar__grid--inline">
           {everyDay && (
