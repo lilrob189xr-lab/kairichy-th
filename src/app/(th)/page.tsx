@@ -1,15 +1,20 @@
 import type { Metadata } from "next";
+import { pageSocial } from "@/lib/seo";
+import { withLanguages } from "@/lib/i18n-routes";
 import HomePage from "@/components/pages/HomePage";
-import { localeAlternates } from "@/lib/i18n-routes";
 
-const title = "KAI RICHY | ทองคำ เพชร และเครื่องประดับในภูเก็ต";
-const description = "KAI RICHY คัดสรรทองคำ เพชร และเครื่องประดับ พร้อมบริการด้านทองคำและโลหะมีค่า ณ สองสาขาในภูเก็ต: เซ็นทรัล ภูเก็ต ฟลอเรสต้า และตลาดท้ายรถนาคา";
+// Search Console (2026-12-05): customers search "ร้านทอง เซ็นทรัลภูเก็ต" and the founder's name ("คุณไก่ริชชี่").
+const pageTitle = { absolute: "KAI RICHY (ไก่ ริชชี่) | ร้านทอง เพชร เซ็นทรัล ภูเก็ต" };
+const pageDescription =
+  "KAI RICHY (ไก่ ริชชี่) ร้านทอง เพชร และเครื่องประดับในภูเก็ต ที่ศูนย์การค้าเซ็นทรัล ภูเก็ต ฟลอเรสต้า ชั้น 3 และ RICHY GOLD ตลาดท้ายรถนาคา รับซื้อทอง เพชร นาฬิกา ตรวจสอบด้วยเครื่อง X-Ray สอบถามทาง LINE";
+
+// Catalog pages are rebuilt from the database at most every 5 minutes (ISR).
+export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: { absolute: title },
-  description,
-  alternates: localeAlternates("/", "th"),
-  openGraph: { type: "website", locale: "th_TH", alternateLocale: ["en_GB"], siteName: "KAI RICHY", title, description, url: "/" },
+  title: pageTitle,
+  description: pageDescription,
+  ...withLanguages("/", pageSocial("/", { title: pageTitle, description: pageDescription })),
 };
 
 export default function Page() {

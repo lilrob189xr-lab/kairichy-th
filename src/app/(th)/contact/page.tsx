@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageSocial } from "@/lib/seo";
 import Image from "next/image";
 import { branches } from "@/data/branches";
 import { contact } from "@/data/contact";
@@ -8,9 +9,14 @@ import LineLink from "@/components/i18n/LineLink";
 import { T } from "@/components/i18n/LangProvider";
 import GreekIcon from "@/components/ui/GreekIcon";
 
+const pageTitle = "ติดต่อเรา";
+const pageDescription =
+  "ช่องทางติดต่อ KAI RICHY สองสาขาในภูเก็ต: LINE โทรศัพท์ Facebook และแผนที่นำทาง";
+
 export const metadata: Metadata = {
-  title: "ติดต่อเรา",
-  description: "ช่องทางติดต่อ KAI RICHY สองสาขาในภูเก็ต: LINE โทรศัพท์ Facebook และแผนที่นำทาง",
+  title: pageTitle,
+  description: pageDescription,
+  ...pageSocial("/contact", { title: pageTitle, description: pageDescription }),
 };
 
 export default function ContactPage() {
@@ -39,7 +45,7 @@ export default function ContactPage() {
                   <dt><T th="โทรศัพท์" en="Telephone" /></dt><dd><a href={b.phoneHref}>{b.phoneDisplay}</a></dd>
                 </dl>
                 <div className="inquiry">
-                  <a className="btn btn--primary" href={b.phoneHref} aria-label={`โทร ${b.phoneDisplay}`}>Contact Us</a>
+                  <a className="btn btn--primary" href={b.phoneHref} aria-label={`โทร ${b.phoneDisplay}`}><T th="โทรหาสาขา" en="Call" /></a>
                   <a className="btn btn--secondary" href={b.mapsUrl} target="_blank" rel="noopener noreferrer"><T th="นำทาง" en="Directions" /></a>
                 </div>
               </article>

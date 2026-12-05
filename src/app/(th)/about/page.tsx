@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageSocial } from "@/lib/seo";
 import Link from "next/link";
 import { photos } from "@/data/photos";
 import Photo from "@/components/ui/Photo";
@@ -6,10 +7,14 @@ import { T } from "@/components/i18n/LangProvider";
 import Icon from "@/components/ui/Icon";
 import GreekIcon from "@/components/ui/GreekIcon";
 
+const pageTitle = "เรื่องราวของเรา";
+const pageDescription =
+  "เรื่องราวของ KAI RICHY กว่า 10 ปีแห่งความไว้วางใจ จากธุรกิจครอบครัวของคุณบีและคุณแม่ที่ภูเก็ต สู่การเติบโตและการสานต่อในวันนี้";
+
 export const metadata: Metadata = {
-  title: "เรื่องราวของเรา",
-  description:
-    "เรื่องราวของ KAI RICHY กว่า 10 ปีแห่งความไว้วางใจ จากธุรกิจครอบครัวของคุณบีและคุณแม่ที่ภูเก็ต สู่การเติบโตและการสานต่อในวันนี้",
+  title: pageTitle,
+  description: pageDescription,
+  ...pageSocial("/about", { title: pageTitle, description: pageDescription }),
 };
 
 /*
@@ -202,7 +207,7 @@ export default function AboutPage() {
           <p className="ab-close__line"><T th="ความไว้วางใจที่เติบโตจากรุ่นสู่รุ่น" en="Trust that grows from generation to generation" /></p>
           <div className="inquiry inquiry--center">
             <Link className="btn btn--primary" href="/locations"><T th="สาขาในภูเก็ต" en="Our Branches" /></Link>
-            <Link className="btn btn--secondary" href="/contact">Contact Us</Link>
+            <Link className="btn btn--secondary" href="/contact"><T th="ติดต่อเรา" en="Contact Us" /></Link>
           </div>
         </div>
       </section>

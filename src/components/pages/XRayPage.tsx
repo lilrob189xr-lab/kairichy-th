@@ -6,6 +6,9 @@ import Photo from "@/components/ui/Photo";
 import BranchServiceCard from "@/components/brand/BranchServiceCard";
 import LineLink from "@/components/i18n/LineLink";
 import { T } from "@/components/i18n/LangProvider";
+import FaqSection from "@/components/brand/FaqSection";
+import ArticleList from "@/components/brand/ArticleList";
+import { xrayFaq } from "@/data/service-faq";
 import { xrayEn } from "@/data/en-pages";
 
 // X-Ray page body, shared by /services/x-ray (Thai) and /en/services/x-ray (English draft).
@@ -56,6 +59,15 @@ export default function XRayPage({ lang }: { lang: Lang }) {
           {en && <p style={{ marginTop: "var(--sp-5)" }}><Link className="link-gold" href="/locations">{xrayEn.branchesLink}</Link></p>}
         </div>
       </section>
+      {en ? <FaqSection groups={xrayEn.faq} title={xrayEn.faqH2} tone="white" /> : <FaqSection groups={xrayFaq} tone="white" />}
+      {/* Related articles are Thai-only, so they are not shown on the English page. */}
+      {!en && (
+        <section className="section section--white svc-guides">
+          <div className="container">
+            <ArticleList slugs={["how-to-check-real-gold", "sell-gold-diamonds-phuket"]} heading="บทความที่เกี่ยวข้อง" />
+          </div>
+        </section>
+      )}
     </div>
   );
 }

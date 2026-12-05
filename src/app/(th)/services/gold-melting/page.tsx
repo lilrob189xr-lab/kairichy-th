@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageSocial } from "@/lib/seo";
 import Link from "next/link";
 import { branches } from "@/data/branches";
 import { photos } from "@/data/photos";
@@ -6,10 +7,18 @@ import Photo from "@/components/ui/Photo";
 import BranchServiceCard from "@/components/brand/BranchServiceCard";
 import LineLink from "@/components/i18n/LineLink";
 import { T } from "@/components/i18n/LangProvider";
+import FaqSection from "@/components/brand/FaqSection";
+import ArticleList from "@/components/brand/ArticleList";
+import { meltingFaq } from "@/data/service-faq";
+
+const pageTitle = { absolute: "ร้านหลอมทอง ภูเก็ต ตลาดนาคา | RICHY GOLD" };
+const pageDescription =
+  "ร้านหลอมทองในภูเก็ต: บริการหลอมทองมีเฉพาะสาขา RICHY GOLD (ริชชี่โกลด์หลอมทอง สาขาตลาดท้ายรถนาคา) เปิดทุกวัน 09:00–19:30 น. โทร 082-974-4242 หรือสอบถามทาง LINE";
 
 export const metadata: Metadata = {
-  title: "บริการหลอมทอง",
-  description: "บริการหลอมทองมีเฉพาะสาขา RICHY GOLD (ริชชี่โกลด์หลอมทอง สาขาตลาดท้ายรถนาคา)",
+  title: pageTitle,
+  description: pageDescription,
+  ...pageSocial("/services/gold-melting", { title: pageTitle, description: pageDescription }),
 };
 
 export default function GoldMeltingPage() {
@@ -56,6 +65,12 @@ export default function GoldMeltingPage() {
               <Photo photo={photos["636A36E8"]} ratio="4 / 3" sizes="(min-width:1024px) 40vw, 90vw" />
             </div>
           </div>
+        </div>
+      </section>
+      <FaqSection groups={meltingFaq} tone="white" />
+      <section className="section section--white svc-guides">
+        <div className="container">
+          <ArticleList slugs={["gold-melting-guide", "how-to-check-real-gold"]} heading="บทความที่เกี่ยวข้อง" />
         </div>
       </section>
     </div>

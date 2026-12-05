@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "next/navigation";
 import type { CardModel } from "@/lib/catalog";
 import ProductCard from "./ProductCard";
 import EmptyState from "./EmptyState";
@@ -18,20 +17,28 @@ interface Props {
 type Sort = "name-asc" | "name-desc" | "category";
 
 export default function CatalogBrowser({ items, categories, types, syncUrl = true }: Props) {
-  const params = useSearchParams();
-  const initial = params.get("category");
-  const [category, setCategory] = useState<string>(initial && categories.some((c) => c.slug === initial) ? initial : "all");
+  // The server renders the full list ("all"), so the products are in the HTML for search engines and
+  // first paint; a ?category= link is applied right after the page loads in the browser.
+  const [category, setCategory] = useState<string>("all");
+  const [urlRead, setUrlRead] = useState(false);
   const [type, setType] = useState<string>("all");
   const [q, setQ] = useState("");
   const [sort, setSort] = useState<Sort>("name-asc");
 
-  // Keep the category in the URL so the browser Back button and shared links return to the same view.
   useEffect(() => {
-    if (!syncUrl || typeof window === "undefined") return;
+    const initial = new URLSearchParams(window.location.search).get("category");
+    if (initial && categories.some((c) => c.slug === initial)) setCategory(initial);
+    setUrlRead(true);
+  }, [categories]);
+
+  // Keep the category in the URL so the browser Back button and shared links return to the same view.
+  // Waits until the ?category= of the address has been read, so it is never cleared on load.
+  useEffect(() => {
+    if (!syncUrl || !urlRead) return;
     const url = new URL(window.location.href);
     if (category === "all") url.searchParams.delete("category"); else url.searchParams.set("category", category);
     window.history.replaceState(null, "", url.pathname + url.search + url.hash);
-  }, [category, syncUrl]);
+  }, [category, syncUrl, urlRead]);
 
   const counts = useMemo(() => {
     const m: Record<string, number> = {};

@@ -1,12 +1,19 @@
 import type { Metadata } from "next";
+import { pageSocial } from "@/lib/seo";
+import { withLanguages } from "@/lib/i18n-routes";
 import WeBuyPage from "@/components/pages/WeBuyPage";
-import { localeAlternates } from "@/lib/i18n-routes";
+
+// Rebuilt Nov 30 2026. Buying categories (01-03) are the owner-approved texts in src/data/services.ts, rendered verbatim;
+// steps and FAQ come from src/data/webuy.ts; the hero line is the existing Home WE BUY copy.
+// Absolute: the title already ends with the brand, so the layout's "%s | KAI RICHY" template must not add it again.
+const pageTitle = { absolute: "รับซื้อทอง เพชร ภูเก็ต | รับซื้อนาฬิกา Rolex | KAI RICHY" };
+const pageDescription =
+  "รับซื้อทองคำ เพชร แหวนเพชร ทองเค ทองอิตาลี นาฬิกา Rolex Patek เหรียญเก่า และเครื่องประดับในภูเก็ต ให้ราคาตามสมาคม มีบริการ X-Ray ตรวจสอบ สอบถาม LINE หรือโทรสาขา";
 
 export const metadata: Metadata = {
-  title: "รับซื้อทอง เพชร ภูเก็ต | รับซื้อนาฬิกา Rolex | KAI RICHY",
-  description:
-    "รับซื้อทองคำ เพชร ทองเค ทองอิตาลี นาฬิกา Rolex Patek และเครื่องประดับในภูเก็ต ให้ราคาตามสมาคม มีบริการ X-Ray ตรวจสอบ สอบถาม LINE หรือโทรสาขา",
-  alternates: localeAlternates("/we-buy", "th"),
+  title: pageTitle,
+  description: pageDescription,
+  ...withLanguages("/we-buy", pageSocial("/we-buy", { title: pageTitle, description: pageDescription })),
 };
 
 export default function Page() {

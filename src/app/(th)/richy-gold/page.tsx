@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageSocial } from "@/lib/seo";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { branches } from "@/data/branches";
@@ -10,10 +11,14 @@ import GoldPrice from "@/components/brand/GoldPrice";
 import ContactCta from "@/components/brand/ContactCta";
 import LineLink from "@/components/i18n/LineLink";
 
+const pageTitle = "RICHY GOLD | รับซื้อทองคำ หลอมทอง แปรรูป ตรวจสอบทอง ภูเก็ต";
+const pageDescription =
+  "RICHY GOLD by KAI RICHY Premium Gold Buying & Refining Services รับซื้อทองคำ ประเมินมูลค่า หลอมทอง แปรรูป และตรวจสอบโลหะมีค่าด้วย X-Ray ที่ภูเก็ต";
+
 export const metadata: Metadata = {
-  title: "RICHY GOLD | รับซื้อทองคำ หลอมทอง แปรรูป ตรวจสอบทอง ภูเก็ต",
-  description:
-    "RICHY GOLD by KAI RICHY Premium Gold Buying & Refining Services รับซื้อทองคำ ประเมินมูลค่า หลอมทอง แปรรูป และตรวจสอบโลหะมีค่าด้วย X-Ray ที่ภูเก็ต",
+  title: pageTitle,
+  description: pageDescription,
+  ...pageSocial("/richy-gold", { title: pageTitle, description: pageDescription }),
 };
 
 /* Decorative line icons (24px grid, currentColor), matching GreekIcon's stroke style. */

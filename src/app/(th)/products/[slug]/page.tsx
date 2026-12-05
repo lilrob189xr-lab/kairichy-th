@@ -2,40 +2,68 @@ import type { Metadata } from "next";
 import { Fragment } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import InquiryActions from "@/components/catalog/InquiryActions";
 import ProductGallery from "@/components/catalog/ProductGallery";
 import ProductNav from "@/components/catalog/ProductNav";
-import { catalogConfig, categoryOf, getProductBySlug, getVisibleProducts, titleOf } from "@/lib/catalog";
+import { catalogConfig, categoryOf, getCategories, getProductBySlug, getRedirectSlug, getVisibleProducts, titleOf } from "@/lib/catalog";
 import { productTypes } from "@/data/productTypes";
+import { defaultShareImage, pageSocial } from "@/lib/seo";
+import { shareDescriptions } from "@/lib/share-descriptions";
+import { siteUrl } from "@/lib/site";
+import { breadcrumbLd, jsonLd } from "@/lib/jsonld";
 
-export const dynamicParams = false;
-export const generateStaticParams = () => getVisibleProducts().map((p) => ({ slug: p.slug }));
+// Published products are built ahead; a product published later is built on its first visit.
+// An old slug (product renamed) redirects permanently; anything else is a 404.
+export const dynamicParams = true;
+// Catalog pages are rebuilt from the database at most every 5 minutes (ISR).
+export const revalidate = 300;
+export const generateStaticParams = async () => (await getVisibleProducts()).map((p) => ({ slug: p.slug }));
 
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const p = getProductBySlug((await params).slug);
+  const p = await getProductBySlug((await params).slug);
   if (!p) return {};
+  // Share image: the product's main photo, unless the owner has not yet confirmed which photo belongs to it.
+  const main = p.images[0];
+  const shareImage =
+    p.verification === "photo-needs-owner-confirmation" || !main
+      ? defaultShareImage
+      : { url: main.src, width: main.width, height: main.height, alt: main.alt };
+  const description = p.confirmed.description && p.description ? p.description : shareDescriptions[p.slug];
   return {
     title: titleOf(p),
+    ...pageSocial(`/products/${p.slug}`, { title: titleOf(p), description, image: shareImage }),
     ...(p.status === "draft" ? { robots: { index: false, follow: false } } : {}),
-    ...(p.confirmed.description && p.description ? { description: p.description } : {}),
+    ...(description ? { description } : {}),
   };
 }
 
 export default async function ProductPage({ params }: Props) {
-  const p = getProductBySlug((await params).slug);
-  if (!p) notFound();
-  const cat = categoryOf(p);
+  const slug = (await params).slug;
+  const p = await getProductBySlug(slug);
+  if (!p) {
+    const to = await getRedirectSlug(slug);
+    if (to) permanentRedirect(`/products/${to}`);
+    notFound();
+  }
+  const cat = categoryOf(p, await getCategories());
   const isDraft = p.status === "draft";
-  const all = getVisibleProducts();
+  const all = await getVisibleProducts();
   const at = all.findIndex((x) => x.id === p.id);
   const target = (x?: typeof p) => (x ? { slug: x.slug, title: titleOf(x) } : undefined);
+  const crumbs = breadcrumbLd([
+    { name: "หน้าแรก", path: "" },
+    { name: "สินค้าและเครื่องประดับ", path: "/products" },
+    ...(cat ? [{ name: cat.nameTh, path: `/products?category=${cat.slug}` }] : []),
+    { name: titleOf(p), path: `/products/${p.slug}` },
+  ]);
 
   return (
     <section className="section section--white" style={{ paddingTop: "var(--sp-7)" }}>
       <div className="container">
+        {!isDraft && <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(crumbs)} />}
         <nav className="crumbs" aria-label="เส้นทาง">
           <Link href="/products">สินค้าและเครื่องประดับ</Link>
           {cat && <> <span aria-hidden="true">/</span> <Link href={`/products?category=${cat.slug}`}>{cat.nameTh}</Link></>}
@@ -64,8 +92,10 @@ export default async function ProductPage({ params }: Props) {
             {!isDraft && (
               <>
                 <hr className="rule-gold" />
+                {/* Owner-confirmed (2026-12-05): every piece is genuine; most are pre-owned. Condition per piece is asked on LINE. */}
+                <p className="pdetail__assure">สินค้าแท้ทุกชิ้น คัดสรรและตรวจสอบโดย KAI RICHY สินค้าส่วนใหญ่เป็นสินค้ามือสอง สอบถามสภาพของแต่ละชิ้นได้ทาง LINE</p>
                 <p>สนใจสินค้าชิ้นนี้ สอบถามรายละเอียดได้ที่สาขา</p>
-                <InquiryActions />
+                <InquiryActions product={{ name: titleOf(p), url: `${siteUrl}/products/${p.slug}` }} />
               </>
             )}
 

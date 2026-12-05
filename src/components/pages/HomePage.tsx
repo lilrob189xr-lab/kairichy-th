@@ -1,12 +1,11 @@
-import type { Lang } from "@/components/i18n/LangProvider";
 import Image from "next/image";
 import Link from "@/components/i18n/LocalLink";
+import type { Lang } from "@/components/i18n/LangProvider";
 import { brand } from "@/data/brand";
 import { branches } from "@/data/branches";
-import { categories } from "@/data/categories";
 import { buyCategories } from "@/data/webuy";
 import { photos } from "@/data/photos";
-import { getVisibleProducts, toCardModel } from "@/lib/catalog";
+import { getCategories, getVisibleProducts, toCardModel } from "@/lib/catalog";
 import SectionHead from "@/components/ui/SectionHead";
 import Photo from "@/components/ui/Photo";
 import CategoryTile from "@/components/brand/CategoryTile";
@@ -16,19 +15,22 @@ import GoldPrice from "@/components/brand/GoldPrice";
 import { T } from "@/components/i18n/LangProvider";
 import ProductCard from "@/components/catalog/ProductCard";
 import GreekIcon, { GreekKey } from "@/components/ui/GreekIcon";
+import { jsonLd, organizationLd } from "@/lib/jsonld";
 import { homeEn } from "@/data/en-pages";
 import { ukSpelling } from "@/lib/uk";
 
-// Home page body, shared by / (Thai) and /en (English). Thai text is unchanged; English is a draft for owner approval.
-export default function HomePage({ lang }: { lang: Lang }) {
+// Home page body, shared by / (Thai) and /en (English draft). Thai output is unchanged; English copy is in src/data/en-pages.ts.
+export default async function HomePage({ lang }: { lang: Lang }) {
   const t = (th: string, en: string) => (lang === "en" ? en : th);
   // Showcase uses published (owner-confirmed) products only; the section is hidden when there are none.
   const featuredIds = ["kr-001", "kr-004", "kr-v2-009", "kr-005"]; // best photographs first
-  const visible = getVisibleProducts().map(toCardModel).filter((p) => !p.isDraft);
+  const categories = await getCategories();
+  const visible = (await getVisibleProducts()).map((p) => toCardModel(p, categories)).filter((p) => !p.isDraft);
   const showcase = [...featuredIds.map((id) => visible.find((p) => p.id === id)), ...visible].filter((p, i, a): p is NonNullable<typeof p> => !!p && a.indexOf(p) === i).slice(0, 4);
 
   return (
     <div className="air">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(organizationLd())} />
       {/* 1. Hero: AI brand visuals (atmosphere only, no jewelry) beside a quiet statement. Text never sits on a photo. */}
       <section className="lux-hero">
         <div className="container lux-hero__grid">
@@ -100,7 +102,7 @@ export default function HomePage({ lang }: { lang: Lang }) {
         <section className="section section--ivory">
           <div className="container">
             <SectionHead label="Selected" title={t("สินค้าคัดสรร", homeEn.selectedH2)} />
-            <div className="pgrid">{showcase.map((p) => <ProductCard key={p.id} item={p} />)}</div>
+            <div className="pgrid">{showcase.map((p) => <ProductCard key={p.id} item={p} lang={lang} />)}</div>
             <p style={{ marginTop: "var(--sp-6)" }}><Link className="btn btn--secondary" href="/products"><T th="ชมคอลเลกชันทั้งหมด" en={homeEn.selectedCta} /></Link></p>
           </div>
         </section>

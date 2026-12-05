@@ -1,128 +1,91 @@
-# English SEO Pages: ฉบับร่างรอบ 2 (SEO สำหรับลูกค้าต่างชาติในภูเก็ต)
+# English SEO Pages: Final Review (รอบ 4) ก่อนส่งเจ้าของอนุมัติ
 
-สถานะ: **DRAFT / PREVIEW** อยู่บน branch `claude/charming-curie-z9qzsy` ยังไม่ merge และยังไม่ deploy production
-ข้อความภาษาอังกฤษทั้งหมดของ 4 หน้ารวมอยู่ที่ไฟล์เดียว: `src/data/en-pages.ts` (คำถาม/ตอบ FAQ และขั้นตอนอยู่ใน `src/data/webuy.ts` ช่อง `*En`)
+สถานะ: **DRAFT / PREVIEW** (PR #43, branch `claude/charming-curie-z9qzsy`) **ยังไม่ merge ยังไม่ deploy production**
+ข้อความภาษาอังกฤษของ 4 หน้าอยู่ที่ไฟล์เดียว `src/data/en-pages.ts` (รวม FAQ และขั้นตอน)
 ข้อความเต็มทุกหน้าตามที่ Google เห็น พร้อมป้าย [H1]/[H2]/[H3]: `docs/EN-DRAFT-FULLTEXT.txt`
-
 ภาษา: British English (jewellery, centre, customisation)
 
----
-
-## 1. Homepage: `/en`
-
-| | |
-|---|---|
-| **SEO Title** | KAI RICHY \| Jewellery Store in Phuket – Gold & Diamonds |
-| **Meta Description** | Discover fine jewellery, gold and diamond jewellery at KAI RICHY, a jewellery store in Phuket with branches at Central Phuket Floresta and Naka Market. |
-| **H1** | Fine Jewellery, Gold & Diamonds in Phuket |
-| **Primary keyword** | jewellery store Phuket |
-| **Secondary** | fine jewellery Phuket, diamond jewellery Phuket, gold and diamonds Phuket, Central Phuket Floresta jewellery |
-| **OG image** | รูปเคาน์เตอร์จริงสาขาฟลอเรสต้า (CEBE7D37) |
-
-โครงหัวข้อ
-- H1 Fine Jewellery, Gold & Diamonds in Phuket
-  - H2 Considered Jewellery, Personal Care
-  - H2 Explore the Collection by Category
-  - H2 Selected Pieces → H3 ชื่อสินค้า (จากข้อมูลสินค้า ไม่ได้แก้)
-  - H2 WE BUY
-  - H2 Reference Gold Price
-  - H2 Inside Our Phuket Stores
-  - H2 Visit Us in Phuket → H3 KAI RICHY / H3 RICHY GOLD
-
-Internal links ใหม่: /en/we-buy ("Sell to KAI RICHY"), /en/services/x-ray ("X-Ray precious metal testing"), /en/locations
-
-## 2. We Buy: `/en/we-buy`
-
-| | |
-|---|---|
-| **SEO Title** | Sell Gold, Diamonds & Luxury Watches in Phuket \| KAI RICHY |
-| **Meta Description** | Sell gold, diamond jewellery and luxury watches such as Rolex in Phuket. KAI RICHY offers on-site valuation and X-Ray precious metal testing. Enquire on LINE. |
-| **H1** | Sell Gold, Diamonds & Luxury Watches in Phuket (ตัวใหญ่ "WE BUY" ยังอยู่เหมือนเดิม เป็นส่วนตกแต่ง) |
-| **Primary keyword** | sell gold Phuket |
-| **Secondary** | sell diamonds Phuket, sell Rolex Phuket, sell luxury watches Phuket, jewellery buyer Phuket |
-| **OG image** | หน้าร้าน RICHY GOLD นาคา (636A36E8) |
-
-โครงหัวข้อ
-- H1 Sell Gold, Diamonds & Luxury Watches in Phuket
-  - H2 Sell Diamonds & Fine Jewellery
-  - H2 Sell Gold & Precious Metals → H3 Types of gold / H3 Other precious metals
-  - H2 Sell Your Luxury Watch → H3 Brands we buy / H3 Preliminary appraisal from photos
-  - H2 How Selling Works → H3 Tell us about your piece / Choose a branch / On-site valuation
-  - H2 Selling to KAI RICHY: Frequently Asked Questions → H3 What we buy / Valuation / Branches & contact / Other services
-  - H2 Product & Service Enquiries
-
-Internal links ใหม่: /en/locations (ปุ่ม Find a Branch + FAQ), /en/services/x-ray (FAQ ข้อการตรวจสอบ)
-FAQ ข้อ "สาขาตั้งอยู่ที่ไหน" ย่อลง และลิงก์ไปหน้า Locations แทนการพิมพ์ที่อยู่ซ้ำ
-
-## 3. Locations: `/en/locations`
-
-| | |
-|---|---|
-| **SEO Title** | Jewellery & Gold Shop Branches in Phuket \| KAI RICHY |
-| **Meta Description** | Visit KAI RICHY at Central Phuket Floresta (3rd floor, opposite Boots) or RICHY GOLD at Naka Market. Addresses, opening hours, phone numbers and directions. |
-| **H1** | Our Jewellery & Gold Shops in Phuket |
-| **Primary keyword** | jewellery Central Phuket Floresta |
-| **Secondary** | gold shop Phuket, jewellery shop Phuket, RICHY GOLD Naka Market, jewellery store opening hours Phuket |
-| **OG image** | ภายในร้านสาขาฟลอเรสต้า (9314B702) |
-
-โครงหัวข้อ: H1 → H2 KAI RICHY / H2 RICHY GOLD / H2 Product & Service Enquiries
-Structured data (JewelryStore): "KAI RICHY – Central Phuket Floresta", "RICHY GOLD – Naka Market" ที่อยู่ เบอร์ เวลาเปิด และแผนที่ใช้ข้อมูลเดิม
-Internal links ใหม่: /en/we-buy, /en/services/x-ray (ใต้คำนำ และในช่อง X-Ray ของแต่ละสาขา)
-
-หมายเหตุเรื่อง keyword: หน้าแรกเป็นเจ้าของคำว่า "jewellery store Phuket" ส่วนหน้า Locations ใช้ชื่อสาขาและ "gold shop" เพื่อไม่ให้สองหน้าแย่งคำเดียวกัน
-
-## 4. X-Ray: `/en/services/x-ray`
-
-| | |
-|---|---|
-| **SEO Title** | X-Ray Precious Metal Testing in Phuket \| KAI RICHY |
-| **Meta Description** | Non-destructive X-Ray inspection of precious metals at KAI RICHY in Phuket, available at both branches: Central Phuket Floresta and RICHY GOLD, Naka Market. |
-| **H1** | Precious Metal Testing in Phuket |
-| **Primary keyword** | precious metal testing Phuket |
-| **Secondary** | X-Ray inspection Phuket, non-destructive precious metal testing, X-Ray metal testing Central Phuket Floresta |
-| **OG image** | รูปเครื่อง X-Ray จริง |
-
-โครงหัวข้อ: H1 → H2 X-Ray Inspection at Both Branches / H2 Where to Find X-Ray Testing in Phuket → H3 KAI RICHY / H3 RICHY GOLD
-Internal links ใหม่: /en/we-buy (ปุ่ม "Sell Gold & Diamonds"), /en/locations
+> รอบนี้ main มีการเปลี่ยนแปลงไปมาก (Supabase catalog, FAQ ใหม่, บทความ, ฟอนต์ self-hosted) งานของ PR #43 จึงถูกนำมาสร้างใหม่บน main ล่าสุดทั้งหมด หน้าไทยทุกหน้าแสดงผลเหมือน main ทุกตัวอักษร
 
 ---
 
-## ตรวจความซ้ำซ้อนของเนื้อหา
-ตรวจทุกประโยคที่ยาวตั้งแต่ 6 คำขึ้นไปใน 4 หน้า ประโยคที่ซ้ำกันมีเฉพาะข้อมูลสาขาที่ต้องเหมือนกันอยู่แล้ว ได้แก่ ชื่อสาขา ที่อยู่ (Locations และ X-Ray) และประโยคในกล่องติดต่อด้านล่าง "Reach us on LINE or call the branch most convenient for you." (Locations และ We Buy) **ไม่มีย่อหน้าเนื้อหาซ้ำกัน** ข้อความ WE BUY บนหน้าแรกและหน้า We Buy เดิมเหมือนกันทุกคำ รอบนี้เขียนแยกกันแล้ว
+## 1. สิ่งที่แก้ในรอบนี้
 
-จำนวนครั้งที่ keyword ปรากฏในเนื้อหาหลัก (ใช้ตามธรรมชาติ ไม่ยัดคำ)
+| # | จุด | เดิม | ใหม่ |
+|---|---|---|---|
+| 1 | We Buy / Services: รายการเพชร | Jewelry from every brand and every source, regardless of which shop it was bought from | We consider jewellery from a wide range of brands and sources, including pieces bought elsewhere |
+| 1 | intro เพชรและอัญมณี | valuable gemstones of every kind | many kinds of valuable gemstones |
+| 2 | หัวข้อกล่องนาฬิกา | Preliminary appraisal from photos | Initial estimate from photos |
+| 2 | เนื้อหากล่องนาฬิกา | …for an immediate preliminary price estimate… | …for an initial estimate, without needing to open the watch or arrange an inspection elsewhere. **The final price depends on inspection of the actual watch.** |
+| 2 | FAQ นาฬิกา (ข้อใหม่จาก main) | ไทย: "ประเมินราคาเบื้องต้นได้ทันที" | อังกฤษ: Send photos of your watch on LINE for an initial estimate, without opening the watch. The final price depends on inspection of the actual watch. (ไม่ใช้คำว่า immediate) |
+| 6 | Meta description หน้าแรก | …fine jewellery, gold and diamond jewellery… (คำว่า jewellery ซ้ำ 3 ครั้ง) | Discover fine jewellery, gold and diamonds at KAI RICHY, a jewellery store in Phuket with branches at Central Phuket Floresta and Naka Market. |
+| 6 | Lead หน้าแรก | …a jewellery store in Phuket for diamond and gold jewellery, with precious-metal services… | …a jewellery store in Phuket offering diamond and gold jewellery alongside precious-metal services… |
+| 6 | Lead หน้า We Buy | ไม่มีเหรียญเก่า | เพิ่ม "old coins" ตามรายการรับซื้อที่เจ้าของยืนยันใน main (2026-12-05) |
+| 6 | ลิงก์ในหน้า Locations | About the service | About X-Ray testing |
+| 6 | OG image We Buy / Locations | รูปแนวตั้ง | รูปแนวนอนของร้านจริง (ภายใน RICHY GOLD นาคา / ป้ายโลโก้หน้าร้าน) เหมาะกับการแชร์มากกว่า |
+| 6 | alt รูปสินค้าบน /en | ภาษาไทย (จากข้อมูลสินค้า) | ใช้ชื่อสินค้าภาษาอังกฤษที่มีอยู่แล้วในข้อมูลสินค้า เฉพาะหน้าอังกฤษ ไม่แก้ข้อมูลสินค้า |
+| 7 | ป้ายภาษาอังกฤษบนหน้าไทย 3 จุด | รอบ 3 เปลี่ยนเป็น British | **คืนค่าเดิมแล้ว** หน้าไทยเหมือน main ทุกตัวอักษร (ตัวสะกด British ใช้เฉพาะหน้าอังกฤษ) |
+| ใหม่ | FAQ จาก main | ไม่มีฉบับอังกฤษ | แปล FAQ ใหม่ของ main ให้หน้าอังกฤษ: ขายเพชร, นาฬิกา, เหรียญเก่า (We Buy) และ FAQ ของ X-Ray 4 ข้อ ใช้ข้อเท็จจริงเดิมเท่านั้น |
+| ใหม่ | บทความที่เกี่ยวข้อง | – | บทความเป็นภาษาไทยเท่านั้น จึงไม่แสดงในหน้าอังกฤษ (หน้าไทยแสดงเหมือนเดิม) |
 
-| keyword | /en | /en/we-buy | /en/locations | /en/services/x-ray |
-|---|---|---|---|---|
-| jewellery store | 1 | 0 | 0 | 0 |
-| diamond jewellery | 5 | 5 | 0 | 0 |
-| gold shop | 0 | 0 | 2 | 0 |
-| sell | 2 | 9 | 1 | 1 |
-| rolex | 1 | 2 | 0 | 0 |
-| precious metal | 3 | 7 | 2 | 3 |
-| x-ray | 2 | 2 | 4 | 5 |
-| Central Phuket Floresta | 3 | 2 | 3 | 2 |
-| จำนวนคำทั้งหน้า | 361 | 752 | 188 | 191 |
+## 2. ข้อเท็จจริง: ยืนยันแล้ว กับ รอเจ้าของยืนยัน
 
-## SEO ที่ยังคงไว้และตรวจแล้ว
-- canonical ชี้หาตัวเอง และ hreflang th/en/x-default ทั้ง 8 URL
-- sitemap มี URL อังกฤษพร้อม hreflang
-- Open Graph ครบทุกหน้าอังกฤษ: title, description, url, image (รูปจริงของร้าน), locale en_GB, alternate th_TH และ Twitter card
-- ทุกหน้ายังเป็น static, build และ typecheck ผ่าน
+### ยืนยันแล้ว (มีหลักฐานในข้อมูลร้าน)
+| ข้อเท็จจริง | หลักฐาน |
+|---|---|
+| X-Ray มีทั้ง 2 สาขา | `branches.ts`: ทั้ง Floresta และ Naka `xray: true`; README; หน้าไทย /services/x-ray ("มีบริการทั้งสองสาขา"); FAQ ไทย |
+| หลอมทองมีเฉพาะสาขาตลาดท้ายรถนาคา (RICHY GOLD) | `branches.ts`: Floresta `goldMelting: false`, Naka `goldMelting: true`; README; meltingFaq ใน main |
+| ที่อยู่ภาษาไทยทั้ง 2 สาขา, เบอร์โทร, เวลาเปิด, ลิงก์แผนที่ | `branches.ts` ("Branch data is fixed") |
+| ตำแหน่งฟลอเรสต้า ชั้น 3 ตรงข้าม Boots | `branches.ts` locationNote |
+| รายการที่รับซื้อ รวมเหรียญเก่า | `webuy.ts` (เจ้าของยืนยัน 2026-12-05) |
+| แบรนด์นาฬิกา ROLEX, PATEK PHILIPPE, AUDEMARS PIGUET, TAG HEUER | `services.ts` (ข้อความที่เจ้าของอนุมัติ) |
 
-## สิ่งที่ไม่ได้ทำ (ตามข้อห้าม)
+### รอเจ้าของยืนยัน (ไม่ได้เปลี่ยนข้อความ เพียงแจ้งไว้)
+| # | จุด | รายละเอียด |
+|---|---|---|
+| A | **ชื่อถนนภาษาอังกฤษ** "Wirat Hongyok Road" (สาขานาคา) และ "Wichit Songkhram Road" (ฟลอเรสต้า) | เป็นการถอดเสียงจากที่อยู่ภาษาไทย ยังไม่มีแหล่งยืนยันตัวสะกดอังกฤษ ใช้ทั้งในหน้าและใน structured data ภาษาอังกฤษ |
+| B | รูปแบบที่อยู่อังกฤษ (Moo / Subdistrict / District) | ถอดจากภาษาไทย ไม่ได้เพิ่มข้อมูล |
+| C | รหัสไปรษณีย์สาขาฟลอเรสต้า | ที่อยู่ไทยไม่มีรหัสไปรษณีย์ จึงไม่ได้ใส่ (ไม่เดาเอง) |
+| D | "ทองแห่ง" → "Thong Haeng gold" | ในโค้ดมีหมายเหตุ REVIEW เดิม อาจตั้งใจเป็น "ทองแท่ง" (gold bars) คงชื่อเดิมไว้ตามคำสั่ง |
+| E | "นาค" → "Nak" (Nak and Nak belts) | ในหมวดหมู่สินค้าสะกด "นาก" คงไว้ตามเดิม ขอเจ้าของยืนยันตัวสะกดไทย |
+| F | "บุษราคัม" → "yellow sapphires (Bussaracam)", "ไพลิน" → "blue sapphires (Pailin)" | คำแปลถูกต้องตามความหมาย คงชื่อทับศัพท์ไว้ในวงเล็บ ขอยืนยันว่าต้องการแบบนี้ |
+| G | สาขาที่มีบริการ "ประเมินมูลค่าหน้างาน" | ข้อความไทยเดิมบอกว่ามี (ไม่ระบุสาขา) หน้าอังกฤษใช้ตามนั้น ("on-site valuation") แต่ในโค้ดเก่ามีหมายเหตุว่ายังไม่ยืนยันรายสาขา |
+| H | คำว่า "gold shop" เรียก RICHY GOLD | ใช้ในหน้า Locations (H1 และคำนำ) ถ้าไม่ต้องการแจ้งได้ |
+| I | คำแปล FAQ ใหม่จาก main | แปลจากภาษาไทยตรงความหมาย ขอเจ้าของตรวจอีกครั้ง |
+| J | OG image หน้า X-Ray | มีเพียงรูปเครื่อง X-Ray แนวตั้ง ถ้ามีรูปแนวนอนจะเหมาะกับการแชร์กว่า |
+
+## 3. SEO ต่อหน้า (หลังแก้)
+
+| หน้า | Title | H1 | Description (ตัวอักษร) |
+|---|---|---|---|
+| /en | KAI RICHY \| Jewellery Store in Phuket – Gold & Diamonds | Fine Jewellery, Gold & Diamonds in Phuket | 142 |
+| /en/we-buy | Sell Gold, Diamonds & Luxury Watches in Phuket \| KAI RICHY | Sell Gold, Diamonds & Luxury Watches in Phuket | 158 |
+| /en/locations | Jewellery & Gold Shop Branches in Phuket \| KAI RICHY | Our Jewellery & Gold Shops in Phuket | 156 |
+| /en/services/x-ray | X-Ray Precious Metal Testing in Phuket \| KAI RICHY | Precious Metal Testing in Phuket | 156 |
+
+H2 ต่อหน้า
+- /en: Considered Jewellery, Personal Care · Explore the Collection by Category · Selected Pieces · WE BUY · Reference Gold Price · Inside Our Phuket Stores · Visit Us in Phuket
+- /en/we-buy: Sell Diamonds & Fine Jewellery · Sell Gold & Precious Metals · Sell Your Luxury Watch · How Selling Works · Selling to KAI RICHY: Frequently Asked Questions · Product & Service Enquiries
+- /en/locations: KAI RICHY · RICHY GOLD · Product & Service Enquiries
+- /en/services/x-ray: X-Ray Inspection at Both Branches · Where to Find X-Ray Testing in Phuket · X-Ray Testing: Frequently Asked Questions
+
+ตรวจคำต้องห้าม/ตัวสะกดในข้อความอังกฤษทั้งหมด: ไม่พบ immediate, every brand, guarantee, best price, jewelry, center, appraisal
+Structured data: /en Organization, /en/we-buy และ /en/services/x-ray FAQPage (คำถามเดียวกับที่แสดงบนหน้า), /en/locations JewelryStore ภาษาอังกฤษ 2 สาขา
+
+## 4. ตรวจทางเทคนิค
+- canonical ชี้หาตัวเอง และ hreflang th / en / x-default (= ไทย) ครบทั้ง 8 URL
+- sitemap: 50 URL รวม 4 URL อังกฤษ พร้อม hreflang ทั้งคู่ไทย-อังกฤษ
+- `<html lang="en">` ใน HTML จากเซิร์ฟเวอร์ของหน้าอังกฤษ, `lang="th"` ในหน้าไทย
+- ปุ่ม TH/EN: /we-buy ↔ /en/we-buy ทำงานทั้งสองทาง
+- หน้า 404 ยังมีเมนูและหน้าตาเหมือนเดิม (ส่ง 404 + noindex)
+- เทียบหน้าไทยทั้ง 47 หน้ากับ main: 43 หน้าเหมือนทุกอย่าง, 4 หน้าคู่ภาษาต่างเฉพาะ hreflang และปุ่ม EN ที่กลายเป็นลิงก์ไปหน้าอังกฤษ
+
+## 5. สิ่งที่ไม่ได้ทำ (ตามข้อห้าม)
 - ไม่มีราคา ไม่รับประกันราคาหรือผลประเมิน ไม่เพิ่มบริการหรือข้อมูลธุรกิจใหม่
-- ไม่แก้ข้อมูลสินค้า, categories.ts, ฐานข้อมูล, Supabase, Authentication และไม่เปลี่ยน URL
+- ไม่แก้ข้อมูลสินค้า ฐานข้อมูล Supabase Authentication และไม่เปลี่ยน URL เดิม
 - ข้อความภาษาไทยไม่เปลี่ยน
+- ไม่ merge PR #43 ไม่ deploy production
 
-## จุดที่ขอให้เจ้าของร้านตัดสินใจ
-1. **Jewellery กับ Jewelry:** ใช้ตัวสะกดอังกฤษแบบ British ตามที่สั่ง แต่คำค้นที่ให้มาเป็นแบบอเมริกัน ("Jewelry Store Phuket") Google ส่วนใหญ่ถือว่าเป็นคำเดียวกัน จึงไม่น่ามีผลมาก
-2. **ข้อความภาษาอังกฤษบนหน้าไทยเปลี่ยน 3 จุด:** เปลี่ยนเป็นตัวสะกด British ตามมาด้วย ได้แก่ "Diamond Jewellery" และ "Luxury Branded Jewellery" (ป้ายภาษาอังกฤษตัวเล็กใต้รายการรับซื้อในหน้าแรกไทย) และ "Diamond & Fine Jewellery" (หัวข้อภาษาอังกฤษในหน้า /we-buy และ /services ภาษาไทย) ข้อความไทยไม่เปลี่ยน
-3. **ชื่อสินค้า "Van Cleef Fine Jewelry Set"** ยังสะกดแบบอเมริกัน เพราะเป็นข้อมูลสินค้าที่ห้ามแก้
-4. **"gold shop" สำหรับ RICHY GOLD:** ใช้เรียก RICHY GOLD (ริชชี่โกลด์หลอมทอง) ในหน้า Locations ถ้าไม่ต้องการคำนี้แจ้งได้
-5. **หน้า X-Ray ภาษาอังกฤษไม่ได้แปลตรงตัวจากภาษาไทยแล้ว:** เรียบเรียงใหม่เพื่อ SEO แต่ใช้ข้อเท็จจริงเดิมทั้งหมด (ตรวจโลหะมีค่าด้วยเครื่อง X-Ray ไม่ทำลายชิ้นงาน มีทั้งสองสาขา สอบถามทาง LINE หรือโทร)
-6. **ชื่อถนน "Wirat Hongyok Road":** ยังรอยืนยันตัวสะกด
-
-## ข้อบกพร่องที่มีอยู่เดิมในหน้าไทย (ยังไม่ได้แก้ แจ้งไว้เพื่อทราบ)
-- หน้า /we-buy ภาษาไทย คำว่า "รับซื้อ" ใต้ "WE BUY" เป็นสีเขียวเข้มบนพื้นเขียวเข้ม แทบมองไม่เห็น (หน้าอังกฤษแก้แล้ว)
-- Title หน้า /we-buy ภาษาไทยแสดงชื่อแบรนด์ซ้ำ "… | KAI RICHY | KAI RICHY"
+## ข้อบกพร่องเดิมในหน้าไทย (ไม่ได้แก้ แจ้งเพื่อทราบ)
+- หน้า /we-buy ภาษาไทย คำว่า "รับซื้อ" ใต้ "WE BUY" สีเขียวเข้มบนพื้นเขียวเข้ม แทบมองไม่เห็น (หน้าอังกฤษแก้แล้ว)
+- (หมายเหตุ: ปัญหาชื่อแบรนด์ซ้ำใน title หน้า /we-buy ไทย main แก้ไปแล้ว)

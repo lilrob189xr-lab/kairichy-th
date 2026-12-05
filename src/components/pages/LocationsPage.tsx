@@ -1,7 +1,8 @@
 import type { Lang } from "@/components/i18n/LangProvider";
-import { branches } from "@/data/branches";
+import { branches, type Branch } from "@/data/branches";
 import { photosOf } from "@/data/photos";
-import { siteUrl } from "@/lib/site";
+import { siteName, siteUrl } from "@/lib/site";
+import { jsonLd as ldScript } from "@/lib/jsonld";
 import Photo from "@/components/ui/Photo";
 import OpenStatus from "@/components/i18n/OpenStatus";
 import ContactCta from "@/components/brand/ContactCta";
@@ -11,6 +12,10 @@ import Link from "@/components/i18n/LocalLink";
 import { locationsEn } from "@/data/en-pages";
 
 // Locations page body, shared by /locations (Thai) and /en/locations (English draft).
+// Lead photograph per branch (the rest follow in a uniform grid).
+const LEAD: Record<string, string> = { "kai-richy-floresta": "CEBE7D37", "richy-gold-naka": "636A36E8" };
+const leadPhoto = (id: Branch["id"]) => { const all = photosOf(id); return all.find((p) => p.id === LEAD[id]) ?? all[0]; };
+
 // Structured data uses verified branch facts only: no ratings, reviews or prices.
 // English pages use the English branch names and addresses; hours, phones and maps are the same facts.
 const jsonLdFor = (lang: Lang) => branches.map((b) => ({
@@ -25,18 +30,17 @@ const jsonLdFor = (lang: Lang) => branches.map((b) => ({
     : { "@type": "PostalAddress", streetAddress: b.address, addressRegion: "ภูเก็ต", addressCountry: "TH" },
   openingHours: b.id === "kai-richy-floresta" ? "Mo-Su 10:00-20:00" : "Mo-Su 09:00-19:30",
   hasMap: b.mapsUrl,
+  ...(leadPhoto(b.id) ? { image: `${siteUrl}${leadPhoto(b.id).src}` } : {}),
   ...(siteUrl ? { url: siteUrl + (lang === "en" ? "/en/locations" : "/locations") } : {}),
+  parentOrganization: { "@type": "Organization", name: siteName, url: siteUrl },
 }));
-
-// Lead photograph per branch (the rest follow in a uniform grid).
-const LEAD: Record<string, string> = { "kai-richy-floresta": "CEBE7D37", "richy-gold-naka": "636A36E8" };
 
 export default function LocationsPage({ lang }: { lang: Lang }) {
   const en = lang === "en";
   const jsonLd = jsonLdFor(lang);
   return (
     <div className="air">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={ldScript(jsonLd)} />
       <section className="page-hero">
         <div className="container">
           <p className="label gold"><GreekIcon name="column" size={18} />Our Branches</p>
@@ -72,7 +76,7 @@ export default function LocationsPage({ lang }: { lang: Lang }) {
                   {b.services.goldMelting && (<><dt><T th="บริการหลอมทอง" en="Gold melting" /></dt><dd><T th="มีบริการ (เฉพาะสาขานี้)" en="Available (this branch only)" /></dd></>)}
                 </dl>
                 <div className="inquiry">
-                  <a className="btn btn--primary" href={b.phoneHref} aria-label={en ? `Call ${b.phoneDisplay}` : `โทร ${b.phoneDisplay}`}>Contact Us</a>
+                  <a className="btn btn--primary" href={b.phoneHref} aria-label={en ? `Call ${b.phoneDisplay}` : `โทร ${b.phoneDisplay}`}><T th="โทรหาสาขา" en="Call" /></a>
                   <a className="btn btn--secondary" href={b.mapsUrl} target="_blank" rel="noopener noreferrer"><T th="นำทางด้วย Google Maps" en="Directions on Google Maps" /></a>
                 </div>
               </div>

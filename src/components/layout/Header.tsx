@@ -109,7 +109,7 @@ export default function Header() {
           <LineLink className="btn btn--on-green" tabIndex={open ? 0 : -1}><T th="สอบถามทาง LINE" en="Enquire on LINE" /></LineLink>
           {branches.map((b) => (
             <a key={b.id} className="btn btn--on-green" href={b.phoneHref} tabIndex={open ? 0 : -1}>
-              Contact Us · {b.brandName} · {b.phoneDisplay}
+              <T th="โทร" en="Call" /> {b.brandName} · {b.phoneDisplay}
             </a>
           ))}
         </div>

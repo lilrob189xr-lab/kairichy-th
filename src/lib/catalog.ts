@@ -1,6 +1,9 @@
-import { products, type Product, type ProductImage } from "@/data/products";
-import { categories, type Category } from "@/data/categories";
+import { products as sourceProducts, type Product, type ProductImage } from "@/data/products";
+import { categories as sourceCategories, type Category } from "@/data/categories";
 import { productTypes } from "@/data/productTypes";
+// The publish rule lives with the database mapper so both use the same rule.
+import { isPublishable, type SiteCatalog } from "./catalog-rows";
+import { loadSiteCatalog } from "./catalog-db";
 
 export const catalogConfig = {
   /** Draft intake records are visible only when NEXT_PUBLIC_CATALOG_PREVIEW=1 (internal review). */
@@ -9,15 +12,31 @@ export const catalogConfig = {
   showProductTypeFilter: false,
 } as const;
 
-const isPublishable = (p: Product) =>
-  p.status === "published" && !!p.name && p.confirmed.name && !!p.category && p.confirmed.category && p.images.length > 0;
+/**
+ * Where the catalog comes from. The public site reads Supabase Project A
+ * (published products only, through RLS) and fails loudly if it cannot. The
+ * internal draft preview keeps reading src/data, because drafts and their
+ * internal notes are never public in the database.
+ */
+const loadCatalog = (): Promise<SiteCatalog> =>
+  catalogConfig.previewDrafts
+    ? Promise.resolve({ categories: sourceCategories, products: sourceProducts, redirects: {} })
+    : loadSiteCatalog();
 
-export const getVisibleProducts = (): Product[] =>
-  products.filter((p) => isPublishable(p) || (catalogConfig.previewDrafts && p.status === "draft"));
+export const getCategories = async (): Promise<Category[]> => (await loadCatalog()).categories;
 
-export const getProductBySlug = (slug: string) => getVisibleProducts().find((p) => p.slug === slug);
+export const getVisibleProducts = async (): Promise<Product[]> =>
+  (await loadCatalog()).products.filter((p) => isPublishable(p) || (catalogConfig.previewDrafts && p.status === "draft"));
 
-export const categoryOf = (p: Product): Category | undefined =>
+export const getProductBySlug = async (slug: string) => (await getVisibleProducts()).find((p) => p.slug === slug);
+
+/** The current slug for an old one (product renamed), if any. */
+export const getRedirectSlug = async (slug: string): Promise<string | undefined> => (await loadCatalog()).redirects[slug];
+
+/** When a product was last changed in the database (ISO), if known. */
+export const getUpdatedAt = async (): Promise<Record<string, string>> => (await loadCatalog()).updatedAt ?? {};
+
+export const categoryOf = (p: Product, categories: Category[]): Category | undefined =>
   p.confirmed.category && p.category ? categories.find((c) => c.id === p.category) : undefined;
 
 export const titleOf = (p: Product) => (p.confirmed.name && p.name ? p.name : `รายการรอตรวจสอบ ${p.id.replace("draft-", "#").toUpperCase()}`);
@@ -39,8 +58,8 @@ export interface CardModel {
   searchText: string;
 }
 
-export const toCardModel = (p: Product): CardModel => {
-  const cat = categoryOf(p);
+export const toCardModel = (p: Product, categories: Category[]): CardModel => {
+  const cat = categoryOf(p, categories);
   const title = titleOf(p);
   return {
     id: p.id,
@@ -59,4 +78,3 @@ export const toCardModel = (p: Product): CardModel => {
 };
 
 export const confirmedTypes = () => productTypes.filter((t) => t.status === "confirmed");
-export { categories };

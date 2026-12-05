@@ -2517,35 +2517,6 @@
    "holdReason": null,
    "images": [
     {
-     "file": "KR-V2-011_01_main.jpg",
-     "stem": "KR-V2-011_01_main",
-     "role": "main",
-     "sort": 1,
-     "ownerFilename": "KR-011_01.jpg (KAI_RICHY_Product_Level_Catalog_v2)",
-     "md5": "2d9483a72a30dab374b914ab120ad431",
-     "origWidth": 1500,
-     "origHeight": 2000,
-     "edits": [],
-     "flag": "",
-     "variants": {
-      "gallery": {
-       "src": "/images/catalog/KR-V2-011/KR-V2-011_01_main-gallery.jpg",
-       "width": 750,
-       "height": 1000
-      },
-      "card": {
-       "src": "/images/catalog/KR-V2-011/KR-V2-011_01_main-card.jpg",
-       "width": 480,
-       "height": 600
-      },
-      "thumb": {
-       "src": "/images/catalog/KR-V2-011/KR-V2-011_01_main-thumb.jpg",
-       "width": 240,
-       "height": 300
-      }
-     }
-    },
-    {
      "file": "KR-V2-011_02_detail.jpg",
      "stem": "KR-V2-011_02_detail",
      "role": "detail",

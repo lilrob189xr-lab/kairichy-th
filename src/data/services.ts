@@ -90,6 +90,7 @@ export const serviceCategories: ServiceCategory[] = [
         { th: "แพลทินัม (PT)", en: "Platinum (PT)" },
         { th: "พาราเดียม (PD)", en: "Palladium (PD)" },
         { th: "โรเดียม (RH)", en: "Rhodium (RH)" },
+        { th: "เหรียญเก่า", en: "Old coins" }, // owner confirmed 2026-12-05
       ] },
     ],
   },

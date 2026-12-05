@@ -49,3 +49,8 @@ export function localeAlternates(thPath: string, current: "th" | "en"): Metadata
     languages: { th: abs(pair.th), en: abs(pair.en), "x-default": abs(pair.th) },
   };
 }
+
+/** Thai paired pages: keep the page's own metadata (pageSocial) and add the hreflang links to its English page. */
+export function withLanguages<M extends Pick<Metadata, "alternates">>(thPath: string, meta: M): M {
+  return { ...meta, alternates: { ...meta.alternates, languages: localeAlternates(thPath, "th")!.languages } };
+}
