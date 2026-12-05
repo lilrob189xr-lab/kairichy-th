@@ -8,6 +8,8 @@ import { photos } from "@/data/photos";
 import Photo from "@/components/ui/Photo";
 import GreekIcon, { GreekKey } from "@/components/ui/GreekIcon";
 import ContactCta from "@/components/brand/ContactCta";
+import FaqSection from "@/components/brand/FaqSection";
+import ArticleList from "@/components/brand/ArticleList";
 import LineLink from "@/components/i18n/LineLink";
 import { T } from "@/components/i18n/LangProvider";
 
@@ -17,7 +19,7 @@ const buyingCategories = serviceCategories.filter((c) => ["diamond-fine-jewelry"
 // Absolute: the title already ends with the brand, so the layout's "%s | KAI RICHY" template must not add it again.
 const pageTitle = { absolute: "รับซื้อทอง เพชร ภูเก็ต | รับซื้อนาฬิกา Rolex | KAI RICHY" };
 const pageDescription =
-  "รับซื้อทองคำ เพชร ทองเค ทองอิตาลี นาฬิกา Rolex Patek และเครื่องประดับในภูเก็ต ให้ราคาตามสมาคม มีบริการ X-Ray ตรวจสอบ สอบถาม LINE หรือโทรสาขา";
+  "รับซื้อทองคำ เพชร แหวนเพชร ทองเค ทองอิตาลี นาฬิกา Rolex Patek เหรียญเก่า และเครื่องประดับในภูเก็ต ให้ราคาตามสมาคม มีบริการ X-Ray ตรวจสอบ สอบถาม LINE หรือโทรสาขา";
 
 export const metadata: Metadata = {
   title: pageTitle,
@@ -34,7 +36,7 @@ export default function WeBuyPage() {
             <p className="label gold"><GreekIcon name="scales" size={18} />We Buy</p>
             <h1 className="wb-hero__title">WE BUY</h1>
             <p className="wb-hero__th">รับซื้อ</p>
-            <p className="reading lead"><T th="เรารับซื้อทองคำ เพชร และเครื่องประดับ สอบถามสินค้าที่สนใจขายได้ทาง LINE หรือติดต่อสาขา" en="We buy gold, diamonds and jewelry. Ask about the pieces you would like to sell by LINE, or contact a branch." /></p>
+            <p className="reading lead"><T th="เรารับซื้อทองคำ เพชร แหวนเพชร นาฬิกาหรู เหรียญเก่า และเครื่องประดับในภูเก็ต สอบถามสินค้าที่สนใจขายได้ทาง LINE หรือติดต่อสาขา" en="We buy gold, diamonds, diamond rings, luxury watches, old coins and jewelry in Phuket. Ask about the pieces you would like to sell by LINE, or contact a branch." /></p>
             <div className="inquiry">
               <LineLink className="btn btn--primary"><T th="สอบถามทาง LINE" en="Enquire on LINE" /></LineLink>
               <Link className="btn btn--secondary" href="/locations"><T th="สาขาในภูเก็ต" en="Our Branches" /></Link>
@@ -69,30 +71,11 @@ export default function WeBuyPage() {
         </div>
       </section>
 
-      {/* FAQ */}
-      <section className="section section--ivory">
+      {/* FAQ (with FAQPage structured data) */}
+      <FaqSection groups={faqGroups} />
+      <section className="section section--white">
         <div className="container">
-          <div className="faq-layout">
-            <header className="faq-aside shead">
-              <p className="label shead__label"><GreekIcon name="column" size={18} />FAQ</p>
-              <h2>คำถามที่พบบ่อย</h2>
-            </header>
-            <div>
-              {faqGroups.map((g) => (
-                <div key={g.title} className="faq-group">
-                  <h3 className="faq-group__title">{g.title}</h3>
-                  <div className="faq">
-                    {g.items.map((it) => (
-                      <details key={it.q} className="faq__item">
-                        <summary>{it.q}</summary>
-                        <div className="faq__a">{it.a.map((p, i) => <p key={i}>{p}</p>)}</div>
-                      </details>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+          <ArticleList slugs={["sell-gold-diamonds-phuket", "sell-luxury-watch-phuket", "how-to-check-real-gold"]} heading="บทความที่เกี่ยวข้อง" />
         </div>
       </section>
 

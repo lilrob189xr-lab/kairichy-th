@@ -1,3 +1,4 @@
+import type { FaqGroup } from "@/components/brand/FaqSection";
 import { getBranch } from "./branches";
 import { contact } from "./contact";
 
@@ -5,7 +6,7 @@ import { contact } from "./contact";
 // directs the customer to the branch's official channels.
 export interface BuyCategory { id: string; nameTh: string; nameEn: string; }
 
-// The seven officially confirmed purchasing categories (owner, Nov 2026).
+// The officially confirmed purchasing categories (owner, Nov 2026; old coins added by the owner 2026-12-05).
 export const buyCategories: BuyCategory[] = [
   { id: "gold", nameTh: "ทองคำ", nameEn: "Gold" },
   { id: "diamond", nameTh: "เครื่องประดับเพชร", nameEn: "Diamond Jewelry" },
@@ -13,6 +14,7 @@ export const buyCategories: BuyCategory[] = [
   { id: "rings-necklaces-bracelets", nameTh: "แหวน สร้อยคอ และกำไล", nameEn: "Rings, Necklaces & Bracelets" },
   { id: "gemstones", nameTh: "อัญมณีและพลอย", nameEn: "Gemstones & Precious Stones" },
   { id: "amulets", nameTh: "พระเครื่องและกรอบพระ", nameEn: "Buddhist Amulets & Amulet Frames" },
+  { id: "old-coins", nameTh: "เหรียญเก่า", nameEn: "Old Coins" },
   { id: "other", nameTh: "สินค้าอื่น ๆ", nameEn: "Other Items" },
 ];
 
@@ -25,8 +27,6 @@ export const buySteps: Step[] = [
   { no: "03", title: "ประเมินมูลค่า ณ สาขา", text: "เรามีบริการประเมินมูลค่าสินค้าหน้างาน สอบถามรายละเอียดเพิ่มเติมได้ที่สาขา" },
 ];
 
-export interface FaqItem { q: string; a: string[]; }
-export interface FaqGroup { title: string; items: FaqItem[]; }
 
 const fl = getBranch("kai-richy-floresta");
 const nk = getBranch("richy-gold-naka");
@@ -37,7 +37,28 @@ export const faqGroups: FaqGroup[] = [
     items: [
       {
         q: "KAI RICHY รับซื้อสินค้าประเภทใดบ้าง",
-        a: ["KAI RICHY รับซื้อทองคำ เครื่องประดับเพชร เครื่องประดับแบรนด์หรู แหวน สร้อยคอ และกำไล อัญมณีและพลอย พระเครื่องและกรอบพระ รวมถึงสินค้าอื่น ๆ"],
+        a: ["KAI RICHY รับซื้อทองคำ เครื่องประดับเพชร เครื่องประดับแบรนด์หรู แหวน สร้อยคอ และกำไล อัญมณีและพลอย นาฬิกาหรู พระเครื่องและกรอบพระ เหรียญเก่า รวมถึงสินค้าอื่น ๆ"],
+      },
+      {
+        // Search Console (2026-12-05): "ขายเพชรได้ที่ไหน", "รับซื้อแหวนเพชร ใกล้ฉัน".
+        q: "ขายเพชร หรือขายแหวนเพชรในภูเก็ตได้ที่ไหน",
+        a: [
+          "KAI RICHY รับซื้อเครื่องประดับเพชรแท้ แหวนเพชร เพชรร่วง และเพชรเก่า ทั้งที่มีใบรับรอง (Certificate) และไม่มีใบรับรอง ไม่จำกัดว่าซื้อมาจากร้านใด",
+          `ร้านอยู่ในภูเก็ต 2 สาขา: ศูนย์การค้าเซ็นทรัล ภูเก็ต ฟลอเรสต้า ชั้น 3 และตลาดท้ายรถนาคา กรุณาติดต่อสาขาก่อนเดินทาง (${fl.phoneDisplay} / ${nk.phoneDisplay}) หรือสอบถามทาง LINE`,
+        ],
+      },
+      {
+        // "ร้านรับซื้อนาฬิกาใกล้ฉัน"
+        q: "รับซื้อนาฬิกาหรูมือสองในภูเก็ตไหม",
+        a: [
+          "รับซื้อ แบรนด์ที่รับซื้อ ได้แก่ ROLEX, PATEK PHILIPPE, AUDEMARS PIGUET (AP) และ TAG HEUER ทั้งนาฬิกาที่มีอุปกรณ์ครบชุดและไม่มีอุปกรณ์",
+          "ส่งรูปนาฬิกาทาง LINE เพื่อประเมินราคาเบื้องต้นได้ทันที โดยไม่ต้องแกะเครื่อง",
+        ],
+      },
+      {
+        // "ร้านรับซื้อเหรียญเก่า ใกล้ฉัน" (owner confirmed 2026-12-05)
+        q: "รับซื้อเหรียญเก่าไหม",
+        a: ["รับซื้อ กรุณาแจ้งรายละเอียดหรือส่งรูปเหรียญทาง LINE หรือโทรสอบถามสาขาก่อนเดินทาง"],
       },
       {
         q: "สินค้าของฉันไม่ตรงกับหมวดที่ระบุไว้ สอบถามได้หรือไม่",

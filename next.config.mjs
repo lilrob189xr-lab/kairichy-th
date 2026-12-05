@@ -40,6 +40,8 @@ const nextConfig = {
     return [
       { source: "/admin", headers: adminHeaders },
       { source: "/admin/:path*", headers: adminHeaders },
+      // Self-hosted font files carry a content hash in their name, so they never change in place.
+      { source: "/fonts/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
     ];
   },
 };
