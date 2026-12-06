@@ -605,7 +605,7 @@ p { color: inherit; }
 .label::before { background: var(--gold-400); }
 .lead, .reading { color: rgba(245,241,232,.76); font-weight: 300; }
 .section { padding-block: clamp(72px, 9vw, 120px); }
-.section--white { background: var(--green-900); color: var(--ivory); }
+.section--dark { background: var(--green-900); color: var(--ivory); }
 .section--ivory { background: var(--ivory); color: var(--ink); }
 .section--ivory h1, .section--ivory h2, .section--ivory h3,
 .section--ivory .display, .section--ivory .tile__th,
@@ -645,7 +645,7 @@ p { color: inherit; }
 .section--ivory .display em { color: var(--gold-600); }
 .eyebrow-rule { background: var(--gold-400); width: 44px; }
 .air .section--ivory { background: var(--ivory); }
-.air .section--white { background: var(--green-900); }
+.air .section--dark { background: var(--green-900); }
 .air .page-hero { background: var(--green-900); border-bottom: 1px solid var(--line-dark); }
 .air .page-hero h1, .air h1, .air h2, .air h3 { color: var(--ivory); font-weight: 300; }
 .air .section--ivory h1, .air .section--ivory h2, .air .section--ivory h3 { color: var(--ink); }
@@ -663,23 +663,23 @@ p { color: inherit; }
 .air .photo__frame { background: var(--green-800); }
 .air .photo__cap { background: rgba(11,36,29,.88); color: var(--ivory); border: 1px solid var(--line-dark); }
 .air .frame-offset::before { display: block; border-color: var(--gold-400); opacity: .5; }
-.air .section--white .svc__th, .air .section--white .svc__en { color: var(--ivory); }
-.air .section--white .svc__en { color: rgba(245,241,232,.62); }
+.air .section--dark .svc__th, .air .section--dark .svc__en { color: var(--ivory); }
+.air .section--dark .svc__en { color: rgba(245,241,232,.62); }
 .air .section--ivory .svc__th { color: var(--ink); }
 .air .section--ivory .panel { background: transparent; border-color: var(--line-light); }
-.air .section--white .panel { background: transparent; border-color: var(--line-dark); }
+.air .section--dark .panel { background: transparent; border-color: var(--line-dark); }
 .air .section--ivory .panel h3 { color: var(--ink); }
 .air .section--ivory .panel p { color: rgba(36,36,31,.78); }
-.air .section--white .editorial__text p { color: rgba(245,241,232,.78); }
-.air .section--white .display { color: var(--ivory); }
-.air .section--white .display em { color: var(--gold-400); }
+.air .section--dark .editorial__text p { color: rgba(245,241,232,.78); }
+.air .section--dark .display { color: var(--ivory); }
+.air .section--dark .display em { color: var(--gold-400); }
 .air .section--ivory .display { color: var(--ink); }
 .air .section--ivory .display em { color: var(--gold-600); }
-.air .section--white .bstrip__item p { color: rgba(245,241,232,.72); }
+.air .section--dark .bstrip__item p { color: rgba(245,241,232,.72); }
 .air .section--ivory .bstrip__item p { color: rgba(36,36,31,.78); }
-.air .section--white .bstrip__item h3 { color: var(--ivory); }
+.air .section--dark .bstrip__item h3 { color: var(--ivory); }
 .air .section--ivory .bstrip__item h3 { color: var(--ink); }
-.air .section--white .eyebrow-rule { background: var(--gold-400); }
+.air .section--dark .eyebrow-rule { background: var(--gold-400); }
 .air .section--ivory .eyebrow-rule { background: var(--gold-600); }
 .air .wb-hero.hero { background: var(--green-900); color: var(--ivory); }
 .air .wb-hero h1, .air .wb-hero .wb-hero__th { color: var(--ivory); }
@@ -692,20 +692,20 @@ p { color: inherit; }
 .air .section--ivory .dlist { border-color: var(--line-light); }
 .air .section--ivory .dlist li { border-color: var(--line-light); }
 .air .section--ivory .bcard { background: #fff; }
-.air .section--white .bcard { background: var(--green-800); border-color: var(--line-dark); }
-.air .section--white .bcard h3, .air .section--white .bcard__name { color: var(--ivory); }
-.air .section--white .bcard .facts dt, .air .section--white .bcard .facts dd { color: rgba(245,241,232,.76); }
+.air .section--dark .bcard { background: var(--green-800); border-color: var(--line-dark); }
+.air .section--dark .bcard h3, .air .section--dark .bcard__name { color: var(--ivory); }
+.air .section--dark .bcard .facts dt, .air .section--dark .bcard .facts dd { color: rgba(245,241,232,.76); }
 .air .section--ivory .bcard h3, .air .section--ivory .bcard__name { color: var(--ink); }
 .air .section--ivory .bcard .facts dt, .air .section--ivory .bcard .facts dd { color: rgba(36,36,31,.76); }
 .air .section--ivory .bstrip { border-color: var(--line-light); }
 .air .section--ivory .bstrip__item { border-color: var(--line-light); }
-.air .section--white .bstrip { border-color: var(--line-dark); }
-.air .section--white .bstrip__item { border-color: var(--line-dark); }
-.air .section--white .faq__item summary { color: var(--ivory); }
-.air .section--white .faq__a { color: rgba(245,241,232,.76); }
-.air .section--white .faq-group__title { color: var(--gold-400); }
-.air .section--white .faq__item { border-color: var(--line-dark); }
-.air .section--white .faq { border-color: var(--line-dark); }
+.air .section--dark .bstrip { border-color: var(--line-dark); }
+.air .section--dark .bstrip__item { border-color: var(--line-dark); }
+.air .section--dark .faq__item summary { color: var(--ivory); }
+.air .section--dark .faq__a { color: rgba(245,241,232,.76); }
+.air .section--dark .faq-group__title { color: var(--gold-400); }
+.air .section--dark .faq__item { border-color: var(--line-dark); }
+.air .section--dark .faq { border-color: var(--line-dark); }
 .air .section--ivory .faq__item summary { color: var(--ink); }
 .air .section--ivory .faq__a { color: rgba(36,36,31,.76); }
 .air .section--ivory .faq__item, .air .section--ivory .faq { border-color: var(--line-light); }
@@ -743,7 +743,7 @@ p { color: inherit; }
 .panel { border-color: var(--line-dark); }
 .section--ivory .panel { border-color: var(--line-light); }
 .section--ivory .step p, .section--ivory .faq-aside p { color: rgba(36,36,31,.75); }
-.section--white .step p, .section--white .faq-aside p { color: rgba(245,241,232,.76); }
+.section--dark .step p, .section--dark .faq-aside p { color: rgba(245,241,232,.76); }
 
 /* Branch detail and contact surfaces */
 .facts dt { color: rgba(245,241,232,.58); }
@@ -849,7 +849,7 @@ html { scroll-padding-top: calc(var(--header-h) + env(safe-area-inset-top, 0px) 
 .ab-prose p:last-child { margin-bottom: 0; }
 .section--ivory .ab-h2 { color: var(--green-900); }
 .section--ivory .ab-prose p { color: rgba(36,36,31,.86); }
-.section--white .ab-prose p, .section--forest .ab-prose p { color: rgba(245,241,232,.86); }
+.section--dark .ab-prose p, .section--forest .ab-prose p { color: rgba(245,241,232,.86); }
 
 /* timeline: vertical on phones, four columns on desktop; no cumulative years implied */
 .ab-tl { list-style: none; margin: var(--sp-8, 80px) 0 0; padding: 0; display: grid; gap: 0; position: relative; }
@@ -884,7 +884,7 @@ html { scroll-padding-top: calc(var(--header-h) + env(safe-area-inset-top, 0px) 
 /* Numbers on ivory surfaces (WE BUY 01-07, services, steps) were champagne on ivory and unreadable */
 .section--ivory .tile__no, .section--ivory .wtile .tile__no, .section--ivory .svc__no, .section--ivory .step__no, .section--ivory .slist__no { color: #7A6128; }
 .section--forest { background: var(--green-800); color: var(--ivory); }
-.section--forest .ab-h2, .section--white .ab-h2 { color: var(--ivory); }
+.section--forest .ab-h2, .section--dark .ab-h2 { color: var(--ivory); }
 .section--forest .label { color: var(--gold-400); }
 
 /* =====================================================================
@@ -905,10 +905,10 @@ html { scroll-padding-top: calc(var(--header-h) + env(safe-area-inset-top, 0px) 
 :is(.air, body) .section--ivory .link-gold { color: var(--gold-ink); border-bottom-color: var(--gold-ink); }
 
 /* ---- dark surfaces ---- */
-:is(.air, body) .section--white, :is(.air, body) .section--green, :is(.air, body) .section--forest { color: var(--ivory); }
-:is(.air, body) .section--white :is(.dlist__th, .tile__th, .svc__th, .slist__th, .pcard__title, .pcard a, .faq-q, .faq summary), :is(.air, body) .section--forest :is(.dlist__th, .tile__th, .svc__th) { color: var(--ivory); }
-:is(.air, body) .section--white :is(.dlist__en, .svc__en, .slist__en, .tile__en), :is(.air, body) .section--forest :is(.dlist__en, .svc__en) { color: var(--gold-400); }
-:is(.air, body) .section--white :is(.svc__tag, .slist__tag), :is(.air, body) .section--forest :is(.svc__tag, .slist__tag) { color: var(--gold-400); }
+:is(.air, body) .section--dark, :is(.air, body) .section--green, :is(.air, body) .section--forest { color: var(--ivory); }
+:is(.air, body) .section--dark :is(.dlist__th, .tile__th, .svc__th, .slist__th, .pcard__title, .pcard a, .faq-q, .faq summary), :is(.air, body) .section--forest :is(.dlist__th, .tile__th, .svc__th) { color: var(--ivory); }
+:is(.air, body) .section--dark :is(.dlist__en, .svc__en, .slist__en, .tile__en), :is(.air, body) .section--forest :is(.dlist__en, .svc__en) { color: var(--gold-400); }
+:is(.air, body) .section--dark :is(.svc__tag, .slist__tag), :is(.air, body) .section--forest :is(.svc__tag, .slist__tag) { color: var(--gold-400); }
 
 
 /* ---- ivory cards that sit on dark sections (Contact, branch cards): always ink text ---- */
@@ -1127,7 +1127,7 @@ html { scroll-padding-top: calc(var(--header-h) + env(safe-area-inset-top, 0px) 
 .air .mini .btn--primary span { background-color: transparent; }
 .air .mini .btn--secondary, .air .mini .btn--secondary span { color: var(--green-900); }
 /* Branch name on the dark band of the locations page */
-.air .section--white .loc-block__info .bcard__name { color: rgba(245, 241, 232, 0.78); }
+.air .section--dark .loc-block__info .bcard__name { color: rgba(245, 241, 232, 0.78); }
 
 /* ---- Hero areas: dark green with ivory text (owner's chosen theme) ----
    The homepage hero and every page-hero use the original dark layer: green-900 background, ivory text, gold label, ivory/gold buttons.
@@ -1271,7 +1271,7 @@ html { scroll-padding-top: calc(var(--header-h) + env(safe-area-inset-top, 0px) 
 .alist__title { font-weight: 500; color: var(--ivory); line-height: 1.5; }
 .alist__desc { color: rgba(245,241,232,.72); font-size: 15px; line-height: 1.6; }
 .alist__more { margin-top: auto; color: var(--gold-400); font-size: 14px; }
-.svc-guides { padding-top: 0; }
+.svc-guides { padding-top: 0; display: flow-root; } /* flow-root keeps the heading margin inside the section (it showed the dark body through a gap) */
 /* Guides sit on the dark .air sections; on a light (ivory) section use dark text. */
 .section--ivory .alist__title { color: var(--ink); }
 .section--ivory .alist__desc { color: var(--ink-70); }
@@ -1332,3 +1332,134 @@ html { scroll-padding-top: calc(var(--header-h) + env(safe-area-inset-top, 0px) 
 .air .wb-hero h1.wb-hero__h1 { color: var(--gold-400); font-weight: 400; line-height: 1.3; }
 /* Thai /we-buy: "รับซื้อ" under WE BUY was green-800 on the dark-green hero (rule above at ~1108); gold-400 like the English H1. */
 .air .wb-hero .wb-hero__th { color: var(--gold-400); }
+/*  ===== Light sections (owner request 2026-12-06) =====
+   .section--white is a light surface again: it takes every .section--ivory rule above (mirrored below, same order),
+   on a plain warm-white ground so it stays distinct from ivory. Dark contrast is now opt-in with .section--dark
+   (renamed from the Redesign layer's .section--white rules; used by the dark svcx sections).  */
+.section--white { background: var(--ivory); }
+.section--white .mini { background: var(--white); }
+.section--white .panel { background: var(--white); }
+.air .section--white { background: var(--white); }
+.air .section--white .panel { background: transparent; }
+.section--white { background: var(--ivory); color: var(--ink); }
+.section--white h1,
+.section--white h2,
+.section--white h3,
+.section--white .display,
+.section--white .tile__th,
+.section--white .svc__th,
+.section--white .faq__item summary { color: var(--ink); }
+.section--white .label,
+.section--white .label.gold { color: var(--gold-600); }
+.section--white .label::before { background: var(--gold-600); }
+.section--white .btn--secondary { color: var(--ink); border-color: var(--ink); }
+.section--white .btn--secondary:hover { background: var(--green-700); border-color: var(--green-700); color: var(--ivory); }
+.section--white .link-gold { color: var(--green-700); border-color: var(--gold-600); }
+.section--white .display em { color: var(--gold-600); }
+.air .section--white { background: var(--ivory); }
+.air .section--white h1,
+.air .section--white h2,
+.air .section--white h3 { color: var(--ink); }
+.air .section--white .editorial__text p,
+.air .section--white .bstrip__item p { color: rgba(36,36,31,.78); }
+.air .section--white .label { color: var(--gold-600); }
+.air .section--white .label::before { background: var(--gold-600); }
+.air .section--white .svc__th { color: var(--ink); }
+.air .section--white .panel { background: transparent; border-color: var(--line-light); }
+.air .section--white .panel h3 { color: var(--ink); }
+.air .section--white .panel p { color: rgba(36,36,31,.78); }
+.air .section--white .display { color: var(--ink); }
+.air .section--white .display em { color: var(--gold-600); }
+.air .section--white .bstrip__item p { color: rgba(36,36,31,.78); }
+.air .section--white .bstrip__item h3 { color: var(--ink); }
+.air .section--white .eyebrow-rule { background: var(--gold-600); }
+.air .section--white .dlist__th { color: var(--ink); }
+.air .section--white .dlist__en { color: rgba(36,36,31,.62); }
+.air .section--white .dlist__no { color: var(--gold-600); }
+.air .section--white .dlist { border-color: var(--line-light); }
+.air .section--white .dlist li { border-color: var(--line-light); }
+.air .section--white .bcard { background: #fff; }
+.air .section--white .bcard h3,
+.air .section--white .bcard__name { color: var(--ink); }
+.air .section--white .bcard .facts dt,
+.air .section--white .bcard .facts dd { color: rgba(36,36,31,.76); }
+.air .section--white .bstrip { border-color: var(--line-light); }
+.air .section--white .bstrip__item { border-color: var(--line-light); }
+.air .section--white .faq__item summary { color: var(--ink); }
+.air .section--white .faq__a { color: rgba(36,36,31,.76); }
+.air .section--white .faq__item,
+.air .section--white .faq { border-color: var(--line-light); }
+.section--white .tile__th,
+.section--white .svc__th { color: var(--ink); }
+.section--white .tile__en,
+.section--white .svc__en { color: rgba(36,36,31,.62); }
+.section--white .panel { border-color: var(--line-light); }
+.section--white .step p,
+.section--white .faq-aside p { color: rgba(36,36,31,.75); }
+.section--white .facts dt { color: rgba(36,36,31,.58); }
+.section--white .facts dd { color: var(--ink); }
+.section--white .st { color: rgba(36,36,31,.7); }
+.section--white .st.on { color: var(--ink); }
+.section--white .st::before { border-color: var(--gold-600); }
+.section--white .st.on::before { background: var(--gold-600); }
+.section--white .btn--primary,
+.section--white .bcard .btn--primary,
+.section--white .mini .btn--primary { background: var(--green-900); border-color: var(--green-900); color: var(--ivory); }
+.section--white .btn--primary:hover { background: var(--green-700); border-color: var(--green-700); color: var(--ivory); }
+.section--white .ab-h2 { color: var(--green-900); }
+.section--white .ab-prose p { color: rgba(36,36,31,.86); }
+.section--white .tile__no,
+.section--white .wtile .tile__no,
+.section--white .svc__no,
+.section--white .step__no,
+.section--white .slist__no { color: #7A6128; }
+:is(.air, body) .section--white { color: var(--ink); }
+:is(.air, body) .section--white :is(.label, .label.gold, .shead__label, .faq-group__title, .pcard__cat, .loc-no, .svc__tag, .slist__tag, .tile__no, .wtile .tile__no, .svc__no, .step__no, .slist__no, .display em, .eyebrow) { color: var(--gold-ink); }
+:is(.air, body) .section--white :is(.note, .tile__en, .svc__en, .slist__en, .dlist__en, .loc dt, .loc-block dt, .contact-card dt, .mini dt, .bcard dt, .st) { color: var(--ink-78); }
+:is(.air, body) .section--white :is(.pcard__title, .pcard a, .tile__th, .dlist__th, .svc__th, .slist__th, .contact-card, .contact-card h3, .contact-card p, .contact-card dd, .contact-card a:not(.btn), .mini, .mini h3, .mini p, .mini dd, .mini a:not(.btn), .bcard h3, .bcard p, .bcard dd, .loc-block h2, .loc-block h3, .loc-block dd, .loc-block a:not(.btn):not(.link-gold), .faq-q, .faq summary, .faq p) { color: var(--ink); }
+:is(.air, body) .section--white .pcard .pcard__cat { color: var(--gold-ink); }
+:is(.air, body) .section--white .st.on { color: var(--ink); }
+:is(.air, body) .section--white .btn--secondary, :is(.air, body) .section--white .btn--on-green { color: var(--green-900); border-color: var(--green-900); background: transparent; }
+:is(.air, body) .section--white .btn--secondary:hover, :is(.air, body) .section--white .btn--on-green:hover { background: var(--green-900); color: var(--ivory); }
+:is(.air, body) .section--white .link-gold { color: var(--gold-ink); border-bottom-color: var(--gold-ink); }
+.air .section--white { background-image: var(--paper-grain); background-size: 220px 220px; }
+@media (prefers-reduced-data: reduce) { .air .section--white { background-image: none; }
+}
+.section--white .alist__title { color: var(--ink); }
+.section--white .alist__desc { color: var(--ink-70); }
+.section--white .alist__more { color: var(--gold-600); }
+.section--white .alist__item a { border-color: var(--line-light); }
+.faqx.section--white { --fx-ink: var(--ink); --fx-soft: rgba(36,36,31,.76); --fx-gold: #8a6d33; --fx-line: rgba(168,135,70,.3); --fx-card: rgba(255,255,255,.55); --fx-open: #fff; }
+.faqx.section--white .faqx__help .btn--primary { background: var(--green-900); border-color: var(--green-900); color: var(--ivory); }
+.faqx.section--white .faqx__help .btn--primary:hover { background: var(--green-700); border-color: var(--green-700); }
+.faqx.section--white .faqx__help .btn--secondary { border-color: var(--green-900); color: var(--green-900); }
+.faqx.section--white .faqx__help .btn--secondary:hover { background: var(--green-900); color: var(--ivory); }
+.faqx.section--white .faqx__item[open] { box-shadow: inset 3px 0 0 var(--fx-gold), 0 10px 30px rgba(11,36,29,.08); }
+:is(.air, body) .section--white { background: #fdfbf6; background-image: none; color: var(--ink); }
+
+/* Light sections: supporting text and the About timeline on the light grounds. */
+:is(.air, body) :is(.section--white, .section--ivory) :is(.lead, .reading) { color: var(--ink-70); }
+.section--white .ab-tl__item::before { background: #fdfbf6; border-color: var(--gold-600); }
+.section--white .ab-tl__when { color: #7a6128; }
+.section--white .ab-tl__place { color: var(--ink); }
+.section--white .ab-tl__item p { color: var(--ink-78); }
+
+/* Light sections: catalog pages (categories, collection, product detail) sit on .section--white. */
+.section--white .field input, .section--white .field select { background: #fff; color: var(--ink); border-color: rgba(168,135,70,.45); }
+.section--white .field input::placeholder { color: var(--ink-70); }
+.section--white .chip { color: var(--ink); border-color: rgba(168,135,70,.45); }
+.section--white .chip:hover { background: rgba(168,135,70,.1); }
+.section--white .chip[aria-pressed="true"] { background: var(--green-900); border-color: var(--green-900); color: var(--ivory); }
+.section--white .catalog-count { color: var(--ink-70); }
+.section--white .pdetail__info, .section--white .pdetail__info h1, .section--white .pdetail__info h2, .section--white .pdetail__info p { color: var(--ink); }
+.section--white .crumbs { color: var(--ink-70); }
+.section--white .crumbs a { color: #7a6128; }
+.section--white .specs dt { color: #7a6128; }
+.section--white .specs dd { color: var(--ink); }
+.section--white .pdetail__assure { color: var(--ink-78); border-left-color: var(--gold-600); }
+.section--white .ccard__th { color: var(--ink); }
+.section--white .ccard__en, .section--white .ccard__count, .section--white .cgrid--mixed .tile .tile__en, .section--white .cgrid--mixed .tile .ccard__count { color: var(--ink-70); }
+.section--white .pcard__media, .section--white .ccard__media { border-color: rgba(168,135,70,.3); }
+.section--white .pnav { border-color: rgba(168,135,70,.3); }
+.section--white .pnav__item { color: var(--ink); }
+.section--white .pnav__item:hover { color: #7a6128; }

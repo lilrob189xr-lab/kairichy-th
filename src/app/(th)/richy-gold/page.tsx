@@ -149,7 +149,7 @@ export default function RichyGoldPage() {
       {/* Gallery: owner-approved photos only */}
       <section className="section section--white" id="gallery">
         <div className="container">
-          <Head green icon={<GreekIcon name="wreath" size={18} />} label="Gallery" th="ภาพจากสาขา" en="A glimpse inside our branch" />
+          <Head icon={<GreekIcon name="wreath" size={18} />} label="Gallery" th="ภาพจากสาขา" en="A glimpse inside our branch" />
           <div style={{ display: "grid", gap: "var(--sp-4)", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))" }}>
             {gallery.map((k) => (
               <Photo key={k} photo={photos[k]} ratio="4 / 3" sizes="(min-width:1024px) 25vw, 90vw" />

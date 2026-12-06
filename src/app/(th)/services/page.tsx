@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 
 function Category({ c, dark }: { c: ServiceCategory; dark: boolean }) {
   return (
-    <section id={c.id} className={`section svcx ${dark ? "section--white svcx--dark" : "section--ivory svcx--light"}`} aria-labelledby={`${c.id}-h`}>
+    <section id={c.id} className={`section svcx ${dark ? "section--dark svcx--dark" : "section--ivory svcx--light"}`} aria-labelledby={`${c.id}-h`}>
       <div className="container svcx__grid">
         <header className="svcx__head">
           <span className="svcx__no en" aria-hidden="true">{c.no}</span>

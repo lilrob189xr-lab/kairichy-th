@@ -6,7 +6,7 @@ import { ukSpelling } from "@/lib/uk";
 /** `enOverride`: page-specific English heading/intro (English pages only; the Thai text is unaffected). */
 export default function ServiceCategorySection({ c, dark, enOverride }: { c: ServiceCategory; dark: boolean; enOverride?: { title: string; intro?: string } }) {
   return (
-    <section id={c.id} className={`section svcx ${dark ? "section--white svcx--dark" : "section--ivory svcx--light"}`} aria-labelledby={`${c.id}-h`}>
+    <section id={c.id} className={`section svcx ${dark ? "section--dark svcx--dark" : "section--ivory svcx--light"}`} aria-labelledby={`${c.id}-h`}>
       <div className="container svcx__grid">
         <header className="svcx__head">
           <span className="svcx__no en" aria-hidden="true">{c.no}</span>

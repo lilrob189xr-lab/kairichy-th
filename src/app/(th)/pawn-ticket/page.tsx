@@ -26,7 +26,6 @@ export const metadata: Metadata = {
 
 // Thai-only page: the svcx component takes {th, en}; both carry the Thai text.
 const th = (t: string): Bi => ({ th: t, en: t });
-const onDark = { color: "rgba(245, 241, 232, 0.72)" };
 
 const sections: ServiceCategory[] = [
   {
@@ -126,8 +125,8 @@ export default function PawnTicketPage() {
               <Photo photo={photos["636A36E8"]} ratio="4 / 3" sizes="(min-width:1024px) 40vw, 90vw" />
             </div>
           </div>
-          <p className="note" style={onDark}>บริการนี้ไม่มีที่สาขาเซ็นทรัล ภูเก็ต ฟลอเรสต้า · <Link className="link-gold" href="/locations">ดูทุกสาขา</Link></p>
-          <p className="note" style={onDark}><strong>เงื่อนไขการให้บริการ:</strong> {pt.disclaimer}</p>
+          <p className="note">บริการนี้ไม่มีที่สาขาเซ็นทรัล ภูเก็ต ฟลอเรสต้า · <Link className="link-gold" href="/locations">ดูทุกสาขา</Link></p>
+          <p className="note"><strong>เงื่อนไขการให้บริการ:</strong> {pt.disclaimer}</p>
         </div>
       </section>
     </div>
