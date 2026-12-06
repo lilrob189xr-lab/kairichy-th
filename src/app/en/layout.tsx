@@ -3,7 +3,7 @@ import "../fonts.css";
 import "../globals.css";
 import "../gold-marble.css";
 import SiteBody from "@/components/layout/SiteBody";
-import { siteUrl } from "@/lib/site";
+import { siteUrl, googleSiteVerification } from "@/lib/site";
 import { defaultShareImage } from "@/lib/seo";
 
 const defaultTitle = "KAI RICHY | Fine Jewellery, Gold & Diamonds in Phuket";
@@ -12,6 +12,7 @@ const defaultDescription =
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
+  ...(googleSiteVerification ? { verification: { google: googleSiteVerification } } : {}),
   title: { default: defaultTitle, template: "%s | KAI RICHY" },
   description: defaultDescription,
   openGraph: { type: "website", locale: "en_GB", alternateLocale: ["th_TH"], siteName: "KAI RICHY", title: defaultTitle, description: defaultDescription, images: [{ ...defaultShareImage, alt: "KAI RICHY Diamond logo on emerald green with the line The Art of Timeless Value" }] },

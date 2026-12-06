@@ -3,7 +3,7 @@ import "../fonts.css";
 import "../globals.css";
 import "../gold-marble.css";
 import SiteBody from "@/components/layout/SiteBody";
-import { siteUrl } from "@/lib/site";
+import { siteUrl, googleSiteVerification } from "@/lib/site";
 import { defaultSocial } from "@/lib/seo";
 
 const defaultTitle = "KAI RICHY | ทองคำ เพชร และเครื่องประดับในภูเก็ต";
@@ -12,6 +12,7 @@ const defaultDescription =
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
+  ...(googleSiteVerification ? { verification: { google: googleSiteVerification } } : {}),
   title: { default: defaultTitle, template: "%s | KAI RICHY" },
   description: defaultDescription,
   ...defaultSocial(defaultTitle, defaultDescription),
