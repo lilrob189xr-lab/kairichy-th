@@ -10,6 +10,7 @@ import ContactCta from "@/components/brand/ContactCta";
 import FaqSection from "@/components/brand/FaqSection";
 import ArticleList from "@/components/brand/ArticleList";
 import LineLink from "@/components/i18n/LineLink";
+import PawnTicketCard from "@/components/brand/PawnTicketCard";
 import { T } from "@/components/i18n/LangProvider";
 import { weBuyEn } from "@/data/en-pages";
 
@@ -43,6 +44,8 @@ export default function WeBuyPage({ lang }: { lang: Lang }) {
               <LineLink className="btn btn--primary"><T th="สอบถามทาง LINE" en={weBuyEn.ctaLine} /></LineLink>
               <Link className="btn btn--secondary" href="/locations"><T th="สาขาในภูเก็ต" en={weBuyEn.ctaBranches} /></Link>
             </div>
+            {/* Pawn ticket service (RICHY GOLD Naka only); its page is Thai only, so the English page does not link it. */}
+            {!en && <PawnTicketCard />}
           </div>
           <div className="page-hero__media frame-offset wb-hero__media">
             <Photo photo={photos["MOOD-MODEL"]} ratio="1 / 1" priority sizes="(min-width:1024px) 28vw, 80vw" focus="42% 30%" />
