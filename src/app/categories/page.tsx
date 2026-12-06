@@ -5,6 +5,7 @@ import { categories, categoryOf, getVisibleProducts } from "@/lib/catalog";
 import GreekIcon from "@/components/ui/GreekIcon";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/categories" },
   title: "หมวดหมู่สินค้า",
   description: "หมวดหมู่สินค้าของ KAI RICHY: เครื่องประดับเพชร ทองคำ เงิน นาก นาฬิกาหรู และกรอบพระ",
 };

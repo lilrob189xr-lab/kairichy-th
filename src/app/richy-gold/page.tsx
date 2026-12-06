@@ -11,6 +11,7 @@ import ContactCta from "@/components/brand/ContactCta";
 import LineLink from "@/components/i18n/LineLink";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/richy-gold" },
   title: "RICHY GOLD | รับซื้อทองคำ หลอมทอง แปรรูป ตรวจสอบทอง ภูเก็ต",
   description:
     "RICHY GOLD by KAI RICHY Premium Gold Buying & Refining Services รับซื้อทองคำ ประเมินมูลค่า หลอมทอง แปรรูป และตรวจสอบโลหะมีค่าด้วย X-Ray ที่ภูเก็ต",

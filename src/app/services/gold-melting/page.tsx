@@ -8,6 +8,7 @@ import LineLink from "@/components/i18n/LineLink";
 import { T } from "@/components/i18n/LangProvider";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/services/gold-melting" },
   title: "บริการหลอมทอง",
   description: "บริการหลอมทองมีเฉพาะสาขา RICHY GOLD (ริชชี่โกลด์หลอมทอง สาขาตลาดท้ายรถนาคา)",
 };

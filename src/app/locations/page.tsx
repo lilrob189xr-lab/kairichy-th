@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { branches } from "@/data/branches";
 import { photosOf } from "@/data/photos";
 import { siteUrl } from "@/lib/site";
+import { ORG_ID, branchId } from "@/lib/structured-data";
 import Photo from "@/components/ui/Photo";
 import OpenStatus from "@/components/i18n/OpenStatus";
 import ContactCta from "@/components/brand/ContactCta";
@@ -9,21 +10,19 @@ import { T } from "@/components/i18n/LangProvider";
 import GreekIcon from "@/components/ui/GreekIcon";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/locations" },
   title: "สาขาในภูเก็ต",
   description: "สองสาขาในภูเก็ต: KAI RICHY เซ็นทรัล ภูเก็ต ฟลอเรสต้า และริชชี่โกลด์หลอมทอง ตลาดท้ายรถนาคา ที่อยู่ เวลาเปิดทำการ และเบอร์โทรศัพท์",
 };
 
-// Structured data uses verified branch facts only: no ratings, reviews or prices.
-const jsonLd = branches.map((b) => ({
+// Branch structured data lives in the site-wide graph (layout.tsx); this page adds a breadcrumb for the branches page.
+const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "JewelryStore",
-  name: b.id === "kai-richy-floresta" ? "KAI RICHY สาขาเซ็นทรัล ภูเก็ต ฟลอเรสต้า" : "ริชชี่โกลด์หลอมทอง สาขาตลาดท้ายรถนาคา (RICHY GOLD)",
-  telephone: b.phoneHref.replace("tel:", ""),
-  address: { "@type": "PostalAddress", streetAddress: b.address, addressRegion: "ภูเก็ต", addressCountry: "TH" },
-  openingHours: b.id === "kai-richy-floresta" ? "Mo-Su 10:00-20:00" : "Mo-Su 09:00-19:30",
-  hasMap: b.mapsUrl,
-  ...(siteUrl ? { url: siteUrl + "/locations" } : {}),
-}));
+  "@type": "CollectionPage",
+  url: `${siteUrl}/locations`,
+  about: { "@id": ORG_ID },
+  hasPart: branches.map((b) => ({ "@id": branchId(b) })),
+};
 
 // Lead photograph per branch (the rest follow in a uniform grid).
 const LEAD: Record<string, string> = { "kai-richy-floresta": "CEBE7D37", "richy-gold-naka": "636A36E8" };

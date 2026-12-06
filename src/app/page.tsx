@@ -18,6 +18,7 @@ import ProductCard from "@/components/catalog/ProductCard";
 import GreekIcon, { GreekKey } from "@/components/ui/GreekIcon";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/" },
   title: { absolute: "KAI RICHY | ทองคำ เพชร และเครื่องประดับในภูเก็ต" },
   description: "KAI RICHY คัดสรรทองคำ เพชร และเครื่องประดับ พร้อมบริการด้านทองคำและโลหะมีค่า ณ สองสาขาในภูเก็ต: เซ็นทรัล ภูเก็ต ฟลอเรสต้า และตลาดท้ายรถนาคา",
 };

@@ -7,6 +7,7 @@ import Icon from "@/components/ui/Icon";
 import GreekIcon from "@/components/ui/GreekIcon";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/about" },
   title: "เรื่องราวของเรา",
   description:
     "เรื่องราวของ KAI RICHY กว่า 10 ปีแห่งความไว้วางใจ จากธุรกิจครอบครัวของคุณบีและคุณแม่ที่ภูเก็ต สู่การเติบโตและการสานต่อในวันนี้",
