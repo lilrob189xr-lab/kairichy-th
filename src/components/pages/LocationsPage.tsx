@@ -1,5 +1,5 @@
 import type { Lang } from "@/components/i18n/LangProvider";
-import { branches, type Branch } from "@/data/branches";
+import { branches, branchGeo, type Branch } from "@/data/branches";
 import { photosOf } from "@/data/photos";
 import { siteName, siteUrl } from "@/lib/site";
 import { jsonLd as ldScript } from "@/lib/jsonld";
@@ -26,22 +26,30 @@ const leadPhoto = (id: Branch["id"]) => { const all = photosOf(id); return all.f
 
 // Structured data uses verified branch facts only: no ratings, reviews or prices.
 // English pages use the English branch names and addresses; hours, phones and maps are the same facts.
-const jsonLdFor = (lang: Lang) => branches.map((b) => ({
-  "@context": "https://schema.org",
-  "@type": "JewelryStore",
-  name: lang === "en"
-    ? locationsEn.jsonLdNames[b.id]
-    : (b.id === "kai-richy-floresta" ? "KAI RICHY สาขาเซ็นทรัล ภูเก็ต ฟลอเรสต้า" : "ริชชี่โกลด์หลอมทอง สาขาตลาดท้ายรถนาคา (RICHY GOLD)"),
-  telephone: b.phoneHref.replace("tel:", ""),
-  address: lang === "en"
-    ? { "@type": "PostalAddress", streetAddress: b.addressEn ?? b.address, addressRegion: "Phuket", addressCountry: "TH" }
-    : { "@type": "PostalAddress", streetAddress: b.address, addressRegion: "ภูเก็ต", addressCountry: "TH" },
-  openingHours: b.id === "kai-richy-floresta" ? "Mo-Su 10:00-20:00" : "Mo-Su 09:00-19:30",
-  hasMap: b.mapsUrl,
-  ...(leadPhoto(b.id) ? { image: `${siteUrl}${leadPhoto(b.id).src}` } : {}),
-  ...(siteUrl ? { url: siteUrl + (lang === "en" ? "/en/locations" : "/locations") } : {}),
-  parentOrganization: { "@type": "Organization", name: siteName, url: siteUrl },
-}));
+// Coordinates come from the owner-provided map embed URL; hours from the same numbers as the open/closed badge.
+const hhmm = (min: number) => `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
+const EVERY_DAY = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+const jsonLdFor = (lang: Lang) => branches.map((b) => {
+  const geo = branchGeo(b);
+  return {
+    "@context": "https://schema.org",
+    "@type": "JewelryStore",
+    "@id": `${siteUrl}/locations#${b.id}`,
+    name: lang === "en"
+      ? locationsEn.jsonLdNames[b.id]
+      : (b.id === "kai-richy-floresta" ? "KAI RICHY สาขาเซ็นทรัล ภูเก็ต ฟลอเรสต้า" : "ริชชี่โกลด์หลอมทอง สาขาตลาดท้ายรถนาคา (RICHY GOLD)"),
+    telephone: b.phoneHref.replace("tel:", ""),
+    address: lang === "en"
+      ? { "@type": "PostalAddress", streetAddress: b.addressEn ?? b.address, addressLocality: "Mueang Phuket", addressRegion: "Phuket", postalCode: "83000", addressCountry: "TH" }
+      : { "@type": "PostalAddress", streetAddress: b.address, addressLocality: "เมืองภูเก็ต", addressRegion: "ภูเก็ต", postalCode: "83000", addressCountry: "TH" },
+    ...(geo ? { geo: { "@type": "GeoCoordinates", latitude: geo.lat, longitude: geo.lng } } : {}),
+    openingHoursSpecification: [{ "@type": "OpeningHoursSpecification", dayOfWeek: EVERY_DAY, opens: hhmm(b.openMin), closes: hhmm(b.closeMin) }],
+    hasMap: b.mapsUrl,
+    ...(leadPhoto(b.id) ? { image: `${siteUrl}${leadPhoto(b.id).src}` } : {}),
+    ...(siteUrl ? { url: siteUrl + (lang === "en" ? "/en/locations" : "/locations") + `#${b.id}` } : {}),
+    parentOrganization: { "@type": "Organization", name: siteName, url: siteUrl },
+  };
+});
 
 export default function LocationsPage({ lang }: { lang: Lang }) {
   const en = lang === "en";
@@ -84,6 +92,7 @@ export default function LocationsPage({ lang }: { lang: Lang }) {
                 <div className="inquiry">
                   <a className="btn btn--primary" href={b.phoneHref} aria-label={en ? `Call ${b.phoneDisplay}` : `โทร ${b.phoneDisplay}`}><T th="โทรหาสาขา" en="Call" /></a>
                   <a className="btn btn--secondary" href={b.mapsUrl} target="_blank" rel="noopener noreferrer"><T th="นำทางด้วย Google Maps" en="Directions on Google Maps" /></a>
+                  <a className="link-gold" href={b.mapsUrl} target="_blank" rel="noopener noreferrer"><T th="อ่านรีวิวลูกค้าบน Google" en="Customer reviews on Google" /></a>
                 </div>
                 <BranchMap branch={b} lang={en ? "en" : "th"} />
               </div>
