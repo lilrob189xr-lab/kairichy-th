@@ -62,12 +62,18 @@ export const branches: Branch[] = [
     hoursEn: "Open daily 09:00–19:30",
     openMin: 540,
     closeMin: 1170,
-mapsUrl: "https://maps.app.goo.gl/i1pFU2b1dgCZgCMR6?g_st=ic",
+    mapsUrl: "https://maps.app.goo.gl/i1pFU2b1dgCZgCMR6?g_st=ic",
     mapEmbedUrl:
       "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3952.1341704080496!2d98.37178039999999!3d7.8810276999999935!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x305031d7ea500c89%3A0x87aa3f8aa6c3e18c!2z4Lij4Li04LiK4LiK4Li14LmI4LmC4LiB4Lil4LiU4LmMIOC4q-C4peC4reC4oeC4l-C4reC4hyDguKrguLLguILguLLguJXguKXguLLguJTguJfguYnguLLguKLguKPguJbguJnguLLguITguLIg4Lig4Li54LmA4LiB4LmH4LiV!5e0!3m2!1sth!2sth!4v1796548882794!5m2!1sth!2sth",
     services: { xray: true, goldMelting: true },
   },
 ];
+
+/** Latitude/longitude of a branch, read from its owner-provided embed URL (`!2d<lng>!3d<lat>`). */
+export const branchGeo = (b: Branch): { lat: number; lng: number } | null => {
+  const m = b.mapEmbedUrl.match(/!2d(-?\d+(?:\.\d+)?)!3d(-?\d+(?:\.\d+)?)/);
+  return m ? { lat: Number(Number(m[2]).toFixed(6)), lng: Number(Number(m[1]).toFixed(6)) } : null;
+};
 
 export const getBranch = (id: BranchId): Branch =>
   branches.find((b) => b.id === id)!;

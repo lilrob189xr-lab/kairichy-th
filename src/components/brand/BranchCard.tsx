@@ -31,6 +31,8 @@ export default function BranchCard({ branch, cover, detailLink = true }: { branc
         <div className="inquiry">
           <a className="btn btn--primary" href={branch.phoneHref} aria-label={lang === "en" ? `Call ${branch.phoneDisplay}` : `โทร ${branch.phoneDisplay}`}><Icon name="phone" size={16} /><T th="โทรหาสาขา" en="Call" /></a>
           <a className="btn btn--secondary" href={branch.mapsUrl} target="_blank" rel="noopener noreferrer"><T th="นำทาง" en="Directions" /></a>
+          {/* Reviews live on the branch's own Google Business Profile; the site never copies ratings or review text. */}
+          <a className="link-gold" href={branch.mapsUrl} target="_blank" rel="noopener noreferrer"><T th="อ่านรีวิวลูกค้าบน Google" en="Customer reviews on Google" /></a>
           {detailLink && <Link className="link-gold bcard__more" href={`/locations#${branch.id}`}><T th="ข้อมูลสาขา" en="Branch Details" /></Link>}
         </div>
       </div>
