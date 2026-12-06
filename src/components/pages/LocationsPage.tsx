@@ -6,6 +6,7 @@ import { jsonLd as ldScript } from "@/lib/jsonld";
 import Photo from "@/components/ui/Photo";
 import OpenStatus from "@/components/i18n/OpenStatus";
 import ContactCta from "@/components/brand/ContactCta";
+import { BranchReviews } from "@/components/brand/GoogleReviews";
 import { T } from "@/components/i18n/LangProvider";
 import GreekIcon from "@/components/ui/GreekIcon";
 import Link from "@/components/i18n/LocalLink";
@@ -94,6 +95,7 @@ export default function LocationsPage({ lang }: { lang: Lang }) {
                 ))}
               </div>
             </div>
+            <BranchReviews branchId={b.id} />
           </section>
         );
       })}

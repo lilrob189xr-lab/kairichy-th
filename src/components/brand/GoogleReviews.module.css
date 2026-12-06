@@ -1,0 +1,49 @@
+/* Google Reviews: uses the site tokens from globals.css only (no new colours or fonts). */
+.section { border-top: 1px solid var(--line-light); }
+
+.branch { margin-top: var(--sp-6); }
+.branch + .branch { margin-top: var(--sp-8); }
+
+.branchHead { display: flex; align-items: baseline; gap: var(--sp-4); padding-bottom: var(--sp-3); margin-bottom: var(--sp-5); border-bottom: 1px solid var(--line-light); }
+.branchNo { font-family: var(--font-display); font-size: 2.4rem; line-height: 1; color: var(--gold-600); font-weight: 300; }
+.branchBrand { display: block; font-family: var(--font-display); font-size: 1.35rem; letter-spacing: .14em; color: var(--green-900); }
+.branchName { display: block; font-family: var(--font-thai); font-size: .9rem; color: var(--ink-70); }
+
+.grid { display: grid; gap: var(--sp-5); }
+@media (min-width: 768px) { .grid { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); } }
+
+.card {
+  position: relative; margin: 0; display: flex; flex-direction: column; gap: var(--sp-3);
+  padding: var(--sp-6) var(--sp-5) var(--sp-5);
+  background: var(--ivory); border: 1px solid var(--line-light); border-radius: var(--radius-sm);
+}
+.card::before {
+  content: "\201C"; position: absolute; top: 2px; right: var(--sp-4);
+  font-family: var(--font-display); font-size: 4.5rem; line-height: 1; color: var(--gold-400); opacity: .55; pointer-events: none;
+}
+
+.stars { color: var(--gold-600); letter-spacing: .18em; font-size: .95rem; }
+
+.quote { margin: 0; font-family: var(--font-thai); font-size: 1rem; line-height: 1.75; color: var(--ink); white-space: pre-line; overflow-wrap: anywhere; }
+.clamp { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+.more { align-self: flex-start; padding: 0; border: 0; background: none; font: inherit; font-size: .85rem; color: var(--gold-600); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+.author { display: flex; align-items: center; gap: var(--sp-3); margin-top: auto; padding-top: var(--sp-3); border-top: 1px solid var(--line-light); }
+.avatar { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; flex: none; }
+.meta { display: flex; flex-direction: column; min-width: 0; }
+.name { font-weight: 500; color: var(--green-900); text-decoration: none; }
+a.name:hover { text-decoration: underline; }
+.date { font-size: .8rem; color: var(--ink-55); }
+
+.links { display: flex; gap: var(--sp-4); margin: 0; font-size: .78rem; }
+.links a { color: var(--ink-55); }
+
+.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3); margin-top: var(--sp-5); }
+.all { color: var(--green-900); font-weight: 500; text-decoration: underline; text-decoration-color: var(--gold-600); text-underline-offset: 4px; }
+/* Google Maps text attribution: shown as is, in a plain sans font, never restyled into the brand typeface. */
+.attribution { font-family: Roboto, Arial, sans-serif; font-size: 12px; color: #5e5e5e; letter-spacing: normal; text-transform: none; }
+
+.note { margin-top: var(--sp-6); font-size: .8rem; color: var(--ink-55); max-width: 70ch; }
+
+.inline { margin-top: var(--sp-7); padding-top: var(--sp-6); border-top: 1px solid var(--line-light); }
+.inline .branch { margin-top: var(--sp-3); }
