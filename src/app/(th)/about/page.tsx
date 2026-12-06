@@ -49,7 +49,7 @@ export default function AboutPage() {
   return (
     <>
       {/* 1. Hero */}
-      <section className="section section--white ab-hero">
+      <section className="section section--dark ab-hero">
         <div className="container ab-hero__grid">
           <div className="ab-hero__text">
             <p className="label"><GreekIcon name="laurel" size={18} />Our Story</p>
@@ -200,7 +200,7 @@ export default function AboutPage() {
       </section>
 
       {/* 6. Closing statement: Brand Signature (kept verbatim) */}
-      <section className="section section--white ab-close">
+      <section className="section section--dark ab-close">
         <div className="container ab-close__inner">
           <Icon name="diamond" size={30} />
           <p className="label">THE ART OF TIMELESS VALUE</p>
