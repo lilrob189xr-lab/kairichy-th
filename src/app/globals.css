@@ -1463,3 +1463,8 @@ html { scroll-padding-top: calc(var(--header-h) + env(safe-area-inset-top, 0px) 
 .section--white .pnav { border-color: rgba(168,135,70,.3); }
 .section--white .pnav__item { color: var(--ink); }
 .section--white .pnav__item:hover { color: #7a6128; }
+
+/* Embedded branch map (BranchMap): owner-provided Google Maps embed, lazy-loaded. */
+.bmap { position: relative; aspect-ratio: 4 / 3; margin-top: var(--sp-5); border: 1px solid rgba(168,135,70,.35); background: #efe9dc; overflow: hidden; }
+.bmap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.contact-card .bmap { aspect-ratio: 16 / 10; }

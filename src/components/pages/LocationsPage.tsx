@@ -6,6 +6,7 @@ import { jsonLd as ldScript } from "@/lib/jsonld";
 import Photo from "@/components/ui/Photo";
 import OpenStatus from "@/components/i18n/OpenStatus";
 import ContactCta from "@/components/brand/ContactCta";
+import BranchMap from "@/components/brand/BranchMap";
 import { T } from "@/components/i18n/LangProvider";
 import GreekIcon from "@/components/ui/GreekIcon";
 import Link from "@/components/i18n/LocalLink";
@@ -84,6 +85,7 @@ export default function LocationsPage({ lang }: { lang: Lang }) {
                   <a className="btn btn--primary" href={b.phoneHref} aria-label={en ? `Call ${b.phoneDisplay}` : `โทร ${b.phoneDisplay}`}><T th="โทรหาสาขา" en="Call" /></a>
                   <a className="btn btn--secondary" href={b.mapsUrl} target="_blank" rel="noopener noreferrer"><T th="นำทางด้วย Google Maps" en="Directions on Google Maps" /></a>
                 </div>
+                <BranchMap branch={b} lang={en ? "en" : "th"} />
               </div>
               <div className="loc-photos">
                 <div className="loc-photos__lead frame-offset" style={{ marginBottom: 8 }}>

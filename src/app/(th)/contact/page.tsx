@@ -6,6 +6,7 @@ import { contact } from "@/data/contact";
 import SectionHead from "@/components/ui/SectionHead";
 import OpenStatus from "@/components/i18n/OpenStatus";
 import LineLink from "@/components/i18n/LineLink";
+import BranchMap from "@/components/brand/BranchMap";
 import { T } from "@/components/i18n/LangProvider";
 import GreekIcon from "@/components/ui/GreekIcon";
 
@@ -48,6 +49,7 @@ export default function ContactPage() {
                   <a className="btn btn--primary" href={b.phoneHref} aria-label={`โทร ${b.phoneDisplay}`}><T th="โทรหาสาขา" en="Call" /></a>
                   <a className="btn btn--secondary" href={b.mapsUrl} target="_blank" rel="noopener noreferrer"><T th="นำทาง" en="Directions" /></a>
                 </div>
+                <BranchMap branch={b} />
               </article>
             ))}
           </div>
