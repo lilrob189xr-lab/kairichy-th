@@ -1,0 +1,7 @@
+/* Site tokens only. Sits in the home page WE BUY section (dark green in the current theme). */
+.card { display: grid; gap: 6px; max-width: 440px; margin-top: var(--sp-6); padding: var(--sp-5); border: 1px solid var(--gold-400); border-radius: var(--radius-sm); text-decoration: none; transition: background-color .2s ease; }
+.card:hover, .card:focus-visible { background: rgba(199, 173, 118, 0.08); }
+.branch { font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--gold-400); }
+.title { font-size: 1.25rem; line-height: 1.4; color: var(--ivory); }
+.body { color: rgba(245, 241, 232, 0.8); line-height: 1.6; }
+.cta { margin-top: var(--sp-2); color: var(--gold-400); text-decoration: underline; text-underline-offset: 4px; }

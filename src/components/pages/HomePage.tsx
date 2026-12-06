@@ -18,6 +18,7 @@ import GreekIcon, { GreekKey } from "@/components/ui/GreekIcon";
 import { jsonLd, organizationLd } from "@/lib/jsonld";
 import { homeEn } from "@/data/en-pages";
 import { ukSpelling } from "@/lib/uk";
+import PawnTicketCard from "@/components/brand/PawnTicketCard";
 
 // Home page body, shared by / (Thai) and /en (English draft). Thai output is unchanged; English copy is in src/data/en-pages.ts.
 export default async function HomePage({ lang }: { lang: Lang }) {
@@ -118,6 +119,8 @@ export default async function HomePage({ lang }: { lang: Lang }) {
             <p><T th="เรารับซื้อทองคำ เพชร และเครื่องประดับ สอบถามสินค้าที่สนใจขายได้ทาง LINE หรือติดต่อสาขา" en={homeEn.weBuyBody} /></p>
             <Link className="btn btn--secondary" href="/we-buy"><T th="รายละเอียดการรับซื้อ" en={homeEn.weBuyCta} /></Link>
             <p style={{ marginTop: "var(--sp-4)" }}><Link className="link-gold" href="/services/x-ray"><T th="ตรวจทองแท้ด้วยเครื่อง X-Ray" en={homeEn.weBuyXrayLink} /></Link></p>
+            {/* Pawn ticket service: RICHY GOLD Naka only, Thai page only (no English version yet). */}
+            {lang === "th" && <PawnTicketCard />}
             <div className="lux-accent lux-accent--palm" aria-hidden="true"><Image src="/images/brand/lux-detail-palm.jpg" alt="" width={490} height={540} sizes="200px" /></div>
           </div>
           <ul className="dlist">
