@@ -35,7 +35,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const updatedAt = await getUpdatedAt();
   const products = (await getVisibleProducts())
     .filter((p) => p.status === "published") // never list draft/preview records
-    .map((p) => ({ url: `${base}/products/${p.slug}`, ...(updatedAt[p.id] ? { lastModified: new Date(updatedAt[p.id]) } : {}) }));
+    .map((p) => ({
+      url: `${base}/products/${p.slug}`,
+      ...(updatedAt[p.id] ? { lastModified: new Date(updatedAt[p.id]) } : {}),
+      // Image sitemap: the same public photos the product page shows (hidden photos never reach the catalog),
+      // skipped while the owner has not confirmed which photos belong to the product (same rule as the share image).
+      ...(p.verification !== "photo-needs-owner-confirmation" && p.images.length > 0
+        ? { images: p.images.map((im) => `${base}${im.src}`) }
+        : {}),
+    }));
   // The collection page changes whenever a product does. Other pages have no reliable date, so none is given.
   const latest = products.reduce<Date | undefined>((m, p) => (p.lastModified && (!m || p.lastModified > m) ? p.lastModified : m), undefined);
   return [
