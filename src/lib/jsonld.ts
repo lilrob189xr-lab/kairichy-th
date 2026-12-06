@@ -1,6 +1,7 @@
 import { siteName, siteUrl } from "@/lib/site";
 import { brand } from "@/data/brand";
 import { contact } from "@/data/contact";
+import { branches } from "@/data/branches";
 
 /** Serialize structured data for a <script type="application/ld+json">. "<" is escaped so no text can close the tag. */
 export const jsonLd = (data: unknown) => ({ __html: JSON.stringify(data).replace(/</g, "\\u003c") });
@@ -14,7 +15,8 @@ export const organizationLd = () => ({
   url: siteUrl,
   logo: `${siteUrl}${brand.logoArtwork.src}`,
   slogan: brand.tagline,
-  sameAs: [contact.facebook.split("?")[0], contact.line.url],
+  // Official profiles: Facebook Page, LINE and the Google Business Profile (Maps) of each branch. Each lists www.kairichy.com back.
+  sameAs: [contact.facebook.split("?")[0], contact.line.url, ...branches.map((b) => b.mapsUrl)],
 });
 
 /** Breadcrumb trail: name and absolute URL per step, in order. */
