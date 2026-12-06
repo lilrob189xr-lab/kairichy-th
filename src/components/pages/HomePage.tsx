@@ -10,6 +10,7 @@ import SectionHead from "@/components/ui/SectionHead";
 import Photo from "@/components/ui/Photo";
 import CategoryTile from "@/components/brand/CategoryTile";
 import BranchCard from "@/components/brand/BranchCard";
+import { HomeReviews } from "@/components/brand/GoogleReviews";
 import FactsBar from "@/components/brand/FactsBar";
 import GoldPrice from "@/components/brand/GoldPrice";
 import { T } from "@/components/i18n/LangProvider";
@@ -155,6 +156,9 @@ export default async function HomePage({ lang }: { lang: Lang }) {
           </div>
         </div>
       </section>
+
+      {/* 9. Google reviews (hidden unless a branch has 2+ five-star reviews from Google) */}
+      <HomeReviews />
 
     </div>
   );
