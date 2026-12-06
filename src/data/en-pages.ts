@@ -155,7 +155,6 @@ export const weBuyEn = {
             `${fl.brandName}: ${fl.locationNoteEn}. ${fl.hoursEn}.`,
             `${nk.brandName}: Naka Market. ${nk.hoursEn}.`,
           ],
-          link: { href: "/en/locations", label: "Addresses, opening hours and maps" },
         },
         {
           q: "Which branch should I visit?",
@@ -195,7 +194,6 @@ export const locationsEn = {
     { href: "/en/we-buy", label: "Sell gold, diamonds or watches" },
     { href: "/en/services/x-ray", label: "X-Ray precious metal testing" },
   ],
-  xrayLink: "About X-Ray testing",
   jsonLdNames: { "kai-richy-floresta": "KAI RICHY – Central Phuket Floresta", "richy-gold-naka": "RICHY GOLD – Naka Market" } as Record<string, string>,
 };
 

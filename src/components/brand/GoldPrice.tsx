@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { T } from "@/components/i18n/LangProvider";
+import { T, useLang } from "@/components/i18n/LangProvider";
 import type { GoldPrices } from "@/lib/gold";
 
 const REFRESH_MS = 5 * 60 * 1000;
@@ -14,6 +14,9 @@ type State = { status: "loading" } | { status: "ok"; data: GoldPrices } | { stat
 /** Reference gold price (Home + Services). Prices come only from /api/gold; nothing is hard-coded. */
 export default function GoldPrice({ variant }: { variant: "home" | "services" }) {
   const [state, setState] = useState<State>({ status: "loading" });
+  // English readers: the English We Buy page has the same gold-buying section (the services page is Thai-only).
+  const { lang } = useLang();
+  const buyingHref = lang === "en" ? "/en/we-buy#gold-precious-metals" : "/services#gold-precious-metals";
 
   useEffect(() => {
     let alive = true;
@@ -114,7 +117,7 @@ export default function GoldPrice({ variant }: { variant: "home" | "services" })
               {variant === "home" && (
                 <>
                   {" "}
-                  <Link className="link-gold" href="/services#gold-precious-metals"><T th="ดูบริการรับซื้อทองคำและโลหะมีค่า" en="View our gold & precious metals buying service" /></Link>
+                  <Link className="link-gold" href={buyingHref}><T th="ดูบริการรับซื้อทองคำและโลหะมีค่า" en="View our gold & precious metals buying service" /></Link>
                 </>
               )}
             </p>

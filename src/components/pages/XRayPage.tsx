@@ -56,7 +56,10 @@ export default function XRayPage({ lang }: { lang: Lang }) {
           <div className="contact-grid" style={{ marginTop: "var(--sp-5)" }}>
             {offering.map((b) => <BranchServiceCard key={b.id} branch={b} service="xray" lang={lang} />)}
           </div>
-          {en && <p style={{ marginTop: "var(--sp-5)" }}><Link className="link-gold" href="/locations">{xrayEn.branchesLink}</Link></p>}
+          <p style={{ marginTop: "var(--sp-5)", display: "flex", flexWrap: "wrap", gap: "var(--sp-2) var(--sp-5)" }}>
+            <Link className="link-gold" href="/locations"><T th="ที่อยู่ เวลาเปิดทำการ และแผนที่ของทั้งสองสาขา" en={xrayEn.branchesLink} /></Link>
+            {!en && <Link className="link-gold" href="/we-buy">รับซื้อทอง เพชร และนาฬิกาหรู</Link>}
+          </p>
         </div>
       </section>
       {en ? <FaqSection groups={xrayEn.faq} title={xrayEn.faqH2} tone="white" /> : <FaqSection groups={xrayFaq} tone="white" />}

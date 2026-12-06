@@ -117,7 +117,7 @@ export default async function HomePage({ lang }: { lang: Lang }) {
             <span className="eyebrow-rule" />
             <p><T th="เรารับซื้อทองคำ เพชร และเครื่องประดับ สอบถามสินค้าที่สนใจขายได้ทาง LINE หรือติดต่อสาขา" en={homeEn.weBuyBody} /></p>
             <Link className="btn btn--secondary" href="/we-buy"><T th="รายละเอียดการรับซื้อ" en={homeEn.weBuyCta} /></Link>
-            {lang === "en" && <p style={{ marginTop: "var(--sp-4)" }}><Link className="link-gold" href="/services/x-ray">{homeEn.weBuyXrayLink}</Link></p>}
+            <p style={{ marginTop: "var(--sp-4)" }}><Link className="link-gold" href="/services/x-ray"><T th="ตรวจทองแท้ด้วยเครื่อง X-Ray" en={homeEn.weBuyXrayLink} /></Link></p>
             <div className="lux-accent lux-accent--palm" aria-hidden="true"><Image src="/images/brand/lux-detail-palm.jpg" alt="" width={490} height={540} sizes="200px" /></div>
           </div>
           <ul className="dlist">

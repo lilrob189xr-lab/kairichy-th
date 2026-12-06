@@ -7,7 +7,7 @@ export interface Branch {
   nameTh: string;
   nameEn?: string;
   locationNote?: string;
-  /** English versions of locationNote / address for the English pages (transliterated from the Thai, owner review pending). */
+  /** English versions of locationNote / address for the English pages (transliterated from the Thai; street spelling and postcodes approved by the owner 2026-12-05). */
   locationNoteEn?: string;
   address: string;
   addressEn?: string;
@@ -32,8 +32,8 @@ export const branches: Branch[] = [
     locationNote: "ชั้น 3 ศูนย์การค้า Central Phuket Floresta ตรงข้าม Boots",
     locationNoteEn: "3rd Floor, Central Phuket Floresta shopping centre, opposite Boots",
     address:
-      "199 หมู่ 4 ถนนวิชิตสงคราม ตำบลวิชิต อำเภอเมืองภูเก็ต จังหวัดภูเก็ต ประเทศไทย",
-    addressEn: "199 Moo 4, Wichit Songkhram Road, Wichit Subdistrict, Mueang Phuket District, Phuket, Thailand",
+      "199 หมู่ 4 ถนนวิชิตสงคราม ตำบลวิชิต อำเภอเมืองภูเก็ต จังหวัดภูเก็ต 83000 ประเทศไทย",
+    addressEn: "199 Moo 4, Wichit Songkhram Road, Wichit Subdistrict, Mueang Phuket District, Phuket 83000, Thailand",
     phoneDisplay: "093-415-9898",
     phoneHref: "tel:+66934159898",
     hours: "ทุกวัน 10:00–20:00 น.",
@@ -50,8 +50,8 @@ export const branches: Branch[] = [
     nameTh: "ริชชี่โกลด์หลอมทอง สาขาตลาดท้ายรถนาคา",
     nameEn: "RICHY GOLD — Naka Market Branch",
     address:
-      "97/148 ถนนวิรัชหงษ์หยก หมู่ 3 ตำบลวิชิต อำเภอเมืองภูเก็ต จังหวัดภูเก็ต 83120 ประเทศไทย",
-    addressEn: "97/148 Wirat Hongyok Road, Moo 3, Wichit Subdistrict, Mueang Phuket District, Phuket 83120, Thailand",
+      "97/148 ถนนวิรัชหงษ์หยก หมู่ 3 ตำบลวิชิต อำเภอเมืองภูเก็ต จังหวัดภูเก็ต 83000 ประเทศไทย",
+    addressEn: "97/148 Wirat Hong Yok Road, Moo 3, Wichit Subdistrict, Mueang Phuket District, Phuket 83000, Thailand",
     phoneDisplay: "082-974-4242",
     phoneHref: "tel:+66829744242",
     hours: "ทุกวัน 09:00–19:30 น.",

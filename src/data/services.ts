@@ -62,7 +62,7 @@ export const serviceCategories: ServiceCategory[] = [
     groups: [{ items: [
       { th: "เครื่องประดับเพชรแท้และเพชรร่วง", en: "Genuine diamond jewellery and loose diamonds" },
       { th: "เพชรเก่าและเครื่องประดับเพชรโบราณ", en: "Old diamonds and antique diamond jewellery" },
-      { th: "พลอย ทับทิม มรกต บุษราคัม และไพลิน", en: "Gemstones, rubies, emeralds, yellow sapphires (Bussaracam) and blue sapphires (Pailin)" },
+      { th: "พลอย ทับทิม มรกต บุษราคัม และไพลิน", en: "Gemstones, rubies, emeralds, yellow sapphires (Butsarakham) and blue sapphires (Phailin)" },
       { th: "เครื่องประดับแบรนด์ชั้นนำ เช่น JUBILEE, DILAVIE, ANANTA, REGENT และ PRIMA DIAMOND", en: "Jewellery from leading brands such as JUBILEE, DILAVIE, ANANTA, REGENT and PRIMA DIAMOND" },
       { th: "เครื่องประดับที่มีใบรับรอง (Certificate) และไม่มีใบรับรอง", en: "Jewellery with a certificate and without a certificate" },
       { th: "เครื่องประดับจากทุกแบรนด์และทุกแหล่งที่มา ไม่จำกัดว่าซื้อจากร้านใด", en: "We consider jewellery from a wide range of brands and sources, including pieces bought elsewhere" /* Final review: softened from "every brand and every source"; Thai unchanged */ },
@@ -79,13 +79,13 @@ export const serviceCategories: ServiceCategory[] = [
       { title: { th: "ประเภททองคำ", en: "Types of gold" }, items: [
         { th: "ทองรูปพรรณ และทองคำแท้", en: "Gold jewellery and genuine gold" },
         { th: "GOLD MASTER, PRIMA GOLD", en: "GOLD MASTER, PRIMA GOLD" },
-        { th: "ทองแห่ง ทองอิตาลี และทองเค", en: "Thong Haeng gold, Italian gold and karat gold" /* REVIEW: "ทองแห่ง" */ },
+        { th: "ทองแท่ง ทองอิตาลี และทองเค", en: "Gold bars, Italian gold and karat gold" /* owner approved 2026-12-05: was "ทองแห่ง" (typo) */ },
         { th: "เศษทอง ทองเก่า และทองโบราณ", en: "Scrap gold, old gold and antique gold" },
         { th: "เข็มขัดทองและทองชำรุด", en: "Gold belts and damaged gold" },
         { th: "ทองคำ 9K, 14K, 18K และ 24K", en: "9K, 14K, 18K and 24K gold" },
       ] },
       { title: { th: "โลหะมีค่าอื่น ๆ", en: "Other precious metals" }, items: [
-        { th: "นาคและเข็มขัดนาค", en: "Nak and Nak belts" /* REVIEW: "นาค" */ },
+        { th: "นากและเข็มขัดนาก", en: "Nak (rose-gold alloy) and Nak belts" /* owner approved 2026-12-05: was "นาค"; "นาก" matches categories.ts */ },
         { th: "เงิน (925)", en: "Silver (925)" },
         { th: "แพลทินัม (PT)", en: "Platinum (PT)" },
         { th: "พาราเดียม (PD)", en: "Palladium (PD)" },
