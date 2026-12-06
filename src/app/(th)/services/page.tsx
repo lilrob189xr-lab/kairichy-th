@@ -86,6 +86,11 @@ export default function ServicesPage() {
                     <Photo photo={photos["84B55986"]} ratio="4 / 3" sizes="(min-width:1024px) 24vw, 90vw" focus="center 40%" />
                   </div>
                 )}
+                {s.id === "pawn-ticket" && (
+                  <div className="svcx-extra__media">
+                    <Photo photo={photos["D7C57040"]} ratio="4 / 3" sizes="(min-width:1024px) 24vw, 90vw" focus="center 60%" />
+                  </div>
+                )}
                 <p className="svcx-extra__eyebrow en">{s.labelEn}</p>
                 <h3><T th={s.title.th} en={s.title.en} /></h3>
                 <p><T th={s.body.th} en={s.body.en} /></p>

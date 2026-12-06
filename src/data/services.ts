@@ -170,4 +170,14 @@ export const additionalServices = [
     } as Bi,
     branch: { th: "เฉพาะสาขาตลาดท้ายรถนาคา (ริชชี่โกลด์หลอมทอง)", en: "Naka branch only (RICHY GOLD)" } as Bi,
   },
+  {
+    // Owner-approved copy (src/data/pawn-ticket.ts). RICHY GOLD Naka only; the detail page is Thai only.
+    id: "pawn-ticket", href: "/pawn-ticket", labelEn: "Pawn Tickets",
+    title: { th: "รับซื้อ–ไถ่ถอนตั๋วจำนำ", en: "Pawn ticket purchase & redemption" } as Bi,
+    body: {
+      th: "รับพิจารณาซื้อตั๋วจำนำและรับดำเนินการไถ่ถอนทรัพย์สินมีค่า",
+      en: "We consider buying pawn tickets and can handle the redemption of valuables, case by case.",
+    } as Bi,
+    branch: { th: "เฉพาะ RICHY GOLD สาขานาคา", en: "RICHY GOLD Naka branch only" } as Bi,
+  },
 ] as const;
