@@ -95,7 +95,7 @@ export default async function HomePage({ lang }: { lang: Lang }) {
             />
           </div>
           <div className="owner-story__body editorial__text">
-            <p><T th="KAI RICHY คัดสรรเครื่องประดับเพชร ทองคำ และเครื่องประดับหลากหลายรูปแบบ พร้อมบริการด้านทองคำและโลหะมีค่าในจังหวัดภูเก็ต เราพร้อมให้คำแนะนำและดูแลทุกความต้องการ ณ สองสาขาของเรา" en={homeEn.storyBody} /></p>
+            <p><T th="KAI RICHY คัดสรรเครื่องประดับเพชร ทองคำ และเครื่องประดับหลากหลายรูปแบบ พร้อมบริการด้านทองคำและโลหะมีค่าในจังหวัดภูเก็ต เราพร้อมให้คำแนะนำและดูแลทุกความต้องการ สองสาขาของเรา" en={homeEn.storyBody} /></p>
             <Link className="btn btn--secondary" href="/about"><T th="เรื่องราวของเรา" en={homeEn.storyCta} /></Link>
           </div>
         </div>
