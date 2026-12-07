@@ -1497,3 +1497,19 @@ html { scroll-padding-top: calc(var(--header-h) + env(safe-area-inset-top, 0px) 
 .owner-video__error a { color: var(--gold-400); }
 .owner-video__cap { margin-top: var(--sp-2); font-size: 13px; color: var(--ink-55); text-align: center; }
 @media (prefers-reduced-motion: reduce) { .owner-video__big-play, .owner-video__btn { transition: none; } }
+
+/* About: more videos (src/components/brand/VideoGallery.tsx). Shown only once real clips exist. */
+.vgal { display: grid; gap: var(--sp-6); margin-top: var(--sp-6); }
+.vgal__stage { justify-self: center; scroll-margin-top: calc(var(--header-h) + var(--sp-4)); }
+@media (min-width: 1024px) { .vgal { grid-template-columns: 340px minmax(0, 1fr); gap: 72px; align-items: start; } }
+.vgal__list ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-3); }
+.vgal__group + .vgal__group { margin-top: var(--sp-5); }
+.vgal__cat { font-family: var(--font-display), var(--font-thai), serif; font-weight: 400; font-size: 1.3rem; margin: 0 0 var(--sp-3); color: var(--ink); }
+.vgal__item { width: 100%; min-height: 44px; display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: var(--sp-4); align-items: center; padding: var(--sp-3); text-align: left; font: inherit; color: var(--ink); background: transparent; border: 1px solid var(--line-light); cursor: pointer; }
+.vgal__item:hover { border-color: var(--gold-600); }
+.vgal__item.is-active { border-color: var(--gold-600); background: rgba(168, 135, 70, .06); }
+.vgal__item:focus-visible { outline: 2px solid var(--gold-600); outline-offset: 3px; }
+.vgal__thumb { display: block; width: 56px; aspect-ratio: 9 / 16; overflow: hidden; background: var(--green-900); }
+.vgal__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vgal__title { display: block; font-weight: 500; line-height: 1.5; }
+.vgal__dur { display: block; margin-top: 2px; font-size: 13px; color: var(--ink-55); }
