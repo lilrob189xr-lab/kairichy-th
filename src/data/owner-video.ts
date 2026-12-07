@@ -15,10 +15,9 @@ export const ownerVideo = {
   durationIso: "PT1M7S",
   durationLabel: { th: "1:07 นาที", en: "1:07" },
   /**
-   * Export date of the owner's master file (2026-12-07, from its metadata).
-   * Replace with the production go-live date, confirmed by the owner, before merging.
+   * First public release date, confirmed by the owner (2026-12-08).
    */
-  uploadDate: "2026-12-07",
+  uploadDate: "2026-12-08",
   title: {
     th: "รู้จัก KAI RICHY ผ่านเรื่องราวของผู้ก่อตั้ง",
     en: "Meet KAI RICHY through its founder's story",
