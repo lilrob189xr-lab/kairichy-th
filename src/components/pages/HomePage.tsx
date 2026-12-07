@@ -15,10 +15,16 @@ import GoldPrice from "@/components/brand/GoldPrice";
 import { T } from "@/components/i18n/LangProvider";
 import ProductCard from "@/components/catalog/ProductCard";
 import GreekIcon, { GreekKey } from "@/components/ui/GreekIcon";
-import { jsonLd, organizationLd } from "@/lib/jsonld";
+import { jsonLd, organizationLd, ownerVideoLd } from "@/lib/jsonld";
 import { homeEn } from "@/data/en-pages";
 import { ukSpelling } from "@/lib/uk";
 import PawnTicketCard from "@/components/brand/PawnTicketCard";
+import OwnerVideo from "@/components/brand/OwnerVideo";
+import { ownerVideo } from "@/data/owner-video";
+
+// Thai has no spaces, so the browser may break a line inside a phrase ("เรื่อง / ราว"). Keep the given ending phrase on one line.
+const keepPhraseTogether = (text: string, phrase: string) =>
+  text.endsWith(phrase) ? <>{text.slice(0, -phrase.length)}<span style={{ whiteSpace: "nowrap" }}>{phrase}</span></> : text;
 
 // Home page body, shared by / (Thai) and /en (English draft). Thai output is unchanged; English copy is in src/data/en-pages.ts.
 export default async function HomePage({ lang }: { lang: Lang }) {
@@ -32,6 +38,7 @@ export default async function HomePage({ lang }: { lang: Lang }) {
   return (
     <div className="air">
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(organizationLd())} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(ownerVideoLd())} />
       {/* 1. Hero: AI brand visuals (atmosphere only, no jewelry) beside a quiet statement. Text never sits on a photo. */}
       <section className="lux-hero">
         <div className="container lux-hero__grid">
@@ -61,16 +68,33 @@ export default async function HomePage({ lang }: { lang: Lang }) {
 
       <FactsBar />
 
-      {/* 2. Brand introduction */}
-      <section className="section section--ivory">
-        <div className="container editorial">
-          <div className="frame-offset" style={{ maxWidth: 520 }}>
-            <Photo photo={photos["9314B702"]} ratio="4 / 5" sizes="(min-width:1024px) 40vw, 100vw" focus="center 30%" />
-          </div>
-          <div className="editorial__text">
+      {/* 2. Brand introduction: the owner's introduction video (owner-approved, see src/data/owner-video.ts) */}
+      <section className="section section--ivory" aria-labelledby="our-story-title">
+        <div className="container owner-story">
+          <div className="owner-story__head editorial__text">
             <p className="label"><GreekIcon name="laurel" size={18} />Our Story</p>
-            <h2 className="display"><T th="เครื่องประดับคัดสรร พร้อมการดูแลอย่างใส่ใจ" en={homeEn.storyH2} /></h2>
+            <h2 id="our-story-title" className="display owner-story__title"><T th={keepPhraseTogether(ownerVideo.title.th, "เรื่องราวของผู้ก่อตั้ง")} en={homeEn.videoTitle} /></h2>
+            <p className="owner-story__byline"><T th={ownerVideo.speaker.th} en={homeEn.videoByline} /></p>
             <span className="eyebrow-rule" />
+          </div>
+          <div className="owner-story__media">
+            <OwnerVideo
+              src={ownerVideo.src}
+              poster={ownerVideo.poster}
+              durationLabel={t(`วิดีโอ ${ownerVideo.durationLabel.th}`, `Video, ${ownerVideo.durationLabel.en}`)}
+              labels={{
+                video: t(ownerVideo.title.th, homeEn.videoTitle),
+                play: t("เล่นวิดีโอพร้อมเสียง", homeEn.videoPlay),
+                pause: t("หยุดวิดีโอชั่วคราว", homeEn.videoPause),
+                mute: t("ปิดเสียง", homeEn.videoMute),
+                unmute: t("เปิดเสียง", homeEn.videoUnmute),
+                replay: t("เล่นอีกครั้ง", homeEn.videoReplay),
+                error: t("ไม่สามารถโหลดวิดีโอได้", homeEn.videoError),
+                openFile: t("เปิดไฟล์วิดีโอ", homeEn.videoOpenFile),
+              }}
+            />
+          </div>
+          <div className="owner-story__body editorial__text">
             <p><T th="KAI RICHY คัดสรรเครื่องประดับเพชร ทองคำ และเครื่องประดับหลากหลายรูปแบบ พร้อมบริการด้านทองคำและโลหะมีค่าในจังหวัดภูเก็ต เราพร้อมให้คำแนะนำและดูแลทุกความต้องการ ณ สองสาขาของเรา" en={homeEn.storyBody} /></p>
             <Link className="btn btn--secondary" href="/about"><T th="เรื่องราวของเรา" en={homeEn.storyCta} /></Link>
           </div>
