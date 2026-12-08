@@ -76,6 +76,10 @@
 - ตั้งแต่ Phase 3a ข้อมูลสินค้าบน Project A คือ Source of Truth (Admin แก้ผ่าน `/admin`) ส่วน `src/data` และ seed เป็นฐานอ้างอิงของ Phase 2
   ผลต่างจาก compare-catalog หรือ check-site-catalog หลัง Admin แก้ข้อมูลเป็นเรื่องปกติ ห้ามใช้ไปเขียนทับ Production และห้ามรัน seed กับ Project A อีก
 - `pnpm validate:catalog` อ้างถึง `scripts/validate-catalog.cjs` ซึ่งไม่มีใน repo (ปัญหาเดิม นำออกจากแผนแล้ว ไม่ต้องแก้)
+- ร้านเลิกรับจำนำแล้ว (เจ้าของสั่ง 2026-12-08): บริการบนเว็บใช้คำว่า "รับฝากขาย" (ลูกค้าได้เงินเมื่อขายได้) ห้ามเพิ่มบริการรับจำนำกลับ
+  คำว่าจำนำคงไว้เฉพาะประวัติร้านในหน้า About และบริการตั๋วจำนำ (`/pawn-ticket`) ข้อความรับฝากขายห้ามมีจำนวนเงิน อัตรา หรือการรับประกันราคา
+- การ Merge PR: guard บล็อกคำสั่ง merge จาก session เจ้าของกด Merge เองบน GitHub
+- ข้อความไทยกับ letter-spacing: ค่าที่ไม่ใช่ 0 ทำให้ ฬ + ิ (นาฬิกา) แสดงผิดใน Chromium หัวข้อหรือป้ายที่มีคำไทยควรใช้ letter-spacing 0
 
 ## สถานะปัจจุบัน (อัปเดตเมื่อสถานะเปลี่ยน)
 Phase 2 บน Project A:
@@ -140,6 +144,17 @@ Phase 2 บน Project A:
   และ kr-v2-003a (เปลี่ยนเป็น draft, ซ่อน 3 รูปด้วยเหตุผล photo-file-missing แม้ไฟล์มีอยู่จริง ถ้าจะแสดงอีก
   ปุ่ม "แสดงบนเว็บ" กดไม่ได้ ต้องแก้ hidden_reason ในฐานก่อน) เว็บแสดง 29/31 สินค้า
   ไม่เปลี่ยน: รูป 88, admin 1, policies 25, triggers 18 ผลต่างจาก src/data และ seed หลังจากนี้เป็นเรื่องปกติ
+
+งานหน้าเว็บ 2026-12-08 (ไม่มี migration และไม่แตะฐานข้อมูล):
+- PR #57 merge 92d6dee (deploy dpl_DduFTJgk14x2csehbQVZqU56Nehn READY): วิดีโอเจ้าของร้าน v2 (7.2 MB, ลบไฟล์ v1),
+  บริการของสาขาในหน้าสาขาและ RICHY GOLD, หน้า `/services/consignment` (รับฝากขายทองคำ เพชร และ Rolex ที่มีกล่องและเอกสาร,
+  ทั้งสองสาขา, ไม่รับกระเป๋า) แทนบริการรับจำนำ, หลอมทองมีเฉพาะ RICHY GOLD
+- PR #58 merge be9e92c (deploy dpl_FHUbemJAVBAzdk95jNt3yvLKFZLU READY): การ์ดรับฝากขายแบบ Editorial
+  (เจ้าของเลือกเพิ่ม "ตรวจด้วยเครื่อง X-Ray" สำหรับทองคำ และ "พิจารณาจากรุ่นและสภาพนาฬิกา" สำหรับ Rolex),
+  หมายเหตุท้ายหน้าตามที่เจ้าของอนุมัติ ตรวจ Production แล้ว
+- PR #59 หน้า `/en/about` (คำแปลที่เจ้าของอนุมัติ): เปิดแล้ว รอเจ้าของ Merge
+- หน้าอังกฤษที่มี: `/en`, `/en/we-buy`, `/en/locations`, `/en/services/x-ray` (และ `/en/about` เมื่อ PR #59 merge)
+- PR ที่ยังเปิดค้าง: #37 GA4 พร้อม Consent, #46 Google Reviews (รอ API key และ Place ID), #1 และ #2 (branch เก่า)
 
 นำออกจากแผนถาวร (เจ้าของสั่ง 2026-12-05) ห้ามเริ่ม เสนอ หรือนับเป็นงานค้าง จนกว่าเจ้าของจะสั่งใหม่:
 - Phase 3b อัปโหลดรูป (Storage bucket และ policies)
