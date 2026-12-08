@@ -56,6 +56,11 @@ export const faqGroups: FaqGroup[] = [
         ],
       },
       {
+        // Trade-in (เทิร์น): owner confirmed 2026-12-08 for gold, diamonds and watches, at both branches. No rates or terms stated.
+        q: "รับเทิร์นทอง เพชร และนาฬิกาไหม",
+        a: ["รับ KAI RICHY รับเทิร์นทองคำ เพชร และนาฬิกา ได้ทั้งสองสาขา สอบถามรายละเอียดได้ทาง LINE หรือโทรหาสาขา"],
+      },
+      {
         // "ร้านรับซื้อเหรียญเก่า ใกล้ฉัน" (owner confirmed 2026-12-05)
         q: "รับซื้อเหรียญเก่าไหม",
         a: ["รับซื้อ กรุณาแจ้งรายละเอียดหรือส่งรูปเหรียญทาง LINE หรือโทรสอบถามสาขาก่อนเดินทาง"],
