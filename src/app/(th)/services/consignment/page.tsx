@@ -63,7 +63,7 @@ export default function ConsignmentPage() {
       </section>
       <GreekKey />
 
-      {/* 01 Accepted items: icon cards (no product photos yet) */}
+      {/* 01 Accepted items: editorial spec cards (gold + diamond paired, Rolex featured; icons, no product photos yet) */}
       <section id="assets" className="section svcx section--ivory svcx--light" aria-labelledby="assets-h">
         <div className="container svcx__grid">
           <header className="svcx__head">
@@ -76,15 +76,31 @@ export default function ConsignmentPage() {
           <div className="svcx__body">
             <ul className="cn-assets">
               {cn.assets.map((a) => (
-                <li key={a.en} className="mini cn-asset">
-                  <span className="cn-asset__icon"><Icon name={a.icon} size={34} /></span>
-                  <h3 className="cn-asset__th">{a.th}</h3>
-                  <p className="cn-asset__en en">{a.en}</p>
-                  <p className="cn-asset__body">{a.body}</p>
+                <li key={a.en} className={"featured" in a ? "cn-asset cn-asset--featured" : "cn-asset"}>
+                  <div className="cn-asset__head">
+                    <span className="cn-asset__ring" aria-hidden="true"><Icon name={a.icon} size={26} /></span>
+                    <div>
+                      <h3 className="cn-asset__th">{a.th}</h3>
+                      <p className="cn-asset__en en">{a.en}</p>
+                    </div>
+                    <span className="cn-asset__no en" aria-hidden="true">{a.no}</span>
+                  </div>
+                  <dl className="cn-asset__spec">
+                    {a.rows.map((r) => (
+                      <div key={r.k}><dt>{r.k}</dt><dd>{r.v}</dd></div>
+                    ))}
+                  </dl>
                 </li>
               ))}
             </ul>
             <p className="cn-not"><span aria-hidden="true">✕</span> {cn.notAccepted}</p>
+            <div className="cn-highlights">
+              <ul>{cn.highlights.map((h) => <li key={h}>{h}</li>)}</ul>
+              <div className="inquiry">
+                <LineLink className="btn btn--primary">สอบถามทาง LINE</LineLink>
+                <a className="link-gold" href="#steps">ดูขั้นตอนการใช้บริการ</a>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -93,7 +109,7 @@ export default function ConsignmentPage() {
       <ServiceCategorySection c={terms} dark />
 
       {/* Steps */}
-      <section className="section section--ivory">
+      <section id="steps" className="section section--ivory">
         <div className="container">
           <header className="shead">
             <p className="label shead__label"><GreekIcon name="laurel" size={18} />How It Works</p>
