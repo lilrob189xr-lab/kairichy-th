@@ -72,9 +72,10 @@ const services = [
   { icon: "diamond", th: "ซื้อ ขาย และแลกเปลี่ยนเพชรแท้และทองคำ", en: "Diamonds & Gold: Buy, Sell, Exchange",
     dth: "ซื้อ ขาย และแลกเปลี่ยนเพชรแท้และทองคำ ที่ทั้งสองสาขา",
     den: "We buy, sell and exchange genuine diamonds and gold, at both branches." },
-  { icon: "shield", th: "รับจำนำ", en: "Pawning",
-    dth: "รับจำนำทองคำ เพชร นาฬิกา กระเป๋า และทรัพย์สินมีค่าอื่น ๆ ที่ทั้งสองสาขา",
-    den: "We take gold, diamonds, watches, bags and other valuables in pawn, at both branches." },
+  { icon: "shield", th: "รับฝากขาย", en: "Consignment",
+    dth: "รับฝากขายทองคำ เพชร และนาฬิกา Rolex ที่ทั้งสองสาขา",
+    den: "We sell gold, diamonds and Rolex watches on consignment, at both branches.",
+    href: "/services/consignment", link: "รายละเอียดบริการรับฝากขาย" },
   { icon: "ticket", th: "รับซื้อและไถ่ถอนตั๋วจำนำ", en: "Pawn Ticket Purchase & Redemption",
     dth: "รับพิจารณาซื้อตั๋วจำนำและรับดำเนินการไถ่ถอนทรัพย์สินมีค่า ที่ทั้งสองสาขา",
     den: "We consider buying pawn tickets and can handle the redemption of valuables, at both branches." },
@@ -128,6 +129,7 @@ export default function RichyGoldPage() {
                   <span className="svc__en">{s.en}</span>
                   <p style={{ margin: "8px 0 2px" }}>{s.dth}</p>
                   <p style={{ margin: 0, fontStyle: "italic", opacity: 0.8 }}>{s.den}</p>
+                  {"href" in s && <p style={{ margin: "8px 0 0" }}><Link className="link-gold" href={s.href}>{s.link}</Link></p>}
                 </div>
               </li>
             ))}

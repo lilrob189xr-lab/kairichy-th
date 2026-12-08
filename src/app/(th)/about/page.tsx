@@ -25,7 +25,9 @@ export const metadata: Metadata = {
 /*
  * Copy: owner-approved Thai text (About Us rewrite, 2026-12-08). Facts come from the owner: dates, services and
  * "one of the first in Phuket" are owner-confirmed. Do not add other dates, awards or claims.
- * Services: both branches offer the same services, including pawning and pawn tickets; gold melting is RICHY GOLD (Naka) only.
+ * Services: both branches offer the same services, including consignment (รับฝากขาย: gold, diamonds and Rolex watches;
+ * no bags) and pawn tickets. The shop no longer takes pawns: "จำนำ" stays only in the history paragraph.
+ * Gold melting is RICHY GOLD (Naka) only.
  * Photos: IMG_3735 (family, main), IMG_3734 (brand sign). IMG_3732 was not supplied, IMG_3733 is excluded.
  * Khun Kai = mother and founder (GREEN dress). Khun Bee = daughter (PINK dress). Never reverse.
  * The third person in the family photo (floral dress) is Khun Kan, Khun Kai's eldest daughter (owner, 2026-12-08).
@@ -181,8 +183,8 @@ export default function AboutPage() {
           <div className="ab-prose" style={{ marginTop: "var(--sp-6)" }}>
             <p>
               <T
-                th={keepTogether("ทั้งสองสาขาให้บริการซื้อ ขาย และแลกเปลี่ยนเพชรแท้และทองคำ รับซื้อทองคำ นาก เงิน และนาฬิกา รับจำนำทองคำ เพชร นาฬิกา กระเป๋า และทรัพย์สินมีค่าอื่น ๆ รวมถึงรับซื้อและไถ่ถอนตั๋วจำนำ ส่วนบริการหลอมทองมีที่สาขา RICHY GOLD", KEEP)}
-                en="Both branches buy, sell and exchange diamonds and gold; buy gold, pink gold, silver and watches; take gold, diamonds, watches, bags and other valuables in pawn; and buy and redeem pawn tickets. Gold melting is offered at RICHY GOLD."
+                th={keepTogether("ทั้งสองสาขาให้บริการซื้อ ขาย และแลกเปลี่ยนเพชรแท้และทองคำ รับซื้อทองคำ นาก เงิน และนาฬิกา รับฝากขายทองคำ เพชร และนาฬิกา Rolex รวมถึงรับซื้อและไถ่ถอนตั๋วจำนำ ส่วนบริการหลอมทองมีที่สาขา RICHY GOLD", KEEP)}
+                en="Both branches buy, sell and exchange diamonds and gold; buy gold, pink gold, silver and watches; sell gold, diamonds and Rolex watches on consignment; and buy and redeem pawn tickets. Gold melting is offered at RICHY GOLD."
               />
             </p>
           </div>

@@ -180,4 +180,14 @@ export const additionalServices = [
     } as Bi,
     branch: { th: "ทั้งสองสาขา", en: "Both branches" } as Bi,
   },
+  {
+    // Owner-confirmed terms (src/data/consignment.ts). Both branches; the detail page is Thai only.
+    id: "consignment", href: "/services/consignment", labelEn: "Consignment",
+    title: { th: "รับฝากขาย", en: "Consignment" } as Bi,
+    body: {
+      th: "รับฝากขายทองคำ เพชร และนาฬิกา Rolex สัญญาเดือนต่อเดือน รับเงินเมื่อขายได้ตามยอดสุทธิที่ตกลง",
+      en: "We sell gold, diamonds and Rolex watches on consignment, on a monthly contract. You are paid the agreed net amount once the item sells.",
+    } as Bi,
+    branch: { th: "ทั้งสองสาขา", en: "Both branches" } as Bi,
+  },
 ] as const;

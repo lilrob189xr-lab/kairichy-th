@@ -3,8 +3,8 @@ import { T } from "@/components/i18n/LangProvider";
 import OpenStatus from "@/components/i18n/OpenStatus";
 
 /** Branch card for a service page. Renders only if the branch offers the service (flags live in branches.ts). */
-export default function BranchServiceCard({ branch: b, service, lang = "th" }: { branch: Branch; service: "xray" | "melting" | "pawnTicket"; lang?: "th" | "en" }) {
-  const available = service === "pawnTicket" ? b.services.pawnTicket : service === "xray" ? b.services.xray : b.services.goldMelting;
+export default function BranchServiceCard({ branch: b, service, lang = "th" }: { branch: Branch; service: "xray" | "melting" | "pawnTicket" | "consignment"; lang?: "th" | "en" }) {
+  const available = service === "consignment" ? b.services.consignment : service === "pawnTicket" ? b.services.pawnTicket : service === "xray" ? b.services.xray : b.services.goldMelting;
   if (!available) return null;
   return (
     <article className="mini mini--large contact-card svc-branch">
