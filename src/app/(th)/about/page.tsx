@@ -14,7 +14,7 @@ import { jsonLd, ownerVideoLd } from "@/lib/jsonld";
 
 const pageTitle = "เรื่องราวของเรา";
 const pageDescription =
-  "เรื่องราวของ KAI RICHY กว่า 10 ปีแห่งความไว้วางใจ จากธุรกิจครอบครัวของคุณบีและคุณแม่ที่ภูเก็ต สู่การเติบโตและการสานต่อในวันนี้";
+  "เรื่องราวของ KAI RICHY (ไก่ ริชชี่) กว่า 10 ปีแห่งความไว้วางใจ จากความตั้งใจของคุณไก่ ผู้ก่อตั้ง สู่สองสาขาในภูเก็ต และการสานต่อโดยคุณบี ลูกสาว";
 
 export const metadata: Metadata = {
   title: pageTitle,
@@ -23,30 +23,33 @@ export const metadata: Metadata = {
 };
 
 /*
- * Copy: owner-approved Thai text (About Us brief). Wording refined only; facts unchanged. Do not add dates, awards or other claims.
+ * Copy: owner-approved Thai text (About Us rewrite, 2026-12-08). Facts come from the owner: dates, services and
+ * "one of the first in Phuket" are owner-confirmed. Do not add other dates, awards or claims.
+ * Services: both branches offer the same services, including pawning and pawn tickets; gold melting is RICHY GOLD (Naka) only.
  * Photos: IMG_3735 (family, main), IMG_3734 (brand sign). IMG_3732 was not supplied, IMG_3733 is excluded.
  * Khun Kai = mother and founder (GREEN dress). Khun Bee = daughter (PINK dress). Never reverse.
+ * The third person in the family photo (floral dress) is Khun Kai's eldest daughter (owner, 2026-12-08); the caption names only the two above.
  */
 const journey = [
   {
     when: { th: "ประมาณ 5 ปี", en: "About 5 years" },
-    place: { th: "ที่บ้าน ย่านดาวรุ่ง", en: "At home, Dao Rueng area" },
-    text: { th: "รับซื้อทองคำและทรัพย์สินมีค่าที่บ้าน ควบคู่กับร้านกล้วยไม้ของครอบครัว", en: "Buying gold and valuables from home, alongside the family's orchid shop." },
+    place: { th: "บ้าน ย่านดาวรุ่ง", en: "Home, Dao Rueng area" },
+    text: { th: "เริ่มรับซื้อทองคำและทรัพย์สินมีค่า สั่งสมประสบการณ์และความไว้วางใจจากลูกค้า", en: "Began buying gold and valuables, building experience and the trust of customers." },
   },
   {
     when: { th: "ประมาณ 3 ปี", en: "About 3 years" },
     place: { th: "ไทวัสดุ (เดิมบ้านแอนด์บียอน)", en: "Thai Watsadu (formerly Baan & Beyond)" },
-    text: { th: "ขยายสู่หน้าร้านอย่างเป็นทางการ", en: "Expanded into a proper storefront." },
+    text: { th: "ก้าวสู่หน้าร้านอย่างเป็นทางการ พัฒนาการบริการและขยายฐานลูกค้า", en: "Moved into a proper storefront, improving service and growing the customer base." },
   },
   {
-    when: { th: "กำลังก้าวเข้าสู่ปีที่ 3", en: "Entering its 3rd year" },
-    place: { th: "Central Phuket", en: "Central Phuket" },
-    text: { th: "ย้ายและขยายธุรกิจมายังศูนย์การค้า", en: "Moved and grew into the shopping centre." },
+    when: { th: "7 มิถุนายน 2567", en: "7 June 2024" },
+    place: { th: "KAI RICHY เซ็นทรัล ภูเก็ต ฟลอเรสต้า ชั้น 3", en: "KAI RICHY, Central Phuket Floresta, 3rd floor" },
+    text: { th: "เปิดสาขาในศูนย์การค้า", en: "Opened a branch in the shopping centre." },
   },
   {
-    when: { th: "ขยายสาขาเพิ่มเติม", en: "A further branch" },
-    place: { th: "ตลาดท้ายรถนาคา", en: "Naka Market" },
-    text: { th: "เพื่อให้เข้าถึงและดูแลลูกค้าได้มากยิ่งขึ้น", en: "To reach and care for more customers." },
+    when: { th: "3 ตุลาคม 2569", en: "3 October 2026" },
+    place: { th: "RICHY GOLD ตลาดท้ายรถนาคา", en: "RICHY GOLD, Naka Market" },
+    text: { th: "เพิ่มอีกหนึ่งสาขา ให้ลูกค้าเข้าถึงบริการได้สะดวกยิ่งขึ้น", en: "One more branch, so customers can reach us more easily." },
   },
 ];
 
@@ -65,6 +68,8 @@ const videoLabels = {
 const keepTogether = (text: string, phrases: string[]) =>
   text.split(new RegExp(`(${phrases.join("|")})`)).map((part, i) =>
     phrases.includes(part) ? <span key={i} style={{ whiteSpace: "nowrap" }}>{part}</span> : part);
+/* Brand names and Thai compounds that must not break across lines in the About copy (text unchanged). */
+const KEEP = ["KAI RICHY", "RICHY GOLD", "ฟลอเรสต้า", "ท้ายรถนาคา", "ไทวัสดุ", "ดาวรุ่ง", "ความพยายาม", "สองมือ", "ความไว้วางใจ", "ช่องทางออนไลน์", "การเติบโต", "รุ่นแม่", "รุ่นลูก", "ยกระดับ", "ความเชื่อมั่น"];
 
 export default function AboutPage() {
   return (
@@ -85,8 +90,8 @@ export default function AboutPage() {
             </p>
             <p className="reading">
               <T
-                th="เรื่องราวของ KAI RICHY เริ่มต้นขึ้นเมื่อกว่า 10 ปีก่อน จากธุรกิจครอบครัวของคุณบีและคุณแม่ ในย่านดาวรุ่ง จังหวัดภูเก็ต"
-                en="The story of KAI RICHY began more than ten years ago, as the family business of Khun Bee and her mother in the Dao Rueng area of Phuket."
+                th={keepTogether("เรื่องราวของ KAI RICHY (ไก่ ริชชี่) เริ่มต้นขึ้นเมื่อกว่า 10 ปีก่อน จากความตั้งใจของคุณไก่ ผู้ก่อตั้ง ในย่านดาวรุ่ง จังหวัดภูเก็ต", KEEP)}
+                en="The story of KAI RICHY began more than ten years ago with the determination of its founder, Khun Kai, in the Dao Rueng area of Phuket."
               />
             </p>
           </div>
@@ -125,14 +130,20 @@ export default function AboutPage() {
         <div className="container ab-split">
           <div>
             <p className="label"><GreekIcon name="column" size={18} />Where It Began</p>
-            <h2 className="ab-h2"><T th="จุดเริ่มต้นของครอบครัว" en="A Family Beginning" /></h2>
+            <h2 className="ab-h2"><T th={keepTogether("จุดเริ่มต้นจากสองมือและความจริงใจ", KEEP)} en="Built by Hand, With Sincerity" /></h2>
             <span className="eyebrow-rule" />
           </div>
           <div className="ab-prose">
             <p>
               <T
-                th="ในช่วงแรก ครอบครัวดำเนินธุรกิจร้านกล้วยไม้ควบคู่กับการรับซื้อทองคำและทรัพย์สินมีค่าที่บ้าน เป็นจุดเริ่มต้นเล็ก ๆ ที่ค่อย ๆ เติบโตจากประสบการณ์ ความตั้งใจ และความไว้วางใจของลูกค้าที่บอกต่อกันมา"
-                en="In the early days, the family ran an orchid shop alongside buying gold and valuables from home. It was a small beginning, grown steadily through experience, dedication and the trust of customers who spread the word."
+                th={keepTogether("KAI RICHY ไม่ได้เริ่มต้นจากความพร้อม แต่เริ่มจากความพยายามและความตั้งใจของคุณไก่ คนภูเก็ตดั้งเดิมที่ผ่านการทำธุรกิจมาหลายรูปแบบ ตั้งแต่ร้านขนมจีนหม้อดิน งานเฟอร์นิเจอร์ไม้ไผ่ ไปจนถึงร้านกล้วยไม้ที่บ้านย่านดาวรุ่ง", KEEP)}
+                en="KAI RICHY did not begin with everything in place. It began with the effort and determination of Khun Kai, a native of Phuket who had run many kinds of business, from a clay-pot khanom jeen shop and bamboo furniture to an orchid shop at home in the Dao Rueng area."
+              />
+            </p>
+            <p>
+              <T
+                th={keepTogether("จุดเปลี่ยนเกิดขึ้นเมื่อคนรอบตัวนำทองคำและเพชรมาฝากขายและจำนำ คุณไก่จึงเริ่มเรียนรู้จากศูนย์ โดยยึดความซื่อสัตย์และความจริงใจเป็นหลัก และพัฒนาความเชี่ยวชาญในการรับซื้อทองเคและทองคำจากต่างประเทศ ซึ่งเป็นหนึ่งในกลุ่มแรก ๆ ในจังหวัดภูเก็ต จนเกิดเป็นความไว้วางใจที่บอกต่อกันจากรุ่นสู่รุ่น", KEEP)}
+                en="The turning point came when people around her brought their gold and diamonds to sell on consignment and to pawn. Khun Kai began learning from scratch, holding to honesty and sincerity, and built expertise in buying K gold and gold from abroad, among the first in Phuket to do so. That trust has been passed on from generation to generation."
               />
             </p>
           </div>
@@ -145,20 +156,14 @@ export default function AboutPage() {
           <div className="ab-split">
             <div>
               <p className="label"><GreekIcon name="laurel" size={18} />The Journey</p>
-              <h2 className="ab-h2"><T th="จากจุดเริ่มต้น สู่การเติบโต" en="From a Small Start to Today" /></h2>
+              <h2 className="ab-h2"><T th={keepTogether("เส้นทางของความพยายามและการเติบโต", KEEP)} en="A Path of Effort and Growth" /></h2>
               <span className="eyebrow-rule" />
             </div>
             <div className="ab-prose">
               <p>
                 <T
-                  th="หลังจากดำเนินธุรกิจที่บ้านมาประมาณ 5 ปี ความต้องการของลูกค้าที่เพิ่มขึ้นทำให้ธุรกิจเริ่มขยายสู่หน้าร้านอย่างเป็นทางการที่ไทวัสดุ (เดิมบ้านแอนด์บียอน) ก้าวสำคัญที่ดำเนินต่อเนื่องประมาณ 3 ปี"
-                  en="After about five years of running the business from home, growing customer demand led it into a proper storefront at Thai Watsadu (formerly Baan & Beyond), an important step that continued for about three years."
-                />
-              </p>
-              <p>
-                <T
-                  th="จากนั้นจึงย้ายและขยายธุรกิจมายังศูนย์การค้า Central Phuket ซึ่งกำลังก้าวเข้าสู่ปีที่ 3 พร้อมขยายสาขาเพิ่มเติมที่ตลาดท้ายรถนาคา เพื่อให้เข้าถึงและดูแลลูกค้าได้มากยิ่งขึ้น"
-                  en="The business then moved to Central Phuket, now entering its third year there, and opened a further branch at Naka Market to reach and care for more customers."
+                  th={keepTogether("หลังจากดำเนินธุรกิจที่บ้านมาประมาณ 5 ปี ธุรกิจจึงก้าวสู่หน้าร้านอย่างเป็นทางการที่ไทวัสดุ (เดิมบ้านแอนด์บียอน) ประมาณ 3 ปี ก่อนเปิดสาขาที่เซ็นทรัล ภูเก็ต ฟลอเรสต้า และ RICHY GOLD ตลาดท้ายรถนาคา", KEEP)}
+                  en="After about five years at home, the business moved into a proper storefront at Thai Watsadu (formerly Baan & Beyond) for about three years, before opening branches at Central Phuket Floresta and RICHY GOLD, Naka Market."
                 />
               </p>
             </div>
@@ -167,11 +172,19 @@ export default function AboutPage() {
             {journey.map((j) => (
               <li key={j.place.th} className="ab-tl__item">
                 <span className="ab-tl__when"><T th={j.when.th} en={j.when.en} /></span>
-                <h3 className="ab-tl__place"><T th={j.place.th} en={j.place.en} /></h3>
+                <h3 className="ab-tl__place"><T th={keepTogether(j.place.th, KEEP)} en={j.place.en} /></h3>
                 <p><T th={j.text.th} en={j.text.en} /></p>
               </li>
             ))}
           </ol>
+          <div className="ab-prose" style={{ marginTop: "var(--sp-6)" }}>
+            <p>
+              <T
+                th={keepTogether("ทั้งสองสาขาให้บริการซื้อ ขาย และแลกเปลี่ยนเพชรแท้และทองคำ รับซื้อทองคำ นาก เงิน และนาฬิกา รับจำนำทองคำ เพชร นาฬิกา กระเป๋า และทรัพย์สินมีค่าอื่น ๆ รวมถึงรับซื้อและไถ่ถอนตั๋วจำนำ ส่วนบริการหลอมทองมีที่สาขา RICHY GOLD", KEEP)}
+                en="Both branches buy, sell and exchange diamonds and gold; buy gold, pink gold, silver and watches; take gold, diamonds, watches, bags and other valuables in pawn; and buy and redeem pawn tickets. Gold melting is offered at RICHY GOLD."
+              />
+            </p>
+          </div>
         </div>
       </section>
 
@@ -179,7 +192,7 @@ export default function AboutPage() {
       <section className="section section--forest ab-family">
         <div className="container">
           <p className="label"><GreekIcon name="wreath" size={18} />Two Generations</p>
-          <h2 className="ab-h2"><T th="ธุรกิจที่ส่งต่อจากรุ่นแม่สู่รุ่นลูก" en="A Business Passed From Mother to Daughter" /></h2>
+          <h2 className="ab-h2"><T th={keepTogether("สานต่อจากรุ่นแม่ ยกระดับสู่รุ่นลูก", KEEP)} en="Founded by a Mother, Carried Forward by a Daughter" /></h2>
           <span className="eyebrow-rule" />
           <Photo
             photo={photos["ABOUT-FAMILY"]}
@@ -187,30 +200,24 @@ export default function AboutPage() {
             priority
             sizes="(min-width:1280px) 1180px, 96vw"
             className="ab-family__photo"
-            caption="คุณไก่และคุณบี — สองรุ่นของครอบครัวที่ร่วมกันสานต่อความไว้วางใจและเติบโตเป็น KAI RICHY ในวันนี้"
+            caption="คุณไก่ (เสื้อสีเขียว) และคุณบี (เสื้อสีชมพู) สองรุ่นของครอบครัวที่ร่วมกันสร้างและสานต่อ KAI RICHY"
           />
           <div className="ab-split ab-family__body">
             <dl className="ab-people">
               <div>
                 <dt><T th="คุณไก่" en="Khun Kai" /></dt>
-                <dd><T th="ผู้ริเริ่มและวางรากฐานธุรกิจ" en="Founder, who laid the foundation of the business" /></dd>
+                <dd><T th="ผู้บุกเบิกและวางรากฐาน สร้างธุรกิจด้วยความซื่อสัตย์ ความแม่นยำ และการบริการด้วยหัวใจ" en="The pioneer who laid the foundation, building the business on honesty, precision and heartfelt service" /></dd>
               </div>
               <div>
                 <dt><T th="คุณบี" en="Khun Bee" /></dt>
-                <dd><T th="ลูกสาว สานต่อและต่อยอดธุรกิจให้เติบโตขึ้น" en="Daughter, who carries the business forward and helps it grow" /></dd>
+                <dd><T th={keepTogether("ผู้สานต่อและพัฒนาธุรกิจ นำประสบการณ์มาผสานกับเทคโนโลยีและช่องทางออนไลน์ เพื่อให้ลูกค้าเข้าถึงบริการได้สะดวกและทันสมัยยิ่งขึ้น", KEEP)} en="Carries the business forward, pairing experience with technology and online channels so customers can reach our services more easily" /></dd>
               </div>
             </dl>
             <div className="ab-prose">
               <p>
                 <T
-                  th="KAI RICHY เติบโตจากประสบการณ์ของคนในครอบครัว โดยคุณไก่เป็นผู้ริเริ่มและวางรากฐาน ก่อนที่คุณบี ลูกสาว จะเข้ามาสานต่อและต่อยอดธุรกิจให้เติบโตขึ้น"
-                  en="KAI RICHY grew from the experience of one family. Khun Kai started the business and laid its foundation, before her daughter, Khun Bee, took it forward and helped it grow."
-                />
-              </p>
-              <p>
-                <T
-                  th="จากการรับซื้อที่บ้านในวันแรก สู่หน้าร้านและสาขาในวันนี้ เรายังคงยึดมั่นในความใส่ใจ ความโปร่งใส และความจริงใจต่อลูกค้า"
-                  en="From buying at home on the first day to storefronts and branches today, we hold on to care, transparency and sincerity toward every customer."
+                  th="จากจุดเริ่มต้นเล็ก ๆ ในบ้าน สู่หน้าร้านในวันนี้ สิ่งที่เรายังคงรักษาไว้เสมอคือความจริงใจ และการดูแลลูกค้าเสมือนคนในครอบครัว"
+                  en="From a small start at home to our storefronts today, what we always keep is sincerity, and caring for every customer as family."
                 />
               </p>
             </div>
@@ -223,20 +230,20 @@ export default function AboutPage() {
         <div className="container ab-split">
           <div>
             <p className="label"><GreekIcon name="scales" size={18} />Our Promise</p>
-            <h2 className="ab-h2"><T th="ความไว้วางใจที่เราตั้งใจรักษา" en="Trust We Are Committed to Keeping" /></h2>
+            <h2 className="ab-h2"><T th={keepTogether("มาตรฐานความเชื่อมั่นที่เราตั้งใจรักษา", KEEP)} en="A Standard of Trust We Keep" /></h2>
             <span className="eyebrow-rule" />
           </div>
           <div className="ab-prose">
             <p>
               <T
-                th="เราให้ความสำคัญกับการตรวจสอบและประเมินทรัพย์สินอย่างรอบคอบ พร้อมบริการตรวจสอบโลหะมีค่าด้วยเครื่อง X-Ray เพื่อความมั่นใจของลูกค้า"
-                en="We examine and appraise every item with care, and offer precious metal testing with an X-Ray machine for added peace of mind."
+                th="เพราะทรัพย์สินทุกชิ้นมีทั้งมูลค่าและคุณค่าทางจิตใจ เราจึงให้ความสำคัญกับการตรวจสอบและประเมินอย่างโปร่งใส พร้อมใช้เครื่อง X-Ray ตรวจสอบองค์ประกอบของโลหะมีค่าอย่างละเอียด"
+                en="Every item carries both monetary and sentimental value, so we examine and appraise transparently, using an X-Ray machine to check the composition of precious metals in detail."
               />
             </p>
             <p>
               <T
-                th="สำหรับเรา KAI RICHY ไม่ใช่เพียงร้านรับซื้อทองคำ แต่คือเรื่องราวของครอบครัว ประสบการณ์ และความไว้วางใจที่ส่งต่อกันมา"
-                en="To us, KAI RICHY is more than a place that buys gold. It is a story of family, experience and trust, handed down."
+                th={keepTogether("สำหรับเรา KAI RICHY ไม่ใช่เพียงธุรกิจซื้อขายทองคำและเพชร แต่คือเรื่องราวของความพยายาม ความซื่อสัตย์ และความไว้วางใจที่ส่งต่อจากรุ่นสู่รุ่น", KEEP)}
+                en="To us, KAI RICHY is more than a business that trades in gold and diamonds. It is a story of effort, honesty and trust, passed from generation to generation."
               />
             </p>
             <p>
