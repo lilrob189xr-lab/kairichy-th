@@ -1,5 +1,5 @@
 /**
- * English SEO copy for the four English pages (/en, /en/we-buy, /en/locations, /en/services/x-ray).
+ * English SEO copy for the English pages (/en, /en/we-buy, /en/locations, /en/services/x-ray, /en/about).
  * DRAFT: awaiting owner approval before production. British English throughout.
  *
  * Rules: only facts already on the site (branches.ts, services.ts, webuy.ts, the Thai pages). No prices, no price or
@@ -258,4 +258,21 @@ export const xrayEn = {
       ],
     },
   ] satisfies FaqGroup[],
+};
+
+/* About (Our Story): owner-approved translation (2026-12-08). Body text sits beside the Thai in AboutPage.tsx. */
+export const aboutEn = {
+  seo: {
+    title: "Our Story | KAI RICHY",
+    description:
+      "The story of KAI RICHY: more than ten years of trust, from the determination of founder Khun Kai to two branches in Phuket, carried forward by her daughter Khun Bee.",
+    ogImage: { src: "/images/about/brand-sign.jpg", width: 2048, height: 1365, alt: "Kai Richy Diamond logo sign at the KAI RICHY storefront" },
+    keywords: { primary: "KAI RICHY story", secondary: ["family jewellery business Phuket", "KAI RICHY founder"] },
+  } satisfies PageSeo,
+  ownerH2: "In the Owner’s Words",
+  ownerBody:
+    "Khun Kai, founder of KAI RICHY, tells the story of KAI RICHY and its two branches in Phuket: KAI RICHY at Central Phuket Floresta and RICHY GOLD at Naka Market.",
+  journeyLabel: "The growth of KAI RICHY",
+  familyCaption:
+    "From left: Khun Bee (pink), Khun Kai (green) and Khun Kan, the eldest daughter (floral dress) — two generations of the family who built and carry on KAI RICHY.",
 };

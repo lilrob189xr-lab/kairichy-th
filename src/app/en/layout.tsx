@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#0B241D", viewportFit: "cover" };
 
-// English root layout (draft). Only the four pages listed in src/lib/i18n-routes.ts live here.
+// English root layout (draft). Only the pages listed in src/lib/i18n-routes.ts live here.
 export default function EnglishRootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
