@@ -87,6 +87,8 @@ export default function LocationsPage({ lang }: { lang: Lang }) {
                   <dt><T th="เวลาเปิดทำการ" en="Opening hours" /></dt><dd><T th={b.hours} en={b.hoursEn} /><OpenStatus openMin={b.openMin} closeMin={b.closeMin} /></dd>
                   <dt><T th="โทรศัพท์" en="Telephone" /></dt><dd><a href={b.phoneHref}>{b.phoneDisplay}</a></dd>
                   {b.services.xray && (<><dt><T th="ตรวจสอบด้วยเครื่อง X-Ray" en="X-Ray inspection" /></dt><dd><T th="มีบริการ" en="Available" /></dd></>)}
+                  {b.services.pawning && (<><dt><T th="รับจำนำ" en="Pawning" /></dt><dd><T th="มีบริการ" en="Available" /></dd></>)}
+                  {b.services.pawnTicket && (<><dt><T th="รับซื้อและไถ่ถอนตั๋วจำนำ" en="Pawn ticket purchase & redemption" /></dt><dd><T th="มีบริการ" en="Available" />{!en && <> · <Link className="link-gold" href="/pawn-ticket">รายละเอียดบริการตั๋วจำนำ</Link></>}</dd></>)}
                   {b.services.goldMelting && (<><dt><T th="บริการหลอมทอง" en="Gold melting" /></dt><dd><T th="มีบริการ (เฉพาะสาขานี้)" en="Available (this branch only)" />{!en && <> · <Link className="link-gold" href="/services/gold-melting">รายละเอียดบริการหลอมทอง</Link></>}</dd></>)}
                 </dl>
                 <div className="inquiry">
