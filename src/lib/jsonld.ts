@@ -2,6 +2,7 @@ import { siteName, siteUrl } from "@/lib/site";
 import { brand } from "@/data/brand";
 import { contact } from "@/data/contact";
 import { branches } from "@/data/branches";
+import { ownerVideo } from "@/data/owner-video";
 
 /** Serialize structured data for a <script type="application/ld+json">. "<" is escaped so no text can close the tag. */
 export const jsonLd = (data: unknown) => ({ __html: JSON.stringify(data).replace(/</g, "\\u003c") });
@@ -24,4 +25,18 @@ export const breadcrumbLd = (steps: { name: string; path: string }[]) => ({
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
   itemListElement: steps.map((s, i) => ({ "@type": "ListItem", position: i + 1, name: s.name, item: `${siteUrl}${s.path}` })),
+});
+
+/** Owner introduction video on the home page. Owner-approved title, description and dates only. */
+export const ownerVideoLd = () => ({
+  "@context": "https://schema.org",
+  "@type": "VideoObject",
+  name: ownerVideo.title.th,
+  description: ownerVideo.description,
+  thumbnailUrl: `${siteUrl}${ownerVideo.poster.src}`,
+  uploadDate: ownerVideo.uploadDate,
+  duration: ownerVideo.durationIso,
+  contentUrl: `${siteUrl}${ownerVideo.src}`,
+  inLanguage: "th",
+  publisher: { "@type": "Organization", name: siteName, url: siteUrl },
 });

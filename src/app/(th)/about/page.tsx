@@ -6,6 +6,11 @@ import Photo from "@/components/ui/Photo";
 import { T } from "@/components/i18n/LangProvider";
 import Icon from "@/components/ui/Icon";
 import GreekIcon from "@/components/ui/GreekIcon";
+import StoryVideo from "@/components/brand/StoryVideo";
+import VideoGallery from "@/components/brand/VideoGallery";
+import { ownerVideo } from "@/data/owner-video";
+import { aboutVideoSection, aboutVideos } from "@/data/about-videos";
+import { jsonLd, ownerVideoLd } from "@/lib/jsonld";
 
 const pageTitle = "เรื่องราวของเรา";
 const pageDescription =
@@ -45,9 +50,27 @@ const journey = [
   },
 ];
 
+/* Video player wording: the same Thai labels as the home page player (owner-approved). */
+const videoLabels = {
+  play: "เล่นวิดีโอพร้อมเสียง",
+  pause: "หยุดวิดีโอชั่วคราว",
+  mute: "ปิดเสียง",
+  unmute: "เปิดเสียง",
+  replay: "เล่นอีกครั้ง",
+  error: "ไม่สามารถโหลดวิดีโอได้",
+  openFile: "เปิดไฟล์วิดีโอ",
+};
+
+/* Line breaking only: keep each occurrence of the given phrases (names) on one line. The text is unchanged. */
+const keepTogether = (text: string, phrases: string[]) =>
+  text.split(new RegExp(`(${phrases.join("|")})`)).map((part, i) =>
+    phrases.includes(part) ? <span key={i} style={{ whiteSpace: "nowrap" }}>{part}</span> : part);
+
 export default function AboutPage() {
   return (
     <>
+      {/* The same owner video as the home page: same file, poster and structured data (src/data/owner-video.ts). */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(ownerVideoLd())} />
       {/* 1. Hero */}
       <section className="section section--dark ab-hero">
         <div className="container ab-hero__grid">
@@ -69,6 +92,30 @@ export default function AboutPage() {
           </div>
           <div className="ab-hero__media">
             <Photo photo={photos["ABOUT-BRAND"]} ratio="4 / 3" priority sizes="(min-width:1024px) 46vw, 100vw" focus="center 45%" />
+          </div>
+        </div>
+      </section>
+
+      {/* Owner's Story: owner-approved wording (Thai only). Click to play; pauses when scrolled away. */}
+      <section className="section section--white" aria-labelledby="owner-story-title">
+        <div className="container owner-story">
+          <div className="owner-story__head">
+            <p className="label"><GreekIcon name="laurel" size={18} />Owner’s Story</p>
+            <h2 id="owner-story-title" className="ab-h2">เรื่องราวจากเจ้าของร้าน</h2>
+            <p className="owner-story__byline">{ownerVideo.speaker.th}</p>
+            <span className="eyebrow-rule" />
+          </div>
+          <div className="owner-story__media">
+            <StoryVideo
+              id="owner-story"
+              src={ownerVideo.src}
+              poster={ownerVideo.poster}
+              durationLabel={`วิดีโอ ${ownerVideo.durationLabel.th}`}
+              labels={{ ...videoLabels, video: ownerVideo.title.th }}
+            />
+          </div>
+          <div className="owner-story__body ab-prose">
+            <p>{keepTogether("คุณไก่ ผู้ก่อตั้ง KAI RICHY เล่าเรื่องราวของ KAI RICHY และสองสาขาในภูเก็ต ได้แก่ KAI RICHY เซ็นทรัล ภูเก็ต ฟลอเรสต้า และ RICHY GOLD นาคา", ["KAI RICHY", "RICHY GOLD", "ฟลอเรสต้า"])}</p>
           </div>
         </div>
       </section>
@@ -198,6 +245,23 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
+
+      {/* More videos (store, services, RICHY GOLD): hidden until real clips and owner-approved wording exist (src/data/about-videos.ts). */}
+      {aboutVideoSection && aboutVideos.length > 0 && (
+        <section className="section section--white" aria-labelledby="about-videos-title">
+          <div className="container">
+            <div className="ab-split">
+              <div>
+                <p className="label"><GreekIcon name="laurel" size={18} />{aboutVideoSection.label}</p>
+                <h2 id="about-videos-title" className="ab-h2">{aboutVideoSection.heading}</h2>
+                <span className="eyebrow-rule" />
+              </div>
+              {aboutVideoSection.intro && <div className="ab-prose"><p>{aboutVideoSection.intro}</p></div>}
+            </div>
+            <VideoGallery videos={aboutVideos} labels={videoLabels} listLabel={aboutVideoSection.heading} />
+          </div>
+        </section>
+      )}
 
       {/* 6. Closing statement: Brand Signature (kept verbatim) */}
       <section className="section section--dark ab-close">
