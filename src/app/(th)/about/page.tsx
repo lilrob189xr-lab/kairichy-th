@@ -200,7 +200,7 @@ export default function AboutPage() {
             priority
             sizes="(min-width:1280px) 1180px, 96vw"
             className="ab-family__photo"
-            caption="คุณไก่ (เสื้อสีเขียว) และคุณบี (เสื้อสีชมพู) สองรุ่นของครอบครัวที่ร่วมกันสร้างและสานต่อ KAI RICHY"
+            caption="จากซ้าย: คุณบี (เสื้อสีชมพู) คุณไก่ (เสื้อสีเขียว) และคุณกานต์ ลูกสาวคนโต (ชุดลายดอก) สองรุ่นของครอบครัวที่ร่วมกันสร้างและสานต่อ KAI RICHY"
           />
           <div className="ab-split ab-family__body">
             <dl className="ab-people">
