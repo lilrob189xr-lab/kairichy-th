@@ -28,7 +28,8 @@ export const metadata: Metadata = {
  * Services: both branches offer the same services, including pawning and pawn tickets; gold melting is RICHY GOLD (Naka) only.
  * Photos: IMG_3735 (family, main), IMG_3734 (brand sign). IMG_3732 was not supplied, IMG_3733 is excluded.
  * Khun Kai = mother and founder (GREEN dress). Khun Bee = daughter (PINK dress). Never reverse.
- * The third person in the family photo (floral dress) is Khun Kai's eldest daughter (owner, 2026-12-08); the caption names only the two above.
+ * The third person in the family photo (floral dress) is Khun Kan, Khun Kai's eldest daughter (owner, 2026-12-08).
+ * The caption names all three, left to right; U+2060 (word joiner) between คุณ and กานต์ keeps the name on one line.
  */
 const journey = [
   {
@@ -200,7 +201,7 @@ export default function AboutPage() {
             priority
             sizes="(min-width:1280px) 1180px, 96vw"
             className="ab-family__photo"
-            caption="จากซ้าย: คุณบี (เสื้อสีชมพู) คุณไก่ (เสื้อสีเขียว) และคุณกานต์ ลูกสาวคนโต (ชุดลายดอก) สองรุ่นของครอบครัวที่ร่วมกันสร้างและสานต่อ KAI RICHY"
+            caption="จากซ้าย: คุณบี (เสื้อสีชมพู) คุณไก่ (เสื้อสีเขียว) และคุณ⁠กานต์ ลูกสาวคนโต (ชุดลายดอก) สองรุ่นของครอบครัวที่ร่วมกันสร้างและสานต่อ KAI RICHY"
           />
           <div className="ab-split ab-family__body">
             <dl className="ab-people">
