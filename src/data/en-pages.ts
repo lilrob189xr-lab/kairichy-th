@@ -122,6 +122,11 @@ export const weBuyEn = {
           ],
         },
         {
+          // Trade-in: translates the Thai FAQ in webuy.ts (owner-approved wording, 2026-12-08). No rates or terms.
+          q: "Do you accept gold, diamonds and watches as trade-ins?",
+          a: ["Yes. KAI RICHY accepts gold, diamonds and watches as trade-ins at both branches. Ask us on LINE or call a branch for details."],
+        },
+        {
           q: "Do you buy old coins?",
           a: ["Yes. Please send details or photos of the coins on LINE, or call the branch before you visit."],
         },

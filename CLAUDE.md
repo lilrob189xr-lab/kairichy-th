@@ -155,10 +155,10 @@ Phase 2 บน Project A:
 - PR #62 merge ffa4649 (deploy dpl_2NiyNyg8QcmbVTg7qKb6HegHJ3qY READY): H1 ภาษาไทยของ `/we-buy`
   ("รับซื้อ เทิร์น ทอง เพชร และนาฬิกาหรู ในภูเก็ต") พร้อม title และ FAQ รับเทิร์น (เจ้าของยืนยันรับเทิร์นทองคำ เพชร
   และนาฬิกาทั้งสองสาขา ไม่ระบุอัตราหรือเงื่อนไข), FAQPage 15 ข้อ ตรวจ Production แล้ว
-- PR รวม (แทน #59, #60, #61 ที่ปิดไป): รอเจ้าของ Merge มี 3 งาน
+- PR #63 merge bb44ba4 (รวม #59, #60, #61 ที่ปิดไป, deploy dpl_8BbwzPF9QG82M4j37kEwUmPCGfTN READY):
   หน้า `/en/about` (คำแปลที่เจ้าของอนุมัติ), letter-spacing 0 ของหัวข้อ ปุ่ม และป้ายหมวดภาษาไทย (นาฬิกา แสดงถูก 55 หน้า),
-  และการอัปเดต CLAUDE.md นี้
-- หน้าอังกฤษที่มี: `/en`, `/en/we-buy`, `/en/locations`, `/en/services/x-ray` (และ `/en/about` เมื่อ PR รวม merge)
+  และการอัปเดต CLAUDE.md ตรวจ Production แล้ว (/en/about ตอบ 200 พร้อม hreflang, sitemap มี /en/about)
+- หน้าอังกฤษที่มี: `/en`, `/en/we-buy`, `/en/locations`, `/en/services/x-ray`, `/en/about`
 - PR ที่ยังเปิดค้าง: #37 GA4 พร้อม Consent, #46 Google Reviews (รอ API key และ Place ID), #1 และ #2 (branch เก่า)
 
 นำออกจากแผนถาวร (เจ้าของสั่ง 2026-12-05) ห้ามเริ่ม เสนอ หรือนับเป็นงานค้าง จนกว่าเจ้าของจะสั่งใหม่:

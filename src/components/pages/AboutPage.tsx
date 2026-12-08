@@ -122,7 +122,7 @@ export default function AboutPage({ lang }: { lang: Lang }) {
               id="owner-story"
               src={ownerVideo.src}
               poster={ownerVideo.poster}
-              durationLabel={en ? `Video ${ownerVideo.durationLabel.en}` : `วิดีโอ ${ownerVideo.durationLabel.th}`}
+              durationLabel={en ? `Video, ${ownerVideo.durationLabel.en}` : `วิดีโอ ${ownerVideo.durationLabel.th}`}
               labels={{ ...labels, video: en ? ownerVideo.title.en : ownerVideo.title.th }}
             />
           </div>
