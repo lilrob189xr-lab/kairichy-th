@@ -44,7 +44,7 @@ export default function WeBuyPage({ lang }: { lang: Lang }) {
               <LineLink className="btn btn--primary"><T th="สอบถามทาง LINE" en={weBuyEn.ctaLine} /></LineLink>
               <Link className="btn btn--secondary" href="/locations"><T th="สาขาในภูเก็ต" en={weBuyEn.ctaBranches} /></Link>
             </div>
-            {/* Pawn ticket service (RICHY GOLD Naka only); its page is Thai only, so the English page does not link it. */}
+            {/* Pawn ticket service (both branches); its page is Thai only, so the English page does not link it. */}
             {!en && <PawnTicketCard />}
           </div>
           <div className="page-hero__media frame-offset wb-hero__media">

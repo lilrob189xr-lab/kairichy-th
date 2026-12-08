@@ -9,14 +9,14 @@ import Photo from "@/components/ui/Photo";
 import GreekIcon, { GreekKey } from "@/components/ui/GreekIcon";
 import ServiceCategorySection from "@/components/brand/ServiceCategorySection";
 import LineLink from "@/components/i18n/LineLink";
-import OpenStatus from "@/components/i18n/OpenStatus";
+import BranchServiceCard from "@/components/brand/BranchServiceCard";
 
-// รับซื้อ–ไถ่ถอนตั๋วจำนำ: RICHY GOLD, Naka branch only (Thai page; no English version yet).
+// รับซื้อและไถ่ถอนตั๋วจำนำ: both branches, owner-confirmed 2026-12-08 (Thai page; no English version yet).
 // Same building blocks as the WE BUY page (split hero, GreekKey, numbered svcx sections, steps) so the page reads as
 // part of the site. Copy is owner-approved (src/data/pawn-ticket.ts). No structured data: no rating, price or offer.
-const pageTitle = { absolute: "รับซื้อ–ไถ่ถอนตั๋วจำนำ ภูเก็ต | RICHY GOLD สาขานาคา" };
+const pageTitle = { absolute: "รับซื้อและไถ่ถอนตั๋วจำนำ ภูเก็ต | KAI RICHY และ RICHY GOLD" };
 const pageDescription =
-  "รับพิจารณาซื้อตั๋วจำนำและรับดำเนินการไถ่ถอนทองคำ เพชร เครื่องประดับ และทรัพย์สินมีค่า ที่ RICHY GOLD สาขานาคา ภูเก็ต";
+  "รับพิจารณาซื้อตั๋วจำนำและรับดำเนินการไถ่ถอนทองคำ เพชร เครื่องประดับ และทรัพย์สินมีค่า ทั้งสองสาขาในภูเก็ต: KAI RICHY เซ็นทรัล ภูเก็ต ฟลอเรสต้า และ RICHY GOLD ตลาดท้ายรถนาคา";
 
 export const metadata: Metadata = {
   title: pageTitle,
@@ -53,20 +53,22 @@ const sections: ServiceCategory[] = [
 ];
 
 export default function PawnTicketPage() {
-  const b = getBranch(pt.branchId);
+  const offering = pt.branchIds.map(getBranch);
   return (
     <div className="air">
       {/* Hero (WE BUY layout) */}
       <section className="page-hero page-hero--split wb-hero">
         <div className="container">
           <div>
-            <p className="label gold"><GreekIcon name="scales" size={18} />RICHY GOLD · สาขานาคา</p>
+            <p className="label gold"><GreekIcon name="scales" size={18} />{pt.subtitle}</p>
             <p className="wb-hero__title wb-hero__display" aria-hidden="true">PAWN TICKET</p>
             <h1 className="wb-hero__th wb-hero__h1">{pt.title}</h1>
             <p className="reading lead">{pt.lead}</p>
             <div className="inquiry">
               <LineLink className="btn btn--primary">สอบถามทาง LINE</LineLink>
-              <a className="btn btn--secondary" href={b.phoneHref}>โทร {b.phoneDisplay}</a>
+              {offering.map((b) => (
+                <a key={b.id} className="btn btn--secondary" href={b.phoneHref}>โทร {b.brandName}</a>
+              ))}
             </div>
           </div>
           <div className="page-hero__media frame-offset wb-hero__media">
@@ -97,35 +99,18 @@ export default function PawnTicketPage() {
         </div>
       </section>
 
-      {/* Branch + contact: Naka only (same card as the gold-melting page) */}
+      {/* Branches: both offer the service (same cards as the X-Ray page) */}
       <section className="section section--white" aria-labelledby="pt-branch">
         <div className="container">
           <p className="label">Branch</p>
-          <h2 id="pt-branch" className="ab-h2">ให้บริการเฉพาะสาขานาคา</h2>
+          <h2 id="pt-branch" className="ab-h2">ให้บริการทั้งสองสาขา</h2>
           <span className="eyebrow-rule" />
-          <div className="contact-grid contact-grid--single" style={{ marginTop: "var(--sp-5)" }}>
-            <article className="mini mini--large contact-card svc-branch">
-              <p className="label gold">สาขา {b.number}</p>
-              <h3>{b.brandName}</h3>
-              <p>{b.nameTh}</p>
-              <p className="svc-branch__ok"><span aria-hidden="true">✓</span> มีบริการที่สาขานี้</p>
-              <dl className="facts">
-                <dt>ที่อยู่</dt><dd>{b.address}</dd>
-                <dt>เวลาเปิดทำการ</dt><dd>{b.hours}</dd>
-                <dt>สถานะ</dt><dd><OpenStatus openMin={b.openMin} closeMin={b.closeMin} /></dd>
-                <dt>โทรศัพท์</dt><dd><a href={b.phoneHref}>{b.phoneDisplay}</a></dd>
-              </dl>
-              <div className="inquiry">
-                <a className="btn btn--primary" href={b.phoneHref}>โทร {b.phoneDisplay}</a>
-                <LineLink className="btn btn--secondary">สอบถามทาง LINE</LineLink>
-                <a className="btn btn--secondary" href={b.mapsUrl} target="_blank" rel="noopener noreferrer">เปิด Google Maps</a>
-              </div>
-            </article>
-            <div className="svc-branch__photo">
-              <Photo photo={photos["636A36E8"]} ratio="4 / 3" sizes="(min-width:1024px) 40vw, 90vw" />
-            </div>
+          <div className="contact-grid" style={{ marginTop: "var(--sp-5)" }}>
+            {offering.map((b) => <BranchServiceCard key={b.id} branch={b} service="pawnTicket" />)}
           </div>
-          <p className="note">บริการนี้ไม่มีที่สาขาเซ็นทรัล ภูเก็ต ฟลอเรสต้า · <Link className="link-gold" href="/locations">ดูทุกสาขา</Link></p>
+          <p style={{ marginTop: "var(--sp-5)" }}>
+            <Link className="link-gold" href="/locations">ที่อยู่ เวลาเปิดทำการ และแผนที่ของทั้งสองสาขา</Link>
+          </p>
           <p className="note"><strong>เงื่อนไขการให้บริการ:</strong> {pt.disclaimer}</p>
         </div>
       </section>
