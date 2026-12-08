@@ -25,8 +25,8 @@ export const photos: Record<string, Photo> = {
   // Owner-approved genuine store photo (KR-STORE) for the About page; not a product image.
   // About page photographs supplied by the owner (originals in assets-original/06-ABOUT-US).
   // Identities per owner: Khun Kai (mother, founder) wears the GREEN dress; Khun Bee (daughter) wears the PINK dress.
-  // A third woman (floral dress, right) is in the frame; the owner has not identified her, so no name is given for her.
-  "ABOUT-FAMILY": { id: "IMG_3735", src: "/images/about/kai-and-bee.jpg", alt: "คุณไก่ (เสื้อสีเขียว) และคุณบี (เสื้อสีชมพู) ยืนเคียงกันหน้าเคาน์เตอร์ KAI RICHY ที่ศูนย์การค้า Central Phuket พร้อมผู้หญิงอีกหนึ่งท่านทางขวาของภาพ", altEn: "Khun Kai (green shirt) and Khun Bee (pink shirt) standing together at the KAI RICHY counter in Central Phuket, with another woman on the right of the photo", width: 2048, height: 1226, branch: "kai-richy-floresta" },
+  // Khun Kan, the eldest daughter (floral dress, right), named as in the approved caption (owner, 2026-12-08).
+  "ABOUT-FAMILY": { id: "IMG_3735", src: "/images/about/kai-and-bee.jpg", alt: "คุณไก่ (เสื้อสีเขียว) และคุณบี (เสื้อสีชมพู) ยืนเคียงกันหน้าเคาน์เตอร์ KAI RICHY ที่ศูนย์การค้า Central Phuket พร้อมคุณกานต์ ลูกสาวคนโต (ชุดลายดอก) ทางขวาของภาพ", altEn: "Khun Kai (green shirt) and Khun Bee (pink shirt) standing together at the KAI RICHY counter in Central Phuket, with Khun Kan, the eldest daughter (floral dress), on the right of the photo", width: 2048, height: 1226, branch: "kai-richy-floresta" },
   "ABOUT-BRAND": { id: "IMG_3734", src: "/images/about/brand-sign.jpg", alt: "ป้ายโลโก้ Kai Richy Diamond สีเขียวมรกตกรอบขาวที่หน้าร้าน มีดอกไม้อยู่เบื้องหน้า", altEn: "Emerald-green Kai Richy Diamond logo sign with a white frame at the storefront, with flowers in the foreground", width: 2048, height: 1365, branch: "kai-richy-floresta" },
   // X-Ray testing machine (owner photo IMG_3621, originals in assets-original/07-SERVICES-XRAY).
   // Brand mood imagery (generated illustrations supplied by the owner, Nov 30 2026). Decorative only, not photographs of the real shops.

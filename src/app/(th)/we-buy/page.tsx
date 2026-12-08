@@ -8,7 +8,7 @@ import WeBuyPage from "@/components/pages/WeBuyPage";
 // Absolute: the title already ends with the brand, so the layout's "%s | KAI RICHY" template must not add it again.
 const pageTitle = { absolute: "รับซื้อ เทิร์น ทอง เพชร ภูเก็ต | รับซื้อนาฬิกา Rolex | KAI RICHY" };
 const pageDescription =
-  "รับซื้อทองคำ เพชร แหวนเพชร ทองเค ทองอิตาลี นาฬิกา Rolex Patek เหรียญเก่า และเครื่องประดับในภูเก็ต ให้ราคาตามสมาคม มีบริการ X-Ray ตรวจสอบ สอบถาม LINE หรือโทรสาขา";
+  "รับซื้อและรับเทิร์นทองคำ เพชร แหวนเพชร ทองเค ทองอิตาลี นาฬิกา Rolex Patek เหรียญเก่า และเครื่องประดับในภูเก็ต ให้ราคาตามสมาคม มีบริการ X-Ray ตรวจสอบ สอบถาม LINE หรือโทรสาขา";
 
 export const metadata: Metadata = {
   title: pageTitle,
