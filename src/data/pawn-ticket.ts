@@ -1,15 +1,16 @@
 import type { BranchId } from "@/data/branches";
 
-// Pawn ticket service (รับซื้อ–ไถ่ถอนตั๋วจำนำ): owner-approved Thai copy (2026-12-06).
-// Offered ONLY at RICHY GOLD, Naka branch. Do not add it to Central Phuket Floresta.
+// Pawn ticket service (รับซื้อและไถ่ถอนตั๋วจำนำ): owner-approved Thai copy (2026-12-06).
+// Offered at BOTH branches (KAI RICHY Central Phuket Floresta and RICHY GOLD Naka), owner-confirmed 2026-12-08.
+// Gold melting stays RICHY GOLD Naka only; that is a different service.
 // All wording is conditional on inspection, entitlement and each institution's rules: never promise acceptance.
 export const pawnTicket = {
-  branchId: "richy-gold-naka" as BranchId,
+  branchIds: ["kai-richy-floresta", "richy-gold-naka"] as BranchId[],
   path: "/pawn-ticket",
-  title: "รับซื้อ–ไถ่ถอนตั๋วจำนำ",
-  subtitle: "RICHY GOLD สาขานาคา",
-  /** Hero line: the approved home-card sentence plus the branch. */
-  lead: "รับพิจารณาซื้อตั๋วจำนำและรับดำเนินการไถ่ถอนทรัพย์สินมีค่า ที่ RICHY GOLD สาขานาคา ภูเก็ต",
+  title: "รับซื้อและไถ่ถอนตั๋วจำนำ",
+  subtitle: "KAI RICHY · RICHY GOLD",
+  /** Hero line: the approved home-card sentence plus where it is offered. */
+  lead: "รับพิจารณาซื้อตั๋วจำนำและรับดำเนินการไถ่ถอนทรัพย์สินมีค่า ได้ทั้งสองสาขาในภูเก็ต",
   intro:
     "รับพิจารณาซื้อตั๋วจำนำ และรับดำเนินการไถ่ถอนทองคำ เพชร เครื่องประดับ นาฬิกาหรู และทรัพย์สินมีค่าอื่น ๆ จากสถานธนานุบาล โรงรับจำนำเอกชน และสถาบันการเงิน โดยพิจารณาตามรายละเอียด เอกสาร สิทธิ และเงื่อนไขของแต่ละแห่ง",
   highlights: [
@@ -64,7 +65,7 @@ export const pawnTicket = {
   maturityNote: "ตั๋วที่เลยกำหนดต้องตรวจสอบสถานะทรัพย์สินกับผู้รับจำนำก่อนทุกครั้ง",
   // Built only from the approved highlights above (no new operational claims).
   steps: [
-    { title: "ติดต่อสาขานาคา", body: "สอบถามทาง LINE หรือโทรหาสาขา แล้วนำตั๋วจำนำและเอกสารมาที่ร้าน" },
+    { title: "ติดต่อสาขาที่สะดวก", body: "สอบถามทาง LINE หรือโทรหาสาขาใดก็ได้ แล้วนำตั๋วจำนำและเอกสารมาที่ร้าน" },
     { title: "ตรวจสอบเอกสารและสถานะตั๋ว", body: "ร้านตรวจสอบตั๋ว สิทธิในตั๋ว และสถานะทรัพย์สินกับเงื่อนไขของแต่ละแห่ง" },
     { title: "ประเมินเป็นรายกรณี", body: "ประเมินยอดไถ่ถอนและมูลค่าทรัพย์สิน" },
     { title: "แจ้งรายละเอียดก่อนตกลง", body: "แจ้งรายละเอียดและค่าใช้จ่ายให้ทราบก่อนตกลงใช้บริการ" },
@@ -73,7 +74,8 @@ export const pawnTicket = {
   disclaimer:
     "การให้บริการขึ้นอยู่กับการตรวจสอบเอกสาร สิทธิในตั๋ว สถานะทรัพย์สิน และข้อกำหนดของผู้รับจำนำหรือสถาบันการเงินแต่ละแห่ง รวมถึงกฎหมายที่เกี่ยวข้อง",
   home: {
-    title: "รับซื้อ–ไถ่ถอนตั๋วจำนำ",
+    branchLabel: "ทั้งสองสาขา",
+    title: "รับซื้อและไถ่ถอนตั๋วจำนำ",
     body: "รับพิจารณาซื้อตั๋วจำนำและรับดำเนินการไถ่ถอนทรัพย์สินมีค่า",
     cta: "ดูรายละเอียดบริการ",
   },

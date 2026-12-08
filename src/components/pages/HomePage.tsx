@@ -143,7 +143,7 @@ export default async function HomePage({ lang }: { lang: Lang }) {
             <p><T th="เรารับซื้อทองคำ เพชร และเครื่องประดับ สอบถามสินค้าที่สนใจขายได้ทาง LINE หรือติดต่อสาขา" en={homeEn.weBuyBody} /></p>
             <Link className="btn btn--secondary" href="/we-buy"><T th="รายละเอียดการรับซื้อ" en={homeEn.weBuyCta} /></Link>
             <p style={{ marginTop: "var(--sp-4)" }}><Link className="link-gold" href="/services/x-ray"><T th="ตรวจทองแท้ด้วยเครื่อง X-Ray" en={homeEn.weBuyXrayLink} /></Link></p>
-            {/* Pawn ticket service: RICHY GOLD Naka only, Thai page only (no English version yet). */}
+            {/* Pawn ticket service: both branches, Thai page only (no English version yet). */}
             {lang === "th" && <PawnTicketCard />}
             <div className="lux-accent lux-accent--palm" aria-hidden="true"><Image src="/images/brand/lux-detail-palm.jpg" alt="" width={490} height={540} sizes="200px" /></div>
           </div>
