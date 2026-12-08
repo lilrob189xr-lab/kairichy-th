@@ -473,15 +473,42 @@ a:hover > .photo__frame img { transform: scale(1.02); }
 .svc__th { font-size: 17px; font-weight: 500; line-height: 1.5; color: var(--green-800); }
 .svc__en { display: block; font-size: 16px; font-style: italic; color: var(--ink-55); }
 /* Consignment page (/services/consignment): icon cards stand in for product photos */
-.cn-assets { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-4); }
-@media (min-width: 640px) { .cn-assets { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.cn-asset { display: flex; flex-direction: column; gap: 4px; }
-.cn-asset__icon { color: var(--gold-600); margin-bottom: var(--sp-2); }
-.cn-asset__th { margin: 0; font-size: 19px; color: var(--green-800); }
-.cn-asset__en { margin: 0; font-size: 15px; font-style: italic; color: var(--ink-55); }
-.cn-asset__body { margin: var(--sp-2) 0 0; font-size: 15.5px; }
-.cn-not { margin: var(--sp-4) 0 0; color: var(--ink-70); }
+/* Consignment asset cards: editorial spec cards. Gold and diamond pair up, Rolex is a full-width emerald panel. */
+.cn-assets { container-type: inline-size; list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-4); }
+@media (min-width: 640px) { .cn-assets { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.cn-asset { container-type: inline-size; background: #fff; border: 1px solid var(--line-light); padding: var(--sp-5); }
+.cn-asset__head { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--sp-4); }
+.cn-asset__ring { width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--gold-400); display: inline-flex; align-items: center; justify-content: center; color: var(--gold-600); }
+.cn-asset__th { margin: 0; font-size: 21px; line-height: 1.25; color: var(--green-800); }
+.cn-asset__en { margin: 2px 0 0; font-size: 12.5px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-55); }
+.cn-asset__no { align-self: start; font-size: 17px; letter-spacing: 0.06em; color: var(--gold-600); }
+.cn-asset__spec { margin: var(--sp-4) 0 0; border-top: 1px solid var(--line-light); }
+.cn-asset__spec > div { display: grid; grid-template-columns: 92px 1fr; gap: var(--sp-3); padding: 10px 0; border-bottom: 1px solid rgba(168, 135, 70, 0.18); }
+.cn-asset__spec > div:last-child { border-bottom: 0; padding-bottom: 0; }
+.cn-asset__spec dt { font-size: 13px; color: var(--ink-55); padding-top: 2px; }
+.cn-asset__spec dd { margin: 0; font-size: 15.5px; line-height: 1.55; }
+/* Narrow cards (paired cards on laptops, 320px phones): label above value */
+@container (max-width: 260px) { .cn-asset__spec > div { grid-template-columns: 1fr; gap: 2px; } }
+.cn-asset--featured { grid-column: 1 / -1; background: var(--green-800); color: var(--ivory); border-color: var(--gold-400); box-shadow: inset 0 0 0 5px var(--green-800), inset 0 0 0 6px rgba(199, 173, 118, 0.4); }
+.air .section--ivory .cn-asset--featured .cn-asset__th { color: var(--ivory); }
+.cn-asset--featured .cn-asset__en { color: rgba(245, 241, 232, 0.66); }
+.cn-asset--featured .cn-asset__ring, .cn-asset--featured .cn-asset__no { color: var(--gold-400); }
+.cn-asset--featured .cn-asset__spec { border-top-color: rgba(199, 173, 118, 0.45); }
+.cn-asset--featured .cn-asset__spec > div { border-bottom-color: rgba(199, 173, 118, 0.2); }
+.cn-asset--featured .cn-asset__spec dt { color: var(--gold-400); }
+@container (min-width: 560px) {
+  .cn-asset--featured { display: grid; grid-template-columns: 210px 1fr; gap: var(--sp-6); align-items: start; }
+  .cn-asset--featured .cn-asset__head { grid-template-columns: auto 1fr; }
+  .cn-asset--featured .cn-asset__no { display: none; }
+  .cn-asset--featured .cn-asset__spec { margin-top: 0; }
+}
+.cn-not { margin: var(--sp-5) 0 0; padding-bottom: 0; padding-top: var(--sp-4); border-top: 1px solid var(--line-light); color: var(--ink-70); }
 .cn-not span { color: var(--gold-600); margin-right: 4px; }
+.cn-highlights { margin-top: var(--sp-5); padding: var(--sp-5) 0 0; border-top: 1px solid var(--gold-400); }
+.cn-highlights ul { list-style: none; margin: 0 0 var(--sp-5); padding: 0; display: flex; flex-wrap: wrap; gap: var(--sp-3) var(--sp-5); }
+.cn-highlights li { white-space: nowrap; display: flex; align-items: baseline; gap: 10px; font-size: 15px; color: var(--green-800); }
+.cn-highlights li::before { content: ""; flex: none; width: 6px; height: 6px; transform: rotate(45deg) translateY(-2px); background: var(--gold-600); }
+@media (min-width: 1200px) { .cn-highlights ul { justify-content: space-between; } }
 /* "CONSIGNMENT" is longer than the other hero words; .air .wb-hero beats the shared .air .wb-hero__title size */
 .air .wb-hero .cn-hero-display { font-size: clamp(26px, 8.6vw, 44px); }
 @media (min-width: 1024px) { .air .wb-hero .cn-hero-display { font-size: 64px; } }
