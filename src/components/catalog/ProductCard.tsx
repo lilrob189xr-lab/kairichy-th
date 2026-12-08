@@ -29,7 +29,7 @@ export default function ProductCard({ item, priority = false, lang }: { item: Ca
         {item.isDraft && <span className="badge-draft">ฉบับร่าง · รอเจ้าของร้านยืนยัน</span>}
       </Link>
       <div className="pcard__body">
-        {item.categoryTh && <p className="pcard__cat label"><T th={item.categoryTh} en={item.categoryEn ? ukSpelling(item.categoryEn) : item.categoryTh} /></p>}
+        {item.categoryTh && <p className="pcard__cat label"><T th={<span className="label-th">{item.categoryTh}</span>} en={item.categoryEn ? ukSpelling(item.categoryEn) : <span className="label-th">{item.categoryTh}</span>} /></p>}
         <h3 className="pcard__title"><Link href={`/products/${item.slug}`}><T th={item.title} en={item.titleEn ?? item.title} /></Link></h3>
         {/* One tap to LINE, with this piece's name and page link copied for the chat. */}
         {!item.isDraft && (

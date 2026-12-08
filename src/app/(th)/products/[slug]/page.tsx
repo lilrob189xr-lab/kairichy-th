@@ -75,7 +75,7 @@ export default async function ProductPage({ params }: Props) {
           </div>
 
           <div className="pdetail__info">
-            {cat && <p className="label gold">{cat.nameTh} · <span className="en">{cat.nameEn}</span></p>}
+            {cat && <p className="label gold"><span className="label-th">{cat.nameTh}</span> · <span className="en">{cat.nameEn}</span></p>}
             <h1>{titleOf(p)}</h1>
             {p.confirmed.name && p.nameEn && <p className="label en">{p.nameEn}</p>}
 
