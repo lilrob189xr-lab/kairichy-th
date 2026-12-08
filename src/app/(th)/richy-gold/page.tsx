@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 };
 
 /* Decorative line icons (24px grid, currentColor), matching GreekIcon's stroke style. */
-type IconName = "bar" | "ring" | "flame" | "refine" | "scan" | "pin";
+type IconName = "bar" | "ring" | "flame" | "refine" | "scan" | "pin" | "diamond" | "shield" | "ticket";
 const PATHS: Record<IconName, ReactNode> = {
   bar: (<><path d="M3.5 17.5 6 10h12l2.5 7.5z" /><path d="M8.5 10 7.5 6.5h9L15.5 10" /></>),
   ring: (<><circle cx="12" cy="15" r="5.5" /><path d="M9.5 6.5 12 3l2.5 3.5L12 10z" /></>),
@@ -30,6 +30,9 @@ const PATHS: Record<IconName, ReactNode> = {
   refine: (<><path d="M12 3c3 4 5.5 6.6 5.5 10a5.5 5.5 0 0 1-11 0C6.5 9.6 9 7 12 3z" /><path d="M9.5 14a2.6 2.6 0 0 0 2 2.4" /></>),
   scan: (<><circle cx="10.5" cy="10.5" r="6" /><path d="m15 15 5 5" /><path d="m8 10.5 1.8 1.8L13 9" /></>),
   pin: (<><path d="M12 21s6.5-5.6 6.5-11a6.5 6.5 0 0 0-13 0C5.5 15.4 12 21 12 21z" /><circle cx="12" cy="10" r="2.3" /></>),
+  diamond: (<path d="M6 3h12l4 6-10 12L2 9zM2 9h20M9 3 7 9l5 12 5-12-2-6" />),
+  shield: (<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5" />),
+  ticket: (<><path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z" /><path d="M15 7v10" strokeDasharray="1.5 2" /></>),
 };
 function Icon({ name, size = 30 }: { name: IconName; size?: number }) {
   return (
@@ -65,6 +68,17 @@ const services = [
   { icon: "scan", th: "ตรวจสอบเปอร์เซ็นต์ทอง", en: "Gold Purity Testing",
     dth: "ตรวจเปอร์เซ็นต์ทองอย่างแม่นยำด้วยเครื่อง X-Ray แบบไม่ทำลายชิ้นงาน เพื่อความมั่นใจสูงสุด ที่ทั้งสองสาขา",
     den: "Accurate gold-purity testing with non-destructive X-Ray, for complete confidence, at both branches." },
+  // Owner-confirmed 2026-12-08: both branches offer these; only gold melting is Naka only.
+  { icon: "diamond", th: "ซื้อ ขาย และแลกเปลี่ยนเพชรแท้และทองคำ", en: "Diamonds & Gold: Buy, Sell, Exchange",
+    dth: "ซื้อ ขาย และแลกเปลี่ยนเพชรแท้และทองคำ ที่ทั้งสองสาขา",
+    den: "We buy, sell and exchange genuine diamonds and gold, at both branches." },
+  { icon: "shield", th: "รับฝากขาย", en: "Consignment",
+    dth: "รับฝากขายทองคำ เพชร และนาฬิกา Rolex ที่ทั้งสองสาขา",
+    den: "We sell gold, diamonds and Rolex watches on consignment, at both branches.",
+    href: "/services/consignment", link: "รายละเอียดบริการรับฝากขาย" },
+  { icon: "ticket", th: "รับซื้อและไถ่ถอนตั๋วจำนำ", en: "Pawn Ticket Purchase & Redemption",
+    dth: "รับพิจารณาซื้อตั๋วจำนำและรับดำเนินการไถ่ถอนทรัพย์สินมีค่า ที่ทั้งสองสาขา",
+    den: "We consider buying pawn tickets and can handle the redemption of valuables, at both branches." },
 ] as const;
 
 const reasons: { icon: ReactNode; th: string; en: string }[] = [
@@ -115,6 +129,7 @@ export default function RichyGoldPage() {
                   <span className="svc__en">{s.en}</span>
                   <p style={{ margin: "8px 0 2px" }}>{s.dth}</p>
                   <p style={{ margin: 0, fontStyle: "italic", opacity: 0.8 }}>{s.den}</p>
+                  {"href" in s && <p style={{ margin: "8px 0 0" }}><Link className="link-gold" href={s.href}>{s.link}</Link></p>}
                 </div>
               </li>
             ))}

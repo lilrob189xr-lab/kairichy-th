@@ -8,6 +8,7 @@ import ServicesContact from "@/components/brand/ServicesContact";
 import GoldPrice from "@/components/brand/GoldPrice";
 import { T } from "@/components/i18n/LangProvider";
 import GreekIcon from "@/components/ui/GreekIcon";
+import Icon from "@/components/ui/Icon";
 
 const pageTitle = "บริการของเรา";
 const pageDescription =
@@ -84,6 +85,11 @@ export default function ServicesPage() {
                 {s.id === "melting" && (
                   <div className="svcx-extra__media">
                     <Photo photo={photos["84B55986"]} ratio="4 / 3" sizes="(min-width:1024px) 24vw, 90vw" focus="center 40%" />
+                  </div>
+                )}
+                {s.id === "consignment" && (
+                  <div className="svcx-extra__media cn-extra-media" aria-hidden="true">
+                    <Icon name="goldbar" size={40} /><Icon name="diamond" size={40} /><Icon name="watch" size={40} />
                   </div>
                 )}
                 {s.id === "pawn-ticket" && (

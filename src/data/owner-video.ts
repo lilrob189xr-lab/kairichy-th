@@ -1,7 +1,9 @@
 /**
  * Owner introduction video (home page, Our Story section). Owner-approved facts only.
  *
- * - File: web copy made from the owner's 1080p master (720x1280, 30 fps, H.264 + the original AAC audio, unchanged).
+ * - File: web copy made from the owner's 1080p master (720x1280, 30 fps, H.264 + AAC).
+ *   v2 (owner-approved 2026-12-08, option B): re-encoded for mobile, 19.8 MB -> 7.2 MB (H.264 CRF 28, AAC 96 kbps,
+ *   faststart), same size, length, picture and sound. SSIM 0.981 against v1. The v1 file was removed.
  *   Picture, sound, on-screen text and editing are the owner's original; nothing was cut or retouched.
  * - Poster: owner-approved still (0:42.2) with the approved KAI RICHY typography (layout A).
  * - Speaker wording is fixed by the owner: "คุณไก่ — ผู้ก่อตั้ง KAI RICHY".
@@ -9,7 +11,7 @@
  * - No subtitles yet: a Thai track is added only after the owner approves a transcript.
  */
 export const ownerVideo = {
-  src: "/videos/kai-richy-owner-intro.mp4",
+  src: "/videos/kai-richy-owner-intro-v2.mp4",
   poster: { src: "/images/video/kai-richy-owner-intro-poster.jpg", width: 941, height: 1672 },
   /** Measured from the file: 66.8 s. */
   durationIso: "PT1M7S",

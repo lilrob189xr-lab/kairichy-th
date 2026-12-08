@@ -472,6 +472,22 @@ a:hover > .photo__frame img { transform: scale(1.02); }
 .svc__no { color: var(--gold-600); font-size: 26px; line-height: 1.2; }
 .svc__th { font-size: 17px; font-weight: 500; line-height: 1.5; color: var(--green-800); }
 .svc__en { display: block; font-size: 16px; font-style: italic; color: var(--ink-55); }
+/* Consignment page (/services/consignment): icon cards stand in for product photos */
+.cn-assets { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-4); }
+@media (min-width: 640px) { .cn-assets { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.cn-asset { display: flex; flex-direction: column; gap: 4px; }
+.cn-asset__icon { color: var(--gold-600); margin-bottom: var(--sp-2); }
+.cn-asset__th { margin: 0; font-size: 19px; color: var(--green-800); }
+.cn-asset__en { margin: 0; font-size: 15px; font-style: italic; color: var(--ink-55); }
+.cn-asset__body { margin: var(--sp-2) 0 0; font-size: 15.5px; }
+.cn-not { margin: var(--sp-4) 0 0; color: var(--ink-70); }
+.cn-not span { color: var(--gold-600); margin-right: 4px; }
+/* "CONSIGNMENT" is longer than the other hero words; .air .wb-hero beats the shared .air .wb-hero__title size */
+.air .wb-hero .cn-hero-display { font-size: clamp(26px, 8.6vw, 44px); }
+@media (min-width: 1024px) { .air .wb-hero .cn-hero-display { font-size: 64px; } }
+/* Letter-spacing breaks the shaping of ฬ + ิ (นาฬิกา) in Chromium: keep this heading at 0 */
+.air .wb-hero h1.cn-hero-h1 { letter-spacing: 0; }
+.cn-extra-media { aspect-ratio: 4 / 3; display: flex; align-items: center; justify-content: center; gap: var(--sp-5); border: 1px solid var(--gold-400); color: var(--gold-400); }
 .svc__tag { display: inline-block; margin-top: 8px; padding: 2px 10px; font-size: 13px; color: var(--green-800); border: 1px solid var(--gold-600); border-radius: var(--radius-sm); }
 .panel { padding: var(--sp-5); border: 1px solid var(--line-light); border-radius: var(--radius-md); background: var(--ivory); }
 .section--ivory .panel { background: var(--white); }

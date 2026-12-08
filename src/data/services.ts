@@ -15,14 +15,14 @@ export interface Service {
  * which the owner has not authorised for deletion. The Services page now renders `serviceCategories` (below).
  */
 export const services: Service[] = [
-  { id: "diamond", nameTh: "รับซื้อและจำหน่ายเครื่องประดับเพชรแท้", nameEn: "Diamond Jewelry", branches: "unconfirmed" },
-  { id: "gold", nameTh: "รับซื้อและจำหน่ายทองคำและเครื่องประดับทอง", nameEn: "Gold & Gold Jewelry", branches: "unconfirmed" },
-  { id: "silver", nameTh: "รับซื้อและจำหน่ายเครื่องประดับเงิน", nameEn: "Silver Jewelry", branches: "unconfirmed" },
-  { id: "nak", nameTh: "เครื่องประดับนาก", nameEn: "Nak Jewelry", branches: "unconfirmed" },
-  { id: "frames", nameTh: "กรอบพระและกรอบอัญมณี", nameEn: "Amulet & Gemstone Frames", branches: "unconfirmed" },
-  { id: "watches", nameTh: "นาฬิกาหรู เช่น Rolex, Patek Philippe และ Audemars Piguet", nameEn: "Luxury Watches", branches: "unconfirmed" },
+  { id: "diamond", nameTh: "รับซื้อและจำหน่ายเครื่องประดับเพชรแท้", nameEn: "Diamond Jewelry", branches: "both" },
+  { id: "gold", nameTh: "รับซื้อและจำหน่ายทองคำและเครื่องประดับทอง", nameEn: "Gold & Gold Jewelry", branches: "both" },
+  { id: "silver", nameTh: "รับซื้อและจำหน่ายเครื่องประดับเงิน", nameEn: "Silver Jewelry", branches: "both" },
+  { id: "nak", nameTh: "เครื่องประดับนาก", nameEn: "Nak Jewelry", branches: "both" },
+  { id: "frames", nameTh: "กรอบพระและกรอบอัญมณี", nameEn: "Amulet & Gemstone Frames", branches: "both" },
+  { id: "watches", nameTh: "นาฬิกาหรู เช่น Rolex, Patek Philippe และ Audemars Piguet", nameEn: "Luxury Watches", branches: "both" },
   { id: "xray", nameTh: "ตรวจสอบโลหะมีค่าด้วยเครื่อง X-Ray แบบไม่ทำลายชิ้นงาน", nameEn: "X-Ray Testing", branches: "both", href: "/services/x-ray" },
-  { id: "valuation", nameTh: "ประเมินมูลค่าสินค้าหน้างาน", nameEn: "On-site Valuation", branches: "unconfirmed" },
+  { id: "valuation", nameTh: "ประเมินมูลค่าสินค้าหน้างาน", nameEn: "On-site Valuation", branches: "both" },
   { id: "melting", nameTh: "บริการหลอมทอง", nameEn: "Gold Melting", branches: "naka-only", href: "/services/gold-melting" },
 ];
 
@@ -177,6 +177,16 @@ export const additionalServices = [
     body: {
       th: "รับพิจารณาซื้อตั๋วจำนำและรับดำเนินการไถ่ถอนทรัพย์สินมีค่า",
       en: "We consider buying pawn tickets and can handle the redemption of valuables, case by case.",
+    } as Bi,
+    branch: { th: "ทั้งสองสาขา", en: "Both branches" } as Bi,
+  },
+  {
+    // Owner-confirmed terms (src/data/consignment.ts). Both branches; the detail page is Thai only.
+    id: "consignment", href: "/services/consignment", labelEn: "Consignment",
+    title: { th: "รับฝากขาย", en: "Consignment" } as Bi,
+    body: {
+      th: "รับฝากขายทองคำ เพชร และนาฬิกา Rolex สัญญาเดือนต่อเดือน รับเงินเมื่อขายได้ตามยอดสุทธิที่ตกลง",
+      en: "We sell gold, diamonds and Rolex watches on consignment, on a monthly contract. You are paid the agreed net amount once the item sells.",
     } as Bi,
     branch: { th: "ทั้งสองสาขา", en: "Both branches" } as Bi,
   },

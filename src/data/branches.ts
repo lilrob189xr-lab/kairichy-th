@@ -21,7 +21,9 @@ export interface Branch {
   mapsUrl: string;
   /** Google Maps embed URL for the in-page map (owner-provided "Embed a map" code, 2026-12-06). */
   mapEmbedUrl: string;
-  services: { xray: boolean; goldMelting: boolean };
+  /** consignment (รับฝากขาย) and pawnTicket: both branches, owner-confirmed 2026-12-08. The shop no longer takes pawns.
+   *  Gold melting stays Naka only. */
+  services: { xray: boolean; goldMelting: boolean; consignment: boolean; pawnTicket: boolean };
 }
 
 export const branches: Branch[] = [
@@ -45,7 +47,7 @@ export const branches: Branch[] = [
     mapsUrl: "https://maps.app.goo.gl/MbSLxKoVR9PvHVa8A?g_st=ic",
     mapEmbedUrl:
       "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3952.0350012320537!2d98.36625040000001!3d7.891407099999994!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x305031269526f2c1%3A0x83ff52fd9b6ec582!2z4Lij4LmJ4Liy4LiZ4LmA4Lie4LiK4Lij4LiE4Li44LiT4LmE4LiB4LmI4Lij4Li04LiK4LiK4Li14LmI!5e0!3m2!1sth!2sth!4v1796549019087!5m2!1sth!2sth",
-    services: { xray: true, goldMelting: false },
+    services: { xray: true, goldMelting: false, consignment: true, pawnTicket: true },
   },
   {
     id: "richy-gold-naka",
@@ -65,7 +67,7 @@ export const branches: Branch[] = [
     mapsUrl: "https://maps.app.goo.gl/i1pFU2b1dgCZgCMR6?g_st=ic",
     mapEmbedUrl:
       "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3952.1341704080496!2d98.37178039999999!3d7.8810276999999935!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x305031d7ea500c89%3A0x87aa3f8aa6c3e18c!2z4Lij4Li04LiK4LiK4Li14LmI4LmC4LiB4Lil4LiU4LmMIOC4q-C4peC4reC4oeC4l-C4reC4hyDguKrguLLguILguLLguJXguKXguLLguJTguJfguYnguLLguKLguKPguJbguJnguLLguITguLIg4Lig4Li54LmA4LiB4LmH4LiV!5e0!3m2!1sth!2sth!4v1796548882794!5m2!1sth!2sth",
-    services: { xray: true, goldMelting: true },
+    services: { xray: true, goldMelting: true, consignment: true, pawnTicket: true },
   },
 ];
 
