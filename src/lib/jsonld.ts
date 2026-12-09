@@ -27,11 +27,11 @@ export const breadcrumbLd = (steps: { name: string; path: string }[]) => ({
   itemListElement: steps.map((s, i) => ({ "@type": "ListItem", position: i + 1, name: s.name, item: `${siteUrl}${s.path}` })),
 });
 
-/** Owner introduction video on the home page. Owner-approved title, description and dates only. */
-export const ownerVideoLd = () => ({
+/** Owner introduction video on the home page. Owner-approved title, description and dates only. English pages use the English title; description and inLanguage stay as approved. */
+export const ownerVideoLd = (lang: "th" | "en" = "th") => ({
   "@context": "https://schema.org",
   "@type": "VideoObject",
-  name: ownerVideo.title.th,
+  name: lang === "en" ? ownerVideo.title.en : ownerVideo.title.th,
   description: ownerVideo.description,
   thumbnailUrl: `${siteUrl}${ownerVideo.poster.src}`,
   uploadDate: ownerVideo.uploadDate,

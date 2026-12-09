@@ -38,7 +38,7 @@ export default async function HomePage({ lang }: { lang: Lang }) {
   return (
     <div className="air">
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(organizationLd())} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(ownerVideoLd())} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(ownerVideoLd(lang))} />
       {/* 1. Hero: AI brand visuals (atmosphere only, no jewelry) beside a quiet statement. Text never sits on a photo. */}
       <section className="lux-hero">
         <div className="container lux-hero__grid">

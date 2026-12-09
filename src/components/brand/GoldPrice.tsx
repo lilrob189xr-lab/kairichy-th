@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { T, useLang } from "@/components/i18n/LangProvider";
 import type { GoldPrices } from "@/lib/gold";
+import { formatGoldStamp } from "@/lib/gold-format";
 
 const REFRESH_MS = 5 * 60 * 1000;
 const FETCH_TIMEOUT_MS = 8000;
@@ -57,7 +58,7 @@ export default function GoldPrice({ variant }: { variant: "home" | "services" })
           <h2 id={`gp-h-${variant}`} className="gp__title"><T th="ราคาทองคำอ้างอิง" en="Reference Gold Price" /></h2>
           {data && (
             <p className="gp__stamp">
-              <T th="ประกาศล่าสุด" en="Latest announcement" /><br /><span>{data.updateDate} {data.updateTime}</span>
+              <T th="ประกาศล่าสุด" en="Latest announcement" /><br /><span>{formatGoldStamp(data.updateDate, data.updateTime, lang)}</span>
             </p>
           )}
         </header>
@@ -72,7 +73,7 @@ export default function GoldPrice({ variant }: { variant: "home" | "services" })
               {data ? (
                 <T
                   th={`ไม่สามารถอัปเดตราคาได้ในขณะนี้ ราคาด้านล่างเป็นข้อมูลที่ประกาศเมื่อ ${data.updateDate} ${data.updateTime} ไม่ใช่ราคาปัจจุบัน`}
-                  en={`Prices could not be updated right now. The prices below were announced on ${data.updateDate} ${data.updateTime} and are not current.`}
+                  en={`Prices could not be updated right now. The prices below were announced on ${formatGoldStamp(data.updateDate, data.updateTime, "en")} and are not current.`}
                 />
               ) : (
                 <T th="ขณะนี้ไม่สามารถแสดงราคาทองคำได้ กรุณาสอบถามราคาล่าสุดกับสาขา" en="Gold prices are unavailable at the moment. Please ask a branch for the latest price." />

@@ -9,6 +9,7 @@ import ProductNav from "@/components/catalog/ProductNav";
 import { catalogConfig, categoryOf, getCategories, getProductBySlug, getRedirectSlug, getVisibleProducts, titleOf } from "@/lib/catalog";
 import { productTypes } from "@/data/productTypes";
 import { defaultShareImage, pageSocial } from "@/lib/seo";
+import { metaDescription } from "@/lib/meta-description";
 import { shareDescriptions } from "@/lib/share-descriptions";
 import { siteUrl } from "@/lib/site";
 import { breadcrumbLd, jsonLd } from "@/lib/jsonld";
@@ -31,7 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     p.verification === "photo-needs-owner-confirmation" || !main
       ? defaultShareImage
       : { url: main.src, width: main.width, height: main.height, alt: main.alt };
-  const description = p.confirmed.description && p.description ? p.description : shareDescriptions[p.slug];
+  const description = metaDescription(p.confirmed.description && p.description ? p.description : shareDescriptions[p.slug]);
   return {
     title: titleOf(p),
     ...pageSocial(`/products/${p.slug}`, { title: titleOf(p), description, image: shareImage }),

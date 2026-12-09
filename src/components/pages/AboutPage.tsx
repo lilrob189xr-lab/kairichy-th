@@ -82,7 +82,7 @@ export default function AboutPage({ lang }: { lang: Lang }) {
   return (
     <>
       {/* The same owner video as the home page: same file, poster and structured data (src/data/owner-video.ts). */}
-      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(ownerVideoLd())} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(ownerVideoLd(lang))} />
       {/* 1. Hero */}
       <section className="section section--dark ab-hero">
         <div className="container ab-hero__grid">
