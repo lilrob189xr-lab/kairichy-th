@@ -49,3 +49,17 @@ export function pageSocial(
     twitter: { card: "summary_large_image", title: resolved, ...desc, images: [image] },
   };
 }
+
+/**
+ * Site icons for the browser tab and Google search results. Google asks for a square favicon whose side is a multiple
+ * of 48 px (48, 96, 144, 192 ...), so the 48 px entry in /favicon.ico and the 192 px PNG are declared explicitly
+ * alongside the 512 px app icon.
+ */
+export const siteIcons: Metadata["icons"] = {
+  icon: [
+    { url: "/favicon.ico", sizes: "48x48" },
+    { url: "/icon-192.png", type: "image/png", sizes: "192x192" },
+    { url: "/icon-512.png", type: "image/png", sizes: "512x512" },
+  ],
+  apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
+};
