@@ -39,5 +39,8 @@ Connect the iPhone to the same Wi-Fi and open `http://<your-computer-IP>:3000`.
 - Internal review of draft products: `NEXT_PUBLIC_CATALOG_PREVIEW=1 npm run dev` (never in production).
 - External supporting images: none used, see `docs/EXTERNAL-IMAGES.md`.
 
+## Google Analytics (GA4)
+Set `NEXT_PUBLIC_GA_ID=G-XXXXXXXXXX` (your GA4 Measurement ID) in Vercel → Project → Settings → Environment Variables (Production), then redeploy. Without it, no GA script is loaded. Page changes are tracked by GA4 Enhanced Measurement (browser history events), which is on by default.
+
 ## Redesign Edition
 This build keeps the V5 Next.js/React application as the source of truth and applies the supplied Redesign visual direction through the final visual layer in `src/app/globals.css`. Do not replace the React routes with the static HTML files from the reference ZIP: those pages do not include the V5 dynamic catalog and product-detail behavior.
