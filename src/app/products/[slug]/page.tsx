@@ -8,6 +8,7 @@ import ProductGallery from "@/components/catalog/ProductGallery";
 import ProductNav from "@/components/catalog/ProductNav";
 import { catalogConfig, categoryOf, getProductBySlug, getVisibleProducts, titleOf } from "@/lib/catalog";
 import { productTypes } from "@/data/productTypes";
+import { defaultOgImage, siteName } from "@/lib/site";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => getVisibleProducts().map((p) => ({ slug: p.slug }));
@@ -17,8 +18,13 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = getProductBySlug((await params).slug);
   if (!p) return {};
+  const img = p.images[0];
+  const images = img ? [{ url: img.src, width: img.width, height: img.height, alt: img.alt }] : [defaultOgImage];
   return {
     title: titleOf(p),
+    // openGraph replaces the layout's object, so repeat its shared fields.
+    openGraph: { type: "website", locale: "th_TH", siteName, title: titleOf(p), url: `/products/${p.slug}`, images },
+    twitter: { card: "summary_large_image", images: images.map((i) => i.url) },
     ...(p.status === "draft" ? { robots: { index: false, follow: false } } : {}),
     ...(p.confirmed.description && p.description ? { description: p.description } : {}),
   };
