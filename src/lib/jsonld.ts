@@ -3,6 +3,7 @@ import { brand } from "@/data/brand";
 import { contact } from "@/data/contact";
 import { branches } from "@/data/branches";
 import { ownerVideo } from "@/data/owner-video";
+import { defaultShareImage, type ShareImage } from "@/lib/seo";
 
 /** Serialize structured data for a <script type="application/ld+json">. "<" is escaped so no text can close the tag. */
 export const jsonLd = (data: unknown) => ({ __html: JSON.stringify(data).replace(/</g, "\\u003c") });
@@ -40,3 +41,22 @@ export const ownerVideoLd = (lang: "th" | "en" = "th") => ({
   inLanguage: "th",
   publisher: { "@type": "Organization", name: siteName, url: siteUrl },
 });
+
+/**
+ * The page itself, with its main image (schema.org primaryImageOfPage), so search engines know which image represents it.
+ * `path` is site-relative ("/", "/en"); the image defaults to the same 1200x630 share image used for og:image.
+ */
+export const webPageLd = ({ path, name, lang, image = defaultShareImage }: { path: string; name: string; lang: "th" | "en"; image?: ShareImage }) => {
+  const url = `${siteUrl}${path === "/" ? "" : path}`;
+  const imageUrl = `${siteUrl}${image.url}`;
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": `${url}#webpage`,
+    url,
+    name,
+    inLanguage: lang,
+    isPartOf: { "@type": "WebSite", name: siteName, url: siteUrl },
+    primaryImageOfPage: { "@type": "ImageObject", url: imageUrl, contentUrl: imageUrl, width: image.width, height: image.height, caption: image.alt },
+  };
+};

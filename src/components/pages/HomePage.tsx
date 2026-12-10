@@ -15,7 +15,7 @@ import GoldPrice from "@/components/brand/GoldPrice";
 import { T } from "@/components/i18n/LangProvider";
 import ProductCard from "@/components/catalog/ProductCard";
 import GreekIcon, { GreekKey } from "@/components/ui/GreekIcon";
-import { jsonLd, organizationLd, ownerVideoLd } from "@/lib/jsonld";
+import { jsonLd, organizationLd, ownerVideoLd, webPageLd } from "@/lib/jsonld";
 import { homeEn } from "@/data/en-pages";
 import { ukSpelling } from "@/lib/uk";
 import PawnTicketCard from "@/components/brand/PawnTicketCard";
@@ -39,6 +39,7 @@ export default async function HomePage({ lang }: { lang: Lang }) {
     <div className="air">
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(organizationLd())} />
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(ownerVideoLd(lang))} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(webPageLd({ path: lang === "en" ? "/en" : "/", name: t("KAI RICHY (ไก่ ริชชี่) | ร้านทอง เพชร เซ็นทรัล ภูเก็ต", homeEn.seo.title), lang, ...(lang === "en" ? { image: { ...homeEn.seo.ogImage, url: homeEn.seo.ogImage.src } } : {}) }))} />
       {/* 1. Hero: AI brand visuals (atmosphere only, no jewelry) beside a quiet statement. Text never sits on a photo. */}
       <section className="lux-hero">
         <div className="container lux-hero__grid">
