@@ -11,9 +11,11 @@ import GoldPrice from "@/components/brand/GoldPrice";
 import ContactCta from "@/components/brand/ContactCta";
 import LineLink from "@/components/i18n/LineLink";
 
-const pageTitle = "RICHY GOLD | รับซื้อทองคำ หลอมทอง แปรรูป ตรวจสอบทอง ภูเก็ต";
+// Search intent: the shop (ร้านหลอมทองภูเก็ต, รับซื้อทองคำ, RICHY GOLD), a KAI RICHY branch.
+// /services/gold-melting covers the service details and steps; /we-buy covers buying in depth.
+const pageTitle = { absolute: "ร้านหลอมทอง รับซื้อทองคำ ภูเก็ต | RICHY GOLD by KAI RICHY" };
 const pageDescription =
-  "RICHY GOLD by KAI RICHY Premium Gold Buying & Refining Services รับซื้อทองคำ ประเมินมูลค่า หลอมทอง แปรรูป และตรวจสอบโลหะมีค่าด้วย X-Ray ที่ภูเก็ต";
+  "RICHY GOLD (ริชชี่โกลด์หลอมทอง) ร้านหลอมทองและรับซื้อทองคำในภูเก็ต อีกหนึ่งสาขาของ KAI RICHY ที่ตลาดท้ายรถนาคา รับหลอมทอง รับซื้อทองเก่า ทองชำรุด ตรวจเปอร์เซ็นต์ทองด้วย X-Ray โทร 082-974-4242";
 
 export const metadata: Metadata = {
   title: pageTitle,
@@ -100,10 +102,10 @@ export default function RichyGoldPage() {
         <div className="container">
           <div>
             <p className="label gold"><GreekIcon name="wreath" size={18} />RICHY GOLD · by KAI RICHY</p>
-            <h1>รับซื้อทองคำ ให้ราคายุติธรรม โปร่งใสทุกขั้นตอน</h1>
-            <p className="reading lead" style={{ fontStyle: "italic", marginTop: 0 }}>Premium Gold Buying &amp; Refining Services</p>
-            <p className="reading lead">ศาสตร์แห่งการประเมินทองคำด้วยความประณีต ตั้งแต่การรับซื้อ การหลอม การแปรรูป ไปจนถึงการตรวจสอบความบริสุทธิ์ ภายใต้ชื่อ KAI RICHY</p>
-            <p className="reading lead" style={{ fontStyle: "italic" }}>The refined art of gold evaluation, from buying and melting to refining and purity testing, with meticulous care, under the KAI RICHY name.</p>
+            <h1>RICHY GOLD <span style={{ whiteSpace: "nowrap" }}>ร้านหลอมทอง</span>และรับซื้อ<span style={{ whiteSpace: "nowrap" }}>ทองคำในภูเก็ต</span></h1>
+            <p className="reading lead" style={{ fontStyle: "italic", marginTop: 0 }}>Gold Melting &amp; Gold Buying in Phuket</p>
+            <p className="reading lead">ริชชี่โกลด์หลอมทอง อีกหนึ่งสาขาของ KAI RICHY ในภูเก็ต ที่ตลาดท้ายรถนาคา ดูแลตั้งแต่การหลอมทอง การรับซื้อทองคำ การแปรรูป ไปจนถึงการตรวจสอบความบริสุทธิ์ ด้วยราคายุติธรรมและความโปร่งใสทุกขั้นตอน</p>
+            <p className="reading lead" style={{ fontStyle: "italic" }}>RICHY GOLD is a KAI RICHY branch at Naka Market in Phuket: gold melting, gold buying, refining and purity testing, with fair prices and full transparency at every step.</p>
             <div className="inquiry">
               <LineLink className="btn btn--primary">ประเมินราคาทอง · Gold Estimate</LineLink>
               <Link className="btn btn--secondary" href="/contact">ติดต่อเรา · Contact Us</Link>
