@@ -11,9 +11,11 @@ import FaqSection from "@/components/brand/FaqSection";
 import ArticleList from "@/components/brand/ArticleList";
 import { meltingFaq } from "@/data/service-faq";
 
-const pageTitle = { absolute: "ร้านหลอมทอง ภูเก็ต ตลาดนาคา | RICHY GOLD" };
+// Search intent: the service itself (บริการหลอมทอง, หลอมทองภูเก็ต). The shop page is /richy-gold.
+// Only facts already on the site; no service steps until the owner confirms them.
+const pageTitle = { absolute: "บริการหลอมทอง ภูเก็ต รายละเอียดและคำถามที่พบบ่อย | RICHY GOLD" };
 const pageDescription =
-  "ร้านหลอมทองในภูเก็ต: บริการหลอมทองมีเฉพาะสาขา RICHY GOLD (ริชชี่โกลด์หลอมทอง สาขาตลาดท้ายรถนาคา) เปิดทุกวัน 09:00–19:30 น. โทร 082-974-4242 หรือสอบถามทาง LINE";
+  "รายละเอียดบริการหลอมทองในภูเก็ต ที่ RICHY GOLD (ริชชี่โกลด์หลอมทอง) ตลาดท้ายรถนาคา: การหลอมทองคืออะไร สาขาที่ให้บริการ และคำถามที่พบบ่อย โทร 082-974-4242 หรือสอบถามทาง LINE";
 
 export const metadata: Metadata = {
   title: pageTitle,
@@ -29,7 +31,7 @@ export default function GoldMeltingPage() {
         <div className="container">
           <p className="label gold">Gold Melting</p>
           <h1><T th="บริการหลอมทอง" en="Gold melting service" /></h1>
-          <p className="reading lead"><T th="บริการหลอมทองมีเฉพาะสาขา RICHY GOLD — Naka (ตลาดท้ายรถนาคา)" en="Gold melting is available only at the RICHY GOLD — Naka branch (Naka market)." /></p>
+          <p className="reading lead"><T th="การหลอมทองคือการใช้ความร้อนสูงทำให้ทองละลาย แล้วเทขึ้นรูปใหม่เป็นแท่งหรือก้อน ช่วยรวมทองเก่าหรือทองชำรุดเป็นชิ้นเดียวและเห็นเนื้อทองจริง บริการนี้มีเฉพาะที่ร้าน RICHY GOLD ตลาดท้ายรถนาคา" en="Gold melting uses high heat to melt gold and recast it as a bar or nugget, combining old or broken gold into one piece and showing its true gold content. The service is available only at RICHY GOLD, Naka Market." /></p>
         </div>
       </section>
 
