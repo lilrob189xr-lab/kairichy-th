@@ -44,7 +44,7 @@ export default async function HomePage({ lang }: { lang: Lang }) {
         <div className="container lux-hero__grid">
           <div className="lux-hero__text">
             <p className="lux-hero__label en">{brand.tagline}</p>
-            <h1><T th="ร้าน&#8288;ทอง ร้าน&#8288;เพชร และเครื่อง&#8288;ประดับใน&#8288;ภูเก็ต" en={homeEn.h1} /></h1>
+            <h1><T th="ร้าน&#8288;ทองและร้าน&#8288;เพชรใน&#8288;ภูเก็ต" en={homeEn.h1} /></h1>
             <p className="lux-hero__lead"><T th="KAI RICHY (ไก่ ริชชี่) ร้านทองและร้านเพชรที่เซ็นทรัล ภูเก็ต ฟลอเรสต้า พร้อม RICHY GOLD ร้านหลอมทองที่ตลาดท้ายรถนาคา" en={homeEn.lead} /></p>
             <div className="inquiry">
               <Link className="btn btn--primary" href="/products"><T th="ชมคอลเลกชัน" en={homeEn.ctaCollection} /></Link>
