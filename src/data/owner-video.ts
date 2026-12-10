@@ -17,9 +17,10 @@ export const ownerVideo = {
   durationIso: "PT1M7S",
   durationLabel: { th: "1:07 นาที", en: "1:07" },
   /**
-   * First public release date, confirmed by the owner (2026-12-08).
+   * First public release date, confirmed by the owner (2026-12-08). Full ISO 8601 with the Thailand time zone:
+   * Google requires a time zone on VideoObject.uploadDate ("missing a timezone" otherwise).
    */
-  uploadDate: "2026-12-08",
+  uploadDate: "2026-12-08T00:00:00+07:00",
   title: {
     th: "รู้จัก KAI RICHY ผ่านเรื่องราวของผู้ก่อตั้ง",
     en: "Meet KAI RICHY through its founder's story",
