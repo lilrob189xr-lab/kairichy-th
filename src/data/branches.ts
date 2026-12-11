@@ -7,7 +7,8 @@ export interface Branch {
   nameTh: string;
   nameEn?: string;
   locationNote?: string;
-  /** English versions of locationNote / address for the English pages (transliterated from the Thai; street spelling and postcodes approved by the owner 2026-12-05). */
+  /** English versions of locationNote / address for the English pages (transliterated from the Thai; street spelling and postcodes approved by the owner 2026-12-05;
+   *  Naka nameTh, Thai address (ถนนวิรัชหงส์หยก, 83120) follow its Google Maps profile, owner-confirmed 2026-12-11). */
   locationNoteEn?: string;
   address: string;
   addressEn?: string;
@@ -53,11 +54,11 @@ export const branches: Branch[] = [
     id: "richy-gold-naka",
     number: "02",
     brandName: "RICHY GOLD",
-    nameTh: "ริชชี่โกลด์หลอมทอง สาขาตลาดท้ายรถนาคา",
+    nameTh: "ริชชี่โกลด์ หลอมทอง สาขาตลาดท้ายรถนาคา ภูเก็ต",
     nameEn: "RICHY GOLD — Naka Market Branch",
     address:
-      "97/148 ถนนวิรัชหงษ์หยก หมู่ 3 ตำบลวิชิต อำเภอเมืองภูเก็ต จังหวัดภูเก็ต 83000 ประเทศไทย",
-    addressEn: "97/148 Wirat Hong Yok Road, Moo 3, Wichit Subdistrict, Mueang Phuket District, Phuket 83000, Thailand",
+      "97/148 ถนนวิรัชหงส์หยก หมู่ 3 ตำบลวิชิต อำเภอเมืองภูเก็ต จังหวัดภูเก็ต 83120",
+    addressEn: "97/148 Wirat Hong Yok Road, Moo 3, Wichit Subdistrict, Mueang Phuket District, Phuket 83120, Thailand",
     phoneDisplay: "082-974-4242",
     phoneHref: "tel:+66829744242",
     hours: "ทุกวัน 09:00–19:30 น.",

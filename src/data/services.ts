@@ -27,7 +27,7 @@ export const services: Service[] = [
 ];
 
 export const branchTag = (s: Service): string | null =>
-  s.branches === "both" ? "ทั้งสองสาขา" : s.branches === "naka-only" ? "เฉพาะสาขาตลาดท้ายรถนาคา (ริชชี่โกลด์หลอมทอง)" : null;
+  s.branches === "both" ? "ทั้งสองสาขา" : s.branches === "naka-only" ? "เฉพาะสาขาตลาดท้ายรถนาคา (ริชชี่โกลด์ หลอมทอง)" : null;
 
 /* ------------------------------------------------------------------------------------------------
    Phase 7A: owner-approved Services content (four main categories), Thai + English.
@@ -165,10 +165,10 @@ export const additionalServices = [
     id: "melting", href: "/services/gold-melting", labelEn: "Gold Melting",
     title: { th: "บริการหลอมทอง", en: "Gold melting service" } as Bi,
     body: {
-      th: "KAI RICHY มีบริการหลอมทอง โดยให้บริการเฉพาะที่สาขา RICHY GOLD (ริชชี่โกลด์หลอมทอง สาขาตลาดท้ายรถนาคา) เท่านั้น",
+      th: "KAI RICHY มีบริการหลอมทอง โดยให้บริการเฉพาะที่สาขา RICHY GOLD (ริชชี่โกลด์ หลอมทอง สาขาตลาดท้ายรถนาคา ภูเก็ต) เท่านั้น",
       en: "Gold melting is offered only at our RICHY GOLD branch (Naka Market).",
     } as Bi,
-    branch: { th: "เฉพาะสาขาตลาดท้ายรถนาคา (ริชชี่โกลด์หลอมทอง)", en: "Naka branch only (RICHY GOLD)" } as Bi,
+    branch: { th: "เฉพาะสาขาตลาดท้ายรถนาคา (ริชชี่โกลด์ หลอมทอง)", en: "Naka branch only (RICHY GOLD)" } as Bi,
   },
   {
     // Owner-approved copy (src/data/pawn-ticket.ts). Both branches (owner-confirmed 2026-12-08); the detail page is Thai only.

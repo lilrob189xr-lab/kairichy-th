@@ -15,7 +15,7 @@ import LineLink from "@/components/i18n/LineLink";
 // /services/gold-melting covers the service details and steps; /we-buy covers buying in depth.
 const pageTitle = { absolute: "ร้านหลอมทอง รับซื้อทองคำ ภูเก็ต | RICHY GOLD by KAI RICHY" };
 const pageDescription =
-  "RICHY GOLD (ริชชี่โกลด์หลอมทอง) ร้านหลอมทองและรับซื้อทองคำในภูเก็ต อีกหนึ่งสาขาของ KAI RICHY ที่ตลาดท้ายรถนาคา รับหลอมทอง รับซื้อทองเก่า ทองชำรุด ตรวจเปอร์เซ็นต์ทองด้วย X-Ray โทร 082-974-4242";
+  "RICHY GOLD (ริชชี่โกลด์ หลอมทอง) ร้านหลอมทองและรับซื้อทองคำในภูเก็ต อีกหนึ่งสาขาของ KAI RICHY ที่ตลาดท้ายรถนาคา รับหลอมทอง รับซื้อทองเก่า ทองชำรุด ตรวจเปอร์เซ็นต์ทองด้วย X-Ray โทร 082-974-4242";
 
 export const metadata: Metadata = {
   title: pageTitle,
@@ -104,7 +104,7 @@ export default function RichyGoldPage() {
             <p className="label gold"><GreekIcon name="wreath" size={18} />RICHY GOLD · by KAI RICHY</p>
             <h1>RICHY GOLD <span style={{ whiteSpace: "nowrap" }}>ร้านหลอมทอง</span>และรับซื้อ<span style={{ whiteSpace: "nowrap" }}>ทองคำในภูเก็ต</span></h1>
             <p className="reading lead" style={{ fontStyle: "italic", marginTop: 0 }}>Gold Melting &amp; Gold Buying in Phuket</p>
-            <p className="reading lead">ริชชี่โกลด์หลอมทอง อีกหนึ่งสาขาของ KAI RICHY ในภูเก็ต ที่ตลาดท้ายรถนาคา ดูแลตั้งแต่การหลอมทอง การรับซื้อทองคำ การแปรรูป ไปจนถึงการตรวจสอบความบริสุทธิ์ ด้วยราคายุติธรรมและความโปร่งใสทุกขั้นตอน</p>
+            <p className="reading lead">ริชชี่โกลด์ หลอมทอง อีกหนึ่งสาขาของ KAI RICHY ในภูเก็ต ที่ตลาดท้ายรถนาคา ดูแลตั้งแต่การหลอมทอง การรับซื้อทองคำ การแปรรูป ไปจนถึงการตรวจสอบความบริสุทธิ์ ด้วยราคายุติธรรมและความโปร่งใสทุกขั้นตอน</p>
             <p className="reading lead" style={{ fontStyle: "italic" }}>RICHY GOLD is a KAI RICHY branch at Naka Market in Phuket: gold melting, gold buying, refining and purity testing, with fair prices and full transparency at every step.</p>
             <div className="inquiry">
               <LineLink className="btn btn--primary">ประเมินราคาทอง · Gold Estimate</LineLink>
