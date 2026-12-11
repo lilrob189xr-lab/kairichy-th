@@ -1082,6 +1082,30 @@ html { scroll-padding-top: calc(var(--header-h) + env(safe-area-inset-top, 0px) 
   .facts-bar__grid--inline .facts-bar__v { font-size: 14.5px; }
 }
 
+/* Facts bar, 5 items (2026-12-11): 2 columns on mobile and tablet, an odd last item spans both; one row from 1024px.
+   Same colours, type and thin gold-tinted dividers as the 3-item strip. */
+.facts-bar__grid--five { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.facts-bar__grid--five .facts-bar__item { flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; padding: var(--sp-4) var(--sp-3) var(--sp-4) 0; border-bottom: 0; border-left: 0; border-top: 1px solid var(--line-light); }
+.facts-bar__grid--five .facts-bar__item:nth-child(-n+2) { border-top: 0; }
+.facts-bar__grid--five .facts-bar__item:nth-child(2n) { border-left: 1px solid var(--line-light); padding-left: var(--sp-4); }
+.facts-bar__grid--five .facts-bar__item:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.facts-bar__grid--five .facts-bar__k { min-width: 0; font-size: 18px; letter-spacing: 0; }
+.facts-bar__grid--five .facts-bar__v { font-size: 12.5px; }
+@media (min-width: 768px) {
+  .facts-bar__grid--five .facts-bar__item { padding: var(--sp-5) var(--sp-5) var(--sp-5) 0; }
+  .facts-bar__grid--five .facts-bar__item:nth-child(2n) { padding-left: var(--sp-5); }
+  .facts-bar__grid--five .facts-bar__k { font-size: 24px; }
+  .facts-bar__grid--five .facts-bar__v { font-size: 14.5px; }
+}
+@media (min-width: 1024px) {
+  .facts-bar__grid--five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .facts-bar__grid--five .facts-bar__item:nth-child(n) { border-top: 0; border-left: 1px solid var(--line-light); padding: var(--sp-5) var(--sp-4); }
+  .facts-bar__grid--five .facts-bar__item:last-child:nth-child(odd) { grid-column: auto; }
+  .facts-bar__grid--five .facts-bar__item:first-child { border-left: 0; padding-left: 0; }
+  .facts-bar__grid--five .facts-bar__k { font-size: 22px; }
+  .facts-bar__grid--five .facts-bar__v { font-size: 14px; }
+}
+
 /* =====================================================================
    KAI RICHY — targeted CSS conflict resolution (Hybrid theme)
    Scope: presentation conflicts only. No selectors, content, routes,
