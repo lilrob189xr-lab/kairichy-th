@@ -11,6 +11,19 @@ import { T } from "@/components/i18n/LangProvider";
 import GreekIcon from "@/components/ui/GreekIcon";
 import Link from "@/components/i18n/LocalLink";
 import { locationsEn } from "@/data/en-pages";
+import "@/app/contact-locations.css";
+
+// Thin arrow for the branch index (decorative).
+const Arrow = () => (
+  <svg className="lux-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 12h15M14.5 7l5 5-5 5" /></svg>
+);
+// Every real photo is shown at its own file ratio (no crop). The rest go into two columns balanced by height.
+const ratioOf = (p: { width: number; height: number }) => `${p.width} / ${p.height}`;
+const twoColumns = <P extends { width: number; height: number }>(list: P[]) => {
+  const cols: [P[], P[]] = [[], []]; const h = [0, 0];
+  for (const p of list) { const k = h[0] <= h[1] ? 0 : 1; cols[k].push(p); h[k] += p.height / p.width; }
+  return cols;
+};
 
 // Locations page body, shared by /locations (Thai) and /en/locations (English draft).
 // Related pages under the Thai lead (the English list is locationsEn.related). The gold-melting page is Thai-only,
@@ -59,9 +72,9 @@ export default function LocationsPage({ lang }: { lang: Lang }) {
   const en = lang === "en";
   const jsonLd = jsonLdFor(lang);
   return (
-    <div className="air">
+    <div className="air lux-ed--locations">
       <script type="application/ld+json" dangerouslySetInnerHTML={ldScript(jsonLd)} />
-      <section className="page-hero">
+      <section className="page-hero lux-ed-lc-hero">
         <div className="container">
           <p className="label gold"><GreekIcon name="column" size={18} />Our Branches</p>
           <h1><T th="สาขาในภูเก็ต" en={locationsEn.h1} /></h1>
@@ -69,6 +82,20 @@ export default function LocationsPage({ lang }: { lang: Lang }) {
           <p className="reading" style={{ display: "flex", flexWrap: "wrap", gap: "var(--sp-2) var(--sp-5)" }}>
             {(en ? locationsEn.related : relatedTh).map((r) => <Link key={r.href} className="link-gold" href={r.href}>{r.label}</Link>)}
           </p>
+          <nav className="lux-ed-ct-index lux-ed-ct-index--dark" aria-label={en ? "Branches" : "สาขา"}>
+            <ol>
+              {branches.map((b) => (
+                <li key={b.id}>
+                  <a href={`#${b.id}`}>
+                    <span className="lux-ed-ct-index__no en">{b.number}</span>
+                    <span className="lux-ed-ct-index__lb"><T th={`สาขา ${b.number}`} en={`Branch ${b.number}`} /></span>
+                    <span className="lux-ed-ct-index__nm en">{b.brandName}</span>
+                    <Arrow />
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
         </div>
       </section>
 
@@ -81,10 +108,13 @@ export default function LocationsPage({ lang }: { lang: Lang }) {
           <section key={b.id} id={b.id} className={`section ${idx % 2 === 0 ? "section--white" : "section--ivory"}`}>
             <div className="container loc-block">
               <div className="loc-block__info">
+                <div className="lux-ed-lc-head">
                 <p className="loc-no en">{b.number}</p>
                 <p className="label"><T th={`สาขา ${b.number}`} en={`Branch ${b.number}`} /></p>
                 <h2>{b.brandName}</h2>
                 <p className="bcard__name"><T th={b.nameTh} en={b.nameEn ?? b.nameTh} /></p>
+                </div>
+                <div className="lux-ed-lc-body">
                 <dl className="facts facts--large">
                   {b.locationNote && (<><dt><T th="ตำแหน่ง" en="Location" /></dt><dd>{en ? b.locationNoteEn ?? b.locationNote : b.locationNote}</dd></>)}
                   <dt><T th="ที่อยู่" en="Address" /></dt><dd>{en ? b.addressEn ?? b.address : b.address}</dd>
@@ -101,14 +131,19 @@ export default function LocationsPage({ lang }: { lang: Lang }) {
                   <a className="link-gold" href={b.mapsUrl} target="_blank" rel="noopener noreferrer"><T th="อ่านรีวิวลูกค้าบน Google" en="Customer reviews on Google" /></a>
                 </div>
                 <BranchMap branch={b} lang={en ? "en" : "th"} />
+                </div>
               </div>
               <div className="loc-photos">
-                <div className="loc-photos__lead frame-offset" style={{ marginBottom: 8 }}>
-                  <Photo photo={lead} ratio="4 / 3" focus="center 35%" priority={idx === 0} sizes="(min-width:1024px) 55vw, 100vw" />
+                <div className={`loc-photos__lead frame-offset lux-ed-lc-lead${lead.height > lead.width ? " lux-ed-lc-lead--p" : ""}`}>
+                  <Photo photo={lead} ratio={ratioOf(lead)} priority={idx === 0} sizes="(min-width:1024px) 55vw, 100vw" />
                 </div>
-                {rest.map((p) => (
-                  <Photo key={p.id} photo={p} ratio="4 / 3" focus="center 32%" sizes="(min-width:1024px) 27vw, 50vw" />
-                ))}
+                <div className="lux-ed-lc-rest">
+                  {twoColumns(rest).map((col, k) => (
+                    <div key={k} className="lux-ed-lc-col">
+                      {col.map((p) => <Photo key={p.id} photo={p} ratio={ratioOf(p)} sizes="(min-width:1024px) 27vw, 50vw" />)}
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           </section>
