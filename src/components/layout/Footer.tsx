@@ -60,6 +60,7 @@ export default function Footer() {
               ))}
               <li><a href={contact.line.url} target="_blank" rel="noopener noreferrer">LINE</a></li>
               <li><a href={contact.facebook} target="_blank" rel="noopener noreferrer">Facebook</a></li>
+              {contact.instagram ? <li><a href={contact.instagram} target="_blank" rel="noopener noreferrer">Instagram</a></li> : null}
             </ul>
           </nav>
         </div>

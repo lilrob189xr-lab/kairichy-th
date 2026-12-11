@@ -6,6 +6,8 @@ export interface Branch {
   brandName: string;
   nameTh: string;
   nameEn?: string;
+  /** Business name exactly as it must appear on Google Business Profile, Facebook and structured data (NAP). */
+  listingName: string;
   locationNote?: string;
   address: string;
   phoneDisplay: string;
@@ -26,6 +28,7 @@ export const branches: Branch[] = [
     brandName: "KAI RICHY",
     nameTh: "หน้าร้าน KAI RICHY ศูนย์การค้าเซ็นทรัล ภูเก็ต ฟลอเรสต้า (ชั้น 3)",
     nameEn: "KAI RICHY Boutique — Central Phuket Floresta (3rd Floor)",
+    listingName: "KAI RICHY สาขาเซ็นทรัล ภูเก็ต ฟลอเรสต้า",
     locationNote: "ชั้น 3 ศูนย์การค้า Central Phuket Floresta ตรงข้าม Boots",
     address:
       "199 หมู่ 4 ถนนวิชิตสงคราม ตำบลวิชิต อำเภอเมืองภูเก็ต จังหวัดภูเก็ต ประเทศไทย",
@@ -35,7 +38,7 @@ export const branches: Branch[] = [
     hoursEn: "Open daily 10:00–20:00",
     openMin: 600,
     closeMin: 1200,
-    mapsUrl: "https://maps.app.goo.gl/MbSLxKoVR9PvHVa8A?g_st=ic",
+    mapsUrl: "https://maps.app.goo.gl/MbSLxKoVR9PvHVa8A",
     services: { xray: true, goldMelting: false },
   },
   {
@@ -44,6 +47,7 @@ export const branches: Branch[] = [
     brandName: "RICHY GOLD",
     nameTh: "ริชชี่โกลด์หลอมทอง สาขาตลาดท้ายรถนาคา",
     nameEn: "RICHY GOLD — Naka Market Branch",
+    listingName: "ริชชี่โกลด์หลอมทอง สาขาตลาดท้ายรถนาคา (RICHY GOLD)",
     address:
       "97/148 ถนนวิรัชหงษ์หยก หมู่ 3 ตำบลวิชิต อำเภอเมืองภูเก็ต จังหวัดภูเก็ต 83120 ประเทศไทย",
     phoneDisplay: "082-974-4242",
@@ -52,7 +56,7 @@ export const branches: Branch[] = [
     hoursEn: "Open daily 09:00–19:30",
     openMin: 540,
     closeMin: 1170,
-mapsUrl: "https://maps.app.goo.gl/i1pFU2b1dgCZgCMR6?g_st=ic",
+    mapsUrl: "https://maps.app.goo.gl/i1pFU2b1dgCZgCMR6",
     services: { xray: true, goldMelting: true },
   },
 ];

@@ -8,6 +8,7 @@ import MobileDock from "@/components/layout/MobileDock";
 import FloatingContact from "@/components/layout/FloatingContact";
 import { LangProvider } from "@/components/i18n/LangProvider";
 import { siteUrl } from "@/lib/site";
+import { organizationJsonLd } from "@/lib/schema";
 import { Analytics } from "@vercel/analytics/next";
 
 const cormorant = Cormorant_Garamond({ subsets: ["latin"], weight: ["300", "400", "500", "600"], variable: "--font-cormorant", display: "swap" });
@@ -29,6 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="th" className={`${cormorant.variable} ${inter.variable} ${plexThai.variable} ${notoThai.variable}`}>
       <body>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }} />
         <LangProvider>
           <a href="#main" className="skip-link">ข้ามไปยังเนื้อหา</a>
           <Header />
