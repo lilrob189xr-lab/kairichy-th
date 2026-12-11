@@ -9,6 +9,12 @@ import LineLink from "@/components/i18n/LineLink";
 import BranchMap from "@/components/brand/BranchMap";
 import { T } from "@/components/i18n/LangProvider";
 import GreekIcon from "@/components/ui/GreekIcon";
+import "../../contact-locations.css";
+
+// Thin arrow for the branch index (decorative).
+const Arrow = () => (
+  <svg className="lux-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 12h15M14.5 7l5 5-5 5" /></svg>
+);
 
 const pageTitle = "ติดต่อเรา";
 const pageDescription =
@@ -22,20 +28,51 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <div className="air">
-      <section className="page-hero">
+    <div className="air lux-ed--contact">
+      <section className="page-hero lux-ed-ct-hero">
         <div className="container">
+          <div className="lux-ed-ct-hero__text">
           <p className="label gold"><GreekIcon name="wreath" size={18} />Contact Us</p>
           <h1><T th="ติดต่อเรา" en="Contact Us" /></h1>
           <p className="reading lead"><T th="ติดต่อเราทาง LINE โทรศัพท์ หรือแวะเยี่ยมชมที่สาขา" en="Reach us by LINE or telephone, or visit either branch." /></p>
+          <div className="lux-ed-ct-cta">
+            <LineLink className="btn btn--primary"><T th="สอบถามทาง LINE" en="Enquire on LINE" /></LineLink>
+            <a className="btn btn--secondary" href="#branches"><T th="โทรหาสาขา" en="Call" /></a>
+          </div>
+          <nav className="lux-ed-ct-index" aria-label="สาขา">
+            <ol>
+              {branches.map((b) => (
+                <li key={b.id}>
+                  <a href={`#branch-${b.number}`}>
+                    <span className="lux-ed-ct-index__no en">{b.number}</span>
+                    <span className="lux-ed-ct-index__lb"><T th={`สาขา ${b.number}`} en={`Branch ${b.number}`} /></span>
+                    <span className="lux-ed-ct-index__nm en">{b.brandName}</span>
+                    <Arrow />
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+          </div>
+          {/* Decorative texture (IMG_5457, material only, not a branch photo): a thin band on phones, a framed panel on desktop. */}
+          <figure className="lux-ed-ct-hero__art" aria-hidden="true">
+            <picture>
+              <source media="(min-width:1024px)" srcSet="/images/mood/travertine-tex-720.webp" type="image/webp" />
+              <source media="(min-width:1024px)" srcSet="/images/mood/travertine-tex-720.jpg" />
+              <source srcSet="/images/mood/travertine-band-780.webp" type="image/webp" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/images/mood/travertine-band-780.jpg" alt="" width={780} height={240} decoding="async" />
+            </picture>
+          </figure>
         </div>
       </section>
 
-      <section className="section section--white">
+      <section className="section section--white" id="branches">
         <div className="container">
           <div className="contact-grid">
             {branches.map((b) => (
-              <article key={b.id} className="mini mini--large contact-card">
+              <article key={b.id} id={`branch-${b.number}`} className="mini mini--large contact-card">
+                <span className="lux-ed-ct-no en" aria-hidden="true">{b.number}</span>
                 <p className="label gold"><T th={`สาขา ${b.number}`} en={`Branch ${b.number}`} /></p>
                 <h3>{b.brandName}</h3>
                 <p><T th={b.nameTh} en={b.nameEn ?? b.nameTh} /></p>
@@ -47,6 +84,7 @@ export default function ContactPage() {
                 </dl>
                 <div className="inquiry">
                   <a className="btn btn--primary" href={b.phoneHref} aria-label={`โทร ${b.phoneDisplay}`}><T th="โทรหาสาขา" en="Call" /></a>
+                  <LineLink className="btn btn--secondary lux-ed-ct-line"><T th="สอบถามทาง LINE" en="Enquire on LINE" /></LineLink>
                   <a className="btn btn--secondary" href={b.mapsUrl} target="_blank" rel="noopener noreferrer"><T th="นำทาง" en="Directions" /></a>
                   <a className="link-gold" href={b.mapsUrl} target="_blank" rel="noopener noreferrer"><T th="อ่านรีวิวลูกค้าบน Google" en="Customer reviews on Google" /></a>
                 </div>
@@ -57,7 +95,7 @@ export default function ContactPage() {
         </div>
       </section>
 
-      <section className="section section--green">
+      <section className="section section--green lux-ed-ct-linep">
         <div className="container line-panel">
           <div>
             <SectionHead label="LINE" title="ติดต่อทาง LINE" onGreen>

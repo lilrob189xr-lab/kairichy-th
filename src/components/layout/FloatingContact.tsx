@@ -5,6 +5,10 @@ import { branches } from "@/data/branches";
 import { contact } from "@/data/contact";
 import { T } from "@/components/i18n/LangProvider";
 import LineLink from "@/components/i18n/LineLink";
+import "./floating-contact-avoid.css";
+
+// Step aside (fade out) whenever a button, link or form field would sit under the round button.
+const AVOID = "main .btn, main a, main button, main input, main select, footer a";
 
 const Chat = () => (
   <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
@@ -36,6 +40,26 @@ export default function FloatingContact() {
       document.removeEventListener("mousedown", onDown);
       document.removeEventListener("touchstart", onDown);
     };
+  }, [open]);
+
+  // Re-checked on scroll, resize, load and once web fonts have settled the layout.
+  useEffect(() => {
+    const el = root.current; const btn = el?.querySelector<HTMLElement>(".fc__btn");
+    if (!el || !btn) return;
+    const place = () => {
+      if (el.dataset.open === "true") { el.classList.remove("fc--away"); return; }
+      const b = btn.getBoundingClientRect(), pad = 8;
+      const under = [...document.querySelectorAll<HTMLElement>(AVOID)].some((e) => {
+        const r = e.getBoundingClientRect();
+        return r.width > 0 && r.height > 0 && r.left < b.right + pad && r.right > b.left - pad && r.top < b.bottom + pad && r.bottom > b.top - pad;
+      });
+      el.classList.toggle("fc--away", under);
+    };
+    let raf = 0; const sched = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(place); };
+    place();
+    addEventListener("scroll", sched, { passive: true }); addEventListener("resize", sched); addEventListener("load", place);
+    document.fonts?.ready.then(place);
+    return () => { cancelAnimationFrame(raf); removeEventListener("scroll", sched); removeEventListener("resize", sched); removeEventListener("load", place); };
   }, [open]);
 
   const close = () => setOpen(false);
