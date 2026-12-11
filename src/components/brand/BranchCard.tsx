@@ -20,7 +20,7 @@ export default function BranchCard({ branch, cover, detailLink = true }: { branc
       <div className="bcard__body">
         <p className="label gold"><T th={`สาขา ${branch.number}`} en={`Branch ${branch.number}`} /></p>
         <h3>{branch.brandName}</h3>
-        <p className="bcard__name"><T th={branch.nameTh} en={branch.nameEn ?? branch.nameTh} /></p>
+        <p className="bcard__name"><T th={branch.nameTh} en={branch.nameEn ?? branch.nameTh} />{branch.locationNote && <><br /><small>{branch.locationNote}</small></>}</p>
         <dl className="facts">
           <dt><T th="เวลาเปิดทำการ" en="Opening hours" /></dt><dd><T th={branch.hours} en={branch.hoursEn} /><OpenStatus openMin={branch.openMin} closeMin={branch.closeMin} /></dd>
           <dt><T th="โทรศัพท์" en="Telephone" /></dt><dd><a href={branch.phoneHref}>{branch.phoneDisplay}</a></dd>

@@ -4,10 +4,9 @@ export interface Branch {
   id: BranchId;
   number: "01" | "02";
   brandName: string;
+  /** Local business name, exactly as on Google Business Profile (NAP). Shown on the site and used in structured data. */
   nameTh: string;
   nameEn?: string;
-  /** Business name exactly as it must appear on Google Business Profile, Facebook and structured data (NAP). */
-  listingName: string;
   locationNote?: string;
   address: string;
   phoneDisplay: string;
@@ -26,9 +25,8 @@ export const branches: Branch[] = [
     id: "kai-richy-floresta",
     number: "01",
     brandName: "KAI RICHY",
-    nameTh: "หน้าร้าน KAI RICHY ศูนย์การค้าเซ็นทรัล ภูเก็ต ฟลอเรสต้า (ชั้น 3)",
+    nameTh: "ร้านเพชรคุณไก่ริชชี่",
     nameEn: "KAI RICHY Boutique — Central Phuket Floresta (3rd Floor)",
-    listingName: "KAI RICHY สาขาเซ็นทรัล ภูเก็ต ฟลอเรสต้า",
     locationNote: "ชั้น 3 ศูนย์การค้า Central Phuket Floresta ตรงข้าม Boots",
     address:
       "199 หมู่ 4 ถนนวิชิตสงคราม ตำบลวิชิต อำเภอเมืองภูเก็ต จังหวัดภูเก็ต ประเทศไทย",
@@ -45,9 +43,8 @@ export const branches: Branch[] = [
     id: "richy-gold-naka",
     number: "02",
     brandName: "RICHY GOLD",
-    nameTh: "ริชชี่โกลด์หลอมทอง สาขาตลาดท้ายรถนาคา",
+    nameTh: "ริชชี่ โกลด์ หลอมทอง สาขาตลาดท้ายรถนาคา ภูเก็ต",
     nameEn: "RICHY GOLD — Naka Market Branch",
-    listingName: "ริชชี่โกลด์หลอมทอง สาขาตลาดท้ายรถนาคา (RICHY GOLD)",
     address:
       "97/148 ถนนวิรัชหงษ์หยก หมู่ 3 ตำบลวิชิต อำเภอเมืองภูเก็ต จังหวัดภูเก็ต 83120 ประเทศไทย",
     phoneDisplay: "082-974-4242",

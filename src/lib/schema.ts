@@ -38,8 +38,8 @@ export const branchJsonLd = (b: Branch) => ({
   "@context": "https://schema.org",
   "@type": "JewelryStore",
   "@id": branchId(b),
-  name: b.listingName,
-  alternateName: b.nameEn,
+  name: b.nameTh,
+  alternateName: [b.brandName, b.nameEn].filter(Boolean),
   url: `${siteUrl}/locations`,
   telephone: b.phoneHref.replace("tel:", ""),
   address: {

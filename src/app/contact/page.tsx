@@ -31,7 +31,7 @@ export default function ContactPage() {
               <article key={b.id} className="mini mini--large contact-card">
                 <p className="label gold"><T th={`สาขา ${b.number}`} en={`Branch ${b.number}`} /></p>
                 <h3>{b.brandName}</h3>
-                <p><T th={b.nameTh} en={b.nameEn ?? b.nameTh} /></p>
+                <p><T th={b.nameTh} en={b.nameEn ?? b.nameTh} />{b.locationNote && <><br /><small>{b.locationNote}</small></>}</p>
                 <dl className="facts">
                   <dt><T th="ที่อยู่" en="Address" /></dt><dd>{b.address}</dd>
                   <dt><T th="เวลาเปิดทำการ" en="Opening hours" /></dt><dd><T th={b.hours} en={b.hoursEn} /></dd>
