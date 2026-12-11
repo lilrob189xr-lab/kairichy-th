@@ -167,7 +167,7 @@ export default async function HomePage({ lang }: { lang: Lang }) {
           <SectionHead label="Our Stores" title={t("บรรยากาศร้าน KAI RICHY", homeEn.storesH2)} />
           <div className="mosaic">
             <div className="mosaic__a"><Photo photo={photos["4329AD16"]} ratio="4 / 3" sizes="(min-width:1024px) 60vw, 100vw" tag={t("สาขาตลาดท้ายรถนาคา", homeEn.tags.naka)} /></div>
-            <div className="mosaic__b"><Photo photo={photos["636A36E8"]} ratio="4 / 5" sizes="(min-width:1024px) 30vw, 50vw" focus="center 30%" tag={t("หน้าร้านริชชี่โกลด์หลอมทอง", homeEn.tags.storefront)} /></div>
+            <div className="mosaic__b"><Photo photo={photos["636A36E8"]} ratio="4 / 5" sizes="(min-width:1024px) 30vw, 50vw" focus="center 30%" tag={t("หน้าร้านริชชี่โกลด์ หลอมทอง", homeEn.tags.storefront)} /></div>
             <div className="mosaic__c"><Photo photo={photos["D7C57040"]} ratio="4 / 5" sizes="(min-width:1024px) 30vw, 50vw" tag={t("เคาน์เตอร์สาขาตลาดท้ายรถนาคา", homeEn.tags.counter)} /></div>
           </div>
         </div>

@@ -28,6 +28,8 @@ const leadPhoto = (id: Branch["id"]) => { const all = photosOf(id); return all.f
 // English pages use the English branch names and addresses; hours, phones and maps are the same facts.
 // Coordinates come from the owner-provided map embed URL; hours from the same numbers as the open/closed badge.
 const hhmm = (min: number) => `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
+// Postcode is read from the branch address, so the structured data cannot drift from the visible address.
+const postcodeOf = (b: Branch) => b.address.match(/\d{5}/g)?.pop();
 const EVERY_DAY = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const jsonLdFor = (lang: Lang) => branches.map((b) => {
   const geo = branchGeo(b);
@@ -35,13 +37,15 @@ const jsonLdFor = (lang: Lang) => branches.map((b) => {
     "@context": "https://schema.org",
     "@type": "JewelryStore",
     "@id": `${siteUrl}/locations#${b.id}`,
-    name: lang === "en"
-      ? locationsEn.jsonLdNames[b.id]
-      : (b.id === "kai-richy-floresta" ? "KAI RICHY สาขาเซ็นทรัล ภูเก็ต ฟลอเรสต้า" : "ริชชี่โกลด์หลอมทอง สาขาตลาดท้ายรถนาคา (RICHY GOLD)"),
+    // RICHY GOLD (Naka) uses its Google Business Profile name on both languages, since both pages share one @id.
+    name: b.id === "richy-gold-naka"
+      ? b.nameTh
+      : (lang === "en" ? locationsEn.jsonLdNames[b.id] : "KAI RICHY สาขาเซ็นทรัล ภูเก็ต ฟลอเรสต้า"),
+    ...(b.id === "richy-gold-naka" ? { alternateName: [b.brandName, locationsEn.jsonLdNames[b.id]] } : {}),
     telephone: b.phoneHref.replace("tel:", ""),
     address: lang === "en"
-      ? { "@type": "PostalAddress", streetAddress: b.addressEn ?? b.address, addressLocality: "Mueang Phuket", addressRegion: "Phuket", postalCode: "83000", addressCountry: "TH" }
-      : { "@type": "PostalAddress", streetAddress: b.address, addressLocality: "เมืองภูเก็ต", addressRegion: "ภูเก็ต", postalCode: "83000", addressCountry: "TH" },
+      ? { "@type": "PostalAddress", streetAddress: b.addressEn ?? b.address, addressLocality: "Mueang Phuket", addressRegion: "Phuket", postalCode: postcodeOf(b), addressCountry: "TH" }
+      : { "@type": "PostalAddress", streetAddress: b.address, addressLocality: "เมืองภูเก็ต", addressRegion: "ภูเก็ต", postalCode: postcodeOf(b), addressCountry: "TH" },
     ...(geo ? { geo: { "@type": "GeoCoordinates", latitude: geo.lat, longitude: geo.lng } } : {}),
     openingHoursSpecification: [{ "@type": "OpeningHoursSpecification", dayOfWeek: EVERY_DAY, opens: hhmm(b.openMin), closes: hhmm(b.closeMin) }],
     hasMap: b.mapsUrl,

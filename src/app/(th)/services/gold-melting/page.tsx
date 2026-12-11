@@ -15,7 +15,7 @@ import { meltingFaq } from "@/data/service-faq";
 // Only facts already on the site; no service steps until the owner confirms them.
 const pageTitle = { absolute: "บริการหลอมทอง ภูเก็ต รายละเอียดและคำถามที่พบบ่อย | RICHY GOLD" };
 const pageDescription =
-  "รายละเอียดบริการหลอมทองในภูเก็ต ที่ RICHY GOLD (ริชชี่โกลด์หลอมทอง) ตลาดท้ายรถนาคา: การหลอมทองคืออะไร สาขาที่ให้บริการ และคำถามที่พบบ่อย โทร 082-974-4242 หรือสอบถามทาง LINE";
+  "รายละเอียดบริการหลอมทองในภูเก็ต ที่ RICHY GOLD (ริชชี่โกลด์ หลอมทอง) ตลาดท้ายรถนาคา: การหลอมทองคืออะไร สาขาที่ให้บริการ และคำถามที่พบบ่อย โทร 082-974-4242 หรือสอบถามทาง LINE";
 
 export const metadata: Metadata = {
   title: pageTitle,
@@ -45,7 +45,7 @@ export default function GoldMeltingPage() {
             <h2 className="ab-h2"><T th="มีบริการเฉพาะสาขา RICHY GOLD — Naka" en="Available only at RICHY GOLD — Naka" /></h2>
             <span className="eyebrow-rule" />
             <div className="ab-prose">
-              <p><T th="ร้านมีบริการหลอมทอง โดยให้บริการเฉพาะที่สาขา RICHY GOLD (ริชชี่โกลด์หลอมทอง สาขาตลาดท้ายรถนาคา) เท่านั้น" en="The shop offers gold melting, provided only at the RICHY GOLD branch (Naka market branch)." /></p>
+              <p><T th="ร้านมีบริการหลอมทอง โดยให้บริการเฉพาะที่สาขา RICHY GOLD (ริชชี่โกลด์ หลอมทอง สาขาตลาดท้ายรถนาคา ภูเก็ต) เท่านั้น" en="The shop offers gold melting, provided only at the RICHY GOLD branch (Naka market branch)." /></p>
               <p><T th="สอบถามรายละเอียดการใช้บริการได้ทาง LINE หรือโทรหาสาขา" en="Ask for details on LINE or call the branch." /></p>
             </div>
             <div className="inquiry" style={{ marginTop: "var(--sp-5)" }}>

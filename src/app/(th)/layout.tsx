@@ -8,7 +8,7 @@ import { siteIcons, defaultSocial } from "@/lib/seo";
 
 const defaultTitle = "KAI RICHY | ทองคำ เพชร และเครื่องประดับในภูเก็ต";
 const defaultDescription =
-  "KAI RICHY คัดสรรทองคำ เพชร และเครื่องประดับ พร้อมบริการด้านทองคำและโลหะมีค่า ณ สองสาขาในภูเก็ต: เซ็นทรัล ภูเก็ต ฟลอเรสต้า และริชชี่โกลด์หลอมทอง ตลาดท้ายรถนาคา";
+  "KAI RICHY คัดสรรทองคำ เพชร และเครื่องประดับ พร้อมบริการด้านทองคำและโลหะมีค่า ณ สองสาขาในภูเก็ต: เซ็นทรัล ภูเก็ต ฟลอเรสต้า และริชชี่โกลด์ หลอมทอง ตลาดท้ายรถนาคา";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
