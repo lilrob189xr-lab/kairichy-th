@@ -2,11 +2,12 @@ import Link from "next/link";
 import { T } from "@/components/i18n/LangProvider";
 import LineLink from "@/components/i18n/LineLink";
 import GreekIcon from "@/components/ui/GreekIcon";
+import "@/app/not-found.css";
 
 // 404 body, used by (th)/not-found.tsx (notFound() inside Thai pages) and app/global-not-found.tsx (unknown URLs).
 export default function NotFoundBody() {
   return (
-    <section className="page-hero not-found">
+    <section className="page-hero not-found lux-ed--nf">
       <div className="container">
         <p className="label gold"><GreekIcon name="laurel" size={18} />404</p>
         <h1><T th="ไม่พบหน้าที่คุณค้นหา" en="Page not found" /></h1>
