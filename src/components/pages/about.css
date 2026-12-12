@@ -1,0 +1,182 @@
+/* =====================================================================
+   KAI RICHY: About layout (approved Design Preview, step 3): /about and /en/about only
+   Imported by AboutPage.tsx, so it loads on these two routes only. Every rule is scoped to .lux-ed--about
+   (the page wrapper). Ported from preview-about/css/lux-ed.css (the parts About uses) and lux-ed-about.css.
+   Copy, links, images, alt text, metadata and JSON-LD unchanged. Existing colour tokens only.
+   Thai letter-spacing 0. /en/about keeps Production's Cormorant Garamond on the lede, names and closing line
+   (owner decision 2026-12-12).
+   ===================================================================== */
+.lux-ed--about.lux-ed {
+  --lux-ed-section: 88px;
+  --lux-ed-grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='g' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .40  0 0 0 0 .32  0 0 0 0 .18  0 0 0 .9 -.2'/></filter><rect width='240' height='240' filter='url(%23g)' opacity='.16'/></svg>");
+  --lux-ed-key-light: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='14' viewBox='0 0 28 14'><path d='M0 13.5H28M3.5 13.5V0.5H22.5V10H9.5V4.5H16.5V7.5' fill='none' stroke='%23c7ad76' stroke-opacity='.8' stroke-width='1' stroke-linejoin='miter'/></svg>");
+}
+@media (min-width: 1024px) { .lux-ed--about.lux-ed { --lux-ed-section: 136px; } }
+
+/* ---------- Surfaces ---------- */
+.lux-ed--about.lux-ed, .lux-ed--about .lux-ed-paper {
+  background-color: var(--ivory);
+  background-image: var(--lux-ed-grain), radial-gradient(120% 70% at 50% 0%, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 70%);
+  background-size: 240px 240px, 100% 100%;
+}
+.lux-ed--about .lux-ed-marble { background-color: var(--marble-gold-base); background-image: var(--marble-gold); background-size: cover; background-position: center; background-repeat: no-repeat; }
+.lux-ed--about .lux-ed-emerald {
+  background-color: var(--green-900);
+  background-image: radial-gradient(110% 80% at 88% 0%, rgba(23, 69, 54, .95) 0%, rgba(16, 47, 38, .6) 42%, rgba(11, 36, 29, 0) 75%);
+}
+.lux-ed--about .lux-ed-goldhair { position: relative; isolation: isolate; }
+.lux-ed--about .lux-ed-goldhair::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background-image: repeating-linear-gradient(90deg, rgba(199, 173, 118, .08) 0 1px, transparent 1px 25%); }
+.lux-ed--about.lux-ed, .lux-ed--about .lux-ed-paper, .lux-ed--about .lux-ed-marble { color: var(--ink); }
+.lux-ed--about .lux-ed-paper :is(h1, h2, h3), .lux-ed--about .lux-ed-marble :is(h1, h2, h3) { color: var(--green-900); }
+.lux-ed--about .lux-ed-emerald, .lux-ed--about .lux-ed-emerald :is(h1, h2, h3) { color: var(--ivory); }
+.lux-ed--about .lux-ed-section { padding-block: var(--lux-ed-section); }
+
+/* ---------- Reading comfort on phones ---------- */
+.lux-ed--about.lux-ed p { font-size: 16.5px; line-height: 1.8; }
+.lux-ed--about .lux-ed-paper p, .lux-ed--about .lux-ed-marble p { color: var(--ink-70); }
+@media (min-width: 1024px) { .lux-ed--about.lux-ed p { font-size: 17px; } }
+
+/* ---------- Meander band ---------- */
+.lux-ed--about .lux-ed-meander--band { height: 30px; border-block: 1px solid var(--line-light); }
+.lux-ed--about .lux-ed-meander--dark { background: var(--lux-ed-key-light) repeat-x left center / 28px 14px; background-color: var(--green-900); }
+.lux-ed--about .lux-ed-meander--dark.lux-ed-meander--band { border-color: rgba(199, 173, 118, .28); }
+
+/* ---------- Type ---------- */
+.lux-ed--about .lux-ed-kicker { display: inline-flex; align-items: center; gap: 12px; margin: 0 0 16px; font: 500 12.5px/1.4 var(--font-body); letter-spacing: .2em; text-transform: uppercase; color: var(--gold-600); }
+.lux-ed--about .lux-ed-kicker::before { content: ""; width: 28px; height: 1px; background: currentColor; }
+.lux-ed--about .lux-ed-emerald .lux-ed-kicker { color: var(--gold-400); }
+.lux-ed--about .lux-ed-kicker:has(.lux-icon)::before { display: none; }
+.lux-ed--about.lux-ed h1, .lux-ed--about.lux-ed h2, .lux-ed--about.lux-ed h3 { letter-spacing: 0; }
+.lux-ed--about .lux-ed-rule { display: block; width: 56px; height: 1px; background: var(--gold-600); margin: 0 0 24px; }
+
+/* ---------- Icons (existing GreekIcon / Icon SVGs) ---------- */
+.lux-ed--about .lux-icon { display: inline-block; flex: none; width: 1em; height: 1em; font-size: 24px; color: var(--gold-600); vertical-align: middle; overflow: visible; }
+.lux-ed--about .lux-ed-emerald .lux-icon { color: var(--gold-400); }
+.lux-ed--about .lux-ed-kicker .lux-icon { font-size: 18px; }
+
+/* ---------- Buttons (existing .btn, re-coloured per surface; >= 52px tall on phones) ---------- */
+.lux-ed--about.lux-ed .btn { min-height: 52px; padding-inline: 24px; font-size: 16px; letter-spacing: 0; }
+.lux-ed--about .lux-ed-emerald .btn--primary { background: var(--gold-400); border-color: var(--gold-400); color: var(--green-900); }
+.lux-ed--about .lux-ed-emerald .btn--primary:hover { background: var(--ivory); border-color: var(--ivory); }
+.lux-ed--about .lux-ed-emerald .btn--secondary { color: var(--ivory); border-color: rgba(199, 173, 118, .7); }
+@media (min-width: 1024px) { .lux-ed--about.lux-ed .btn { min-height: 50px; } }
+
+/* ---------- Real photographs: native ratio, straight frames (the existing Photo component) ---------- */
+.lux-ed--about .lux-ed-frame { position: relative; isolation: isolate; margin: 0; }
+.lux-ed--about .lux-ed-frame::before { content: ""; position: absolute; inset: 8px -8px -8px 8px; border: 1px solid var(--gold-400); z-index: -1; }
+@media (min-width: 1024px) { .lux-ed--about .lux-ed-frame::before { inset: 12px -12px -12px 12px; } }
+.lux-ed--about .photo__frame { border: 0; border-radius: 0; background: transparent; }
+.lux-ed--about a:hover > .photo__frame img { transform: none; }
+
+/* ---------- Chapter marker (Roman numeral + English label: decoration only) ---------- */
+.lux-ed--about .lux-ed-chapter { display: flex; align-items: baseline; gap: 14px; margin: 0 0 18px; }
+.lux-ed--about .lux-ed-chapter__no { font: 400 44px/1 var(--font-display); color: var(--gold-600); letter-spacing: .02em; }
+.lux-ed--about .lux-ed-chapter .lux-ed-kicker { margin: 0; }
+.lux-ed--about .lux-ed-emerald .lux-ed-chapter__no { color: var(--gold-400); }
+@media (min-width: 1024px) { .lux-ed--about .lux-ed-chapter__no { font-size: 64px; } }
+
+.lux-ed--about .lux-ed-prose p { margin: 0 0 20px; max-width: 34em; }
+.lux-ed--about .lux-ed-prose p:last-child { margin-bottom: 0; }
+.lux-ed--about .lux-ed-emerald .lux-ed-prose p { color: rgba(245, 241, 232, .86); }
+.lux-ed--about .lux-ed-emerald .lux-ed-rule { background: var(--gold-400); }
+.lux-ed--about .lux-ed-h2 { font-weight: 400; font-size: clamp(27px, 7.2vw, 44px); line-height: 1.35; margin: 0 0 18px; text-wrap: balance; }
+
+/* ---------- Hero ---------- */
+.lux-ed--about .lux-ed-abhero { padding: 40px 0 64px; }
+.lux-ed--about .lux-ed-abhero__grid { display: grid; gap: 28px; }
+.lux-ed--about .lux-ed-abhero h1 { margin: 4px 0 14px; font: 400 clamp(52px, 15vw, 112px)/1 var(--font-display); letter-spacing: .06em; color: var(--ivory); white-space: nowrap; }
+.lux-ed--about .lux-ed-abhero__lede { margin: 0; font: 400 clamp(21px, 5.6vw, 30px)/1.5 var(--font-thai); color: var(--ivory); max-width: 18em; }
+.lux-ed--about .lux-ed-abhero__media { margin: 0 8px 0 0; }
+.lux-ed--about .lux-ed-abhero__reading { margin: 0; color: rgba(245, 241, 232, .84); max-width: 32em; }
+@media (min-width: 1024px) {
+  .lux-ed--about .lux-ed-abhero { padding: 96px 0 120px; }
+  .lux-ed--about .lux-ed-abhero__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto auto; column-gap: 72px; row-gap: 40px; align-items: end; }
+  .lux-ed--about .lux-ed-abhero__head { grid-column: 1; grid-row: 1; }
+  .lux-ed--about .lux-ed-abhero__media { grid-column: 2; grid-row: 1 / span 2; margin: 0; align-self: center; }
+  .lux-ed--about .lux-ed-abhero__reading { grid-column: 1; grid-row: 2; align-self: start; padding-top: 28px; border-top: 1px solid rgba(199, 173, 118, .35); }
+}
+
+/* ---------- Owner's story: the existing StoryVideo player, unchanged, in a tall framed column ---------- */
+.lux-ed--about .lux-ed-owner__grid { display: grid; gap: 36px; }
+.lux-ed--about .lux-ed-owner__media { display: grid; justify-items: center; position: relative; }
+.lux-ed--about .lux-ed-owner__media .owner-video { width: min(76vw, 320px); }
+.lux-ed--about .lux-ed-owner__media::before { content: ""; position: absolute; left: 50%; top: 24px; bottom: 36px; width: min(76vw, 320px); transform: translateX(calc(-50% + 14px)); border: 1px solid var(--gold-400); pointer-events: none; }
+.lux-ed--about .lux-ed-owner__media .owner-video__frame { position: relative; z-index: 1; }
+.lux-ed--about .lux-ed-owner__byline { color: var(--ink-55) !important; font-size: 15.5px !important; margin: -4px 0 22px; }
+@media (min-width: 1024px) {
+  .lux-ed--about .lux-ed-owner__grid { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); column-gap: 96px; align-items: center; }
+  .lux-ed--about .lux-ed-owner__media { grid-column: 2; grid-row: 1; }
+  .lux-ed--about .lux-ed-owner__media .owner-video, .lux-ed--about .lux-ed-owner__media::before { width: 340px; }
+  .lux-ed--about .lux-ed-owner__text { grid-column: 1; grid-row: 1; }
+}
+
+/* ---------- Chapter split (heading left, prose right on desktop) ---------- */
+.lux-ed--about .lux-ed-split { display: grid; gap: 8px; }
+@media (min-width: 1024px) { .lux-ed--about .lux-ed-split { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 96px; } }
+
+/* ---------- Journey timeline on emerald ---------- */
+.lux-ed--about .lux-ed-tl { list-style: none; margin: 48px 0 0; padding: 0; }
+.lux-ed--about .lux-ed-tl li { position: relative; padding: 0 0 36px 32px; border-left: 1px solid rgba(199, 173, 118, .45); margin-left: 7px; }
+.lux-ed--about .lux-ed-tl li:last-child { padding-bottom: 0; border-left-color: transparent; }
+.lux-ed--about .lux-ed-tl li::before { content: ""; position: absolute; left: -7px; top: 6px; width: 13px; height: 13px; transform: rotate(45deg); background: var(--green-900); border: 1px solid var(--gold-400); }
+.lux-ed--about .lux-ed-tl__when { display: block; margin-bottom: 6px; font: 400 22px/1.35 var(--font-thai); color: var(--gold-400); }
+.lux-ed--about .lux-ed-tl h3 { margin: 0 0 6px; font-size: 18px; font-weight: 500; line-height: 1.55; color: var(--ivory); }
+.lux-ed--about .lux-ed-tl p { margin: 0; color: rgba(245, 241, 232, .8); font-size: 16px !important; line-height: 1.75 !important; }
+.lux-ed--about .lux-ed-journey__services { margin-top: 48px; padding-top: 28px; border-top: 1px solid rgba(199, 173, 118, .35); }
+@media (min-width: 1024px) {
+  .lux-ed--about .lux-ed-tl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px; margin-top: 80px; }
+  .lux-ed--about .lux-ed-tl li, .lux-ed--about .lux-ed-tl li:last-child { margin: 0; padding: 36px 0 0; border-left: 0; border-top: 1px solid rgba(199, 173, 118, .45); }
+  .lux-ed--about .lux-ed-tl li::before { left: 0; top: -7px; }
+  .lux-ed--about .lux-ed-tl__when { font-size: 24px; }
+  .lux-ed--about .lux-ed-journey__services { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 96px; }
+  .lux-ed--about .lux-ed-journey__services .lux-ed-prose { grid-column: 2; }
+}
+
+/* ---------- Two generations: the family photograph whole (2048 x 1226), never cropped ---------- */
+.lux-ed--about .lux-ed-family__photo { margin: 36px calc(var(--gutter) * -1) 0; }
+.lux-ed--about .lux-ed-family__photo figcaption { margin: 14px var(--gutter) 0; font-size: 15px; line-height: 1.75; color: var(--ink-55); max-width: 46em; opacity: 1; }
+.lux-ed--about .lux-ed-people { margin: 48px 0 0; display: grid; gap: 0; }
+.lux-ed--about .lux-ed-people > div { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 16px; padding: 24px 0; border-top: 1px solid var(--line-light); }
+.lux-ed--about .lux-ed-people > div:last-child { border-bottom: 1px solid var(--line-light); }
+.lux-ed--about .lux-ed-people .lux-icon { grid-row: span 2; font-size: 30px; margin-top: 4px; }
+.lux-ed--about .lux-ed-people dt { font: 400 26px/1.3 var(--font-thai); color: var(--green-900); }
+.lux-ed--about .lux-ed-people dd { margin: 6px 0 0; font-size: 16.5px; line-height: 1.8; color: var(--ink-70); }
+.lux-ed--about .lux-ed-family__close { margin-top: 36px; }
+.lux-ed--about .lux-ed-family__close p { font: 400 20px/1.75 var(--font-thai) !important; color: var(--green-900) !important; }
+@media (min-width: 1024px) {
+  .lux-ed--about .lux-ed-family__photo { margin: 64px 0 0; position: relative; isolation: isolate; }
+  .lux-ed--about .lux-ed-family__photo::before { content: ""; position: absolute; inset: 16px -16px auto 16px; aspect-ratio: 2048 / 1226; border: 1px solid var(--gold-400); z-index: -1; }
+  .lux-ed--about .lux-ed-family__photo figcaption { margin: 18px 0 0; }
+  .lux-ed--about .lux-ed-family__body { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: 96px; align-items: start; margin-top: 72px; }
+  .lux-ed--about .lux-ed-people { margin: 0; grid-template-columns: 1fr 1fr; column-gap: 40px; }
+  .lux-ed--about .lux-ed-people > div { border-bottom: 1px solid var(--line-light); }
+  .lux-ed--about .lux-ed-family__close { margin: 0; padding-left: 40px; border-left: 1px solid var(--gold-400); }
+  .lux-ed--about .lux-ed-family__close p { font-size: 22px !important; }
+}
+
+/* ---------- Promise: Gold Marble surface, text on a solid ivory panel ---------- */
+.lux-ed--about .lux-ed-promise { padding-block: 64px; }
+.lux-ed--about .lux-ed-promise__panel { background: var(--ivory); border: 1px solid var(--gold-400); padding: 36px 22px; box-shadow: var(--shadow-soft); }
+.lux-ed--about .lux-ed-promise .link-gold { display: inline-flex; align-items: center; min-height: 48px; font-size: 16px; }
+@media (min-width: 1024px) { .lux-ed--about .lux-ed-promise { padding-block: 112px; } .lux-ed--about .lux-ed-promise__panel { padding: 64px 72px; } }
+
+/* ---------- Closing signature ---------- */
+.lux-ed--about .lux-ed-close { text-align: center; padding-block: 88px 96px; }
+.lux-ed--about .lux-ed-close__inner { display: grid; justify-items: center; gap: 16px; }
+.lux-ed--about .lux-ed-close .lux-icon { font-size: 34px; }
+.lux-ed--about .lux-ed-close__line { margin: 0 0 12px; font: 400 clamp(26px, 7vw, 44px)/1.5 var(--font-thai); color: var(--ivory); max-width: 16em; }
+.lux-ed--about .lux-ed-close__cta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 420px; }
+@media (min-width: 1024px) { .lux-ed--about .lux-ed-close { padding-block: 136px; } }
+
+/* specificity fix: the base p size (16.5px) must not shrink display lines */
+.lux-ed--about.lux-ed .lux-ed-abhero__lede { font-size: clamp(21px, 5.6vw, 30px); line-height: 1.55; }
+.lux-ed--about.lux-ed .lux-ed-close__line { font-size: clamp(26px, 7vw, 44px); line-height: 1.5; }
+.lux-ed--about .lux-ed-close .lux-ed-kicker::before { display: none; }
+.lux-ed--about .lux-ed-close .lux-ed-kicker { letter-spacing: .16em; }
+@media (min-width: 1024px) { .lux-ed--about .lux-ed-abhero h1 { font-size: clamp(60px, 5.6vw, 80px); letter-spacing: .05em; } }
+
+/* ---------- /en/about: keep Production's Cormorant Garamond (owner decision 2026-12-12) ---------- */
+.lux-ed--about-en.lux-ed .lux-ed-abhero__lede,
+.lux-ed--about-en .lux-ed-people dt,
+.lux-ed--about-en.lux-ed .lux-ed-close__line { font-family: var(--font-display), var(--font-thai), serif; font-weight: 300; }
+.lux-ed--about-en.lux-ed .lux-ed-close__line { font-style: italic; }
