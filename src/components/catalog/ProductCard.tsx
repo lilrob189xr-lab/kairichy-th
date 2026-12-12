@@ -11,6 +11,9 @@ import { ukSpelling } from "@/lib/uk";
  *  Product data is not changed; Thai pages pass no `lang` and render exactly as before. */
 export default function ProductCard({ item, priority = false, lang }: { item: CardModel; priority?: boolean; lang?: "th" | "en" }) {
   const enName = lang === "en" ? item.titleEn : null;
+  // data-mat marks a photo that is not 4:5, so a page layout may show it whole instead of cropping it (no effect by default).
+  const shown = item.image ? (item.image.card ?? item.image) : null;
+  const notFourFive = shown ? Math.abs(shown.width / shown.height - 0.8) / 0.8 > 0.03 : false;
   return (
     <article className={`pcard${item.isDraft ? " pcard--draft" : ""}`}>
       <Link href={`/products/${item.slug}`} className="pcard__media" aria-label={enName ?? item.title}>
@@ -22,6 +25,7 @@ export default function ProductCard({ item, priority = false, lang }: { item: Ca
             sizes="(min-width:1024px) 25vw, (min-width:768px) 33vw, 50vw"
             style={{ objectFit: "cover", objectPosition: item.image.focus ?? "center" }}
             priority={priority}
+            data-mat={notFourFive ? "1" : undefined}
           />
         ) : (
           <span className="placeholder"><DiamondMark /></span>

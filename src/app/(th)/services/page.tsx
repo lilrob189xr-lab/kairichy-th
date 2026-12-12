@@ -9,6 +9,8 @@ import GoldPrice from "@/components/brand/GoldPrice";
 import { T } from "@/components/i18n/LangProvider";
 import GreekIcon from "@/components/ui/GreekIcon";
 import Icon from "@/components/ui/Icon";
+import LineLink from "@/components/i18n/LineLink";
+import "../../services.css";
 
 const pageTitle = "บริการของเรา";
 const pageDescription =
@@ -35,7 +37,7 @@ function Category({ c, dark }: { c: ServiceCategory; dark: boolean }) {
           {c.groups.map((g, gi) => (
             <div key={gi} className="svcx__group">
               {g.title && <h3 className="svcx__gtitle"><T th={g.title.th} en={g.title.en} /></h3>}
-              <ul className={g.variant === "brands" ? "svcx__brands" : "svcx__list"}>
+              <ul className={g.variant === "brands" ? "svcx__brands" : g.items.every((it) => it.th.length <= 16) ? "svcx__list lux-ed-2col" : "svcx__list"}>
                 {g.items.map((it, ii) => (
                   <li key={ii}>{g.variant === "brands" ? <span className="en">{it.th}</span> : <T th={it.th} en={it.en} />}</li>
                 ))}
@@ -48,6 +50,7 @@ function Category({ c, dark }: { c: ServiceCategory; dark: boolean }) {
               <p><T th={c.callout.body.th} en={c.callout.body.en} /></p>
             </aside>
           )}
+          <p className="lux-ed-svc-more"><LineLink className="lux-ed-link">สอบถามทาง LINE<span className="lux-ed-svc-arrow" aria-hidden="true" /></LineLink></p>
         </div>
       </div>
     </section>
@@ -56,12 +59,35 @@ function Category({ c, dark }: { c: ServiceCategory; dark: boolean }) {
 
 export default function ServicesPage() {
   return (
-    <div className="air">
+    <div className="air lux-ed--svc">
       <section className="page-hero">
         <div className="container">
           <p className="label gold"><GreekIcon name="laurel" size={18} />Our Services</p>
           <h1><T th="บริการของเรา" en="Our Services" /></h1>
           <p className="reading lead"><T th={servicesIntro.th} en={servicesIntro.en} /></p>
+          <div className="lux-ed-svc-herocta">
+            <LineLink className="btn btn--primary">สอบถามทาง LINE</LineLink>
+            <a className="btn btn--secondary" href="#svc-contact-h">โทรหาสาขา</a>
+          </div>
+          {/* Index of the sections below: existing titles, links to the existing ids */}
+          <nav className="lux-ed-svcindex" aria-label="บริการของเรา">
+            <ol>
+              {serviceCategories.map((c) => (
+                <li key={c.id}>
+                  <a href={`#${c.id}`}>
+                    <span className="lux-ed-svcindex__no en">{c.no}</span>
+                    <span className="lux-ed-svcindex__th"><T th={c.title.th} en={c.title.en} /></span>
+                    <span className="lux-ed-svcindex__en en">{c.labelEn}</span>
+                    <span className="lux-ed-svc-arrow" aria-hidden="true" />
+                  </a>
+                </li>
+              ))}
+            </ol>
+            <p className="lux-ed-svcindex__label"><T th="บริการเสริม" en="Complementary Services" /></p>
+            <ul>
+              {additionalServices.map((s) => <li key={s.id}><a href={`#${s.id}`}><T th={s.title.th} en={s.title.en} /></a></li>)}
+            </ul>
+          </nav>
         </div>
       </section>
 
@@ -79,12 +105,12 @@ export default function ServicesPage() {
               <article key={s.id} id={s.id} className="svcx-extra__item">
                 {s.id === "xray" && (
                   <div className="svcx-extra__media">
-                    <Photo photo={photos["XRAY"]} ratio="4 / 3" sizes="(min-width:1024px) 24vw, 90vw" focus="center 60%" />
+                    <Photo photo={photos["XRAY"]} ratio={`${photos["XRAY"].width} / ${photos["XRAY"].height}`} sizes="(min-width:1024px) 24vw, 90vw" focus="center 60%" />
                   </div>
                 )}
                 {s.id === "melting" && (
                   <div className="svcx-extra__media">
-                    <Photo photo={photos["84B55986"]} ratio="4 / 3" sizes="(min-width:1024px) 24vw, 90vw" focus="center 40%" />
+                    <Photo photo={photos["84B55986"]} ratio={`${photos["84B55986"].width} / ${photos["84B55986"].height}`} sizes="(min-width:1024px) 24vw, 90vw" focus="center 40%" />
                   </div>
                 )}
                 {s.id === "consignment" && (
@@ -94,7 +120,7 @@ export default function ServicesPage() {
                 )}
                 {s.id === "pawn-ticket" && (
                   <div className="svcx-extra__media">
-                    <Photo photo={photos["D7C57040"]} ratio="4 / 3" sizes="(min-width:1024px) 24vw, 90vw" focus="center 60%" />
+                    <Photo photo={photos["D7C57040"]} ratio={`${photos["D7C57040"].width} / ${photos["D7C57040"].height}`} sizes="(min-width:1024px) 24vw, 90vw" focus="center 60%" />
                   </div>
                 )}
                 <p className="svcx-extra__eyebrow en">{s.labelEn}</p>

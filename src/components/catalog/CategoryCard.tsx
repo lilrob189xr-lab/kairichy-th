@@ -5,7 +5,8 @@ import type { ProductImage } from "@/data/products";
 import DiamondMark from "./DiamondMark";
 import { T } from "@/components/i18n/LangProvider";
 
-export default function CategoryCard({ category, count, cover }: { category: Category; count: number; cover: ProductImage | null }) {
+/** `index` (optional): shows a small 01, 02… number before the name (categories page layout). Default output unchanged. */
+export default function CategoryCard({ category, count, cover, index }: { category: Category; count: number; cover: ProductImage | null; index?: number }) {
   if (!cover) {
     return (
       <Link href={`/products?category=${category.slug}`} className="tile">
@@ -25,6 +26,7 @@ export default function CategoryCard({ category, count, cover }: { category: Cat
         )}
       </span>
       <span className="ccard__body">
+        {index !== undefined && <span className="lux-ed-cat__no en" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>}
         <span className="ccard__th">{category.nameTh}</span>
         <span className="ccard__en en">{category.nameEn}</span>
         <span className="ccard__count">{count > 0 ? <T th={`${count} รายการ`} en={`${count} items`} /> : <T th="กำลังจัดเตรียมสินค้า" en="Coming soon" />}</span>

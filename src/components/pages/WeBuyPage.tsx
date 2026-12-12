@@ -13,6 +13,8 @@ import LineLink from "@/components/i18n/LineLink";
 import PawnTicketCard from "@/components/brand/PawnTicketCard";
 import { T } from "@/components/i18n/LangProvider";
 import { weBuyEn } from "@/data/en-pages";
+import { ukSpelling } from "@/lib/uk";
+import "./we-buy.css";
 
 // WE BUY page body, shared by /we-buy (Thai) and /en/we-buy (English draft).
 // Buying categories (01-03) are the owner-approved texts in src/data/services.ts; Thai steps and FAQ come from
@@ -21,7 +23,7 @@ const buyingCategories = serviceCategories.filter((c) => ["diamond-fine-jewelry"
 export default function WeBuyPage({ lang }: { lang: Lang }) {
   const en = lang === "en";
   return (
-    <div className="air">
+    <div className="air lux-ed--wb">
       {/* Hero */}
       <section className="page-hero page-hero--split wb-hero">
         <div className="container">
@@ -45,18 +47,39 @@ export default function WeBuyPage({ lang }: { lang: Lang }) {
               <LineLink className="btn btn--primary"><T th="สอบถามทาง LINE" en={weBuyEn.ctaLine} /></LineLink>
               <Link className="btn btn--secondary" href="/locations"><T th="สาขาในภูเก็ต" en={weBuyEn.ctaBranches} /></Link>
             </div>
+            {/* Index of the buying categories below: existing titles, links to the existing section ids */}
+            <nav className="lux-ed-svcindex" aria-label={en ? "What we buy" : "รับซื้อ"}>
+              <ol>
+                {buyingCategories.map((c) => (
+                  <li key={c.id}>
+                    <a href={`#${c.id}`}>
+                      <span className="lux-ed-svcindex__no en">{c.no}</span>
+                      <span className="lux-ed-svcindex__th">{en ? (weBuyEn.categories[c.id]?.title ?? c.title.en) : c.title.th}</span>
+                      <span className="lux-ed-svcindex__en en">{en ? ukSpelling(c.labelEn) : c.labelEn}</span>
+                      <span className="lux-ed-wb-arrow" aria-hidden="true" />
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
             {/* Pawn ticket service (both branches); its page is Thai only, so the English page does not link it. */}
             {!en && <PawnTicketCard />}
           </div>
           <div className="page-hero__media frame-offset wb-hero__media">
-            <Photo photo={photos["MOOD-MODEL"]} ratio="1 / 1" priority sizes="(min-width:1024px) 28vw, 80vw" focus="42% 30%" />
+            <Photo photo={photos["MOOD-MODEL"]} ratio={`${photos["MOOD-MODEL"].width} / ${photos["MOOD-MODEL"].height}`} priority sizes="(min-width:1024px) 28vw, 80vw" focus="42% 30%" />
           </div>
         </div>
       </section>
       <GreekKey />
 
       {/* What we buy: owner-approved categories 01-03 */}
-      {buyingCategories.map((c, i) => <ServiceCategorySection key={c.id} c={c} dark={i % 2 === 1} enOverride={weBuyEn.categories[c.id]} />)}
+      {buyingCategories.map((c, i) => (
+        <ServiceCategorySection
+          key={c.id} c={c} dark={i % 2 === 1} enOverride={weBuyEn.categories[c.id]}
+          twoCol={en ? { lang: "en", maxChars: 26 } : { lang: "th", maxChars: 16 }}
+          more={<p className="lux-ed-svc-more"><LineLink className="lux-ed-link"><T th="สอบถามทาง LINE" en={weBuyEn.ctaLine} /><span className="lux-ed-wb-arrow" aria-hidden="true" /></LineLink></p>}
+        />
+      ))}
 
       {/* Steps */}
       <section className="section section--white">
