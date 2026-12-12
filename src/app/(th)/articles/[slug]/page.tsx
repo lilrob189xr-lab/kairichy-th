@@ -8,6 +8,7 @@ import { brand } from "@/data/brand";
 import { breadcrumbLd, jsonLd } from "@/lib/jsonld";
 import ArticleList from "@/components/brand/ArticleList";
 import LineLink from "@/components/i18n/LineLink";
+import "../../../articles.css";
 
 // Guides are written in src/data/articles.ts; every page is built ahead and unknown slugs are a 404.
 export const dynamicParams = false;
@@ -54,7 +55,7 @@ export default async function ArticlePage({ params }: Props) {
   const others = articles.filter((x) => x.slug !== a.slug).slice(0, 3).map((x) => x.slug);
 
   return (
-    <div className="air">
+    <div className="air lux-ed--art">
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(ld)} />
       <section className="page-hero">
         <div className="container">
