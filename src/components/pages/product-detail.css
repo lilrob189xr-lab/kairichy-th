@@ -1,0 +1,100 @@
+/* =====================================================================
+   KAI RICHY: Product Detail layout (approved Design Preview)
+   /products/[slug] -> section.lux-ed--pdetail (wrapper class on the existing section)
+   CSS only: markup, copy, product data, photos, links, JSON-LD and metadata unchanged.
+   Same system as the approved Products/Categories preview: ivory grain, emerald, champagne gold hairlines,
+   Cormorant + IBM Plex Sans Thai + Inter. Existing colour tokens only. Thai letter-spacing 0.
+   ===================================================================== */
+.lux-ed--pdetail.section {
+  --pd-grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='g' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .40  0 0 0 0 .32  0 0 0 0 .18  0 0 0 .9 -.2'/></filter><rect width='240' height='240' filter='url(%23g)' opacity='.16'/></svg>");
+  background-color: var(--ivory); background-image: var(--pd-grain); background-size: 240px 240px; color: var(--ink);
+  padding-top: 20px !important; padding-bottom: 88px;
+}
+@media (min-width: 1024px) { .lux-ed--pdetail.section { padding-top: 40px !important; padding-bottom: 136px; } }
+.lux-ed--pdetail :is(h1, h2, h3) { letter-spacing: 0; }
+
+/* ---------- Breadcrumb ---------- */
+.lux-ed--pdetail .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0 0 20px; font-size: 14px; line-height: 1.6; color: var(--ink-55); }
+.lux-ed--pdetail .crumbs a { display: inline-flex; align-items: center; min-height: 32px; color: var(--green-900); border-bottom: 1px solid rgba(168, 135, 70, .45); }
+.lux-ed--pdetail .crumbs a:hover { border-color: var(--gold-600); }
+.lux-ed--pdetail .crumbs [aria-hidden] { color: var(--gold-600); }
+@media (min-width: 1024px) { .lux-ed--pdetail .crumbs { margin-bottom: 36px; } }
+
+/* ---------- Two columns: gallery 7 / info 5 on desktop; info stays in view while the gallery scrolls ---------- */
+.lux-ed--pdetail .pdetail { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; }
+@media (min-width: 1024px) {
+  .lux-ed--pdetail .pdetail { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: 72px; align-items: start; }
+  .lux-ed--pdetail .pdetail__info { position: sticky; top: calc(var(--header-h) + 32px); }
+}
+
+/* ---------- Gallery: the whole photo (contain, never cropped) on an ivory mat in a straight gold-offset frame ---------- */
+.lux-ed--pdetail .gallery-pd { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.lux-ed--pdetail .gallery-pd__main { position: relative; isolation: isolate; overflow: visible; border: 0; border-radius: 0; background: transparent; width: auto; margin-right: 8px; }
+.lux-ed--pdetail .gallery-pd__main::before { content: ""; position: absolute; inset: 8px -8px -8px 8px; border: 1px solid var(--gold-400); z-index: -2; pointer-events: none; }
+.lux-ed--pdetail .gallery-pd__main::after { content: ""; position: absolute; inset: 0; z-index: -1; background: #eee9df; border: 1px solid rgba(168, 135, 70, .32); pointer-events: none; }
+.lux-ed--pdetail .gallery-pd__main img { box-sizing: border-box; padding: 10px; }
+.lux-ed--pdetail .gallery-pd__nav { width: 44px; height: 44px; border-radius: 0; border: 1px solid rgba(168, 135, 70, .45); background: rgba(245, 241, 232, .94); color: var(--green-900); font: 300 26px/1 var(--font-display); z-index: 2; }
+.lux-ed--pdetail .gallery-pd__nav:hover { background: var(--ivory); border-color: var(--gold-600); }
+.lux-ed--pdetail .gallery-pd__count { z-index: 2; border-radius: 0; padding: 3px 12px; font: 400 15px/1.4 var(--font-display); letter-spacing: .08em; color: var(--green-900); background: rgba(245, 241, 232, .94); border: 1px solid rgba(168, 135, 70, .32); }
+.lux-ed--pdetail .gallery-pd__thumbs { gap: 10px; padding: 2px 2px 6px; }
+.lux-ed--pdetail .gallery-pd__thumb { width: 64px; height: 80px; border-radius: 0; border: 1px solid rgba(168, 135, 70, .32); background: #eee9df; opacity: .7; }
+.lux-ed--pdetail .gallery-pd__thumb[aria-current="true"] { opacity: 1; border-color: var(--gold-600); box-shadow: 0 0 0 1px var(--gold-600); }
+@media (min-width: 1024px) {
+  .lux-ed--pdetail .gallery-pd__main { margin-right: 12px; }
+  .lux-ed--pdetail .gallery-pd__main::before { inset: 12px -12px -12px 12px; }
+  .lux-ed--pdetail .gallery-pd__main img { padding: 20px; }
+  .lux-ed--pdetail .gallery-pd__thumbs { margin-top: 8px; gap: 12px; }
+  .lux-ed--pdetail .gallery-pd__thumb { width: 76px; height: 95px; }
+}
+
+/* ---------- Info column ---------- */
+.lux-ed--pdetail .pdetail__info { color: var(--ink); }
+.lux-ed--pdetail .pdetail__info > .label.gold { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0 0 14px; font: 500 12.5px/1.5 var(--font-body); letter-spacing: .16em; color: var(--gold-600); }
+.lux-ed--pdetail .pdetail__info > .label.gold::before { background: var(--gold-600); }
+.lux-ed--pdetail .pdetail__info > .label.gold .label-th { font: 500 14px/1.5 var(--font-thai); letter-spacing: 0; text-transform: none; color: var(--green-900); }
+.lux-ed--pdetail .pdetail__info > .label.gold .en { font-family: var(--font-body); }
+.lux-ed--pdetail .pdetail__info h1 { margin: 0 0 12px; font: 400 clamp(27px, 7vw, 40px)/1.35 var(--font-display), var(--font-thai); color: var(--green-900); text-wrap: balance; }
+.lux-ed--pdetail .pdetail__info > .label.en { display: block; margin: 0 0 22px; font: 500 12px/1.7 var(--font-body); letter-spacing: .16em; color: var(--ink-55); }
+.lux-ed--pdetail .pdetail__info > .label.en::before { display: none; }
+.lux-ed--pdetail .pdetail__info > p { font-size: 16.5px; line-height: 1.85; color: var(--ink-70); max-width: 34em; }
+@media (min-width: 1024px) { .lux-ed--pdetail .pdetail__info > p { font-size: 17px; } }
+
+/* Specs: an editorial ledger, hairline rows, label left (Thai, letter-spacing 0), value right */
+.lux-ed--pdetail .specs { display: grid; grid-template-columns: minmax(96px, 30%) minmax(0, 1fr); gap: 0; margin: 28px 0; border-top: 1px solid var(--gold-400); }
+.lux-ed--pdetail .specs dt, .lux-ed--pdetail .specs dd { padding: 12px 0; border-bottom: 1px solid var(--line-light); line-height: 1.6; }
+.lux-ed--pdetail .specs dt { padding-right: 16px; font: 500 14px/1.6 var(--font-thai); letter-spacing: 0; color: var(--gold-600); }
+.lux-ed--pdetail .specs dd { margin: 0; font-size: 15.5px; color: var(--ink); }
+
+/* Assurance (existing text): a quiet note with a gold rule */
+.lux-ed--pdetail .rule-gold { display: none; }
+.lux-ed--pdetail .pdetail__assure { margin: 32px 0 18px; padding: 18px 20px; border: 1px solid var(--line-light); border-left: 2px solid var(--gold-600); background: rgba(255, 255, 255, .55); font-size: 15px !important; line-height: 1.75 !important; color: var(--ink-70); }
+
+/* Enquiry: LINE first (emerald), both branch phones below; full width on phones, 52px tall */
+.lux-ed--pdetail .inquiry { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 6px; }
+.lux-ed--pdetail .inquiry .btn { width: 100%; min-height: 52px; padding-inline: 18px; font-size: 16px; letter-spacing: 0; border-radius: 0; }
+.lux-ed--pdetail .inquiry .btn--primary { background: var(--green-900); border-color: var(--green-900); color: var(--ivory); }
+.lux-ed--pdetail .inquiry .btn--primary:hover { background: var(--green-800); border-color: var(--green-800); }
+.lux-ed--pdetail .inquiry .btn--secondary { background: transparent; border: 1px solid var(--gold-600); color: var(--green-900); }
+.lux-ed--pdetail .inquiry .btn--secondary:hover { background: var(--green-900); border-color: var(--green-900); color: var(--ivory); }
+
+
+/* ---------- Previous / next ---------- */
+.lux-ed--pdetail .pnav { margin-top: 64px; padding-top: 0; border-top: 0; display: grid; gap: 0; grid-template-columns: 1fr; }
+.lux-ed--pdetail .pnav > :is(a, span):not(.btn) { min-height: 0; }
+.lux-ed--pdetail .pnav__item { display: flex; flex-direction: column; gap: 4px; padding: 20px 0; border-top: 1px solid var(--gold-400); color: var(--green-900); font: 500 16px/1.55 var(--font-thai); }
+.lux-ed--pdetail .pnav__item:hover { color: var(--gold-600); }
+.lux-ed--pdetail .pnav__item .label { margin: 0; font: 500 13px/1.5 var(--font-thai); letter-spacing: 0; text-transform: none; color: var(--gold-600); }
+.lux-ed--pdetail .pnav__item .label::before { width: 20px; }
+.lux-ed--pdetail .pnav .btn { justify-self: stretch; margin: 8px 0 20px; min-height: 52px; border-radius: 0; border: 1px solid var(--gold-600); color: var(--green-900); background: transparent; font-size: 16px; letter-spacing: 0; }
+.lux-ed--pdetail .pnav .btn:hover { background: var(--green-900); border-color: var(--green-900); color: var(--ivory); }
+.lux-ed--pdetail .pnav__item--next { border-bottom: 1px solid var(--line-light); }
+@media (min-width: 768px) {
+  .lux-ed--pdetail .pnav { margin-top: 112px; grid-template-columns: 1fr auto 1fr; column-gap: 40px; align-items: stretch; border-top: 1px solid var(--gold-400); border-bottom: 1px solid var(--line-light); }
+  .lux-ed--pdetail .pnav__item { border-top: 0; padding: 28px 0; }
+  .lux-ed--pdetail .pnav__item--next { border-bottom: 0; text-align: right; align-items: flex-end; }
+  .lux-ed--pdetail .pnav__item--next .label { flex-direction: row-reverse; }
+  .lux-ed--pdetail .pnav .btn { align-self: center; margin: 0; justify-self: center; }
+}
+
+/* Draft-only internal note (not public) keeps its look */
+.lux-ed--pdetail .draft-note { border-radius: 0; }
