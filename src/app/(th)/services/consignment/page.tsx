@@ -11,6 +11,7 @@ import GreekIcon, { GreekKey } from "@/components/ui/GreekIcon";
 import ServiceCategorySection from "@/components/brand/ServiceCategorySection";
 import LineLink from "@/components/i18n/LineLink";
 import BranchServiceCard from "@/components/brand/BranchServiceCard";
+import "../../../services.css";
 
 // รับฝากขาย (consignment): both branches, owner-confirmed terms 2026-12-08 (Thai page; no English version yet).
 // Same building blocks as the pawn ticket page (split hero, GreekKey, numbered svcx section, steps, branch cards).
@@ -40,7 +41,7 @@ const terms: ServiceCategory = {
 export default function ConsignmentPage() {
   const offering = cn.branchIds.map(getBranch);
   return (
-    <div className="air">
+    <div className="air lux-ed--svc">
       {/* Hero (pawn ticket / WE BUY layout) */}
       <section className="page-hero page-hero--split wb-hero">
         <div className="container">
@@ -57,7 +58,7 @@ export default function ConsignmentPage() {
             </div>
           </div>
           <div className="page-hero__media frame-offset wb-hero__media">
-            <Photo photo={photos["CEBE7D37"]} ratio="1 / 1" priority sizes="(min-width:1024px) 28vw, 80vw" focus="center 55%" />
+            <Photo photo={photos["CEBE7D37"]} ratio={`${photos["CEBE7D37"].width} / ${photos["CEBE7D37"].height}`} priority sizes="(min-width:1024px) 28vw, 80vw" focus="center 55%" />
           </div>
         </div>
       </section>
@@ -128,7 +129,7 @@ export default function ConsignmentPage() {
       </section>
 
       {/* Branches: both offer the service */}
-      <section className="section section--white" aria-labelledby="cn-branch">
+      <section className="section section--white" aria-labelledby="cn-branch" id="branches">
         <div className="container">
           <p className="label">Branch</p>
           <h2 id="cn-branch" className="ab-h2">ให้บริการทั้งสองสาขา</h2>

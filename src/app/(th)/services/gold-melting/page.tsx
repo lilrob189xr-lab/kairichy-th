@@ -10,6 +10,7 @@ import { T } from "@/components/i18n/LangProvider";
 import FaqSection from "@/components/brand/FaqSection";
 import ArticleList from "@/components/brand/ArticleList";
 import { meltingFaq } from "@/data/service-faq";
+import "../../../services.css";
 
 // Search intent: the service itself (บริการหลอมทอง, หลอมทองภูเก็ต). The shop page is /richy-gold.
 // Only facts already on the site; no service steps until the owner confirms them.
@@ -26,19 +27,23 @@ export const metadata: Metadata = {
 export default function GoldMeltingPage() {
   const offering = branches.filter((b) => b.services.goldMelting);
   return (
-    <div className="air">
+    <div className="air lux-ed--svc">
       <section className="page-hero">
         <div className="container">
           <p className="label gold">Gold Melting</p>
           <h1><T th="บริการหลอมทอง" en="Gold melting service" /></h1>
           <p className="reading lead"><T th="การหลอมทองคือการใช้ความร้อนสูงทำให้ทองละลาย แล้วเทขึ้นรูปใหม่เป็นแท่งหรือก้อน ช่วยรวมทองเก่าหรือทองชำรุดเป็นชิ้นเดียวและเห็นเนื้อทองจริง บริการนี้มีเฉพาะที่ร้าน RICHY GOLD ตลาดท้ายรถนาคา" en="Gold melting uses high heat to melt gold and recast it as a bar or nugget, combining old or broken gold into one piece and showing its true gold content. The service is available only at RICHY GOLD, Naka Market." /></p>
+          <div className="lux-ed-svc-herocta">
+            <LineLink className="btn btn--primary">สอบถามทาง LINE</LineLink>
+            <a className="btn btn--secondary" href="#branches">โทรหาสาขา</a>
+          </div>
         </div>
       </section>
 
       <section className="section section--forest">
         <div className="container editorial xray">
           <div className="xray__media" style={{ maxWidth: 560 }}>
-            <Photo photo={photos["84B55986"]} ratio="4 / 3" priority sizes="(min-width:1024px) 40vw, 90vw" />
+            <Photo photo={photos["84B55986"]} ratio={`${photos["84B55986"].width} / ${photos["84B55986"].height}`} priority sizes="(min-width:1024px) 40vw, 90vw" />
           </div>
           <div>
             <p className="label">About the service</p>
@@ -56,7 +61,7 @@ export default function GoldMeltingPage() {
         </div>
       </section>
 
-      <section className="section section--ivory" aria-labelledby="melt-branch">
+      <section className="section section--ivory" aria-labelledby="melt-branch" id="branches">
         <div className="container">
           <p className="label">Branch</p>
           <h2 id="melt-branch" className="ab-h2"><T th="สาขาที่ให้บริการหลอมทอง" en="Branch offering gold melting" /></h2>
@@ -64,7 +69,7 @@ export default function GoldMeltingPage() {
           <div className="contact-grid contact-grid--single" style={{ marginTop: "var(--sp-5)" }}>
             {offering.map((b) => <BranchServiceCard key={b.id} branch={b} service="melting" />)}
             <div className="svc-branch__photo">
-              <Photo photo={photos["636A36E8"]} ratio="4 / 3" sizes="(min-width:1024px) 40vw, 90vw" />
+              <Photo photo={photos["636A36E8"]} ratio={`${photos["636A36E8"].width} / ${photos["636A36E8"].height}`} sizes="(min-width:1024px) 40vw, 90vw" />
             </div>
           </div>
         </div>

@@ -10,25 +10,30 @@ import FaqSection from "@/components/brand/FaqSection";
 import ArticleList from "@/components/brand/ArticleList";
 import { xrayFaq } from "@/data/service-faq";
 import { xrayEn } from "@/data/en-pages";
+import "../../app/services.css";
 
 // X-Ray page body, shared by /services/x-ray (Thai) and /en/services/x-ray (English draft).
 export default function XRayPage({ lang }: { lang: Lang }) {
   const en = lang === "en";
   const offering = branches.filter((b) => b.services.xray);
   return (
-    <div className="air">
+    <div className="air lux-ed--svc">
       <section className="page-hero">
         <div className="container">
           <p className="label gold">{en ? xrayEn.eyebrow : "X-Ray Testing"}</p>
           <h1><T th="ตรวจสอบโลหะมีค่าด้วยเครื่อง X-Ray" en={xrayEn.h1} /></h1>
           <p className="reading lead"><T th="บริการตรวจสอบโลหะมีค่าด้วยเครื่อง X-Ray แบบไม่ทำลายชิ้นงาน เพื่อเพิ่มความมั่นใจให้กับลูกค้า" en={xrayEn.lead} /></p>
+          <div className="lux-ed-svc-herocta">
+            <LineLink className="btn btn--primary"><T th="สอบถามทาง LINE" en={xrayEn.ctaLine} /></LineLink>
+            <a className="btn btn--secondary" href="#branches"><T th="โทรหาสาขา" en="Call a branch" /></a>
+          </div>
         </div>
       </section>
 
       <section className="section section--forest">
         <div className="container editorial xray">
           <div className="xray__media">
-            <Photo photo={photos["XRAY"]} ratio="3 / 4" priority sizes="(min-width:1024px) 34vw, 90vw" focus="center 60%" />
+            <Photo photo={photos["XRAY"]} ratio={`${photos["XRAY"].width} / ${photos["XRAY"].height}`} priority sizes="(min-width:1024px) 34vw, 90vw" focus="center 60%" />
           </div>
           <div>
             <p className="label">{en ? xrayEn.aboutLabel : "About the service"}</p>
@@ -48,7 +53,7 @@ export default function XRayPage({ lang }: { lang: Lang }) {
         </div>
       </section>
 
-      <section className="section section--ivory" aria-labelledby="xray-branches">
+      <section className="section section--ivory" aria-labelledby="xray-branches" id="branches">
         <div className="container">
           <p className="label">{en ? xrayEn.branchesLabel : "Branches"}</p>
           <h2 id="xray-branches" className="ab-h2"><T th="สาขาที่ให้บริการ X-Ray" en={xrayEn.branchesH2} /></h2>
