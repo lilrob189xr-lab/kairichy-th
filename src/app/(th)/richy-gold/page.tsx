@@ -10,6 +10,7 @@ import BranchCard from "@/components/brand/BranchCard";
 import GoldPrice from "@/components/brand/GoldPrice";
 import ContactCta from "@/components/brand/ContactCta";
 import LineLink from "@/components/i18n/LineLink";
+import "../../richy-gold.css";
 
 // Search intent: the shop (ร้านหลอมทองภูเก็ต, รับซื้อทองคำ, RICHY GOLD), a KAI RICHY branch.
 // /services/gold-melting covers the service details and steps; /we-buy covers buying in depth.
@@ -96,7 +97,7 @@ const gallery = ["4329AD16", "84B55986", "D7C57040", "XRAY"] as const;
 export default function RichyGoldPage() {
   const naka = branches.filter((b) => b.services.goldMelting);
   return (
-    <div className="air">
+    <div className="air lux-ed--rg">
       {/* Hero */}
       <section className="page-hero page-hero--split wb-hero">
         <div className="container">

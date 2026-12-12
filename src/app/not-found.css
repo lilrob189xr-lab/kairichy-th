@@ -1,0 +1,30 @@
+/* =====================================================================
+   KAI RICHY: 404 layout (approved Design Preview)
+   NotFoundBody (used by (th)/not-found.tsx and global-not-found.tsx) -> section.page-hero.not-found.lux-ed--nf
+   CSS only: copy (Thai and English via T), links and metadata unchanged.
+   Existing colour tokens only. Thai letter-spacing 0.
+   ===================================================================== */
+.not-found.lux-ed--nf {
+  position: relative; isolation: isolate; min-height: 0; display: flex; align-items: center; border-bottom: 0;
+  padding-block: 56px 72px; background-color: var(--green-900); color: var(--ivory);
+  background-image: radial-gradient(110% 80% at 88% 0%, rgba(23, 69, 54, .95) 0%, rgba(16, 47, 38, .6) 42%, rgba(11, 36, 29, 0) 75%);
+}
+.lux-ed--nf::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background-image: repeating-linear-gradient(90deg, rgba(199, 173, 118, .07) 0 1px, transparent 1px 25%); }
+.lux-ed--nf .container { position: relative; max-width: 720px; text-align: center; padding: 48px 24px 40px; border: 1px solid rgba(199, 173, 118, .45); }
+.lux-ed--nf .container::after { content: ""; position: absolute; inset: 8px; border: 1px solid rgba(199, 173, 118, .18); pointer-events: none; }
+.lux-ed--nf .label { justify-content: center; display: flex; flex-direction: column; align-items: center; gap: 14px; margin: 0 0 18px;
+  font-family: var(--font-display); font-size: clamp(64px, 20vw, 112px); line-height: .9; font-weight: 300; letter-spacing: .06em; color: var(--gold-400); }
+.lux-ed--nf .label svg { width: 26px; height: 26px; }
+.lux-ed--nf h1 { margin: 0 0 14px; font-weight: 400; font-size: clamp(26px, 7vw, 40px); line-height: 1.3; letter-spacing: 0; color: var(--ivory); }
+.lux-ed--nf .lead { margin: 0 auto 28px; max-width: 34em; color: rgba(245, 241, 232, .78); letter-spacing: 0; }
+.lux-ed--nf .inquiry { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; justify-items: stretch; }
+.lux-ed--nf .btn { min-height: 52px; letter-spacing: 0; }
+.lux-ed--nf .btn--primary { background: var(--gold-400); border-color: var(--gold-400); color: var(--green-900); }
+.lux-ed--nf .btn--secondary { background: transparent; color: var(--ivory); border-color: rgba(199, 173, 118, .7); }
+.lux-ed--nf .link-gold { justify-self: center; display: inline-flex; align-items: center; min-height: 44px; margin-top: 4px; }
+@media (min-width: 640px) {
+  .lux-ed--nf .inquiry { grid-template-columns: repeat(2, max-content); justify-content: center; }
+  .lux-ed--nf .btn { padding-inline: 32px; }
+  .lux-ed--nf .link-gold { grid-column: 1 / -1; }
+}
+@media (min-width: 1024px) { .not-found.lux-ed--nf { padding-block: 112px 128px; } .lux-ed--nf .container { padding: 72px 64px 56px; } }

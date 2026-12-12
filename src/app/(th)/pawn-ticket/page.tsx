@@ -10,6 +10,7 @@ import GreekIcon, { GreekKey } from "@/components/ui/GreekIcon";
 import ServiceCategorySection from "@/components/brand/ServiceCategorySection";
 import LineLink from "@/components/i18n/LineLink";
 import BranchServiceCard from "@/components/brand/BranchServiceCard";
+import "../../pawn-ticket.css";
 
 // รับซื้อและไถ่ถอนตั๋วจำนำ: both branches, owner-confirmed 2026-12-08 (Thai page; no English version yet).
 // Same building blocks as the WE BUY page (split hero, GreekKey, numbered svcx sections, steps) so the page reads as
@@ -55,7 +56,7 @@ const sections: ServiceCategory[] = [
 export default function PawnTicketPage() {
   const offering = pt.branchIds.map(getBranch);
   return (
-    <div className="air">
+    <div className="air lux-ed--pt">
       {/* Hero (WE BUY layout) */}
       <section className="page-hero page-hero--split wb-hero">
         <div className="container">
