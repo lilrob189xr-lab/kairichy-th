@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { CardModel } from "@/lib/catalog";
+import { comparePriority } from "@/lib/catalog-priority";
 import ProductCard from "./ProductCard";
 import EmptyState from "./EmptyState";
 
@@ -14,7 +15,7 @@ interface Props {
   syncUrl?: boolean;
 }
 
-type Sort = "name-asc" | "name-desc" | "category";
+type Sort = "featured" | "name-asc" | "name-desc" | "category";
 
 export default function CatalogBrowser({ items, categories, types, syncUrl = true }: Props) {
   // The server renders the full list ("all"), so the products are in the HTML for search engines and
@@ -23,7 +24,7 @@ export default function CatalogBrowser({ items, categories, types, syncUrl = tru
   const [urlRead, setUrlRead] = useState(false);
   const [type, setType] = useState<string>("all");
   const [q, setQ] = useState("");
-  const [sort, setSort] = useState<Sort>("name-asc");
+  const [sort, setSort] = useState<Sort>("featured");
 
   useEffect(() => {
     const initial = new URLSearchParams(window.location.search).get("category");
@@ -55,8 +56,12 @@ export default function CatalogBrowser({ items, categories, types, syncUrl = tru
         (!term || i.searchText.includes(term))
     );
     const byName = (a: CardModel, b: CardModel) => a.title.localeCompare(b.title, "th", { numeric: true });
+    // Sort runs after the filters, so the priority order also applies inside a category and to search results.
     return [...list].sort((a, b) =>
-      sort === "name-desc" ? byName(b, a) : sort === "category" ? a.categoryOrder - b.categoryOrder || byName(a, b) : byName(a, b)
+      sort === "featured" ? comparePriority(a, b)
+        : sort === "name-desc" ? byName(b, a)
+        : sort === "category" ? a.categoryOrder - b.categoryOrder || byName(a, b)
+        : byName(a, b)
     );
   }, [items, category, type, q, sort]);
 
@@ -79,6 +84,7 @@ export default function CatalogBrowser({ items, categories, types, syncUrl = tru
         <label className="field">
           <span className="sr-only">เรียงลำดับ</span>
           <select value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
+            <option value="featured">สินค้าแนะนำก่อน</option>
             <option value="name-asc">ชื่อสินค้า A–Z</option>
             <option value="name-desc">ชื่อสินค้า Z–A</option>
             <option value="category">หมวดหมู่</option>
