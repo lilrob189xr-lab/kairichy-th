@@ -5,6 +5,7 @@ import type { CardModel } from "@/lib/catalog";
 import { comparePriority } from "@/lib/catalog-priority";
 import ProductCard from "./ProductCard";
 import EmptyState from "./EmptyState";
+import { useLang } from "@/components/i18n/LangProvider";
 
 interface Props {
   items: CardModel[];
@@ -18,6 +19,8 @@ interface Props {
 type Sort = "featured" | "name-asc" | "name-desc" | "category";
 
 export default function CatalogBrowser({ items, categories, types, syncUrl = true }: Props) {
+  const { lang } = useLang();
+  const t = (th: string, en: string) => (lang === "en" ? en : th);
   // The server renders the full list ("all"), so the products are in the HTML for search engines and
   // first paint; a ?category= link is applied right after the page loads in the browser.
   const [category, setCategory] = useState<string>("all");
@@ -70,35 +73,35 @@ export default function CatalogBrowser({ items, categories, types, syncUrl = tru
 
   const emptyMessage =
     items.length === 0 || (category !== "all" && !q.trim() && type === "all")
-      ? "ขณะนี้ยังไม่มีสินค้าที่พร้อมแสดงในหมวดหมู่นี้"
-      : "ไม่พบสินค้าที่ตรงกับการค้นหา";
+      ? t("ขณะนี้ยังไม่มีสินค้าที่พร้อมแสดงในหมวดหมู่นี้", "No products in this category yet")
+      : t("ไม่พบสินค้าที่ตรงกับการค้นหา", "No matching products");
 
   return (
     <div>
       <div className="catalog-toolbar" role="search">
         <label className="field field--grow field--search">
-          <span className="sr-only">ค้นหาสินค้า</span>
-          <input type="search" placeholder="ค้นหาสินค้า" value={q} onChange={(e) => setQ(e.target.value)} />
+          <span className="sr-only">{t("ค้นหาสินค้า", "Search products")}</span>
+          <input type="search" placeholder={t("ค้นหาสินค้า", "Search products")} value={q} onChange={(e) => setQ(e.target.value)} />
           {q && <button type="button" className="field__clear" aria-label="ล้างคำค้นหา" onClick={() => setQ("")}>×</button>}
         </label>
         <label className="field">
           <span className="sr-only">เรียงลำดับ</span>
           <select value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
-            <option value="featured">สินค้าแนะนำก่อน</option>
-            <option value="name-asc">ชื่อสินค้า A–Z</option>
-            <option value="name-desc">ชื่อสินค้า Z–A</option>
-            <option value="category">หมวดหมู่</option>
+            <option value="featured">{t("สินค้าแนะนำ", "Featured")}</option>
+            <option value="name-asc">{t("ชื่อสินค้า A–Z", "Name A–Z")}</option>
+            <option value="name-desc">{t("ชื่อสินค้า Z–A", "Name Z–A")}</option>
+            <option value="category">{t("หมวดหมู่", "Category")}</option>
           </select>
         </label>
       </div>
 
       <div className="chips" role="group" aria-label="กรองตามหมวดหมู่">
         <button type="button" className="chip" aria-pressed={category === "all"} onClick={() => setCategory("all")}>
-          ทั้งหมด <span className="chip__n">{items.length}</span>
+          {t("ทั้งหมด", "All")} <span className="chip__n">{items.length}</span>
         </button>
         {categories.map((c) => (
           <button key={c.slug} type="button" className="chip" aria-pressed={category === c.slug} onClick={() => setCategory(c.slug)}>
-            {c.nameTh} <span className="chip__n">{counts[c.slug] ?? 0}</span>
+            {t(c.nameTh, c.nameEn)} <span className="chip__n">{counts[c.slug] ?? 0}</span>
           </button>
         ))}
       </div>
@@ -113,8 +116,8 @@ export default function CatalogBrowser({ items, categories, types, syncUrl = tru
       )}
 
       <div className="catalog-status">
-        <p className="catalog-count" aria-live="polite">แสดง {results.length} รายการ</p>
-        {filtered && <button type="button" className="catalog-reset" onClick={reset}>ล้างตัวกรอง</button>}
+        <p className="catalog-count" aria-live="polite">{t(`แสดง ${results.length} รายการ`, `Showing ${results.length} items`)}</p>
+        {filtered && <button type="button" className="catalog-reset" onClick={reset}>{t("ล้างตัวกรอง", "Clear filters")}</button>}
       </div>
 
       {results.length > 0 ? (
