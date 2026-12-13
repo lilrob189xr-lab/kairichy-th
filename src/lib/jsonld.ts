@@ -1,8 +1,11 @@
 import { siteName, siteUrl } from "@/lib/site";
 import { brand } from "@/data/brand";
 import { contact } from "@/data/contact";
-import { branches } from "@/data/branches";
+import { branches, branchGeo, type Branch } from "@/data/branches";
 import { ownerVideo } from "@/data/owner-video";
+
+/** Stable @id of the business, so every page's structured data points at the same Organization entity. */
+const ORG_ID = `${siteUrl}/#organization`;
 
 /** Serialize structured data for a <script type="application/ld+json">. "<" is escaped so no text can close the tag. */
 export const jsonLd = (data: unknown) => ({ __html: JSON.stringify(data).replace(/</g, "\\u003c") });
@@ -11,6 +14,7 @@ export const jsonLd = (data: unknown) => ({ __html: JSON.stringify(data).replace
 export const organizationLd = () => ({
   "@context": "https://schema.org",
   "@type": "Organization",
+  "@id": ORG_ID,
   name: siteName,
   alternateName: "ไก่ ริชชี่",
   url: siteUrl,
@@ -38,5 +42,31 @@ export const ownerVideoLd = (lang: "th" | "en" = "th") => ({
   duration: ownerVideo.durationIso,
   contentUrl: `${siteUrl}${ownerVideo.src}`,
   inLanguage: "th",
-  publisher: { "@type": "Organization", name: siteName, url: siteUrl },
+  publisher: { "@type": "Organization", "@id": ORG_ID, name: siteName, url: siteUrl },
 });
+
+const hhmm = (min: number) => `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
+const EVERY_DAY = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+
+/** One branch as a JewelryStore on its own page. Verified branch facts only (no ratings, reviews or prices);
+ *  postcode, coordinates and hours are derived from the same branch data the visible page uses. */
+export const branchLd = (b: Branch, path: string, description: string) => {
+  const geo = branchGeo(b);
+  const postalCode = b.address.match(/\d{5}/g)?.pop();
+  return {
+    "@context": "https://schema.org",
+    "@type": "JewelryStore",
+    // Same @id as the branch on /locations (and /en/locations), so every page describes one Naka/Floresta entity.
+    "@id": `${siteUrl}/locations#${b.id}`,
+    name: b.nameTh,
+    alternateName: b.nameEn ? [b.brandName, b.nameEn] : b.brandName,
+    description,
+    url: `${siteUrl}${path}`,
+    telephone: b.phoneHref.replace("tel:", ""),
+    hasMap: b.mapsUrl,
+    parentOrganization: { "@id": ORG_ID },
+    address: { "@type": "PostalAddress", streetAddress: b.address, addressLocality: "เมืองภูเก็ต", addressRegion: "ภูเก็ต", ...(postalCode ? { postalCode } : {}), addressCountry: "TH" },
+    ...(geo ? { geo: { "@type": "GeoCoordinates", latitude: geo.lat, longitude: geo.lng } } : {}),
+    openingHoursSpecification: [{ "@type": "OpeningHoursSpecification", dayOfWeek: EVERY_DAY, opens: hhmm(b.openMin), closes: hhmm(b.closeMin) }],
+  };
+};
