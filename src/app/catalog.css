@@ -143,8 +143,13 @@
   .lux-ed--products .lux-ed-cat-hero .lead { font-size: 15.5px; line-height: 1.7; }
   .lux-ed--products .section--white { padding-top: 20px !important; }
   .lux-ed--products .catalog-toolbar { flex-wrap: nowrap; }
-  .lux-ed--products .catalog-toolbar .field:not(.field--grow) { flex: 0 0 128px; }
-  .lux-ed--products .catalog-toolbar select { padding-inline: 10px; font-size: 15px; }
+  .lux-ed--products .catalog-toolbar .field:not(.field--grow) { flex: 0 0 152px; }
+  .lux-ed--products .catalog-toolbar select { padding-inline: 10px; font-size: 16px; }
+  .lux-ed--products .catalog-toolbar input:placeholder-shown { padding-right: 10px; }
+}
+@media (max-width: 359px) {
+  .lux-ed--products .catalog-toolbar { flex-wrap: wrap; }
+  .lux-ed--products .catalog-toolbar .field:not(.field--grow) { flex: 1 1 100%; }
 }
 
 /* ---------- /categories desktop (round 2): first category name reachable on the first screen ----------
