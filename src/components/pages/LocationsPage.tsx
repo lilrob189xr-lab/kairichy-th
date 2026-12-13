@@ -2,7 +2,7 @@ import type { Lang } from "@/components/i18n/LangProvider";
 import { branches, branchGeo, type Branch } from "@/data/branches";
 import { photosOf } from "@/data/photos";
 import { siteName, siteUrl } from "@/lib/site";
-import { jsonLd as ldScript } from "@/lib/jsonld";
+import { jsonLd as ldScript, breadcrumbLd } from "@/lib/jsonld";
 import Photo from "@/components/ui/Photo";
 import OpenStatus from "@/components/i18n/OpenStatus";
 import ContactCta from "@/components/brand/ContactCta";
@@ -64,13 +64,18 @@ const jsonLdFor = (lang: Lang) => branches.map((b) => {
     hasMap: b.mapsUrl,
     ...(leadPhoto(b.id) ? { image: `${siteUrl}${leadPhoto(b.id).src}` } : {}),
     ...(siteUrl ? { url: siteUrl + (lang === "en" ? "/en/locations" : "/locations") + `#${b.id}` } : {}),
-    parentOrganization: { "@type": "Organization", name: siteName, url: siteUrl },
+    parentOrganization: { "@type": "Organization", "@id": `${siteUrl}/#organization`, name: siteName, url: siteUrl },
   };
 });
 
 export default function LocationsPage({ lang }: { lang: Lang }) {
   const en = lang === "en";
-  const jsonLd = jsonLdFor(lang);
+  const jsonLd = [
+    ...jsonLdFor(lang),
+    breadcrumbLd(en
+      ? [{ name: "Home", path: "/en" }, { name: "Branches in Phuket", path: "/en/locations" }]
+      : [{ name: "หน้าแรก", path: "/" }, { name: "สาขาในภูเก็ต", path: "/locations" }]),
+  ];
   return (
     <div className="air lux-ed--locations">
       <script type="application/ld+json" dangerouslySetInnerHTML={ldScript(jsonLd)} />

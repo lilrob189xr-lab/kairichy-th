@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { pageSocial } from "@/lib/seo";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { branches } from "@/data/branches";
+import { branches, getBranch } from "@/data/branches";
+import { jsonLd, branchLd, breadcrumbLd } from "@/lib/jsonld";
 import { photos } from "@/data/photos";
 import Photo from "@/components/ui/Photo";
 import GreekIcon, { GreekKey } from "@/components/ui/GreekIcon";
@@ -95,8 +96,13 @@ const gallery = ["4329AD16", "84B55986", "D7C57040", "XRAY"] as const;
 
 export default function RichyGoldPage() {
   const naka = branches.filter((b) => b.services.goldMelting);
+  const ld = [
+    branchLd(getBranch("richy-gold-naka"), "/richy-gold", pageDescription),
+    breadcrumbLd([{ name: "หน้าแรก", path: "/" }, { name: "RICHY GOLD หลอมทอง ภูเก็ต", path: "/richy-gold" }]),
+  ];
   return (
     <div className="air">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(ld)} />
       {/* Hero */}
       <section className="page-hero page-hero--split wb-hero">
         <div className="container">
