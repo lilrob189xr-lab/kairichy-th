@@ -11,6 +11,7 @@
 import type { Product, ProductImage, Verification } from "../data/products";
 import type { Category, CategoryId } from "../data/categories";
 import type { ProductTypeId } from "../data/productTypes";
+import type { ProductPriority } from "./catalog-priority";
 
 /** Columns the website reads, per table, in REST `select` order. */
 export const SITE_COLUMNS = {
@@ -27,6 +28,14 @@ export const SITE_COLUMNS = {
   ],
   product_slug_redirects: ["old_slug", "product_id"],
 } as const;
+
+/**
+ * Priority columns of products (migration 0006). Kept apart from SITE_COLUMNS
+ * on purpose: they may not exist in the database yet, so the website asks for
+ * them and falls back to SITE_COLUMNS when the database says they are missing
+ * (see catalog-db.ts). SITE_COLUMNS is also what the check scripts read.
+ */
+export const SITE_PRIORITY_COLUMNS = ["luxury_brand", "featured_rank"] as const;
 
 /** REST `order` per table: the same order the website lists things in. */
 export const SITE_ORDER = {
@@ -47,6 +56,9 @@ interface ProductRow {
   confirmed_name: boolean; confirmed_category: boolean; confirmed_product_type: boolean; confirmed_description: boolean;
   confirmed_product_code: boolean; confirmed_price: boolean; confirmed_attributes: boolean;
   updated_at?: string | null;
+  /** Migration 0006. Absent from the row when the database does not have the columns yet. */
+  luxury_brand?: boolean | null;
+  featured_rank?: number | null;
 }
 interface ImageRow {
   product_id: string; asset_id: string; sort_order: number; is_public: boolean; src: string; width: number;
@@ -69,6 +81,8 @@ export interface SiteCatalog {
   redirects: Record<string, string>;
   /** product id -> when it was last changed (ISO), for the sitemap. Absent for src/data. */
   updatedAt?: Record<string, string>;
+  /** product id -> priority columns. Absent when the database has no priority columns yet (migration 0006). */
+  priority?: Record<string, ProductPriority>;
 }
 
 /** A product the public site may show (same rule as before the database). */
@@ -150,5 +164,12 @@ export function rowsToCatalog(rows: CatalogRows): SiteCatalog {
   const updatedAt: Record<string, string> = {};
   for (const p of rows.products) if (p.updated_at) updatedAt[p.id] = p.updated_at;
 
-  return { categories, products, redirects, updatedAt };
+  // Only products whose row carries luxury_brand (the column exists). Without it the website uses its fallback list.
+  const priority: Record<string, ProductPriority> = {};
+  for (const p of rows.products) {
+    if (p.luxury_brand === undefined) continue;
+    priority[p.id] = { luxuryBrand: p.luxury_brand === true, featuredRank: typeof p.featured_rank === "number" ? p.featured_rank : null };
+  }
+
+  return { categories, products, redirects, updatedAt, ...(Object.keys(priority).length ? { priority } : {}) };
 }

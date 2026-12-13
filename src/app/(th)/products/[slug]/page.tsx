@@ -13,6 +13,7 @@ import { metaDescription } from "@/lib/meta-description";
 import { shareDescriptions } from "@/lib/share-descriptions";
 import { siteUrl } from "@/lib/site";
 import { breadcrumbLd, jsonLd } from "@/lib/jsonld";
+import "@/components/pages/product-detail.css";
 
 // Published products are built ahead; a product published later is built on its first visit.
 // An old slug (product renamed) redirects permanently; anything else is a 404.
@@ -62,7 +63,7 @@ export default async function ProductPage({ params }: Props) {
   ]);
 
   return (
-    <section className="section section--white" style={{ paddingTop: "var(--sp-7)" }}>
+    <section className="section section--white lux-ed--pdetail" style={{ paddingTop: "var(--sp-7)" }}>
       <div className="container">
         {!isDraft && <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(crumbs)} />}
         <nav className="crumbs" aria-label="เส้นทาง">

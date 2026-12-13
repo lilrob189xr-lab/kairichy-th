@@ -54,6 +54,9 @@ export default function ProductEditor({ sb, userId, row, categories, products, i
     }
   }, [row]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // The two priority fields are shown only when the database has them (migration 0006 applied).
+  const priorityOn = useMemo(() => products.some((p) => "luxury_brand" in p), [products]);
+
   const publicImages = useMemo(() => images.filter((i) => i.is_public).length, [images]);
   const set = <K extends keyof ProductForm>(k: K, v: ProductForm[K]) => setForm((f) => ({ ...f, [k]: v }));
 
@@ -199,6 +202,16 @@ export default function ProductEditor({ sb, userId, row, categories, products, i
             {flag("confirmed_description", "เจ้าของยืนยันคำอธิบายแล้ว")}
           </div>
           <div>
+            {priorityOn && (
+              <fieldset style={{ border: "1px solid #e4dccb", borderRadius: 6, padding: 12, marginBottom: 16 }}>
+                <legend>ลำดับในหน้าคอลเลกชัน</legend>
+                <label style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                  <input type="checkbox" checked={form.luxury_brand} onChange={(e) => set("luxury_brand", e.target.checked)} />
+                  สินค้าแบรนด์หรู (Luxury Brand) แสดงก่อนสินค้าอื่น
+                </label>
+                {text("featured_rank", "ลำดับสินค้าแนะนำ", { hint: "เลขน้อยแสดงก่อนในกลุ่มเดียวกัน เว้นว่าง = ไม่จัดลำดับ" })}
+              </fieldset>
+            )}
             <label>การยืนยันรูป
               <select style={field} value={form.verification} onChange={(e) => set("verification", e.target.value)}>
                 <option value="">(ไม่ระบุ)</option>

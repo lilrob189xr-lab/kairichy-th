@@ -10,7 +10,7 @@
 // row changed meanwhile, no row matches and nothing is written.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
-  IMAGE_COLUMNS, PRODUCT_COLUMNS, dbErrorMessage, nextSortOrder, swapPlan,
+  IMAGE_COLUMNS, PRODUCT_COLUMNS, PRODUCT_COLUMNS_BASE, dbErrorMessage, isMissingPriorityColumn, nextSortOrder, swapPlan,
   type AuditRow, type CategoryRow, type DbError, type HiddenReason, type ImageRow, type ProductRow,
   type ProductValues,
 } from "./admin-rules";
@@ -27,12 +27,23 @@ const fail = (e: DbError): { ok: false; kind: "denied" | "error"; message: strin
   ok: false, kind: e.code === "42501" ? "denied" : "error", message: dbErrorMessage(e),
 });
 
+// Columns the products reads and writes ask for. Starts with the priority columns (migration 0006); loadAll
+// drops them for the session when the database says they do not exist yet, so the editor keeps working.
+let productColumns = PRODUCT_COLUMNS;
+
 export async function loadAll(sb: SupabaseClient) {
-  const [c, p, i] = await Promise.all([
+  productColumns = PRODUCT_COLUMNS;
+  const readProducts = () => sb.from("products").select(productColumns).order("sort_order");
+  const [c, firstTry, i] = await Promise.all([
     sb.from("categories").select("id,slug,name_th,name_en,status,sort_order").order("sort_order"),
-    sb.from("products").select(PRODUCT_COLUMNS).order("sort_order"),
+    readProducts(),
     sb.from("product_images").select(IMAGE_COLUMNS).order("product_id").order("sort_order"),
   ]);
+  let p = firstTry;
+  if (p.error && isMissingPriorityColumn(p.error)) {
+    productColumns = PRODUCT_COLUMNS_BASE;
+    p = await readProducts();
+  }
   const err = c.error ?? p.error ?? i.error;
   if (err) throw new Error(dbErrorMessage(err));
   return {
@@ -65,17 +76,18 @@ async function guardedUpdate<T extends { updated_at: string }>(
 }
 
 export const saveProduct = (sb: SupabaseClient, row: ProductRow, patch: Partial<ProductValues>) =>
-  guardedUpdate<ProductRow>(sb, "products", PRODUCT_COLUMNS, row.id, row.updated_at, patch);
+  guardedUpdate<ProductRow>(sb, "products", productColumns, row.id, row.updated_at, patch);
 
 export const setStatus = (sb: SupabaseClient, row: ProductRow, status: "draft" | "published") =>
-  guardedUpdate<ProductRow>(sb, "products", PRODUCT_COLUMNS, row.id, row.updated_at, { status });
+  guardedUpdate<ProductRow>(sb, "products", productColumns, row.id, row.updated_at, { status });
 
 /** New products are always drafts; id = slug; sort_order after the last product. */
 export async function createDraft(
   sb: SupabaseClient, values: ProductValues, all: Pick<ProductRow, "sort_order">[],
 ): Promise<WriteResult<ProductRow>> {
-  const row = { ...values, id: values.slug, status: "draft", sort_order: nextSortOrder(all) };
-  const { data, error } = await sb.from("products").insert(row).select(PRODUCT_COLUMNS);
+  const row: Record<string, unknown> = { ...values, id: values.slug, status: "draft", sort_order: nextSortOrder(all) };
+  if (productColumns === PRODUCT_COLUMNS_BASE) { delete row.luxury_brand; delete row.featured_rank; }
+  const { data, error } = await sb.from("products").insert(row).select(productColumns);
   if (error) return fail(error);
   if (!data || data.length !== 1) return { ok: false, kind: "denied", message: DENIED };
   return { ok: true, row: data[0] as unknown as ProductRow };
