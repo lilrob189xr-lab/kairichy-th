@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { pageSocial } from "@/lib/seo";
 import CatalogBrowser from "@/components/catalog/CatalogBrowser";
-import { catalogConfig, confirmedTypes, getCategories, getVisibleProducts, toCardModel } from "@/lib/catalog";
+import { catalogConfig, confirmedTypes, getCategories, getPriorities, getVisibleProducts, toCardModel } from "@/lib/catalog";
 import { T } from "@/components/i18n/LangProvider";
 import GreekIcon from "@/components/ui/GreekIcon";
 import ContactCta from "@/components/brand/ContactCta";
@@ -23,7 +23,9 @@ export const metadata: Metadata = {
 
 export default async function ProductsPage() {
   const categories = await getCategories();
-  const items = (await getVisibleProducts()).map((p) => toCardModel(p, categories));
+  const priorities = await getPriorities();
+  // The index is the database order (sort_order): the last tie-break of the priority sort.
+  const items = (await getVisibleProducts()).map((p, i) => toCardModel(p, categories, i, priorities[p.id]));
   const types = catalogConfig.showProductTypeFilter
     ? confirmedTypes().map((t) => ({ id: t.id, nameTh: t.nameTh }))
     : null;
