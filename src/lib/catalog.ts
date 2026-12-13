@@ -4,6 +4,7 @@ import { productTypes } from "@/data/productTypes";
 // The publish rule lives with the database mapper so both use the same rule.
 import { isPublishable, type SiteCatalog } from "./catalog-rows";
 import { loadSiteCatalog } from "./catalog-db";
+import { resolvePriority, type PriorityTier, type ProductPriority } from "./catalog-priority";
 
 export const catalogConfig = {
   /** Draft intake records are visible only when NEXT_PUBLIC_CATALOG_PREVIEW=1 (internal review). */
@@ -36,6 +37,12 @@ export const getRedirectSlug = async (slug: string): Promise<string | undefined>
 /** When a product was last changed in the database (ISO), if known. */
 export const getUpdatedAt = async (): Promise<Record<string, string>> => (await loadCatalog()).updatedAt ?? {};
 
+/**
+ * Priority columns per product id (luxury_brand, featured_rank), if the database has them.
+ * Empty when it does not (migration 0006 not applied) and for the draft preview from src/data.
+ */
+export const getPriorities = async (): Promise<Record<string, ProductPriority>> => (await loadCatalog()).priority ?? {};
+
 export const categoryOf = (p: Product, categories: Category[]): Category | undefined =>
   p.confirmed.category && p.category ? categories.find((c) => c.id === p.category) : undefined;
 
@@ -53,14 +60,21 @@ export interface CardModel {
   categoryTh: string | null;
   categoryEn: string | null;
   categoryOrder: number;
+  /** Collection order: 1 Luxury Brand, 2 Diamond, 3 Gold, 4 other (see catalog-priority.ts). */
+  priorityTier: PriorityTier;
+  /** Order inside the tier (smaller first); null = not ranked. */
+  featuredRank: number | null;
+  /** Index in the database order (sort_order), the last tie-break. */
+  position: number;
   typeId: string | null;
   image: ProductImage | null;
   searchText: string;
 }
 
-export const toCardModel = (p: Product, categories: Category[]): CardModel => {
+export const toCardModel = (p: Product, categories: Category[], position = 0, priority?: ProductPriority): CardModel => {
   const cat = categoryOf(p, categories);
   const title = titleOf(p);
+  const { tier, featuredRank } = resolvePriority(p.id, p.slug, cat?.id ?? null, priority);
   return {
     id: p.id,
     slug: p.slug,
@@ -71,6 +85,9 @@ export const toCardModel = (p: Product, categories: Category[]): CardModel => {
     categoryTh: cat?.nameTh ?? null,
     categoryEn: cat?.nameEn ?? null,
     categoryOrder: cat ? categories.indexOf(cat) : 99,
+    priorityTier: tier,
+    featuredRank,
+    position,
     typeId: p.confirmed.productType ? p.productType : null,
     image: p.images[0] ?? null,
     searchText: [title, p.confirmed.name ? p.nameEn : "", cat?.nameTh, cat?.nameEn, p.confirmed.productCode ? p.productCode : ""].join(" ").toLowerCase(),
