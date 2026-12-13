@@ -1588,3 +1588,7 @@ html { scroll-padding-top: calc(var(--header-h) + env(safe-area-inset-top, 0px) 
 .lang-toggle { min-height: 44px; min-width: 48px; }
 .chip { min-height: 44px; }
 .chips--sub .chip { min-height: 40px; }
+
+/* ---- Thai polish (Dec 14 2026): no letter-spacing on Thai labels; ivory instead of pure white ---- */
+html[lang="th"] :is(.footer-branch .label, .bcard__body .label, .svc-branch .label, footer dt, .svcx__gtitle, .faqx__count, .owner-story__byline, .photo__cap, .gp__u, .lux-hero__text h1, th) { letter-spacing: 0 !important; }
+.facts-bar, .bcard, .contact-card, .svcx--light .svcx__callout { background-color: var(--ivory) !important; }

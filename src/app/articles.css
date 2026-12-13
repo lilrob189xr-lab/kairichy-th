@@ -90,3 +90,5 @@
   .lux-ed--art .alist__grid { grid-template-columns: repeat(3, 1fr); column-gap: 56px; }
   .lux-ed--art .alist__item a::before { font-size: 30px; }
 }
+/* Darker gold for contrast */
+html .alist__more { color: #7A6128 !important; }
