@@ -43,12 +43,13 @@ export default function GoldPrice({ variant }: { variant: "home" | "services" })
   }, []);
 
   const data = state.status === "ok" ? state.data : state.status === "error" ? state.last : null;
-  const rows = data
-    ? [
-        { key: "bar", th: "ทองคำแท่ง", en: "Gold bar", p: data.bar },
-        { key: "orn", th: "ทองรูปพรรณ", en: "Ornament gold", p: data.ornament },
-      ].filter((g) => g.p.buy || g.p.sell)
-    : [];
+  // The table frame is always rendered (loading, error, ok) so the box never changes height when prices arrive.
+  const allRows = [
+    { key: "bar", th: "ทองคำแท่ง", en: "Gold bar", p: data?.bar ?? null },
+    { key: "orn", th: "ทองรูปพรรณ", en: "Ornament gold", p: data?.ornament ?? null },
+  ];
+  const priced = allRows.filter((g) => g.p && (g.p.buy || g.p.sell));
+  const rows = data && priced.length > 0 ? priced : allRows;
 
   return (
     <section className={`section section--ivory gp gp--${variant}`} aria-labelledby={`gp-h-${variant}`}>
@@ -56,18 +57,18 @@ export default function GoldPrice({ variant }: { variant: "home" | "services" })
         <header className="gp__head">
           <p className="label">Gold Price Reference</p>
           <h2 id={`gp-h-${variant}`} className="gp__title"><T th="ราคาทองคำอ้างอิง" en="Reference Gold Price" /></h2>
-          {data && (
-            <p className="gp__stamp">
-              <T th="ประกาศล่าสุด" en="Latest announcement" /><br /><span>{formatGoldStamp(data.updateDate, data.updateTime, lang)}</span>
-            </p>
-          )}
+          <p className="gp__stamp" aria-live="polite" style={{ minHeight: "3.2em" }}>
+            {data ? (
+              <>
+                <T th="ประกาศล่าสุด" en="Latest announcement" /><br /><span>{formatGoldStamp(data.updateDate, data.updateTime, lang)}</span>
+              </>
+            ) : state.status === "loading" ? (
+              <T th="กำลังอัปเดตราคาล่าสุด…" en="Syncing latest price…" />
+            ) : null}
+          </p>
         </header>
 
         <div className="gp__main">
-          {state.status === "loading" && (
-            <p className="gp__msg" role="status"><T th="กำลังโหลดราคาทองคำ…" en="Loading gold prices…" /></p>
-          )}
-
           {state.status === "error" && (
             <p className="gp__warn" role="status">
               {data ? (
@@ -81,12 +82,11 @@ export default function GoldPrice({ variant }: { variant: "home" | "services" })
             </p>
           )}
 
-          {data && rows.length > 0 && (
-            <table className={`gp__tbl${state.status === "error" ? " gp__tbl--stale" : ""}`}>
+          <table className={`gp__tbl${state.status === "error" && data ? " gp__tbl--stale" : ""}`}>
               <caption className="sr-only"><T th="ราคาทองคำอ้างอิง หน่วยบาท" en="Reference gold prices in baht" /></caption>
               <thead>
                 <tr>
-                  <td />
+                  <td><span className="sr-only"><T th="ประเภททอง" en="Type" /></span></td>
                   <th scope="col"><T th="รับซื้อ" en="We buy" /> <span className="gp__u">(<T th="บาท" en="THB" />)</span></th>
                   <th scope="col"><T th="ขายออก" en="Sell" /> <span className="gp__u">(<T th="บาท" en="THB" />)</span></th>
                 </tr>
@@ -95,13 +95,12 @@ export default function GoldPrice({ variant }: { variant: "home" | "services" })
                 {rows.map((g) => (
                   <tr key={g.key}>
                     <th scope="row"><T th={g.th} en={g.en} /> <span className="gp__pct en">96.5%</span></th>
-                    <td className="en">{g.p.buy ?? "—"}</td>
-                    <td className="en">{g.p.sell ?? "—"}</td>
+                    <td className="en" style={{ fontVariantNumeric: "tabular-nums" }}>{data ? (g.p?.buy ?? "—") : "—"}</td>
+                    <td className="en" style={{ fontVariantNumeric: "tabular-nums" }}>{data ? (g.p?.sell ?? "—") : "—"}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
-          )}
 
             <p className="gp__fine">
               {data && (
