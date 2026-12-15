@@ -43,7 +43,7 @@ export const productSeo: Record<string, { th: ProductSeo; en: ProductSeo }> = {
   },
   "thai-openwork-nak-belt": {
     th: { title: "เข็มขัดนากโบราณฉลุลายไทย หัวดอกไม้นูน", description: "เข็มขัดนากโบราณฉลุลายไทย หัวเข็มขัดทรงกลมลายดอกไม้ฉลุโปร่ง เหมาะกับชุดไทยและชุดบาบ๋า-ย่าหยา ตรวจด้วยเครื่อง X-Ray ที่ KAI RICHY ภูเก็ต" },
-    en: { title: "Antique Thai Openwork Nak Belt", description: "Antique Thai openwork pink-gold (Nak) belt with floral round buckle. Ideal for traditional Thai or Baba-Nyonya attire. X-Ray tested at KAI RICHY Phuket." },
+    en: { title: "Antique Thai Openwork Nak Belt", description: "Antique Thai openwork Nak (rose-gold alloy) belt with floral round buckle. Ideal for traditional Thai or Baba-Nyonya attire. X-Ray tested at KAI RICHY Phuket." },
   },
   "jubilee-heart-diamond-ring": {
     th: { title: "แหวนเพชร Jubilee Heart 1 กะรัต ใบเซอร์ GIA", description: "แหวนเพชร Jubilee Diamond Heart Brilliant 1 กะรัต ทองคำขาว ดีไซน์หัวใจและมงกุฎ ล้อมเพชรหยดน้ำ พร้อมกล่อง Jubilee และใบเซอร์ GIA ที่ KAI RICHY ภูเก็ต" },
@@ -71,11 +71,11 @@ export const productSeo: Record<string, { th: ProductSeo; en: ProductSeo }> = {
   },
   "vintage-silver-cutlery-set": {
     th: { title: "ชุดช้อนส้อมเงินแท้โบราณ ลายยุโรป พร้อมกล่อง", description: "ชุดช้อนส้อมเงินแท้โบราณพร้อมกล่องกำมะหยี่ ด้ามแกะลายดอกไม้และเถาวัลย์สไตล์ยุโรป ใช้ในโอกาสพิเศษหรือเก็บสะสม ตรวจด้วยเครื่อง X-Ray ที่ KAI RICHY ภูเก็ต" },
-    en: { title: "Antique European Engraved Sterling Silver Cutlery", description: "Boxed antique sterling silver cutlery set with European floral and vine-engraved handles in a velvet case. X-Ray tested at KAI RICHY Phuket." },
+    en: { title: "Antique European Engraved Silver Cutlery Set", description: "Boxed antique sterling silver cutlery set with European floral and vine-engraved handles in a velvet case. X-Ray tested at KAI RICHY Phuket." },
   },
   "diamond-jewelry-collection-set": {
     th: { title: "รวมเครื่องประดับเพชรแท้ สร้อย ต่างหู จี้ แหวน", description: "สร้อยข้อมือเพชรลายดอกไม้ ต่างหูเพชรทรงสี่เหลี่ยม จี้เพชร 2 แบบ และแหวนเพชร 4 วง บนทองคำและทองคำขาว ตรวจสอบโดย KAI RICHY ภูเก็ต สอบถามทาง LINE" },
-    en: { title: "Curated Diamond Bracelet, Earrings, Pendant & Ring", description: "Floral diamond bracelet, square diamond earrings, two pendants, and four diamond rings in yellow and white gold. Verified by KAI RICHY Phuket." },
+    en: { title: "Curated Diamond Bracelet, Earrings & Rings", description: "Floral diamond bracelet, square diamond earrings, two pendants, and four diamond rings in yellow and white gold. Verified by KAI RICHY Phuket." },
   },
   "gold-solitaire-pave-ring": {
     th: { title: "แหวนเพชรเม็ดเดี่ยว Jubilee ทองคำ บ่าฝังเพชร", description: "แหวนเพชรเม็ดเดี่ยว Jubilee ชู 4 เตยบนทองคำ บ่าฝังเพชรเรียงแถว เหมาะเป็นแหวนหมั้นหรือใส่ในวันสำคัญ ตรวจด้วยเครื่อง X-Ray ที่ KAI RICHY ภูเก็ต" },
@@ -119,7 +119,7 @@ export const productSeo: Record<string, { th: ProductSeo; en: ProductSeo }> = {
   },
   "rose-gold-ceramic-rings-pair": {
     th: { title: "แหวน BVLGARI B.zero1 โรสโกลด์ 2 วง", description: "แหวน BVLGARI B.zero1 สีโรสโกลด์ 2 วง วงกว้างแกนเซรามิกสีดำ และวงแคบ 1-Band ขอบสลักโลโก้รอบวง ตรวจด้วยเครื่อง X-Ray ที่ KAI RICHY ภูเก็ต" },
-    en: { title: "Pair of BVLGARI B.zero1 Rose Gold Rings", description: "Pair of BVLGARI B.zero1 rings in 18K rose gold: wide black ceramic core band and narrow 1-band with engraved logos. X-Ray tested at KAI RICHY Phuket." },
+    en: { title: "Pair of BVLGARI B.zero1 Rose Gold Rings", description: "Pair of BVLGARI B.zero1 rings in rose gold: wide black ceramic core band and narrow 1-band with engraved logos. X-Ray tested at KAI RICHY Phuket." },
   },
   "chanel-j12-white-diamond": {
     th: { title: "นาฬิกา Chanel J12 เซรามิกขาว 38 มม. หลักเพชร", description: "นาฬิกาผู้หญิง Chanel J12 เซรามิกสีขาว 38 มม. ระบบ Automatic หลักชั่วโมงเพชรแท้ 12 เม็ด มีช่องวันที่ สินค้าแท้ตรวจสอบโดย KAI RICHY ภูเก็ต" },
