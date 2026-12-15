@@ -12,14 +12,27 @@ import Icon from "@/components/ui/Icon";
 import LineLink from "@/components/i18n/LineLink";
 import "../../services.css";
 
-const pageTitle = "บริการของเรา";
+// Search intent: "what services does KAI RICHY offer" (overview). Buying details live on /we-buy, so this title
+// does not target the "รับซื้อทอง ภูเก็ต" keyword. Absolute: it already ends with the brand.
+const pageTitle = { absolute: "บริการ KAI RICHY ภูเก็ต | รับซื้อ เทิร์น หลอมทอง ตรวจทอง X-Ray รับฝากขาย" };
 const pageDescription =
-  "บริการของ KAI RICHY ในภูเก็ต: รับซื้อเครื่องประดับเพชรและอัญมณี ทองคำและโลหะมีค่า นาฬิกาหรู พร้อมบริการซ่อมแซมและดูแลเครื่องประดับ";
+  "รวมบริการของ KAI RICHY ในภูเก็ต: รับซื้อและเทิร์น (ดูรายละเอียดที่หน้า WE BUY) ตรวจทองด้วยเครื่อง X-Ray หลอมทองที่ RICHY GOLD รับฝากขาย และซ่อมแซมดูแลเครื่องประดับ ที่เซ็นทรัล ภูเก็ต ฟลอเรสต้า และตลาดท้ายรถนาคา";
 
 export const metadata: Metadata = {
   title: pageTitle,
   description: pageDescription,
   ...pageSocial("/services", { title: pageTitle, description: pageDescription }),
+};
+
+// Buying categories (01-03): their full texts are shown on /we-buy only. /services links to them instead of repeating them.
+const BUYING_IDS = ["diamond-fine-jewelry", "gold-precious-metals", "luxury-watches"];
+const buyingCategories = serviceCategories.filter((c) => BUYING_IDS.includes(c.id));
+const otherCategories = serviceCategories.filter((c) => !BUYING_IDS.includes(c.id));
+// One-line summaries made only from the owner-approved item lists in src/data/services.ts.
+const buyingSummary: Record<string, string> = {
+  "diamond-fine-jewelry": "เครื่องประดับเพชรแท้ เพชรร่วง เพชรเก่า พลอย และอัญมณีมีค่า",
+  "gold-precious-metals": "ทองรูปพรรณ ทองแท่ง ทองเก่า ทองชำรุด รวมถึงนาก เงิน และแพลทินัม",
+  "luxury-watches": "นาฬิกาหรูระดับ Hi-End เช่น Rolex, Patek Philippe และ Audemars Piguet",
 };
 
 function Category({ c, dark }: { c: ServiceCategory; dark: boolean }) {
@@ -74,12 +87,12 @@ export default function ServicesPage() {
             <ol>
               {serviceCategories.map((c) => (
                 <li key={c.id}>
-                  <a href={`#${c.id}`}>
+                  <Link href={BUYING_IDS.includes(c.id) ? `/we-buy#${c.id}` : `#${c.id}`}>
                     <span className="lux-ed-svcindex__no en">{c.no}</span>
                     <span className="lux-ed-svcindex__th"><T th={c.title.th} en={c.title.en} /></span>
                     <span className="lux-ed-svcindex__en en">{c.labelEn}</span>
                     <span className="lux-ed-svc-arrow" aria-hidden="true" />
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ol>
@@ -91,7 +104,30 @@ export default function ServicesPage() {
         </div>
       </section>
 
-      {serviceCategories.map((c, i) => <Category key={c.id} c={c} dark={i % 2 === 1} />)}
+      {/* Buying (01-03): overview only, with links to the full texts on /we-buy */}
+      <section id="buying" className="section svcx section--ivory svcx--light" aria-labelledby="buying-h">
+        <div className="container svcx__grid">
+          <header className="svcx__head">
+            <p className="svcx__eyebrow en">We Buy</p>
+            <h2 id="buying-h" className="svcx__title">รับซื้อและเทิร์น ทอง เพชร นาฬิกาหรู</h2>
+            <span className="eyebrow-rule" />
+            <p className="svcx__intro">รายการที่รับซื้อ แบรนด์ และรายละเอียดทั้งหมดอยู่ที่หน้า WE BUY</p>
+          </header>
+          <div className="svcx__body">
+            {buyingCategories.map((c) => (
+              <div key={c.id} className="svcx__group">
+                <h3 className="svcx__gtitle"><Link className="link-gold" href={`/we-buy#${c.id}`}>{c.title.th}</Link></h3>
+                <p>{buyingSummary[c.id]}</p>
+              </div>
+            ))}
+            <p className="lux-ed-svc-more">
+              <Link className="lux-ed-link" href="/we-buy">ดูรายละเอียดการรับซื้อและเทิร์น ทอง เพชร นาฬิกาหรู ในภูเก็ต<span className="lux-ed-svc-arrow" aria-hidden="true" /></Link>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {otherCategories.map((c, i) => <Category key={c.id} c={c} dark={i % 2 === 0} />)}
 
       <GoldPrice variant="services" />
 

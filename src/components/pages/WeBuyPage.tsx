@@ -39,7 +39,7 @@ export default function WeBuyPage({ lang }: { lang: Lang }) {
               // Thai: the same pattern; the H1 states the search intent (owner-approved 2026-12-08).
               <>
                 <p className="wb-hero__title wb-hero__display" aria-hidden="true">WE BUY</p>
-                <h1 className="wb-hero__th wb-hero__h1">รับซื้อ เทิร์น ทอง เพชร และนาฬิกาหรู <span style={{ whiteSpace: "nowrap" }}>ในภูเก็ต</span></h1>
+                <h1 className="wb-hero__th wb-hero__h1">รับซื้อทอง เพชร และนาฬิกาหรู <span style={{ whiteSpace: "nowrap" }}>ในภูเก็ต</span> พร้อมรับเทิร์น</h1>
               </>
             )}
             <p className="reading lead"><T th="เรารับซื้อทองคำ เพชร แหวนเพชร นาฬิกาหรู เหรียญเก่า และเครื่องประดับในภูเก็ต สอบถามสินค้าที่สนใจขายได้ทาง LINE หรือติดต่อสาขา" en={weBuyEn.lead} /></p>
