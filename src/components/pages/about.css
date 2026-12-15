@@ -180,3 +180,5 @@
 .lux-ed--about-en .lux-ed-people dt,
 .lux-ed--about-en.lux-ed .lux-ed-close__line { font-family: var(--font-display), var(--font-thai), serif; font-weight: 300; }
 .lux-ed--about-en.lux-ed .lux-ed-close__line { font-style: italic; }
+/* Link on the ivory panel: darker gold for contrast */
+html .lux-ed--about .lux-ed-promise .link-gold { color: #7A6128 !important; border-color: #7A6128 !important; }

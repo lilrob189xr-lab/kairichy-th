@@ -11,3 +11,5 @@
 :global(.section--white) .branch, :global(.section--ivory) .branch, :global(.section--white) .cta, :global(.section--ivory) .cta { color: #7a6128; }
 :global(.section--white) .title, :global(.section--ivory) .title { color: var(--green-900); }
 :global(.section--white) .body, :global(.section--ivory) .body { color: var(--ink-70); }
+/* Thai label: no letter-spacing */
+:global(html[lang="th"]) .branch { letter-spacing: 0; }
