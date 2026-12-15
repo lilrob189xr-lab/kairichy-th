@@ -7,6 +7,7 @@ import InquiryActions from "@/components/catalog/InquiryActions";
 import ProductGallery from "@/components/catalog/ProductGallery";
 import ProductNav from "@/components/catalog/ProductNav";
 import { T } from "@/components/i18n/LangProvider";
+import { ukSpelling } from "@/lib/uk";
 import { catalogConfig, categoryOf, getCategories, getProductBySlug, getRedirectSlug, getVisibleProducts, titleOf } from "@/lib/catalog";
 import { productTypes } from "@/data/productTypes";
 import { defaultShareImage, pageSocial } from "@/lib/seo";
@@ -69,7 +70,7 @@ export default async function ProductPage({ params }: Props) {
         {!isDraft && <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(crumbs)} />}
         <nav className="crumbs" aria-label="เส้นทาง">
           <Link href="/products"><T th="สินค้าและเครื่องประดับ" en="Collection" /></Link>
-          {cat && <> <span aria-hidden="true">/</span> <Link href={`/products?category=${cat.slug}`}><T th={cat.nameTh} en={cat.nameEn} /></Link></>}
+          {cat && <> <span aria-hidden="true">/</span> <Link href={`/products?category=${cat.slug}`}><T th={cat.nameTh} en={ukSpelling(cat.nameEn)} /></Link></>}
         </nav>
 
         <div className="pdetail">
@@ -80,7 +81,7 @@ export default async function ProductPage({ params }: Props) {
           <div className="pdetail__info">
             {cat && <p className="label gold"><span className="label-th">{cat.nameTh}</span> · <span className="en">{cat.nameEn}</span></p>}
             <h1>{titleOf(p)}</h1>
-            {p.confirmed.name && p.nameEn && <p className="label en">{p.nameEn}</p>}
+            {p.confirmed.name && p.nameEn && <p className="label en">{ukSpelling(p.nameEn)}</p>}
 
             {p.confirmed.description && p.description && <p>{p.description}</p>}
 
