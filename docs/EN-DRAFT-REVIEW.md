@@ -17,7 +17,7 @@
 | 1 | intro เพชรและอัญมณี | valuable gemstones of every kind | many kinds of valuable gemstones |
 | 2 | หัวข้อกล่องนาฬิกา | Preliminary appraisal from photos | Initial estimate from photos |
 | 2 | เนื้อหากล่องนาฬิกา | …for an immediate preliminary price estimate… | …for an initial estimate, without needing to open the watch or arrange an inspection elsewhere. **The final price depends on inspection of the actual watch.** |
-| 2 | FAQ นาฬิกา (ข้อใหม่จาก main) | ไทย: "ประเมินราคาเบื้องต้นได้ทันที" | อังกฤษ: Send photos of your watch on LINE for an initial estimate, without opening the watch. The final price depends on inspection of the actual watch. (ไม่ใช้คำว่า immediate) |
+| 2 | FAQ นาฬิกา (ข้อใหม่จาก main) | ไทย: "ประเมินราคาเบื้องต้นได้ทันที" (2026-12-15: เพิ่ม "ราคาสุดท้ายขึ้นอยู่กับการตรวจสอบนาฬิกาจริง" ให้ตรงกับอังกฤษ ทั้งกล่องนาฬิกาและ FAQ) | อังกฤษ: Send photos of your watch on LINE for an initial estimate, without opening the watch. The final price depends on inspection of the actual watch. (ไม่ใช้คำว่า immediate) |
 | 6 | Meta description หน้าแรก | …fine jewellery, gold and diamond jewellery… (คำว่า jewellery ซ้ำ 3 ครั้ง) | Discover fine jewellery, gold and diamonds at KAI RICHY, a jewellery store in Phuket with branches at Central Phuket Floresta and Naka Market. |
 | 6 | Lead หน้าแรก | …a jewellery store in Phuket for diamond and gold jewellery, with precious-metal services… | …a jewellery store in Phuket offering diamond and gold jewellery alongside precious-metal services… |
 | 6 | Lead หน้า We Buy | ไม่มีเหรียญเก่า | เพิ่ม "old coins" ตามรายการรับซื้อที่เจ้าของยืนยันใน main (2026-12-05) |
