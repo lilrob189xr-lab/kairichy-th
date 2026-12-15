@@ -10,6 +10,7 @@ import { T } from "@/components/i18n/LangProvider";
 import GreekIcon from "@/components/ui/GreekIcon";
 import Icon from "@/components/ui/Icon";
 import LineLink from "@/components/i18n/LineLink";
+import { jsonLd, breadcrumbLd } from "@/lib/jsonld";
 import "../../services.css";
 
 // Search intent: "what services does KAI RICHY offer" (overview). Buying details live on /we-buy, so this title
@@ -73,6 +74,7 @@ function Category({ c, dark }: { c: ServiceCategory; dark: boolean }) {
 export default function ServicesPage() {
   return (
     <div className="air lux-ed--svc">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(breadcrumbLd([{ name: "หน้าแรก", path: "/" }, { name: "บริการของเรา", path: "/services" }]))} />
       <section className="page-hero">
         <div className="container">
           <p className="label gold"><GreekIcon name="laurel" size={18} />Our Services</p>
