@@ -21,7 +21,7 @@ export const organizationLd = () => ({
   logo: `${siteUrl}${brand.logoArtwork.src}`,
   slogan: brand.tagline,
   // Official profiles: Facebook Page, LINE and the Google Business Profile (Maps) of each branch. Each lists www.kairichy.com back.
-  sameAs: [contact.facebook.split("?")[0], contact.line.url, ...branches.map((b) => b.mapsUrl)],
+  sameAs: [contact.facebook.split("?")[0], contact.line.url, ...branches.map((b) => b.gbpUrl)],
 });
 
 /** Breadcrumb trail: name and absolute URL per step, in order. */
@@ -103,7 +103,7 @@ export const branchLd = (b: Branch, path: string, description: string) => {
     url: `${siteUrl}/locations#${b.id}`,
     mainEntityOfPage: `${siteUrl}${path}`,
     telephone: b.phoneHref.replace("tel:", ""),
-    hasMap: b.mapsUrl,
+    hasMap: b.gbpUrl,
     parentOrganization: { "@id": ORG_ID },
     address: { "@type": "PostalAddress", streetAddress: b.address, addressLocality: "เมืองภูเก็ต", addressRegion: "ภูเก็ต", ...(postalCode ? { postalCode } : {}), addressCountry: "TH" },
     ...(geo ? { geo: { "@type": "GeoCoordinates", latitude: geo.lat, longitude: geo.lng } } : {}),
