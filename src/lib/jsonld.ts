@@ -31,6 +31,44 @@ export const breadcrumbLd = (steps: { name: string; path: string }[]) => ({
   itemListElement: steps.map((s, i) => ({ "@type": "ListItem", position: i + 1, name: s.name, item: `${siteUrl}${s.path}` })),
 });
 
+/** Minimal product fields the structured data reads: exactly what the product page shows. */
+export type ProductLdInput = {
+  slug: string;
+  title: string;
+  description: string | null;
+  /** Public photo paths in the order the gallery shows them. Empty when the owner has not confirmed the photo pairing. */
+  imagePaths: string[];
+  /** Owner-confirmed attributes shown in the specs list. */
+  attributes: { label: string; value: string }[];
+  /** Price in THB, only when the page shows it (owner-confirmed). */
+  price: number | null;
+};
+
+const BRAND_LABEL = /^(แบรนด์|ยี่ห้อ|brand)$/i;
+
+/**
+ * Product structured data for one published product page. Every value is what the page shows:
+ * name = H1, description = the visible description, images = the gallery photos, price = the visible price.
+ * Left out unless confirmed and visible: brand (only a confirmed "แบรนด์"/"Brand" spec), offers (only a confirmed price).
+ * Never written: availability, SKU, GTIN, ratings, reviews.
+ */
+export const productLd = (p: ProductLdInput) => {
+  const url = `${siteUrl}/products/${p.slug}`;
+  const brand = p.attributes.find((a) => BRAND_LABEL.test(a.label.trim()) && a.value.trim());
+  const images = p.imagePaths.map((src) => (src.startsWith("/") ? `${siteUrl}${src}` : src));
+  return {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "@id": `${url}#product`,
+    name: p.title,
+    url,
+    ...(p.description ? { description: p.description } : {}),
+    ...(images.length > 0 ? { image: images } : {}),
+    ...(brand ? { brand: { "@type": "Brand", name: brand.value.trim() } } : {}),
+    ...(p.price !== null ? { offers: { "@type": "Offer", url, price: p.price, priceCurrency: "THB" } } : {}),
+  };
+};
+
 /** Owner introduction video on the home page. Owner-approved title, description and dates only. English pages use the English title; description and inLanguage stay as approved. */
 export const ownerVideoLd = (lang: "th" | "en" = "th") => ({
   "@context": "https://schema.org",

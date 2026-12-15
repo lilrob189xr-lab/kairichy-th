@@ -15,7 +15,7 @@ import { metaDescription } from "@/lib/meta-description";
 import { shareDescriptions } from "@/lib/share-descriptions";
 import { productSeo } from "@/lib/product-seo";
 import { siteUrl } from "@/lib/site";
-import { breadcrumbLd, jsonLd } from "@/lib/jsonld";
+import { breadcrumbLd, jsonLd, productLd } from "@/lib/jsonld";
 import "@/components/pages/product-detail.css";
 
 // Published products are built ahead; a product published later is built on its first visit.
@@ -68,10 +68,22 @@ export default async function ProductPage({ params }: Props) {
     { name: titleOf(p), path: `/products/${p.slug}` },
   ]);
 
+  // Product structured data: only what this page shows (same conditions as the visible description, specs and price).
+  // Photos are left out while the owner has not confirmed which photo belongs to the product (same rule as the share image).
+  const product = productLd({
+    slug: p.slug,
+    title: titleOf(p),
+    description: p.confirmed.description && p.description ? p.description : null,
+    imagePaths: p.verification === "photo-needs-owner-confirmation" ? [] : p.images.map((im) => im.src),
+    attributes: p.confirmed.attributes ? p.attributes : [],
+    price: p.confirmed.price && p.price !== null ? p.price : null,
+  });
+
   return (
     <section className="section section--white lux-ed--pdetail" style={{ paddingTop: "var(--sp-7)" }}>
       <div className="container">
         {!isDraft && <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(crumbs)} />}
+        {!isDraft && <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(product)} />}
         <nav className="crumbs" aria-label="เส้นทาง">
           <Link href="/products"><T th="สินค้าและเครื่องประดับ" en="Collection" /></Link>
           {cat && <> <span aria-hidden="true">/</span> <Link href={`/products?category=${cat.slug}`}><T th={cat.nameTh} en={ukSpelling(cat.nameEn)} /></Link></>}
