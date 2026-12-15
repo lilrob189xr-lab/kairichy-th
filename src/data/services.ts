@@ -54,7 +54,7 @@ export const servicesIntro: Bi = {
 export const serviceCategories: ServiceCategory[] = [
   {
     id: "diamond-fine-jewelry", no: "01", labelEn: "Diamond & Fine Jewelry",
-    title: { th: "รับซื้อเครื่องประดับเพชรและอัญมณี", en: "Buying Diamonds & Fine Jewellery" },
+    title: { th: "รับซื้อเพชร เครื่องประดับเพชรและอัญมณี ในภูเก็ต", en: "Buying Diamonds & Fine Jewellery" },
     intro: {
       th: "รับซื้อเครื่องประดับเพชรแท้ ทองแท้ เพชรร่วง เพชรเก่า และอัญมณีมีค่าทุกประเภท รวมถึงงานเครื่องประดับโบราณ",
       en: "We buy genuine diamond jewellery, genuine gold, loose diamonds, old diamonds and many kinds of valuable gemstones, including antique jewellery.",

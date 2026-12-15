@@ -9,6 +9,7 @@ import LineLink from "@/components/i18n/LineLink";
 import BranchMap from "@/components/brand/BranchMap";
 import { T } from "@/components/i18n/LangProvider";
 import GreekIcon from "@/components/ui/GreekIcon";
+import { jsonLd, breadcrumbLd } from "@/lib/jsonld";
 import "../../contact-locations.css";
 
 // Thin arrow for the branch index (decorative).
@@ -29,6 +30,7 @@ export const metadata: Metadata = {
 export default function ContactPage() {
   return (
     <div className="air lux-ed--contact">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(breadcrumbLd([{ name: "หน้าแรก", path: "/" }, { name: "ติดต่อเรา", path: "/contact" }]))} />
       <section className="page-hero lux-ed-ct-hero">
         <div className="container">
           <div className="lux-ed-ct-hero__text">

@@ -14,6 +14,7 @@ import PawnTicketCard from "@/components/brand/PawnTicketCard";
 import { T } from "@/components/i18n/LangProvider";
 import { weBuyEn } from "@/data/en-pages";
 import { ukSpelling } from "@/lib/uk";
+import { jsonLd, breadcrumbLd } from "@/lib/jsonld";
 import "./we-buy.css";
 
 // WE BUY page body, shared by /we-buy (Thai) and /en/we-buy (English draft).
@@ -24,6 +25,9 @@ export default function WeBuyPage({ lang }: { lang: Lang }) {
   const en = lang === "en";
   return (
     <div className="air lux-ed--wb">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(breadcrumbLd(en
+        ? [{ name: "Home", path: "/en" }, { name: "Sell Gold, Diamonds & Luxury Watches", path: "/en/we-buy" }]
+        : [{ name: "หน้าแรก", path: "/" }, { name: "รับซื้อทอง เพชร นาฬิกาหรู", path: "/we-buy" }]))} />
       {/* Hero */}
       <section className="page-hero page-hero--split wb-hero">
         <div className="container">
