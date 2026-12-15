@@ -6,6 +6,8 @@ export interface Branch {
   brandName: string;
   nameTh: string;
   nameEn?: string;
+  /** Name of the branch's Google Business Profile when it differs from the website brand (owner-confirmed 2026-12-15: GBP name stays as is). */
+  gbpName?: string;
   locationNote?: string;
   /** English versions of locationNote / address for the English pages (transliterated from the Thai; street spelling and postcodes approved by the owner 2026-12-05;
    *  Naka nameTh, Thai address (ถนนวิรัชหงส์หยก, 83120) follow its Google Maps profile, owner-confirmed 2026-12-11). */
@@ -34,6 +36,7 @@ export const branches: Branch[] = [
     brandName: "KAI RICHY",
     nameTh: "หน้าร้าน KAI RICHY ศูนย์การค้าเซ็นทรัล ภูเก็ต ฟลอเรสต้า (ชั้น 3)",
     nameEn: "KAI RICHY Boutique — Central Phuket Floresta (3rd Floor)",
+    gbpName: "ร้านเพชรคุณไก่ริชชี่",
     locationNote: "ชั้น 3 ศูนย์การค้า Central Phuket Floresta ตรงข้าม Boots",
     locationNoteEn: "3rd Floor, Central Phuket Floresta shopping centre, opposite Boots",
     address:
