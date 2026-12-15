@@ -54,7 +54,7 @@ const jsonLdFor = (lang: Lang) => branches.map((b) => {
     name: b.id === "richy-gold-naka"
       ? b.nameTh
       : (lang === "en" ? locationsEn.jsonLdNames[b.id] : "KAI RICHY สาขาเซ็นทรัล ภูเก็ต ฟลอเรสต้า"),
-    ...(b.id === "richy-gold-naka" ? { alternateName: [b.brandName, locationsEn.jsonLdNames[b.id]] } : {}),
+    ...(b.id === "richy-gold-naka" ? { alternateName: [b.brandName, locationsEn.jsonLdNames[b.id]] } : { alternateName: b.brandName }),
     telephone: b.phoneHref.replace("tel:", ""),
     address: lang === "en"
       ? { "@type": "PostalAddress", streetAddress: b.addressEn ?? b.address, addressLocality: "Mueang Phuket", addressRegion: "Phuket", postalCode: postcodeOf(b), addressCountry: "TH" }
