@@ -1,5 +1,5 @@
 /**
- * English SEO copy for the English pages (/en, /en/we-buy, /en/locations, /en/services/x-ray, /en/about).
+ * English SEO copy for the English pages (/en, /en/we-buy, /en/locations, /en/services/x-ray, /en/about, /en/contact).
  * DRAFT: awaiting owner approval before production. British English throughout.
  *
  * Rules: only facts already on the site (branches.ts, services.ts, webuy.ts, the Thai pages). No prices, no price or
@@ -209,6 +209,20 @@ export const locationsEn = {
     { href: "/en/services/x-ray", label: "X-Ray precious metal testing" },
   ],
   jsonLdNames: { "kai-richy-floresta": "KAI RICHY – Central Phuket Floresta", "richy-gold-naka": "RICHY GOLD – Naka Market" } as Record<string, string>,
+};
+
+export const contactEn = {
+  seo: {
+    title: "Contact KAI RICHY | Jewellery & Gold Shop in Phuket",
+    description:
+      "Contact KAI RICHY at Central Phuket Floresta or RICHY GOLD at Naka Market in Phuket: LINE, telephone, Facebook and directions.",
+    // Same branded share image as the Thai contact page (no approved contact-specific photo).
+    ogImage: { src: "/images/brand/og-default.jpg", width: 1200, height: 630, alt: "KAI RICHY Diamond logo on emerald green with the line The Art of Timeless Value" },
+    keywords: {
+      primary: "contact KAI RICHY Phuket",
+      secondary: ["jewellery shop Phuket contact", "RICHY GOLD Naka Market phone", "KAI RICHY LINE"],
+    },
+  } satisfies PageSeo,
 };
 
 export const xrayEn = {
