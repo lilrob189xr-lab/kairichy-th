@@ -13,6 +13,7 @@ import { productTypes } from "@/data/productTypes";
 import { defaultShareImage, pageSocial } from "@/lib/seo";
 import { metaDescription } from "@/lib/meta-description";
 import { shareDescriptions } from "@/lib/share-descriptions";
+import { productSeo } from "@/lib/product-seo";
 import { siteUrl } from "@/lib/site";
 import { breadcrumbLd, jsonLd } from "@/lib/jsonld";
 import "@/components/pages/product-detail.css";
@@ -35,10 +36,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     p.verification === "photo-needs-owner-confirmation" || !main
       ? defaultShareImage
       : { url: main.src, width: main.width, height: main.height, alt: main.alt };
-  const description = metaDescription(p.confirmed.description && p.description ? p.description : shareDescriptions[p.slug]);
+  // Owner-approved search title and description (WP-1B) when the product has one; otherwise the previous behaviour.
+  const seo = productSeo[p.slug]?.th;
+  const title = seo?.title ?? titleOf(p);
+  const description = seo?.description ?? metaDescription(p.confirmed.description && p.description ? p.description : shareDescriptions[p.slug]);
   return {
-    title: titleOf(p),
-    ...pageSocial(`/products/${p.slug}`, { title: titleOf(p), description, image: shareImage }),
+    title,
+    ...pageSocial(`/products/${p.slug}`, { title, description, image: shareImage }),
     ...(p.status === "draft" ? { robots: { index: false, follow: false } } : {}),
     ...(description ? { description } : {}),
   };
