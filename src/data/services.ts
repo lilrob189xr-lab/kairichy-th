@@ -110,7 +110,7 @@ export const serviceCategories: ServiceCategory[] = [
     callout: {
       title: { th: "บริการประเมินเบื้องต้นจากภาพถ่าย", en: "Initial estimate from photos" },
       body: {
-        th: "ลูกค้าสามารถส่งรูปนาฬิกาเพื่อประเมินราคาเบื้องต้นได้ทันที โดยไม่จำเป็นต้องแกะเครื่องหรือนัดตรวจในสถานที่อื่น",
+        th: "ลูกค้าสามารถส่งรูปนาฬิกาเพื่อประเมินราคาเบื้องต้นได้ทันที โดยไม่จำเป็นต้องแกะเครื่องหรือนัดตรวจในสถานที่อื่น ราคาสุดท้ายขึ้นอยู่กับการตรวจสอบนาฬิกาจริง",
         en: "Customers can send photos of their watch for an initial estimate, without needing to open the watch or arrange an inspection elsewhere. The final price depends on inspection of the actual watch.",
       },
     },
