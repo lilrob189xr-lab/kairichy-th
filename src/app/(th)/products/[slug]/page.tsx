@@ -6,6 +6,8 @@ import { notFound, permanentRedirect } from "next/navigation";
 import InquiryActions from "@/components/catalog/InquiryActions";
 import ProductGallery from "@/components/catalog/ProductGallery";
 import ProductNav from "@/components/catalog/ProductNav";
+import { T } from "@/components/i18n/LangProvider";
+import { ukSpelling } from "@/lib/uk";
 import { catalogConfig, categoryOf, getCategories, getProductBySlug, getRedirectSlug, getVisibleProducts, titleOf } from "@/lib/catalog";
 import { productTypes } from "@/data/productTypes";
 import { defaultShareImage, pageSocial } from "@/lib/seo";
@@ -67,8 +69,8 @@ export default async function ProductPage({ params }: Props) {
       <div className="container">
         {!isDraft && <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(crumbs)} />}
         <nav className="crumbs" aria-label="เส้นทาง">
-          <Link href="/products">สินค้าและเครื่องประดับ</Link>
-          {cat && <> <span aria-hidden="true">/</span> <Link href={`/products?category=${cat.slug}`}>{cat.nameTh}</Link></>}
+          <Link href="/products"><T th="สินค้าและเครื่องประดับ" en="Collection" /></Link>
+          {cat && <> <span aria-hidden="true">/</span> <Link href={`/products?category=${cat.slug}`}><T th={cat.nameTh} en={ukSpelling(cat.nameEn)} /></Link></>}
         </nav>
 
         <div className="pdetail">
@@ -77,16 +79,16 @@ export default async function ProductPage({ params }: Props) {
           </div>
 
           <div className="pdetail__info">
-            {cat && <p className="label gold"><span className="label-th">{cat.nameTh}</span> · <span className="en">{cat.nameEn}</span></p>}
+            {cat && <p className="label gold"><span className="label-th">{cat.nameTh}</span> · <span className="en">{ukSpelling(cat.nameEn)}</span></p>}
             <h1>{titleOf(p)}</h1>
-            {p.confirmed.name && p.nameEn && <p className="label en">{p.nameEn}</p>}
+            {p.confirmed.name && p.nameEn && <p className="label en">{ukSpelling(p.nameEn)}</p>}
 
             {p.confirmed.description && p.description && <p>{p.description}</p>}
 
             {(p.confirmed.productCode && p.productCode) || (p.confirmed.price && p.price !== null) || (p.confirmed.attributes && p.attributes.length > 0) ? (
               <dl className="specs">
-                {p.confirmed.productCode && p.productCode && (<Fragment><dt>รหัสสินค้า</dt><dd>{p.productCode}</dd></Fragment>)}
-                {p.confirmed.price && p.price !== null && (<Fragment><dt>ราคา</dt><dd>{p.price.toLocaleString("th-TH")} บาท</dd></Fragment>)}
+                {p.confirmed.productCode && p.productCode && (<Fragment><dt><T th="รหัสสินค้า" en="Product code" /></dt><dd>{p.productCode}</dd></Fragment>)}
+                {p.confirmed.price && p.price !== null && (<Fragment><dt><T th="ราคา" en="Price" /></dt><dd>{p.price.toLocaleString("th-TH")} <T th="บาท" en="THB" /></dd></Fragment>)}
                 {p.confirmed.attributes && p.attributes.map((a) => (<Fragment key={a.label}><dt>{a.label}</dt><dd>{a.value}</dd></Fragment>))}
               </dl>
             ) : null}
@@ -95,8 +97,8 @@ export default async function ProductPage({ params }: Props) {
               <>
                 <hr className="rule-gold" />
                 {/* Owner-confirmed (2026-12-05): every piece is genuine; most are pre-owned. Condition per piece is asked on LINE. */}
-                <p className="pdetail__assure">สินค้าแท้ทุกชิ้น คัดสรรและตรวจสอบโดย KAI RICHY สินค้าส่วนใหญ่เป็นสินค้ามือสอง สอบถามสภาพของแต่ละชิ้นได้ทาง LINE</p>
-                <p>สนใจสินค้าชิ้นนี้ สอบถามรายละเอียดได้ที่สาขา</p>
+                <p className="pdetail__assure"><T th="สินค้าแท้ทุกชิ้น คัดสรรและตรวจสอบโดย KAI RICHY สินค้าส่วนใหญ่เป็นสินค้ามือสอง สอบถามสภาพของแต่ละชิ้นได้ทาง LINE" en="Every piece is authentic, selected and inspected by KAI RICHY. Most pieces are pre-owned; ask us on LINE about the condition of each piece." /></p>
+                <p><T th="สนใจสินค้าชิ้นนี้ สอบถามรายละเอียดได้ที่สาขา" en="Interested in this piece? Ask for details at either branch." /></p>
                 <InquiryActions product={{ name: titleOf(p), url: `${siteUrl}/products/${p.slug}` }} />
               </>
             )}
