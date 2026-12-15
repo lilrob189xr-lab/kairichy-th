@@ -61,7 +61,7 @@ const jsonLdFor = (lang: Lang) => branches.map((b) => {
       : { "@type": "PostalAddress", streetAddress: b.address, addressLocality: "เมืองภูเก็ต", addressRegion: "ภูเก็ต", postalCode: postcodeOf(b), addressCountry: "TH" },
     ...(geo ? { geo: { "@type": "GeoCoordinates", latitude: geo.lat, longitude: geo.lng } } : {}),
     openingHoursSpecification: [{ "@type": "OpeningHoursSpecification", dayOfWeek: EVERY_DAY, opens: hhmm(b.openMin), closes: hhmm(b.closeMin) }],
-    hasMap: b.mapsUrl,
+    hasMap: b.gbpUrl,
     ...(leadPhoto(b.id) ? { image: `${siteUrl}${leadPhoto(b.id).src}` } : {}),
     ...(siteUrl ? { url: siteUrl + (lang === "en" ? "/en/locations" : "/locations") + `#${b.id}` } : {}),
     parentOrganization: { "@type": "Organization", "@id": `${siteUrl}/#organization`, name: siteName, url: siteUrl },
