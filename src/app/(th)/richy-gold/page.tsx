@@ -14,8 +14,12 @@ import LineLink from "@/components/i18n/LineLink";
 
 // Search intent: the shop (ร้านหลอมทองภูเก็ต, รับซื้อทองคำ, RICHY GOLD), a KAI RICHY branch.
 // /services/gold-melting covers the service details and steps; /we-buy covers buying in depth.
-const pageTitle = { absolute: "ร้านหลอมทอง รับซื้อทองคำ ภูเก็ต | RICHY GOLD by KAI RICHY" };
+// Search intent: gold melting at the Naka branch. "รับซื้อทอง ภูเก็ต" is targeted by /we-buy, so it is not in this title.
+const pageTitle = { absolute: "ร้านหลอมทอง ตลาดท้ายรถนาคา ภูเก็ต | RICHY GOLD by KAI RICHY" };
 const pageDescription =
+  "RICHY GOLD (ริชชี่โกลด์ หลอมทอง) ร้านหลอมทองที่ตลาดท้ายรถนาคา ภูเก็ต อีกหนึ่งสาขาของ KAI RICHY รับหลอมทอง วิเคราะห์และแปรรูปทอง ตรวจเปอร์เซ็นต์ทองด้วย X-Ray ไม่ทำลายชิ้นงาน โทร 082-974-4242";
+// Structured data keeps the description it had before this change (no Schema edits in this round).
+const schemaDescription =
   "RICHY GOLD (ริชชี่โกลด์ หลอมทอง) ร้านหลอมทองและรับซื้อทองคำในภูเก็ต อีกหนึ่งสาขาของ KAI RICHY ที่ตลาดท้ายรถนาคา รับหลอมทอง รับซื้อทองเก่า ทองชำรุด ตรวจเปอร์เซ็นต์ทองด้วย X-Ray โทร 082-974-4242";
 
 export const metadata: Metadata = {
@@ -58,7 +62,8 @@ function Head({ icon, label, th, en, green }: { icon: ReactNode; label: string; 
 const services = [
   { icon: "bar", th: "รับซื้อทองคำทุกประเภท", en: "Gold Buying",
     dth: "ทองคำแท้ ทองเก่า ทองโบราณ และทองชำรุด ให้ราคายุติธรรม อธิบายที่มาของราคาได้ชัดเจนทุกขั้นตอน",
-    den: "Genuine, vintage, antique and damaged gold, at fair prices with the basis of every price clearly explained." },
+    den: "Genuine, vintage, antique and damaged gold, at fair prices with the basis of every price clearly explained.",
+    href: "/we-buy", link: "รายละเอียดการรับซื้อทอง เพชร นาฬิกาหรู ในภูเก็ต" },
   { icon: "ring", th: "รับซื้อทองรูปพรรณ", en: "Gold Jewelry Buying",
     dth: "เครื่องประดับทองทุกรูปแบบ ทุกแหล่งที่มา ประเมินอย่างเที่ยงตรงตามน้ำหนักและความบริสุทธิ์ ราคาโปร่งใส",
     den: "Gold jewelry of every design and origin, valued precisely by weight and purity, at transparent prices." },
@@ -97,7 +102,7 @@ const gallery = ["4329AD16", "84B55986", "D7C57040", "XRAY"] as const;
 export default function RichyGoldPage() {
   const naka = branches.filter((b) => b.services.goldMelting);
   const ld = [
-    branchLd(getBranch("richy-gold-naka"), "/richy-gold", pageDescription),
+    branchLd(getBranch("richy-gold-naka"), "/richy-gold", schemaDescription),
     breadcrumbLd([{ name: "หน้าแรก", path: "/" }, { name: "RICHY GOLD หลอมทอง ภูเก็ต", path: "/richy-gold" }]),
   ];
   return (
@@ -108,9 +113,10 @@ export default function RichyGoldPage() {
         <div className="container">
           <div>
             <p className="label gold"><GreekIcon name="wreath" size={18} />RICHY GOLD · by KAI RICHY</p>
-            <h1>RICHY GOLD <span style={{ whiteSpace: "nowrap" }}>ร้านหลอมทอง</span>และรับซื้อ<span style={{ whiteSpace: "nowrap" }}>ทองคำในภูเก็ต</span></h1>
-            <p className="reading lead" style={{ fontStyle: "italic", marginTop: 0 }}>Gold Melting &amp; Gold Buying in Phuket</p>
+            <h1>RICHY GOLD <span style={{ whiteSpace: "nowrap" }}>ร้านหลอมทอง</span> <span style={{ whiteSpace: "nowrap" }}>ตลาดท้ายรถนาคา ภูเก็ต</span></h1>
+            <p className="reading lead" style={{ fontStyle: "italic", marginTop: 0 }}>Gold Melting at Naka Market, Phuket</p>
             <p className="reading lead">ริชชี่โกลด์ หลอมทอง อีกหนึ่งสาขาของ KAI RICHY ในภูเก็ต ที่ตลาดท้ายรถนาคา ดูแลตั้งแต่การหลอมทอง การรับซื้อทองคำ การแปรรูป ไปจนถึงการตรวจสอบความบริสุทธิ์ ด้วยราคายุติธรรมและความโปร่งใสทุกขั้นตอน</p>
+            <p className="reading lead">ต้องการขายทอง เพชร หรือนาฬิกา? ดูรายละเอียดที่หน้า <Link className="link-gold" href="/we-buy">รับซื้อทอง เพชร และนาฬิกาหรู ในภูเก็ต</Link></p>
             <p className="reading lead" style={{ fontStyle: "italic" }}>RICHY GOLD is a KAI RICHY branch at Naka Market in Phuket: gold melting, gold buying, refining and purity testing, with fair prices and full transparency at every step.</p>
             <div className="inquiry">
               <LineLink className="btn btn--primary">ประเมินราคาทอง · Gold Estimate</LineLink>
