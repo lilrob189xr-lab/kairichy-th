@@ -54,7 +54,7 @@ const jsonLdFor = (lang: Lang) => branches.map((b) => {
     name: b.id === "richy-gold-naka"
       ? b.nameTh
       : (lang === "en" ? locationsEn.jsonLdNames[b.id] : "KAI RICHY สาขาเซ็นทรัล ภูเก็ต ฟลอเรสต้า"),
-    ...(b.id === "richy-gold-naka" ? { alternateName: [b.brandName, locationsEn.jsonLdNames[b.id]] } : { alternateName: b.brandName }),
+    ...(b.id === "richy-gold-naka" ? { alternateName: [b.brandName, locationsEn.jsonLdNames[b.id]] } : { alternateName: b.gbpName ? [b.brandName, b.gbpName] : b.brandName }),
     telephone: b.phoneHref.replace("tel:", ""),
     address: lang === "en"
       ? { "@type": "PostalAddress", streetAddress: b.addressEn ?? b.address, addressLocality: "Mueang Phuket", addressRegion: "Phuket", postalCode: postcodeOf(b), addressCountry: "TH" }
@@ -118,6 +118,7 @@ export default function LocationsPage({ lang }: { lang: Lang }) {
                 <p className="label"><T th={`สาขา ${b.number}`} en={`Branch ${b.number}`} /></p>
                 <h2>{b.brandName}</h2>
                 <p className="bcard__name"><T th={b.nameTh} en={b.nameEn ?? b.nameTh} /></p>
+                {!en && b.gbpName && <p className="bcard__name">{b.brandName} ({b.gbpName})</p>}
                 </div>
                 <div className="lux-ed-lc-body">
                 <dl className="facts facts--large">
