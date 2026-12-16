@@ -99,8 +99,8 @@ export const branchLd = (b: Branch, path: string, description: string) => {
     name: b.nameTh,
     alternateName: b.nameEn ? [b.brandName, b.nameEn] : b.brandName,
     description,
-    // Same url as the branch on /locations (same @id); the page that shows this schema is its mainEntityOfPage.
-    url: `${siteUrl}/locations#${b.id}`,
+    // Same url as the branch on /locations (same @id): the page its Google Business Profile links to. The page that shows this schema is its mainEntityOfPage.
+    url: `${siteUrl}${b.gbpWebsitePath}`,
     mainEntityOfPage: `${siteUrl}${path}`,
     telephone: b.phoneHref.replace("tel:", ""),
     hasMap: b.gbpUrl,

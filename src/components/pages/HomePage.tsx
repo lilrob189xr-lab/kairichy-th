@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "@/components/i18n/LocalLink";
 import type { Lang } from "@/components/i18n/LangProvider";
 import { brand } from "@/data/brand";
-import { branches } from "@/data/branches";
+import { branches, getBranch } from "@/data/branches";
 import { buyCategories } from "@/data/webuy";
 import { photos } from "@/data/photos";
 import { getCategories, getVisibleProducts, toCardModel } from "@/lib/catalog";
@@ -15,7 +15,7 @@ import GoldPrice from "@/components/brand/GoldPrice";
 import { T } from "@/components/i18n/LangProvider";
 import ProductCard from "@/components/catalog/ProductCard";
 import GreekIcon, { GreekKey } from "@/components/ui/GreekIcon";
-import { jsonLd, organizationLd, ownerVideoLd } from "@/lib/jsonld";
+import { jsonLd, organizationLd, ownerVideoLd, branchLd } from "@/lib/jsonld";
 import { homeEn } from "@/data/en-pages";
 import { ukSpelling } from "@/lib/uk";
 import PawnTicketCard from "@/components/brand/PawnTicketCard";
@@ -25,6 +25,9 @@ import { ownerVideo } from "@/data/owner-video";
 // Thai has no spaces, so the browser may break a line inside a phrase ("เรื่อง / ราว"). Keep the given ending phrase on one line.
 const keepPhraseTogether = (text: string, phrase: string) =>
   text.endsWith(phrase) ? <>{text.slice(0, -phrase.length)}<span style={{ whiteSpace: "nowrap" }}>{phrase}</span></> : text;
+
+// Verified facts only, as the visible page and the branch's Google Business Profile state them.
+const FLORESTA_LD_DESCRIPTION = "KAI RICHY (ร้านเพชรคุณไก่ริชชี่) ร้านทอง ร้านเพชร และเครื่องประดับ ชั้น 3 ศูนย์การค้าเซ็นทรัล ภูเก็ต ฟลอเรสต้า รับซื้อทอง เพชร และนาฬิกาหรู ตรวจสอบด้วยเครื่อง X-Ray";
 
 // Home page body, shared by / (Thai) and /en (English draft). Thai output is unchanged; English copy is in src/data/en-pages.ts.
 export default async function HomePage({ lang }: { lang: Lang }) {
@@ -39,6 +42,8 @@ export default async function HomePage({ lang }: { lang: Lang }) {
     <div className="air">
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(organizationLd())} />
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(ownerVideoLd(lang))} />
+      {/* The Floresta branch's Google Business Profile lists the home page as its website, so the branch is described here too (same @id as /locations). */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(branchLd(getBranch("kai-richy-floresta"), lang === "en" ? "/en" : "/", FLORESTA_LD_DESCRIPTION))} />
       {/* 1. Hero: AI brand visuals (atmosphere only, no jewelry) beside a quiet statement. Text never sits on a photo. */}
       <section className="lux-hero">
         <div className="container lux-hero__grid">

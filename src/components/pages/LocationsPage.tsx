@@ -65,7 +65,8 @@ const jsonLdFor = (lang: Lang) => branches.map((b) => {
     // The branch's own Google Business Profile: tells Google this JewelryStore and that Maps listing are one entity.
     sameAs: [b.gbpUrl],
     ...(leadPhoto(b.id) ? { image: `${siteUrl}${leadPhoto(b.id).src}` } : {}),
-    ...(siteUrl ? { url: siteUrl + (lang === "en" ? "/en/locations" : "/locations") + `#${b.id}` } : {}),
+    // url = the page the branch's Google Business Profile links to, same on every page that describes this @id.
+    ...(siteUrl ? { url: `${siteUrl}${b.gbpWebsitePath}` } : {}),
     parentOrganization: { "@type": "Organization", "@id": `${siteUrl}/#organization`, name: siteName, url: siteUrl },
   };
 });

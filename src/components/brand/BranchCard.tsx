@@ -24,8 +24,10 @@ export default function BranchCard({ branch, cover, detailLink = true, nativeRat
       <div className="bcard__body">
         <p className="label gold"><T th={`สาขา ${branch.number}`} en={`Branch ${branch.number}`} /></p>
         <h3>{branch.brandName}</h3>
-        <p className="bcard__name"><T th={branch.nameTh} en={branch.nameEn ?? branch.nameTh} /></p>
+        {/* Thai: the name on the branch's Google Business Profile first, as on /locations, so the page and the listing read alike. */}
+        <p className="bcard__name">{lang === "th" && branch.gbpName && <>{branch.gbpName}<br /></>}<T th={branch.nameTh} en={branch.nameEn ?? branch.nameTh} /></p>
         <dl className="facts">
+          <dt><T th="ที่อยู่" en="Address" /></dt><dd><T th={branch.address} en={branch.addressEn ?? branch.address} /></dd>
           <dt><T th="เวลาเปิดทำการ" en="Opening hours" /></dt><dd><T th={branch.hours} en={branch.hoursEn} /><OpenStatus openMin={branch.openMin} closeMin={branch.closeMin} /></dd>
           <dt><T th="โทรศัพท์" en="Telephone" /></dt><dd><a href={branch.phoneHref}>{branch.phoneDisplay}</a></dd>
         </dl>
