@@ -62,6 +62,8 @@ const jsonLdFor = (lang: Lang) => branches.map((b) => {
     ...(geo ? { geo: { "@type": "GeoCoordinates", latitude: geo.lat, longitude: geo.lng } } : {}),
     openingHoursSpecification: [{ "@type": "OpeningHoursSpecification", dayOfWeek: EVERY_DAY, opens: hhmm(b.openMin), closes: hhmm(b.closeMin) }],
     hasMap: b.gbpUrl,
+    // The branch's own Google Business Profile: tells Google this JewelryStore and that Maps listing are one entity.
+    sameAs: [b.gbpUrl],
     ...(leadPhoto(b.id) ? { image: `${siteUrl}${leadPhoto(b.id).src}` } : {}),
     ...(siteUrl ? { url: siteUrl + (lang === "en" ? "/en/locations" : "/locations") + `#${b.id}` } : {}),
     parentOrganization: { "@type": "Organization", "@id": `${siteUrl}/#organization`, name: siteName, url: siteUrl },
