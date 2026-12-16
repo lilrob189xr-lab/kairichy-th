@@ -104,6 +104,8 @@ export const branchLd = (b: Branch, path: string, description: string) => {
     mainEntityOfPage: `${siteUrl}${path}`,
     telephone: b.phoneHref.replace("tel:", ""),
     hasMap: b.gbpUrl,
+    // The branch's own Google Business Profile: tells Google this JewelryStore and that Maps listing are one entity.
+    sameAs: [b.gbpUrl],
     parentOrganization: { "@id": ORG_ID },
     address: { "@type": "PostalAddress", streetAddress: b.address, addressLocality: "เมืองภูเก็ต", addressRegion: "ภูเก็ต", ...(postalCode ? { postalCode } : {}), addressCountry: "TH" },
     ...(geo ? { geo: { "@type": "GeoCoordinates", latitude: geo.lat, longitude: geo.lng } } : {}),
