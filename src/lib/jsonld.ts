@@ -96,8 +96,9 @@ export const branchLd = (b: Branch, path: string, description: string) => {
     "@type": "JewelryStore",
     // Same @id as the branch on /locations (and /en/locations), so every page describes one Naka/Floresta entity.
     "@id": `${siteUrl}/locations#${b.id}`,
-    name: b.nameTh,
-    alternateName: b.nameEn ? [b.brandName, b.nameEn] : b.brandName,
+    // Name as on the branch's Google Business Profile (Naka: nameTh is that name), so Google matches the listing.
+    name: b.gbpName ?? b.nameTh,
+    alternateName: [b.brandName, ...(b.gbpName ? [b.nameTh] : []), ...(b.nameEn ? [b.nameEn] : [])],
     description,
     // Same url as the branch on /locations (same @id): the page its Google Business Profile links to. The page that shows this schema is its mainEntityOfPage.
     url: `${siteUrl}${b.gbpWebsitePath}`,
