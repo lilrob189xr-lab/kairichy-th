@@ -1,5 +1,6 @@
 /**
- * English SEO copy for the English pages (/en, /en/we-buy, /en/locations, /en/services/x-ray, /en/about, /en/contact).
+ * English SEO copy for the English pages (/en, /en/we-buy, /en/locations, /en/services/x-ray, /en/about, /en/contact,
+ * /en/products, /en/services).
  * DRAFT: awaiting owner approval before production. British English throughout.
  *
  * Rules: only facts already on the site (branches.ts, services.ts, webuy.ts, the Thai pages). No prices, no price or
@@ -294,4 +295,62 @@ export const aboutEn = {
   journeyLabel: "The growth of KAI RICHY",
   familyCaption:
     "From left: Khun Bee (pink), Khun Kai (green) and Khun Kan, the eldest daughter (floral dress) — two generations of the family who built and carry on KAI RICHY.",
+};
+
+// Shared by the pages below: the same branded share image as their Thai pages (no approved page-specific photo).
+const brandShareImage = {
+  src: "/images/brand/og-default.jpg", width: 1200, height: 630,
+  alt: "KAI RICHY Diamond logo on emerald green with the line The Art of Timeless Value",
+};
+
+/**
+ * /en/products (Collection). DRAFT: awaiting owner approval.
+ * Translates the Thai page's own title, description and lead (app/(th)/products/page.tsx). Product names are not
+ * translated here: cards show name_en from the database where the owner entered one, otherwise the Thai name.
+ */
+export const productsEn = {
+  seo: {
+    title: "Jewellery Collection in Phuket | Gold & Diamonds | KAI RICHY",
+    description:
+      "Browse the KAI RICHY jewellery collection of gold, diamonds and more. Enquire about any piece on LINE or call our branches in Phuket.",
+    ogImage: brandShareImage,
+    keywords: {
+      primary: "jewellery collection Phuket",
+      secondary: ["gold jewellery Phuket", "diamond jewellery Phuket", "KAI RICHY collection"],
+    },
+  } satisfies PageSeo,
+  breadcrumb: "Collection",
+  h1: "Jewellery Collection",
+  lead: "Browse the KAI RICHY jewellery collection. For details on any piece, enquire on LINE or call a branch.",
+};
+
+/**
+ * /en/services (Our Services overview). DRAFT: awaiting owner approval.
+ * New English lines only: the SEO copy, the buying overview (translates the Thai lines in components/pages/ServicesPage.tsx,
+ * which summarise the owner-approved lists in services.ts) and two button labels. Everything else on the page is the
+ * English text already in services.ts. No prices, rates or valuation guarantees.
+ */
+export const servicesEn = {
+  seo: {
+    title: "Jewellery & Gold Services in Phuket | KAI RICHY",
+    description:
+      "KAI RICHY services in Phuket: buying and trade-ins, X-Ray gold testing, gold melting at RICHY GOLD, consignment, and jewellery care and repair.",
+    ogImage: brandShareImage,
+    keywords: {
+      primary: "jewellery services Phuket",
+      secondary: ["gold testing Phuket", "X-Ray gold testing Phuket", "gold melting Phuket", "jewellery repair Phuket", "consignment Phuket"],
+    },
+  } satisfies PageSeo,
+  enquireLine: "Enquire on LINE",
+  callBranch: "Call a branch",
+  buying: {
+    title: "Buying and Trade-ins: Gold, Diamonds & Luxury Watches",
+    intro: "Everything we buy, the brands we accept and the full details are on our We Buy page.",
+    summary: {
+      "diamond-fine-jewelry": "Genuine diamond jewellery, loose diamonds, old diamonds, coloured gemstones and other precious stones.",
+      "gold-precious-metals": "Gold jewellery, gold bars, old and damaged gold, as well as Nak (rose-gold alloy), silver and platinum.",
+      "luxury-watches": "High-end luxury watches such as Rolex, Patek Philippe and Audemars Piguet.",
+    } as Record<string, string>,
+    more: "See full details on buying and trade-ins for gold, diamonds and luxury watches in Phuket",
+  },
 };
