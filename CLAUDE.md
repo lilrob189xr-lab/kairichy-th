@@ -72,7 +72,8 @@
 - รัน SQL ที่ได้รับอนุมัติบน Project A ด้วย `execute_sql` เท่านั้น ห้ามใช้ `apply_migration` เพราะจะบันทึกประวัติ migration (เท่ากับทำ Repair)
 - เว็บอ่านแคตตาล็อกจาก Project A ตอน build (B1) build ใน container ต้องมี `NODE_USE_ENV_PROXY=1` (อยู่ใน verify.sh แล้ว)
   และ environment "kairichy-th" ที่อนุญาต host `waaspffxykxvoxgdmplt.supabase.co` ถ้าอ่านฐานไม่ได้ build จะล้มเหลวตามที่ออกแบบ
-- domain kairichy.com ถูกบล็อกจาก container นี้ ให้ตรวจหน้าเว็บด้วย Vercel `web_fetch_vercel_url`
+- environment "kairichy-th" อนุญาต kairichy.com และ www.kairichy.com แล้ว (ตรวจ Production ด้วย curl หรือ Playwright ได้)
+  ถ้าอยู่บน environment อื่นที่บล็อกโดเมนนี้ ให้ตรวจด้วย Vercel `web_fetch_vercel_url`
 - ตั้งแต่ Phase 3a ข้อมูลสินค้าบน Project A คือ Source of Truth (Admin แก้ผ่าน `/admin`) ส่วน `src/data` และ seed เป็นฐานอ้างอิงของ Phase 2
   ผลต่างจาก compare-catalog หรือ check-site-catalog หลัง Admin แก้ข้อมูลเป็นเรื่องปกติ ห้ามใช้ไปเขียนทับ Production และห้ามรัน seed กับ Project A อีก
 - `pnpm validate:catalog` อ้างถึง `scripts/validate-catalog.cjs` ซึ่งไม่มีใน repo (ปัญหาเดิม นำออกจากแผนแล้ว ไม่ต้องแก้)
@@ -158,8 +159,30 @@ Phase 2 บน Project A:
 - PR #63 merge bb44ba4 (รวม #59, #60, #61 ที่ปิดไป, deploy dpl_8BbwzPF9QG82M4j37kEwUmPCGfTN READY):
   หน้า `/en/about` (คำแปลที่เจ้าของอนุมัติ), letter-spacing 0 ของหัวข้อ ปุ่ม และป้ายหมวดภาษาไทย (นาฬิกา แสดงถูก 55 หน้า),
   และการอัปเดต CLAUDE.md ตรวจ Production แล้ว (/en/about ตอบ 200 พร้อม hreflang, sitemap มี /en/about)
-- หน้าอังกฤษที่มี: `/en`, `/en/we-buy`, `/en/locations`, `/en/services/x-ray`, `/en/about`
-- PR ที่ยังเปิดค้าง: #37 GA4 พร้อม Consent, #46 Google Reviews (รอ API key และ Place ID), #1 และ #2 (branch เก่า)
+
+งานหน้าเว็บ 2026-12-08 ถึง 2026-12-17 (PR #64-#98, ไม่มี migration และไม่เขียนฐานข้อมูล):
+- SEO และ Sitemap (#64-#69, #80, #87-#94): FAQ รับเทิร์นภาษาอังกฤษ, meta /we-buy, ลำดับแท็ก sitemap, favicon 48/192/512,
+  uploadDate ของวิดีโอ, แยก Search Intent (หน้าแรก, /services ภาพรวม, /we-buy สำหรับ "รับซื้อทอง ภูเก็ต",
+  /richy-gold เน้นหลอมทอง), title และ description หน้าสินค้าที่เจ้าของอนุมัติ (WP-1B), Product JSON-LD เฉพาะข้อมูลที่ยืนยันแล้ว,
+  ชื่อสาขาฟลอเรสต้าใน schema, ลิงก์ Google Business Profile แบบ cid และ sameAs ของแต่ละสาขา
+- ข้อมูลสาขา (#72): ชื่อ ที่อยู่ และรหัสไปรษณีย์ของ RICHY GOLD นาคาตรงกับ Google Business Profile (#71 ปิดโดยไม่ merge)
+- Quiet Luxury layout ที่เจ้าของอนุมัติ (#73-#79, #81-#85): Contact, Locations, หน้าแรก, About, หน้าสินค้า, Articles,
+  RICHY GOLD, ตั๋วจำนำ, 404, หน้าคอลเลกชัน และการแก้ letter-spacing ของป้ายไทย
+  (#75 "[DRAFT] Full Website Preview (do not merge)" ถูก merge แล้วเมื่อ 2026-12-12 ตามประวัติ GitHub)
+- เนื้อหา /we-buy และ /services (#86): ข้อความประเมินนาฬิกาภาษาไทยเพิ่ม "ราคาสุดท้ายขึ้นอยู่กับการตรวจสอบนาฬิกาจริง" ให้ตรงกับอังกฤษ
+- Favicon และไอคอนแอปเป็นโลโก้เพชรใหม่ (#95, c4bcc3c)
+- Language Routing (#96 226d845, #98 cc3ed8c): เพิ่ม `/en/contact`, `/en/products`, `/en/services` คู่กับหน้าไทย
+  ผ่าน `LOCALE_PAIRS` (canonical, hreflang, sitemap และลิงก์ในส่วนหัวตามคู่) หน้าไทยเพิ่มเฉพาะ hreflang และปุ่มสลับภาษาเป็นลิงก์
+  ข้อความอังกฤษใหม่ของ #96 และ #98 ยังติดป้าย DRAFT ใน `src/data/en-pages.ts` รอเจ้าของอนุมัติ (ขึ้น Production แล้ว)
+  ตรวจ Production 2026-12-17 (deploy dpl_65eaUDgZakTjqBSyAsEYrkhcPqMH READY): 4 หน้าตอบ 200, slug ไม่รู้จัก 404,
+  ข้อความบนหน้าไทยเหมือนเดิม, Desktop และ Mobile ไม่ล้นจอ, ลิงก์ภายในไม่เสีย
+- สกิลย้ายเซสชั่น (#97 776558b): `.claude/skills/session-handoff` ใช้คำว่า "ย้ายเซสชั่น" ในเซสชั่นเก่า
+  และ "รับต่องาน KAI RICHY" ในเซสชั่นใหม่
+- หน้าอังกฤษที่มี: `/en`, `/en/we-buy`, `/en/locations`, `/en/services/x-ray`, `/en/about`, `/en/contact`,
+  `/en/products`, `/en/services` หน้าสินค้ารายชิ้นและบริการย่อยอื่นยังเป็นภาษาไทย (ลิงก์จากหน้าอังกฤษติด hrefLang="th")
+- ข้อมูลในฐาน (อ่านอย่างเดียว 2026-12-16): สินค้า 32 รายการ (published 30, draft 2) เจ้าของเพิ่มผ่าน /admin
+- PR ที่ยังเปิดค้าง: #46 Google Reviews (รอ API key และ Place ID)
+  ปิดโดยไม่ merge แล้ว: #1, #2 (branch เก่า), #37 GA4 (2026-12-10)
 
 นำออกจากแผนถาวร (เจ้าของสั่ง 2026-12-05) ห้ามเริ่ม เสนอ หรือนับเป็นงานค้าง จนกว่าเจ้าของจะสั่งใหม่:
 - Phase 3b อัปโหลดรูป (Storage bucket และ policies)
