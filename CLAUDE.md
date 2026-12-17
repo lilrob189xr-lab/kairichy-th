@@ -162,7 +162,7 @@ Phase 2 บน Project A:
   หน้า `/en/about` (คำแปลที่เจ้าของอนุมัติ), letter-spacing 0 ของหัวข้อ ปุ่ม และป้ายหมวดภาษาไทย (นาฬิกา แสดงถูก 55 หน้า),
   และการอัปเดต CLAUDE.md ตรวจ Production แล้ว (/en/about ตอบ 200 พร้อม hreflang, sitemap มี /en/about)
 
-งานหน้าเว็บ 2026-12-08 ถึง 2026-12-17 (PR #64-#101, ไม่มี migration และไม่เขียนฐานข้อมูล):
+งานหน้าเว็บ 2026-12-08 ถึง 2026-12-17 (PR #64-#104, ไม่มี migration และไม่เขียนฐานข้อมูล):
 - SEO และ Sitemap (#64-#69, #80, #87-#94): FAQ รับเทิร์นภาษาอังกฤษ, meta /we-buy, ลำดับแท็ก sitemap, favicon 48/192/512,
   uploadDate ของวิดีโอ, แยก Search Intent (หน้าแรก, /services ภาพรวม, /we-buy สำหรับ "รับซื้อทอง ภูเก็ต",
   /richy-gold เน้นหลอมทอง), title และ description หน้าสินค้าที่เจ้าของอนุมัติ (WP-1B), Product JSON-LD เฉพาะข้อมูลที่ยืนยันแล้ว,
@@ -186,11 +186,30 @@ Phase 2 บน Project A:
   dpl_CiyXxDM6dBGu73EcXQV7DofuWH64): หน้าอังกฤษ 8 หน้าไม่มีป้ายภาษาไทยเหลือ (ยกเว้นปุ่มสลับภาษา), Desktop และ Mobile ผ่าน
   หมายเหตุ: บนมือถือปุ่มติดต่อแบบลอยจะซ่อนตัวตอนจะบังปุ่มหรือลิงก์ (ตั้งใจไว้) สคริปต์ทดสอบที่คลิกแบบ force
   จะคลิกโดนสิ่งที่อยู่ข้างใต้ ให้เรียก `.click()` ของปุ่มโดยตรงแทน
-- CLAUDE.md อัปเดตสถานะ (#99 8cc0093)
+- ตรวจข้อความ DRAFT ของ 5 หน้าอังกฤษ (#103 89fdcd0, deploy dpl_Fa7DSMTMKU1zde39mXJdN82NgEqD READY): เจ้าของตรวจตาราง
+  137 รายการ (artifact "ตรวจข้อความ DRAFT หน้าอังกฤษ 5 หน้า") และอนุมัติถ้อยคำเฉพาะจุดที่แก้: ป้ายเหนือหัวข้อใน /en
+  ("Thai Gold Market", "Buying Service"), "4 questions" (หน้าไทยคง "04 คำถาม"), ชื่อแบรนด์ "Kai Richy Diamond" ตามตัวอักษรบนโลโก้
+  (ทุกหน้าอังกฤษ ส่วนรูปแชร์ภาษาไทยใน `src/lib/seo.ts` คง "KAI RICHY Diamond" ตามคำสั่ง), FAQ X-Ray ใช้ "chemical solutions"
+  แทน "acid" ให้ตรงกับคำว่า "น้ำยา", alt รูปที่มีชื่อคุณไก่ คุณบี คุณกานต์คงไว้ ตรวจ Production แล้ว (หน้าไทย 0 บรรทัดเปลี่ยน)
+  ป้าย DRAFT ของ 5 หน้านี้ยังอยู่: รายการที่เหลือในตารางยังไม่ได้อนุมัติ
+- หน้าอังกฤษบริการหลอมทองและรับฝากขาย (#104 b48afa1, deploy dpl_4UBDD1ZK2S5G8eGJeQmNU69mZYnr READY): `/en/services/gold-melting`,
+  `/en/services/consignment` คู่กับหน้าไทยใน `LOCALE_PAIRS` เนื้อหาหน้าอยู่ใน `GoldMeltingPage` และ `ConsignmentPage` (รับ `lang`)
+  ข้อความ `meltingEn`, `consignmentEn` เจ้าของอนุมัติทั้ง 48 รายการ 2026-12-17 (artifact "ตรวจข้อความ DRAFT หลอมทองและรับฝากขาย")
+  หน้ารับฝากขายภาษาอังกฤษใช้ "luxury watches" (เจ้าของยืนยันว่ารับนาฬิกาหรูแบรนด์อื่นด้วย เงื่อนไขกล่องและเอกสารครบใช้กับทุกแบรนด์)
+  และ "original national ID card or passport" (ลูกค้าต่างชาติใช้หนังสือเดินทางได้) หน้าไทย, `consignment.ts` และการ์ดใน
+  /en/services ยังเขียน Rolex ตามที่เจ้าของสั่งให้คงไว้ก่อน หน้าไทยสองหน้านี้เปลี่ยนเฉพาะ hreflang และปุ่มสลับภาษาเป็นลิงก์
+  ลิงก์ในเมนูส่วนหัวและการ์ดใน /en/services ชี้หน้าอังกฤษใหม่ ตรวจ Production แล้ว: 24 หน้าตอบ 200 และตรงกับ build ของ PR,
+  Desktop และ Mobile ไม่ล้นจอ, ลิงก์ภายในไม่เสีย, sitemap มีหน้าอังกฤษ 10 หน้า
+- CLAUDE.md อัปเดตสถานะ (#99 8cc0093, #102 21ac4a8)
 - สกิลย้ายเซสชั่น (#97 776558b): `.claude/skills/session-handoff` ใช้คำว่า "ย้ายเซสชั่น" ในเซสชั่นเก่า
   และ "รับต่องาน KAI RICHY" ในเซสชั่นใหม่
 - หน้าอังกฤษที่มี: `/en`, `/en/we-buy`, `/en/locations`, `/en/services/x-ray`, `/en/about`, `/en/contact`,
-  `/en/products`, `/en/services` หน้าสินค้ารายชิ้นและบริการย่อยอื่นยังเป็นภาษาไทย (ลิงก์จากหน้าอังกฤษติด hrefLang="th")
+  `/en/products`, `/en/services`, `/en/services/gold-melting`, `/en/services/consignment`
+  หน้าสินค้ารายชิ้น, `/pawn-ticket`, `/richy-gold` และบทความยังเป็นภาษาไทย (ลิงก์จากหน้าอังกฤษติด hrefLang="th")
+  สถานะอนุมัติ: อนุมัติแล้ว `/en/about`, `/en/products`, `/en/services`, `/en/services/gold-melting`, `/en/services/consignment`
+  ยังติด DRAFT `/en`, `/en/we-buy`, `/en/locations`, `/en/services/x-ray`, `/en/contact`
+- งานถัดไปที่เจ้าของเลื่อนไว้ (2026-12-17): อนุมัติและเปลี่ยนป้าย DRAFT ของ 5 หน้าข้างบน, วางแผน `/en/products/[slug]`
+  (ถ้าต้องแก้ฐานข้อมูลหรือ migration ต้องขออนุมัติแยก)
 - ข้อมูลในฐาน (อ่านอย่างเดียว 2026-12-16): สินค้า 32 รายการ (published 30, draft 2) เจ้าของเพิ่มผ่าน /admin
 - PR ที่ยังเปิดค้าง: #46 Google Reviews (รอ API key และ Place ID)
   ปิดโดยไม่ merge แล้ว: #1, #2 (branch เก่า), #37 GA4 (2026-12-10)
