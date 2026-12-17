@@ -1,8 +1,9 @@
 /**
  * English SEO copy for the English pages (/en, /en/we-buy, /en/locations, /en/services/x-ray, /en/about, /en/contact,
- * /en/products, /en/services).
+ * /en/products, /en/services, /en/services/gold-melting, /en/services/consignment).
  * British English throughout. Each page's approval status is noted in its route file (src/app/en/.../page.tsx): pages
- * still marked DRAFT there await owner approval. /en/products and /en/services were approved 2026-12-17.
+ * still marked DRAFT there await owner approval. /en/products, /en/services, /en/services/gold-melting and
+ * /en/services/consignment were approved 2026-12-17.
  *
  * Rules: only facts already on the site (branches.ts, services.ts, webuy.ts, the Thai pages). No prices, no price or
  * valuation guarantees, no new services. Thai text lives in the page components and is not changed by this file.
@@ -364,7 +365,7 @@ export const servicesEn = {
 };
 
 /**
- * /en/services/gold-melting. DRAFT (2026-12-17): awaits owner approval.
+ * /en/services/gold-melting. Approved by the owner 2026-12-17 (review G-01 to G-19, copy unchanged).
  * Translates the Thai page and meltingFaq (src/data/service-faq.ts): same facts, nothing added. Naka branch only.
  */
 export const meltingEn = {
@@ -420,11 +421,12 @@ export const meltingEn = {
 };
 
 /**
- * /en/services/consignment. DRAFT (2026-12-17): awaits owner approval.
+ * /en/services/consignment. Approved by the owner 2026-12-17 (review N-01 to N-29). At the owner's request
+ * "or passport" was added wherever the original national ID card is named (foreign customers may use a passport).
  * Translates src/data/consignment.ts (owner-confirmed terms 2026-12-08). Never add amounts, fee rates, sale times or any
  * promise of a price or return, and never call it pawning.
  * Watches: the owner confirmed on 2026-12-17 that luxury watches of other brands are accepted as well as Rolex, so the
- * English page says "luxury watches" (no brand list). The Thai page and consignment.ts still say Rolex (not changed here).
+ * English page says "luxury watches" (no brand list). The box-and-papers requirement applies to every brand (owner, 2026-12-17). The Thai page and consignment.ts still say Rolex (not changed here).
  */
 export const consignmentEn = {
   seo: {
@@ -457,7 +459,7 @@ export const consignmentEn = {
       { k: "Valuation", v: "Inspected and valued at the branch before consignment" },
     ] },
   ],
-  highlights: ["Valued at the branch", "Inspected before consignment", "Original national ID card", "Month-to-month contract"],
+  highlights: ["Valued at the branch", "Inspected before consignment", "Original national ID card or passport", "Month-to-month contract"],
   notAccepted: "We do not accept designer handbags for consignment.",
   stepsLink: "See how it works",
   terms: {
@@ -474,11 +476,11 @@ export const consignmentEn = {
       "You are paid for the item once the shop has sold it, at the agreed net amount",
     ],
     documentsTitle: "Documents required",
-    documents: ["The consignor's original national ID card"],
+    documents: ["The consignor's original national ID card or passport"],
   },
   stepsH2: "How Consignment Works",
   steps: [
-    { title: "Contact a branch", body: "Ask on LINE or call either branch, then bring your item and your original national ID card to the shop." },
+    { title: "Contact a branch", body: "Ask on LINE or call either branch, then bring your item and your original national ID card or passport to the shop." },
     { title: "Inspection and valuation", body: "The shop inspects and values your item at the counter." },
     { title: "Agree and sign", body: "Agree the net amount and the service fee, then sign a month-to-month contract (minimum one month)." },
     { title: "We sell your item", body: "The shop offers your item for sale. If it has not sold when the contract ends, you can renew month by month." },
