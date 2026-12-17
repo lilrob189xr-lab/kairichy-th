@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   title: { default: defaultTitle, template: "%s | KAI RICHY" },
   description: defaultDescription,
   icons: siteIcons,
-  openGraph: { type: "website", locale: "en_GB", alternateLocale: ["th_TH"], siteName: "KAI RICHY", title: defaultTitle, description: defaultDescription, images: [{ ...defaultShareImage, alt: "KAI RICHY Diamond logo on emerald green with the line The Art of Timeless Value" }] },
+  openGraph: { type: "website", locale: "en_GB", alternateLocale: ["th_TH"], siteName: "KAI RICHY", title: defaultTitle, description: defaultDescription, images: [{ ...defaultShareImage, alt: "Kai Richy Diamond logo on emerald green with the line The Art of Timeless Value" }] },
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#0B241D", viewportFit: "cover" };

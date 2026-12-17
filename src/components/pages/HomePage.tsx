@@ -74,7 +74,7 @@ export default async function HomePage({ lang }: { lang: Lang }) {
       <FactsBar />
 
       {/* Gold price reference (Phase 7A.1): directly under the facts bar, one instance only */}
-      <GoldPrice variant="home" />
+      <GoldPrice variant="home" {...(lang === "en" ? { label: homeEn.goldPriceLabel } : {})} />
 
       {/* 2. Brand introduction: the owner's introduction video (owner-approved, see src/data/owner-video.ts) */}
       <section className="section section--ivory" aria-labelledby="our-story-title">
@@ -145,7 +145,7 @@ export default async function HomePage({ lang }: { lang: Lang }) {
       <section className="section section--white air-keep">
         <div className="container editorial editorial--wide-first">
           <div className="editorial__text">
-            <p className="label"><GreekIcon name="scales" size={18} />We Buy</p>
+            <p className="label"><GreekIcon name="scales" size={18} />{lang === "en" ? homeEn.weBuyLabel : "We Buy"}</p>
             <h2 className="display">WE BUY{lang === "th" && <> <em>รับซื้อ</em></>}</h2>
             <span className="eyebrow-rule" />
             <p><T th="เรารับซื้อทองคำ เพชร และเครื่องประดับ สอบถามสินค้าที่สนใจขายได้ทาง LINE หรือติดต่อสาขา" en={homeEn.weBuyBody} /></p>

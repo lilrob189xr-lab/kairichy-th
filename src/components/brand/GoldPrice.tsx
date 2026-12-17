@@ -13,7 +13,8 @@ const SOURCE_SITE = "https://www.goldtraders.or.th/";
 type State = { status: "loading" } | { status: "ok"; data: GoldPrices } | { status: "error"; last: GoldPrices | null };
 
 /** Reference gold price (Home + Services). Prices come only from /api/gold; nothing is hard-coded. */
-export default function GoldPrice({ variant }: { variant: "home" | "services" }) {
+/** `label`: optional eyebrow text (the English home page passes its own); defaults to "Gold Price Reference". */
+export default function GoldPrice({ variant, label = "Gold Price Reference" }: { variant: "home" | "services"; label?: string }) {
   const [state, setState] = useState<State>({ status: "loading" });
   // English readers: the English We Buy page has the same gold-buying section (the services page is Thai-only).
   const { lang } = useLang();
@@ -55,7 +56,7 @@ export default function GoldPrice({ variant }: { variant: "home" | "services" })
     <section className={`section section--ivory gp gp--${variant}`} aria-labelledby={`gp-h-${variant}`}>
       <div className="container gp__wrap">
         <header className="gp__head">
-          <p className="label">Gold Price Reference</p>
+          <p className="label">{label}</p>
           <h2 id={`gp-h-${variant}`} className="gp__title"><T th="ราคาทองคำอ้างอิง" en="Reference Gold Price" /></h2>
           <p className="gp__stamp" aria-live="polite" style={{ minHeight: "3.2em" }}>
             {data ? (
