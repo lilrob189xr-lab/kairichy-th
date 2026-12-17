@@ -271,7 +271,8 @@ export const xrayEn = {
         },
         {
           q: "Will X-Ray testing damage my piece?",
-          a: ["No. The inspection is non-destructive: there is no scratching, cutting or acid applied to the gold."],
+          a: ["No. The inspection is non-destructive: there is no scratching, cutting or chemical solutions applied to the gold."],
+          // DRAFT 2026-12-17 (review X-16, owner decision C): "chemical solutions" follows the Thai "น้ำยา"; was "acid".
         },
         {
           q: "Can you test gold jewellery and other jewellery?",
@@ -306,7 +307,8 @@ export const aboutEn = {
 // Shared by the pages below: the same branded share image as their Thai pages (no approved page-specific photo).
 const brandShareImage = {
   src: "/images/brand/og-default.jpg", width: 1200, height: 630,
-  alt: "KAI RICHY Diamond logo on emerald green with the line The Art of Timeless Value",
+  // 2026-12-17 (owner decision B): brand written "Kai Richy Diamond", as on the logo artwork; was "KAI RICHY Diamond".
+  alt: "Kai Richy Diamond logo on emerald green with the line The Art of Timeless Value",
 };
 
 /**
