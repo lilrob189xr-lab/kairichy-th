@@ -3,7 +3,7 @@
 -- Rollback for supabase/migrations/0007_english_catalog_text.sql
 --
 -- Target:  Supabase Project A (waaspffxykxvoxgdmplt, Tokyo) ONLY.
--- Status:  PREPARED, NOT APPLIED. Run it only with owner approval.
+-- Status:  NOT RUN. 0007 is applied on Project A; run this only with owner approval.
 --
 -- Drops the English text columns. English text entered in them is LOST (it
 -- exists nowhere else), so export it first if any was entered. No other

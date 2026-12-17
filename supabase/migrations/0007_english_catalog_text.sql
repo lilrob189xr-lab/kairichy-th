@@ -2,9 +2,10 @@
 -- 0007_english_catalog_text.sql
 --
 -- Target:  Supabase Project A (waaspffxykxvoxgdmplt, Tokyo) ONLY.
--- Status:  PREPARED, NOT APPLIED. Run it only with owner approval, as ONE
---          transaction (it is wrapped in begin/commit below), with execute_sql
---          (never apply_migration).
+-- Status:  APPLIED on Project A on 2026-12-18 with owner approval, with
+--          execute_sql as ONE transaction (never apply_migration). Before and
+--          after fingerprints matched (rows, data md5, ACL, policies, auth).
+--          The migration history table was not written for 0007.
 --
 -- Why: the English product pages (/en/products/[slug]) can show only the
 -- product name and two translated spec rows, because the database holds the
