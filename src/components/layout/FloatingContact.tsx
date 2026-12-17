@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { branches } from "@/data/branches";
 import { contact } from "@/data/contact";
-import { T } from "@/components/i18n/LangProvider";
+import { T, useLang } from "@/components/i18n/LangProvider";
 import LineLink from "@/components/i18n/LineLink";
 import "./floating-contact-avoid.css";
 
@@ -63,9 +63,11 @@ export default function FloatingContact() {
   }, [open]);
 
   const close = () => setOpen(false);
+  // English pages get English labels; Thai pages keep the existing bilingual labels unchanged.
+  const en = useLang().lang === "en";
   return (
     <div className="fc" ref={root} data-open={open}>
-      <ul id="fc-panel" className="fc__panel" hidden={!open} aria-label="ช่องทางติดต่อ / Contact">
+      <ul id="fc-panel" className="fc__panel" hidden={!open} aria-label={en ? "Contact options" : "ช่องทางติดต่อ / Contact"}>
         <li>
           <LineLink className="fc__item">
             <span className="fc__t"><T th="สอบถามทาง LINE" en="Enquire on LINE" /></span>
@@ -89,7 +91,9 @@ export default function FloatingContact() {
       </ul>
       <button
         type="button" className="fc__btn" aria-expanded={open} aria-controls="fc-panel"
-        aria-label={open ? "ปิดช่องทางติดต่อ / Close contact menu" : "ช่องทางติดต่อ / Contact menu"}
+        aria-label={en
+          ? (open ? "Close contact menu" : "Open contact menu")
+          : (open ? "ปิดช่องทางติดต่อ / Close contact menu" : "ช่องทางติดต่อ / Contact menu")}
         onClick={() => setOpen((v) => !v)}
       >
         {open ? <Close /> : <Chat />}
