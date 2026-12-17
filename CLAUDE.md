@@ -222,9 +222,9 @@ Phase 2 บน Project A:
   ข้อสังเกตที่คงไว้ตามที่เจ้าของสั่ง: `<html lang>` ของหน้า 404 อังกฤษกลับเป็น "th" หลังโหลดเสร็จ (LangProvider)
 - หน้าอังกฤษที่มี: `/en`, `/en/we-buy`, `/en/locations`, `/en/services/x-ray`, `/en/about`, `/en/contact`,
   `/en/products`, `/en/services`, `/en/services/gold-melting`, `/en/services/consignment`, `/en/richy-gold`, `/en/pawn-ticket`
-  และ `/en/products/<slug>` 29 หน้า บทความยังเป็นภาษาไทย (ลิงก์จากหน้าอังกฤษติด hrefLang="th") `/en/articles` เจ้าของให้แยกทำอีกรอบ
+  `/en/articles` และ `/en/articles/<slug>` 5 บทความ และ `/en/products/<slug>` 29 หน้า
   สถานะอนุมัติ: หน้าอังกฤษทั้งหมดเจ้าของอนุมัติแล้ว (`/en/about` 2026-12-08, หน้าอื่นและหน้าสินค้า 2026-12-17,
-  `/en/richy-gold` และ `/en/pawn-ticket` 2026-12-18)
+  `/en/richy-gold`, `/en/pawn-ticket` และบทความ 2026-12-18)
   ข้อความอังกฤษใหม่ต่อจากนี้ยังต้องติดป้าย DRAFT จนกว่าเจ้าของจะอนุมัติ
 - ทางเลือก ข (คอลัมน์ภาษาอังกฤษของแคตตาล็อกพร้อม Admin UI) เจ้าของอนุมัติให้เริ่ม 2026-12-17/18 โดยแบ่งเป็น 3 ขั้น:
   - ขั้น 1 Migration 0007 `english_catalog_text`: เสร็จ (PR #109 merge 99113bc, รันบน Project A ด้วย `execute_sql` เป็น transaction เดียว
@@ -243,7 +243,13 @@ Phase 2 บน Project A:
   เอกสารตั๋วจำนำ "national ID card or passport", ศัพท์กฎหมาย government pawnshops, pawnbroker, power of attorney
   `LOCALE_PAIRS` เพิ่ม 2 คู่ (canonical, hreflang, sitemap, ปุ่มสลับภาษา และลิงก์ในเมนูตามคู่) ตรวจ Production แล้ว: 4 หน้า (ไทย/อังกฤษ) ตอบ 200,
   หน้าอังกฤษไม่มีตัวอักษรไทยในข้อความ Desktop และ Mobile ไม่ล้นจอ, canonical และ hreflang ถูก, ราคาทองแสดงปกติ, sitemap 89 URL,
-  `/en/articles` ตอบ 404 (ยังไม่ทำ) JSON-LD ของ `/en/richy-gold` ใช้ที่อยู่ไทยของสาขาตามเดิม (เอนทิตีเดียวกับหน้าอื่น)
+  JSON-LD ของ `/en/richy-gold` ใช้ที่อยู่ไทยของสาขาตามเดิม (เอนทิตีเดียวกับหน้าอื่น)
+- บทความอังกฤษ (#112 b2c953e, deploy dpl_GhDeQx8SUkHQZFdxGjAdMsAo434a, ไม่แตะฐานข้อมูล ไม่มี migration): `/en/articles` และ
+  `/en/articles/<slug>` ครบ 5 บทความ ข้อความใน `src/data/en-articles.ts` (เจ้าของอนุมัติ 130 รายการ ข้อตัดสินใจ D1 ถึง D7: ไม่ใช้คำว่า acid
+  ใช้ "strong chemical solutions or chlorine", "national ID card or passport", "re-securing and adjusting settings") หน้าสะท้อนโครงสร้างหน้าไทย
+  จับคู่ด้วย `LOCALE_PAIRS` (`/articles`) และรูปแบบ slug (`src/lib/en-article-slugs.ts`) หน้าไทย 2 หน้าเปลี่ยนเฉพาะ hreflang
+  sitemap เป็น 95 URL (บทความไทยและอังกฤษมี hreflang สองฝั่ง) ตรวจ Production แล้ว: 6 หน้าอังกฤษตอบ 200, ไม่มีตัวอักษรไทย,
+  Desktop และ Mobile ไม่ล้นจอ, canonical และ hreflang ถูก, ลิงก์ภายใน 12 ไม่เสีย, slug ไม่รู้จักตอบ 404, ลิงก์เมนูหน้าไทยชี้หน้าอังกฤษคู่กัน
 - ข้อมูลในฐาน (อ่านอย่างเดียว 2026-12-16): สินค้า 32 รายการ (published 30, draft 2) เจ้าของเพิ่มผ่าน /admin
 - PR ที่ยังเปิดค้าง: #46 Google Reviews (รอ API key และ Place ID)
   ปิดโดยไม่ merge แล้ว: #1, #2 (branch เก่า), #37 GA4 (2026-12-10)
