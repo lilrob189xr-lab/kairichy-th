@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { siteUrl } from "@/lib/site";
 import { isEnProductSlug } from "@/lib/en-products";
+import { isEnArticleSlug } from "@/lib/en-article-slugs";
 
 /**
  * Thai ↔ English page pairs. Only pages listed here have an English URL; every other page is Thai-only
  * (its TH/EN switch keeps the previous on-page behaviour). Add a pair here when a new English page is approved.
- * Product pages are paired by pattern instead (/products/<slug> ↔ /en/products/<slug>), see src/lib/en-products.ts.
+ * Product pages are paired by pattern instead (/products/<slug> ↔ /en/products/<slug>), see src/lib/en-products.ts,
+ * and so are guides (/articles/<slug> ↔ /en/articles/<slug>), see src/lib/en-article-slugs.ts.
  */
 export const LOCALE_PAIRS: { th: string; en: string }[] = [
   { th: "/", en: "/en" },
@@ -20,6 +22,7 @@ export const LOCALE_PAIRS: { th: string; en: string }[] = [
   { th: "/services/consignment", en: "/en/services/consignment" },
   { th: "/richy-gold", en: "/en/richy-gold" },
   { th: "/pawn-ticket", en: "/en/pawn-ticket" },
+  { th: "/articles", en: "/en/articles" },
 ];
 
 const strip = (p: string) => (p.length > 1 ? p.replace(/\/+$/, "") : p);
@@ -30,8 +33,14 @@ const productPair = (path: string): { th: string; en: string } | undefined => {
   return m && isEnProductSlug(m[1]) ? { th: `/products/${m[1]}`, en: `/en/products/${m[1]}` } : undefined;
 };
 
+/** Guides pair by pattern too: /articles/<slug> ↔ /en/articles/<slug>, only for slugs listed in en-article-slugs.ts. */
+const articlePair = (path: string): { th: string; en: string } | undefined => {
+  const m = path.match(/^(?:\/en)?\/articles\/([^/]+)$/);
+  return m && isEnArticleSlug(m[1]) ? { th: `/articles/${m[1]}`, en: `/en/articles/${m[1]}` } : undefined;
+};
+
 /** The Thai/English pair a path belongs to (either side), if any. */
-const pairOf = (path: string) => LOCALE_PAIRS.find((p) => p.th === path || p.en === path) ?? productPair(path);
+const pairOf = (path: string) => LOCALE_PAIRS.find((p) => p.th === path || p.en === path) ?? productPair(path) ?? articlePair(path);
 
 export const isEnPath = (pathname: string) => {
   const path = strip(pathname);

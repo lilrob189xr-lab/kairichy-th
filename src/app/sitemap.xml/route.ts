@@ -96,7 +96,15 @@ async function entries(): Promise<Entry[]> {
       ...languagesFor(path),
     })),
     ...LOCALE_PAIRS.map((p) => ({ url: abs(p.en), ...languagesFor(p.th) })),
-    ...articles.map((a) => ({ url: `${base}/articles/${a.slug}`, lastModified: new Date(`${a.published}T00:00:00+07:00`) })),
+    // Guides: Thai and English pages list each other as hreflang alternates (x-default = Thai).
+    ...articles.flatMap((a) => {
+      const lastModified = new Date(`${a.published}T00:00:00+07:00`);
+      const languages = { th: abs(`/articles/${a.slug}`), en: abs(`/en/articles/${a.slug}`), "x-default": abs(`/articles/${a.slug}`) };
+      return [
+        { url: `${base}/articles/${a.slug}`, lastModified, languages },
+        { url: `${base}/en/articles/${a.slug}`, lastModified, languages },
+      ];
+    }),
     ...products,
     ...enProducts,
   ];
