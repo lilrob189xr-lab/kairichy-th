@@ -640,3 +640,26 @@ export const pawnTicketEn = {
   disclaimer:
     "The service depends on checking the documents, the rights attached to the ticket, the status of the item and the requirements of each pawnbroker or financial institution, as well as the relevant laws.",
 };
+
+/**
+ * /en/categories (owner-approved 2026-12-18, review rows CT-01 to CT-18, decisions D1 to D6).
+ * Category names come from src/data/categories.ts through ukSpelling (the same labels as the /en/products filter chips).
+ */
+export const categoriesEn = {
+  seo: {
+    title: "Product Categories | KAI RICHY",
+    description:
+      "Product categories at KAI RICHY: diamond jewellery, gold, silver, Nak jewellery, luxury watches and amulet frames.",
+    ogImage: { src: "/images/brand/og-default.jpg", width: 1200, height: 630, alt: "Kai Richy Diamond logo on emerald green with the line The Art of Timeless Value" },
+    keywords: { primary: "jewellery categories Phuket", secondary: ["diamond jewellery Phuket", "gold jewellery Phuket", "luxury watches Phuket"] },
+  } satisfies PageSeo,
+  breadcrumb: "Categories",
+  eyebrow: "Categories",
+  h1: "Categories",
+  items: (n: number) => `${n} ${n === 1 ? "item" : "items"}`,
+  comingSoon: "Coming soon",
+  /** Alt text of a category's cover photo when the product has no owner-confirmed English name. */
+  coverAlt: (categoryName: string) => `${categoryName}, product photograph from KAI RICHY`,
+  /** Alt text when the product has an owner-confirmed English name (same wording as the /en/products cards). */
+  coverAltNamed: (name: string) => `${name}, actual product photograph from KAI RICHY`,
+};
