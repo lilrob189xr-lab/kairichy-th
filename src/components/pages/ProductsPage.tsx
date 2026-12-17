@@ -8,7 +8,7 @@ import { productsEn } from "@/data/en-pages";
 import { jsonLd, breadcrumbLd } from "@/lib/jsonld";
 
 /**
- * Collection page body for /products (Thai) and /en/products (English, DRAFT copy in src/data/en-pages.ts).
+ * Collection page body for /products (Thai) and /en/products (English, owner-approved copy in src/data/en-pages.ts).
  * Thai markup is unchanged from the former app/(th)/products/page.tsx. The page CSS (catalog.css) is imported by each
  * route file, as before. Product data comes from the database; English cards use the English name only where the
  * product has one (name_en), otherwise the Thai name: no product name is translated here.

@@ -1,7 +1,8 @@
 /**
  * English SEO copy for the English pages (/en, /en/we-buy, /en/locations, /en/services/x-ray, /en/about, /en/contact,
  * /en/products, /en/services).
- * DRAFT: awaiting owner approval before production. British English throughout.
+ * British English throughout. Each page's approval status is noted in its route file (src/app/en/.../page.tsx): pages
+ * still marked DRAFT there await owner approval. /en/products and /en/services were approved 2026-12-17.
  *
  * Rules: only facts already on the site (branches.ts, services.ts, webuy.ts, the Thai pages). No prices, no price or
  * valuation guarantees, no new services. Thai text lives in the page components and is not changed by this file.
@@ -304,7 +305,7 @@ const brandShareImage = {
 };
 
 /**
- * /en/products (Collection). DRAFT: awaiting owner approval.
+ * /en/products (Collection). Approved by the owner 2026-12-17 (copy unchanged from the draft).
  * Translates the Thai page's own title, description and lead (app/(th)/products/page.tsx). Product names are not
  * translated here: cards show name_en from the database where the owner entered one, otherwise the Thai name.
  */
@@ -325,7 +326,7 @@ export const productsEn = {
 };
 
 /**
- * /en/services (Our Services overview). DRAFT: awaiting owner approval.
+ * /en/services (Our Services overview). Approved by the owner 2026-12-17 (copy unchanged from the draft).
  * New English lines only: the SEO copy, the buying overview (translates the Thai lines in components/pages/ServicesPage.tsx,
  * which summarise the owner-approved lists in services.ts) and two button labels. Everything else on the page is the
  * English text already in services.ts. No prices, rates or valuation guarantees.

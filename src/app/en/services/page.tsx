@@ -4,8 +4,8 @@ import { servicesEn } from "@/data/en-pages";
 import { enMetadata } from "@/lib/en-metadata";
 import "../../services.css";
 
-// DRAFT English page: the SEO copy and the few new English lines live in src/data/en-pages.ts (servicesEn); the rest
-// is the English text already in src/data/services.ts. Awaits owner approval.
+// English page (owner-approved 2026-12-17): the SEO copy and the few new English lines live in src/data/en-pages.ts (servicesEn); the rest
+// is the English text already in src/data/services.ts.
 export const metadata: Metadata = enMetadata("/services", servicesEn.seo);
 
 export default function Page() {
