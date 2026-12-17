@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { pageSocial } from "@/lib/seo";
+import { withLanguages } from "@/lib/i18n-routes";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { branches, getBranch } from "@/data/branches";
@@ -25,7 +26,7 @@ const schemaDescription =
 export const metadata: Metadata = {
   title: pageTitle,
   description: pageDescription,
-  ...pageSocial("/richy-gold", { title: pageTitle, description: pageDescription }),
+  ...withLanguages("/richy-gold", pageSocial("/richy-gold", { title: pageTitle, description: pageDescription })),
 };
 
 /* Decorative line icons (24px grid, currentColor), matching GreekIcon's stroke style. */
