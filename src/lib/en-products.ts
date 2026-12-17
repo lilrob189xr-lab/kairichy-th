@@ -5,7 +5,7 @@
  * its slug is listed here, it has an owner-approved English title and description in src/lib/product-seo.ts,
  * it is published, and its English name is owner-confirmed. Anything else stays Thai-only (/en/products/<slug> is a 404).
  * Add a slug here only together with its productSeo entry. Approach "ก" approved by the owner 2026-12-17
- * (no database change; English body copy marked DRAFT until approved).
+ * (no database change). English copy on these pages approved by the owner 2026-12-17 (E-01 to E-16, R-01 to R-06).
  */
 export const EN_PRODUCT_SLUGS: readonly string[] = [
   "gold-butterfly-necklace-and-earrings-set",

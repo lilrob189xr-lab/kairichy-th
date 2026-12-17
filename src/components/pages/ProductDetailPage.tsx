@@ -17,13 +17,13 @@ import { breadcrumbLd, jsonLd, productLd } from "@/lib/jsonld";
  * `lang="en"`: the English page (/en/products/<slug>), approach "ก" approved by the owner 2026-12-17 (no database change):
  * English name, the owner-approved English description from product-seo.ts as the intro, and only the spec rows that
  * have an English wording below. The Thai specs are not shown in English. The page CSS (product-detail.css) is imported
- * by each route file so the Thai stylesheet order stays the same.
+ * by each route file so the Thai stylesheet order stays the same. All English copy on this page is owner-approved (2026-12-17).
  */
 
 /**
  * Spec rows shown on English pages: a Thai row is shown only when its label and value are exactly these
  * (the same wording on every product today). Any other row stays Thai-only.
- * DRAFT (English): labels and values below, awaiting owner approval.
+ * English labels and values approved by the owner 2026-12-17 (E-01 to E-04).
  */
 const EN_SPECS: { th: { label: string; value: string }; en: { label: string; value: string } }[] = [
   {
@@ -41,7 +41,7 @@ const enSpecsOf = (p: Product) =>
     ? EN_SPECS.filter((s) => p.attributes.some((a) => a.label.trim() === s.th.label && a.value.trim() === s.th.value)).map((s) => s.en)
     : [];
 
-/** Gallery photos with English alt text (the stored alt text is Thai). DRAFT (English): alt wording. */
+/** Gallery photos with English alt text (the stored alt text is Thai). English alt wording approved by the owner 2026-12-17 (E-07, E-08). */
 const withEnglishAlt = (p: Product, name: string) =>
   p.images.map((im, k, all) => ({
     ...im,
@@ -167,7 +167,7 @@ async function EnglishBody({ p, en }: { p: Product; en: EnglishProduct }) {
       <div className="container">
         <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(crumbs)} />
         <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(product)} />
-        {/* DRAFT (English): aria-label "Breadcrumb" */}
+        {/* aria-label "Breadcrumb": approved by the owner 2026-12-17 (E-10) */}
         <nav className="crumbs" aria-label="Breadcrumb">
           <Link href="/en/products">Collection</Link>
           {cat && catName && <> <span aria-hidden="true">/</span> <Link href={`/en/products?category=${cat.slug}`}>{catName}</Link></>}
@@ -194,7 +194,7 @@ async function EnglishBody({ p, en }: { p: Product; en: EnglishProduct }) {
 
             <hr className="rule-gold" />
             <p className="pdetail__assure">Every piece is authentic, selected and inspected by KAI RICHY. Most pieces are pre-owned; ask us on LINE about the condition of each piece.</p>
-            {/* DRAFT (English): the sentence below, awaiting owner approval. */}
+            {/* Approved by the owner 2026-12-17 (E-06), including "ask us on LINE for its full specifications". */}
             <p>Interested in this piece? Ask us on LINE for its full specifications, or ask for details at either branch.</p>
             <InquiryActions product={{ name: en.name, url: `${siteUrl}${path}` }} />
           </div>
