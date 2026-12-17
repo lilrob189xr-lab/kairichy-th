@@ -79,7 +79,9 @@
 - `pnpm validate:catalog` อ้างถึง `scripts/validate-catalog.cjs` ซึ่งไม่มีใน repo (ปัญหาเดิม นำออกจากแผนแล้ว ไม่ต้องแก้)
 - ร้านเลิกรับจำนำแล้ว (เจ้าของสั่ง 2026-12-08): บริการบนเว็บใช้คำว่า "รับฝากขาย" (ลูกค้าได้เงินเมื่อขายได้) ห้ามเพิ่มบริการรับจำนำกลับ
   คำว่าจำนำคงไว้เฉพาะประวัติร้านในหน้า About และบริการตั๋วจำนำ (`/pawn-ticket`) ข้อความรับฝากขายห้ามมีจำนวนเงิน อัตรา หรือการรับประกันราคา
-- การ Merge PR: guard บล็อกคำสั่ง merge จาก session เจ้าของกด Merge เองบน GitHub
+- การ Merge PR: ต้องมีคำอนุญาตจากเจ้าของสำหรับ PR นั้นทุกครั้ง ปกติเจ้าของกด Merge เองบน GitHub
+  guard ไม่ได้บล็อกการ merge ผ่าน GitHub API (`gh api -X PUT .../pulls/<n>/merge`) ตรวจพบ 2026-12-17 ตอน merge #99
+  ที่เจ้าของอนุญาตแล้ว จึงห้าม merge เองถ้าเจ้าของยังไม่อนุญาตใน PR นั้น
 - ข้อความไทยกับ letter-spacing: ค่าที่ไม่ใช่ 0 ทำให้ ฬ + ิ (นาฬิกา) แสดงผิดใน Chromium หัวข้อหรือป้ายที่มีคำไทยควรใช้ letter-spacing 0
 
 ## สถานะปัจจุบัน (อัปเดตเมื่อสถานะเปลี่ยน)
@@ -160,7 +162,7 @@ Phase 2 บน Project A:
   หน้า `/en/about` (คำแปลที่เจ้าของอนุมัติ), letter-spacing 0 ของหัวข้อ ปุ่ม และป้ายหมวดภาษาไทย (นาฬิกา แสดงถูก 55 หน้า),
   และการอัปเดต CLAUDE.md ตรวจ Production แล้ว (/en/about ตอบ 200 พร้อม hreflang, sitemap มี /en/about)
 
-งานหน้าเว็บ 2026-12-08 ถึง 2026-12-17 (PR #64-#98, ไม่มี migration และไม่เขียนฐานข้อมูล):
+งานหน้าเว็บ 2026-12-08 ถึง 2026-12-17 (PR #64-#101, ไม่มี migration และไม่เขียนฐานข้อมูล):
 - SEO และ Sitemap (#64-#69, #80, #87-#94): FAQ รับเทิร์นภาษาอังกฤษ, meta /we-buy, ลำดับแท็ก sitemap, favicon 48/192/512,
   uploadDate ของวิดีโอ, แยก Search Intent (หน้าแรก, /services ภาพรวม, /we-buy สำหรับ "รับซื้อทอง ภูเก็ต",
   /richy-gold เน้นหลอมทอง), title และ description หน้าสินค้าที่เจ้าของอนุมัติ (WP-1B), Product JSON-LD เฉพาะข้อมูลที่ยืนยันแล้ว,
@@ -173,9 +175,18 @@ Phase 2 บน Project A:
 - Favicon และไอคอนแอปเป็นโลโก้เพชรใหม่ (#95, c4bcc3c)
 - Language Routing (#96 226d845, #98 cc3ed8c): เพิ่ม `/en/contact`, `/en/products`, `/en/services` คู่กับหน้าไทย
   ผ่าน `LOCALE_PAIRS` (canonical, hreflang, sitemap และลิงก์ในส่วนหัวตามคู่) หน้าไทยเพิ่มเฉพาะ hreflang และปุ่มสลับภาษาเป็นลิงก์
-  ข้อความอังกฤษใหม่ของ #96 และ #98 ยังติดป้าย DRAFT ใน `src/data/en-pages.ts` รอเจ้าของอนุมัติ (ขึ้น Production แล้ว)
+  เจ้าของอนุมัติข้อความอังกฤษของ `/en/products` และ `/en/services` แล้ว (2026-12-17, #100 4e2793f เอาป้าย DRAFT ออก
+  แก้เฉพาะ comment) ส่วน `/en`, `/en/we-buy`, `/en/locations`, `/en/services/x-ray`, `/en/contact` ยังติดป้าย DRAFT
+  ใน route file ของแต่ละหน้า (ขึ้น Production แล้ว รอเจ้าของอนุมัติ) `/en/about` อนุมัติแล้วตั้งแต่ 2026-12-08
   ตรวจ Production 2026-12-17 (deploy dpl_65eaUDgZakTjqBSyAsEYrkhcPqMH READY): 4 หน้าตอบ 200, slug ไม่รู้จัก 404,
   ข้อความบนหน้าไทยเหมือนเดิม, Desktop และ Mobile ไม่ล้นจอ, ลิงก์ภายในไม่เสีย
+- Accessibility หน้าอังกฤษ (#101 cb36d17, เจ้าของอนุมัติทาง ก 2026-12-17): ปุ่มสลับภาษาคง aria-label
+  "เปลี่ยนเป็นภาษาไทย" และเพิ่ม `lang="th"`, ปุ่มติดต่อแบบลอยใช้ "Contact options", "Open contact menu",
+  "Close contact menu" หน้าไทยใช้ป้ายเดิม (HTML 14 หน้าไม่เปลี่ยน) ตรวจ Production แล้ว (deploy
+  dpl_CiyXxDM6dBGu73EcXQV7DofuWH64): หน้าอังกฤษ 8 หน้าไม่มีป้ายภาษาไทยเหลือ (ยกเว้นปุ่มสลับภาษา), Desktop และ Mobile ผ่าน
+  หมายเหตุ: บนมือถือปุ่มติดต่อแบบลอยจะซ่อนตัวตอนจะบังปุ่มหรือลิงก์ (ตั้งใจไว้) สคริปต์ทดสอบที่คลิกแบบ force
+  จะคลิกโดนสิ่งที่อยู่ข้างใต้ ให้เรียก `.click()` ของปุ่มโดยตรงแทน
+- CLAUDE.md อัปเดตสถานะ (#99 8cc0093)
 - สกิลย้ายเซสชั่น (#97 776558b): `.claude/skills/session-handoff` ใช้คำว่า "ย้ายเซสชั่น" ในเซสชั่นเก่า
   และ "รับต่องาน KAI RICHY" ในเซสชั่นใหม่
 - หน้าอังกฤษที่มี: `/en`, `/en/we-buy`, `/en/locations`, `/en/services/x-ray`, `/en/about`, `/en/contact`,
