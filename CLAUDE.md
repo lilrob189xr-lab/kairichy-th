@@ -222,9 +222,10 @@ Phase 2 บน Project A:
   ข้อสังเกตที่คงไว้ตามที่เจ้าของสั่ง: `<html lang>` ของหน้า 404 อังกฤษกลับเป็น "th" หลังโหลดเสร็จ (LangProvider)
 - หน้าอังกฤษที่มี: `/en`, `/en/we-buy`, `/en/locations`, `/en/services/x-ray`, `/en/about`, `/en/contact`,
   `/en/products`, `/en/services`, `/en/services/gold-melting`, `/en/services/consignment`, `/en/richy-gold`, `/en/pawn-ticket`
-  `/en/articles` และ `/en/articles/<slug>` 5 บทความ และ `/en/products/<slug>` 29 หน้า
+  `/en/articles` และ `/en/articles/<slug>` 5 บทความ, `/en/categories` และ `/en/products/<slug>` 29 หน้า
+  หน้าที่เป็นไทยอย่างเดียว: `/admin` (หลังบ้าน) และสินค้าที่ไม่แสดง (kr-014, ฉบับร่าง)
   สถานะอนุมัติ: หน้าอังกฤษทั้งหมดเจ้าของอนุมัติแล้ว (`/en/about` 2026-12-08, หน้าอื่นและหน้าสินค้า 2026-12-17,
-  `/en/richy-gold`, `/en/pawn-ticket` และบทความ 2026-12-18)
+  `/en/richy-gold`, `/en/pawn-ticket`, บทความ และ `/en/categories` 2026-12-18)
   ข้อความอังกฤษใหม่ต่อจากนี้ยังต้องติดป้าย DRAFT จนกว่าเจ้าของจะอนุมัติ
 - ทางเลือก ข (คอลัมน์ภาษาอังกฤษของแคตตาล็อกพร้อม Admin UI) เจ้าของอนุมัติให้เริ่ม 2026-12-17/18 โดยแบ่งเป็น 3 ขั้น:
   - ขั้น 1 Migration 0007 `english_catalog_text`: เสร็จ (PR #109 merge 99113bc, รันบน Project A ด้วย `execute_sql` เป็น transaction เดียว
@@ -250,6 +251,11 @@ Phase 2 บน Project A:
   จับคู่ด้วย `LOCALE_PAIRS` (`/articles`) และรูปแบบ slug (`src/lib/en-article-slugs.ts`) หน้าไทย 2 หน้าเปลี่ยนเฉพาะ hreflang
   sitemap เป็น 95 URL (บทความไทยและอังกฤษมี hreflang สองฝั่ง) ตรวจ Production แล้ว: 6 หน้าอังกฤษตอบ 200, ไม่มีตัวอักษรไทย,
   Desktop และ Mobile ไม่ล้นจอ, canonical และ hreflang ถูก, ลิงก์ภายใน 12 ไม่เสีย, slug ไม่รู้จักตอบ 404, ลิงก์เมนูหน้าไทยชี้หน้าอังกฤษคู่กัน
+- `/en/categories` (#114 8efad24, ไม่แตะฐานข้อมูล ไม่มี migration): เจ้าของอนุมัติ 18 รายการ ข้อตัดสินใจ D1 ถึง D6 ("Nak Jewellery",
+  "1 item", alt รูปปกใช้ชื่อสินค้าอังกฤษที่ยืนยันแล้ว ไม่มีก็ใช้ "{ชื่อหมวด}, product photograph from KAI RICHY", การ์ดลิงก์ `/en/products?category=<slug>`)
+  `CategoriesPage` ใช้ร่วมกับหน้าไทย `CategoryCard` รับ `lang="en"` หน้าไทยเปลี่ยนเฉพาะ hreflang และปุ่มสลับภาษา (เนื้อหาเหมือนเดิม
+  เทียบกับ Production แล้ว) `LOCALE_PAIRS` เพิ่ม `/categories` sitemap 96 URL ตรวจ Production แล้ว: Desktop และ Mobile 200,
+  ไม่มีตัวอักษรไทยในข้อความและ alt, ไม่ล้นจอ, canonical และ hreflang ถูก, ลิงก์ 6 ไม่เสีย, ลิงก์ส่วนท้ายและหน้าแรกอังกฤษชี้หน้าอังกฤษ
 - ข้อมูลในฐาน (อ่านอย่างเดียว 2026-12-16): สินค้า 32 รายการ (published 30, draft 2) เจ้าของเพิ่มผ่าน /admin
 - PR ที่ยังเปิดค้าง: #46 Google Reviews (รอ API key และ Place ID)
   ปิดโดยไม่ merge แล้ว: #1, #2 (branch เก่า), #37 GA4 (2026-12-10)
