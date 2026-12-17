@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { siteUrl } from "@/lib/site";
+import { isEnProductSlug } from "@/lib/en-products";
 
 /**
  * Thai ↔ English page pairs. Only pages listed here have an English URL; every other page is Thai-only
  * (its TH/EN switch keeps the previous on-page behaviour). Add a pair here when a new English page is approved.
+ * Product pages are paired by pattern instead (/products/<slug> ↔ /en/products/<slug>), see src/lib/en-products.ts.
  */
 export const LOCALE_PAIRS: { th: string; en: string }[] = [
   { th: "/", en: "/en" },
@@ -20,13 +22,28 @@ export const LOCALE_PAIRS: { th: string; en: string }[] = [
 
 const strip = (p: string) => (p.length > 1 ? p.replace(/\/+$/, "") : p);
 
-export const isEnPath = (pathname: string) => LOCALE_PAIRS.some((p) => p.en === strip(pathname));
-export const isPairedThPath = (pathname: string) => LOCALE_PAIRS.some((p) => p.th === strip(pathname));
+/** Product pages pair by pattern: /products/<slug> ↔ /en/products/<slug>, only for slugs listed in en-products.ts. */
+const productPair = (path: string): { th: string; en: string } | undefined => {
+  const m = path.match(/^(?:\/en)?\/products\/([^/]+)$/);
+  return m && isEnProductSlug(m[1]) ? { th: `/products/${m[1]}`, en: `/en/products/${m[1]}` } : undefined;
+};
+
+/** The Thai/English pair a path belongs to (either side), if any. */
+const pairOf = (path: string) => LOCALE_PAIRS.find((p) => p.th === path || p.en === path) ?? productPair(path);
+
+export const isEnPath = (pathname: string) => {
+  const path = strip(pathname);
+  return pairOf(path)?.en === path;
+};
+export const isPairedThPath = (pathname: string) => {
+  const path = strip(pathname);
+  return pairOf(path)?.th === path;
+};
 
 /** The same page in the other language, or null if the page has no counterpart. */
 export function counterpartOf(pathname: string): string | null {
   const path = strip(pathname);
-  const pair = LOCALE_PAIRS.find((p) => p.th === path || p.en === path);
+  const pair = pairOf(path);
   if (!pair) return null;
   return pair.th === path ? pair.en : pair.th;
 }
@@ -37,7 +54,7 @@ export function localizeHref(href: string, lang: "th" | "en"): string {
   const m = href.match(/^([^?#]*)(.*)$/)!;
   const path = strip(m[1] || "/");
   const rest = m[2];
-  const pair = LOCALE_PAIRS.find((p) => p.th === path || p.en === path);
+  const pair = pairOf(path);
   if (!pair) return href;
   return (lang === "en" ? pair.en : pair.th) + rest;
 }
@@ -46,7 +63,7 @@ export function localizeHref(href: string, lang: "th" | "en"): string {
 export function isThaiOnlyHref(href: string): boolean {
   if (!href.startsWith("/")) return false;
   const path = strip(href.match(/^([^?#]*)/)![1] || "/");
-  return !LOCALE_PAIRS.some((p) => p.th === path || p.en === path);
+  return !pairOf(path);
 }
 
 /**
@@ -54,8 +71,8 @@ export function isThaiOnlyHref(href: string): boolean {
  * Absolute URLs so the tags are correct whatever metadataBase resolves to.
  */
 export function localeAlternates(thPath: string, current: "th" | "en"): Metadata["alternates"] {
-  const pair = LOCALE_PAIRS.find((p) => p.th === thPath);
-  if (!pair) throw new Error(`No English pair for ${thPath}`);
+  const pair = pairOf(thPath);
+  if (!pair || pair.th !== thPath) throw new Error(`No English pair for ${thPath}`);
   const abs = (p: string) => (p === "/" ? siteUrl + "/" : siteUrl + p);
   return {
     canonical: abs(current === "en" ? pair.en : pair.th),

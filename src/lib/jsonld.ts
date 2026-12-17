@@ -42,6 +42,8 @@ export type ProductLdInput = {
   attributes: { label: string; value: string }[];
   /** Price in THB, only when the page shows it (owner-confirmed). */
   price: number | null;
+  /** Page path; defaults to the Thai page /products/<slug>. English product pages pass /en/products/<slug>. */
+  path?: string;
 };
 
 const BRAND_LABEL = /^(แบรนด์|ยี่ห้อ|brand)$/i;
@@ -53,7 +55,7 @@ const BRAND_LABEL = /^(แบรนด์|ยี่ห้อ|brand)$/i;
  * Never written: availability, SKU, GTIN, ratings, reviews.
  */
 export const productLd = (p: ProductLdInput) => {
-  const url = `${siteUrl}/products/${p.slug}`;
+  const url = `${siteUrl}${p.path ?? `/products/${p.slug}`}`;
   const brand = p.attributes.find((a) => BRAND_LABEL.test(a.label.trim()) && a.value.trim());
   const images = p.imagePaths.map((src) => (src.startsWith("/") ? `${siteUrl}${src}` : src));
   return {

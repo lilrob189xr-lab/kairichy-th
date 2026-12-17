@@ -2,6 +2,7 @@ import { siteUrl } from "@/lib/site";
 import { getUpdatedAt, getVisibleProducts } from "@/lib/catalog";
 import { articles } from "@/data/articles";
 import { LOCALE_PAIRS } from "@/lib/i18n-routes";
+import { englishProductOf } from "@/lib/en-product-page";
 
 /*
  * /sitemap.xml, written by hand instead of with app/sitemap.ts: Next's generator puts <image:image> before
@@ -58,13 +59,27 @@ async function entries(): Promise<Entry[]> {
     "/articles",
   ];
   const updatedAt = await getUpdatedAt();
-  const products: Entry[] = (await getVisibleProducts())
-    .filter((p) => p.status === "published") // never list draft/preview records
+  const published = (await getVisibleProducts()).filter((p) => p.status === "published"); // never list draft/preview records
+  // Products with an English page list both URLs as hreflang alternates (x-default = Thai), like the paired pages.
+  const productLanguages = (slug: string) => ({
+    languages: { th: abs(`/products/${slug}`), en: abs(`/en/products/${slug}`), "x-default": abs(`/products/${slug}`) },
+  });
+  const products: Entry[] = published.map((p) => ({
+    url: `${base}/products/${p.slug}`,
+    ...(updatedAt[p.id] ? { lastModified: new Date(updatedAt[p.id]) } : {}),
+    ...(englishProductOf(p) ? productLanguages(p.slug) : {}),
+    // Image sitemap: the same public photos the product page shows (hidden photos never reach the catalog),
+    // skipped while the owner has not confirmed which photos belong to the product (same rule as the share image).
+    ...(p.verification !== "photo-needs-owner-confirmation" && p.images.length > 0
+      ? { images: p.images.map((im) => `${base}${im.src}`) }
+      : {}),
+  }));
+  const enProducts: Entry[] = published
+    .filter((p) => englishProductOf(p))
     .map((p) => ({
-      url: `${base}/products/${p.slug}`,
+      url: `${base}/en/products/${p.slug}`,
       ...(updatedAt[p.id] ? { lastModified: new Date(updatedAt[p.id]) } : {}),
-      // Image sitemap: the same public photos the product page shows (hidden photos never reach the catalog),
-      // skipped while the owner has not confirmed which photos belong to the product (same rule as the share image).
+      ...productLanguages(p.slug),
       ...(p.verification !== "photo-needs-owner-confirmation" && p.images.length > 0
         ? { images: p.images.map((im) => `${base}${im.src}`) }
         : {}),
@@ -83,6 +98,7 @@ async function entries(): Promise<Entry[]> {
     ...LOCALE_PAIRS.map((p) => ({ url: abs(p.en), ...languagesFor(p.th) })),
     ...articles.map((a) => ({ url: `${base}/articles/${a.slug}`, lastModified: new Date(`${a.published}T00:00:00+07:00`) })),
     ...products,
+    ...enProducts,
   ];
 }
 
