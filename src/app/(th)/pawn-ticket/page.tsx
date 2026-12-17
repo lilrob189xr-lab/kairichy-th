@@ -5,6 +5,7 @@ import { photos } from "@/data/photos";
 import type { Bi, ServiceCategory } from "@/data/services";
 import { pawnTicket as pt } from "@/data/pawn-ticket";
 import { pageSocial } from "@/lib/seo";
+import { withLanguages } from "@/lib/i18n-routes";
 import Photo from "@/components/ui/Photo";
 import GreekIcon, { GreekKey } from "@/components/ui/GreekIcon";
 import ServiceCategorySection from "@/components/brand/ServiceCategorySection";
@@ -21,7 +22,7 @@ const pageDescription =
 export const metadata: Metadata = {
   title: pageTitle,
   description: pageDescription,
-  ...pageSocial(pt.path, { title: pageTitle, description: pageDescription }),
+  ...withLanguages(pt.path, pageSocial(pt.path, { title: pageTitle, description: pageDescription })),
 };
 
 // Thai-only page: the svcx component takes {th, en}; both carry the Thai text.

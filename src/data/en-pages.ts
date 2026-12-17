@@ -1,6 +1,6 @@
 /**
  * English SEO copy for the English pages (/en, /en/we-buy, /en/locations, /en/services/x-ray, /en/about, /en/contact,
- * /en/products, /en/services, /en/services/gold-melting, /en/services/consignment).
+ * /en/products, /en/services, /en/services/gold-melting, /en/services/consignment, /en/richy-gold, /en/pawn-ticket).
  * British English throughout. Each page's approval status is noted in its route file (src/app/en/.../page.tsx).
  * Every English page is owner-approved: /en/about 2026-12-08; all others 2026-12-17 (/en, /en/we-buy, /en/locations,
  * /en/services/x-ray and /en/contact after the review of 137 lines). New copy must be marked DRAFT until approved.
@@ -492,4 +492,151 @@ export const consignmentEn = {
   noteLabel: "Terms of service:",
   disclaimer:
     "The shop inspects and values every item before accepting it for consignment. The net amount, service fee and terms are as agreed in each customer's contract.",
+};
+
+/**
+ * /en/richy-gold. Approved by the owner 2026-12-18 (review RG-01 to RG-46, decisions D1 to D5).
+ * Translates the Thai page (src/app/(th)/richy-gold/page.tsx): same facts, nothing added. Gold melting is Naka only.
+ * D1: consignment lists "luxury watches" (as /en/services/consignment); D2: "processing", not "refining".
+ */
+export const richyGoldEn = {
+  seo: {
+    title: "Gold Melting Shop at Naka Market, Phuket | RICHY GOLD by KAI RICHY",
+    description:
+      "RICHY GOLD, a gold melting shop at Naka Market in Phuket and a branch of KAI RICHY. We melt gold, analyse and process gold, and test gold purity with non-destructive X-Ray. Call 082-974-4242.",
+    ogImage: { src: "/images/branches/4329AD16.jpg", width: 1477, height: 1108, alt: "Inside RICHY GOLD at Naka Market, Phuket" },
+    keywords: { primary: "gold melting shop Phuket", secondary: ["RICHY GOLD Naka Market", "gold melting Phuket", "gold purity testing Phuket"] },
+  } satisfies PageSeo,
+  schemaDescription:
+    "RICHY GOLD is a gold melting and gold buying shop in Phuket, a branch of KAI RICHY at Naka Market. We melt gold, buy old and damaged gold, and test gold purity with X-Ray. Call 082-974-4242.",
+  crumbs: { home: "Home", page: "RICHY GOLD Gold Melting, Phuket" },
+  h1: "RICHY GOLD: Gold Melting at Naka Market, Phuket",
+  lead:
+    "RICHY GOLD is a KAI RICHY branch at Naka Market in Phuket. We look after everything from gold melting and gold buying to processing and purity testing, with fair prices and transparency at every step.",
+  sellLead: "Looking to sell gold, diamonds or a watch? See",
+  sellLink: "Sell Gold, Diamonds and Luxury Watches in Phuket",
+  ctaLine: "Get a Gold Estimate",
+  ctaContact: "Contact Us",
+  servicesH2: "RICHY GOLD Services",
+  services: [
+    { icon: "bar", title: "Buying Gold of All Kinds",
+      body: "Genuine, old, antique and damaged gold, bought at fair prices, with the basis of every price clearly explained at each step.",
+      href: "/we-buy", link: "Details on buying gold, diamonds and luxury watches in Phuket" },
+    { icon: "ring", title: "Buying Gold Jewellery",
+      body: "Gold jewellery of every style and from any source, valued accurately by weight and purity, at transparent prices." },
+    { icon: "flame", title: "Gold Melting",
+      body: "Clear, verifiable gold melting, offered only at our RICHY GOLD branch at Naka Market." },
+    { icon: "refine", title: "Gold Analysis and Processing",
+      body: "Accurate analysis of gold quality, and processing to suit your needs, transparent at every step." },
+    { icon: "scan", title: "Gold Purity Testing",
+      body: "Accurate gold purity testing with a non-destructive X-Ray machine, for complete peace of mind, at both branches." },
+    { icon: "diamond", title: "Buying, Selling and Exchanging Diamonds and Gold",
+      body: "We buy, sell and exchange genuine diamonds and gold at both branches." },
+    { icon: "shield", title: "Consignment",
+      body: "We sell gold, diamonds and luxury watches on consignment at both branches.",
+      href: "/services/consignment", link: "Consignment service details" },
+    { icon: "ticket", title: "Pawn Ticket Purchase and Redemption",
+      body: "We consider buying pawn tickets and can handle the redemption of valuables at both branches." },
+  ],
+  whyH2: "Why Choose RICHY GOLD",
+  reasons: [
+    "Fair prices, transparent at every step",
+    "Accurate testing with non-destructive X-Ray",
+    "Reference prices from the Gold Traders Association of Thailand, which you can verify",
+    "On-site valuation at the branch, with the result clearly explained",
+    "Two branches in Phuket, with service on LINE and by phone",
+  ],
+  galleryH2: "Photos from the Branch",
+  branchH2: "RICHY GOLD Melting Branch",
+  branchLead: "The branch for gold melting, at Naka Market",
+};
+
+/**
+ * /en/pawn-ticket. Approved by the owner 2026-12-18 (review PT-01 to PT-69, decisions D3 and D5).
+ * Translates src/data/pawn-ticket.ts: same facts and conditions, nothing added. Both branches.
+ * D3: documents list "national ID card or passport".
+ */
+export const pawnTicketEn = {
+  seo: {
+    title: "Pawn Ticket Purchase and Redemption in Phuket | KAI RICHY and RICHY GOLD",
+    description:
+      "We consider buying pawn tickets and can handle the redemption of gold, diamonds, jewellery and other valuables at both Phuket branches: KAI RICHY at Central Phuket Floresta and RICHY GOLD at Naka Market.",
+    ogImage: { src: "/images/branches/D7C57040.jpg", width: 1477, height: 1108, alt: "Counter inside RICHY GOLD, Naka Market" },
+    keywords: { primary: "pawn ticket redemption Phuket", secondary: ["buy pawn tickets Phuket", "pawn ticket Phuket", "redeem pawned gold Phuket"] },
+  } satisfies PageSeo,
+  title: "Pawn Ticket Purchase and Redemption",
+  lead: "We consider buying pawn tickets and can handle the redemption of valuables, at both branches in Phuket.",
+  ctaLine: "Enquire on LINE",
+  callPrefix: "Call",
+  overview: {
+    title: "Service Overview",
+    intro:
+      "We consider buying pawn tickets and can handle the redemption of gold, diamonds, jewellery, luxury watches and other valuables from government pawnshops, private pawnshops and financial institutions, assessing each case by its details, documents, rights and the conditions of each pawnshop or institution.",
+    highlights: [
+      "We consider buying pawn tickets",
+      "We can handle redemption on your behalf",
+      "We check the documents and the status of the ticket",
+      "We value each item case by case",
+      "We explain the details and costs before you agree",
+    ],
+  },
+  purchase: {
+    title: "Considering the Purchase of Pawn Tickets",
+    note: "Both options are assessed case by case and must follow the requirements of each pawnbroker or institution.",
+    options: [
+      { title: "Option 1 · You bring the pawn ticket for us to consider",
+        body: "We check the ticket, the rights attached to it, the amount to be paid to redeem it and the related conditions before agreeing to buy." },
+      { title: "Option 2 · We assess the redemption amount and the value of the item before agreeing",
+        body: "We compare the redemption amount with the value of the pawned item before agreeing how the purchase will be made. Any transfer of rights and the redemption itself must follow the procedure required by law." },
+    ],
+  },
+  redemption: {
+    title: "Redemption on Your Behalf",
+    body: "We can handle the redemption on your behalf, subject to the following conditions.",
+    conditions: [
+      "You give us a power of attorney to act for you",
+      "Your ownership and legal rights have been verified",
+      "It follows the requirements of each pawnbroker or institution",
+      "It complies with the relevant laws and regulations",
+      "Costs and conditions are agreed before we proceed",
+    ],
+    noteTitle: "Please Note",
+    note:
+      "Some pawnbrokers, banks and financial institutions may not allow another person to redeem on your behalf. We check each institution's procedure before taking the matter on.",
+  },
+  assets: {
+    title: "Items, Institutions and Documents",
+    note: "Every item must be inspected and valued case by case. We cannot guarantee that every item will be accepted.",
+    typesTitle: "Types of Item",
+    types: ["Gold and gold jewellery", "Diamonds and jewellery", "Luxury watches", "Other valuables"],
+    institutionsTitle: "Tickets and Documents From",
+    institutions: [
+      "Government pawnshops: state-run pawnshops",
+      "Private pawnshops: we check each shop's tickets and conditions",
+      "Banks and financial institutions: some bank collateral documents or loan contracts are not pawn tickets and follow different legal procedures. We check the institution's actual procedure before taking the matter on.",
+    ],
+    documentsTitle: "Documents to Prepare",
+    documents: [
+      "The original pawn ticket, or related documents",
+      "Your national ID card or passport",
+      "Evidence of your rights to the ticket or the item",
+      "A power of attorney, if needed",
+    ],
+    maturityTitle: "Matured and Overdue Tickets",
+    maturity:
+      "We can check tickets that have not yet matured, tickets that have matured and tickets that are overdue, depending on the status of the item and each institution's conditions. We cannot guarantee that every ticket can be redeemed or traded. For an overdue ticket, the status of the item must always be checked with the pawnbroker first.",
+  },
+  stepsH2: "How the Service Works",
+  steps: [
+    { title: "Contact the Branch That Suits You", body: "Ask on LINE or call either branch, then bring the pawn ticket and documents to the shop." },
+    { title: "Check the Documents and Ticket Status", body: "We check the ticket, the rights attached to it and the status of the item against each institution's conditions." },
+    { title: "Assessment Case by Case", body: "We assess the redemption amount and the value of the item." },
+    { title: "Details Before You Agree", body: "We tell you the details and costs before you agree to use the service." },
+    { title: "Proceeding as Agreed", body: "We buy the ticket or handle the redemption following the procedure of the pawnbroker or institution." },
+  ],
+  branchH2: "Available at Both Branches",
+  locationsLink: "Addresses, opening hours and maps for both branches",
+  termsLabel: "Terms of service:",
+  disclaimer:
+    "The service depends on checking the documents, the rights attached to the ticket, the status of the item and the requirements of each pawnbroker or financial institution, as well as the relevant laws.",
 };
