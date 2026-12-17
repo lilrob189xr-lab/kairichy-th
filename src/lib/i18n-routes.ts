@@ -23,6 +23,7 @@ export const LOCALE_PAIRS: { th: string; en: string }[] = [
   { th: "/richy-gold", en: "/en/richy-gold" },
   { th: "/pawn-ticket", en: "/en/pawn-ticket" },
   { th: "/articles", en: "/en/articles" },
+  { th: "/categories", en: "/en/categories" },
 ];
 
 const strip = (p: string) => (p.length > 1 ? p.replace(/\/+$/, "") : p);
