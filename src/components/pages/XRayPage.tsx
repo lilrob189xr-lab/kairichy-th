@@ -12,7 +12,7 @@ import { xrayFaq } from "@/data/service-faq";
 import { xrayEn } from "@/data/en-pages";
 import "../../app/services.css";
 
-// X-Ray page body, shared by /services/x-ray (Thai) and /en/services/x-ray (English draft).
+// X-Ray page body, shared by /services/x-ray (Thai) and /en/services/x-ray (English).
 export default function XRayPage({ lang }: { lang: Lang }) {
   const en = lang === "en";
   const offering = branches.filter((b) => b.services.xray);

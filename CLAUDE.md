@@ -176,8 +176,8 @@ Phase 2 บน Project A:
 - Language Routing (#96 226d845, #98 cc3ed8c): เพิ่ม `/en/contact`, `/en/products`, `/en/services` คู่กับหน้าไทย
   ผ่าน `LOCALE_PAIRS` (canonical, hreflang, sitemap และลิงก์ในส่วนหัวตามคู่) หน้าไทยเพิ่มเฉพาะ hreflang และปุ่มสลับภาษาเป็นลิงก์
   เจ้าของอนุมัติข้อความอังกฤษของ `/en/products` และ `/en/services` แล้ว (2026-12-17, #100 4e2793f เอาป้าย DRAFT ออก
-  แก้เฉพาะ comment) ส่วน `/en`, `/en/we-buy`, `/en/locations`, `/en/services/x-ray`, `/en/contact` ยังติดป้าย DRAFT
-  ใน route file ของแต่ละหน้า (ขึ้น Production แล้ว รอเจ้าของอนุมัติ) `/en/about` อนุมัติแล้วตั้งแต่ 2026-12-08
+  แก้เฉพาะ comment) ส่วน `/en`, `/en/we-buy`, `/en/locations`, `/en/services/x-ray`, `/en/contact` อนุมัติตามมาใน
+  วันเดียวกัน (ดูรายการเปลี่ยนป้าย DRAFT ด้านล่าง) `/en/about` อนุมัติแล้วตั้งแต่ 2026-12-08
   ตรวจ Production 2026-12-17 (deploy dpl_65eaUDgZakTjqBSyAsEYrkhcPqMH READY): 4 หน้าตอบ 200, slug ไม่รู้จัก 404,
   ข้อความบนหน้าไทยเหมือนเดิม, Desktop และ Mobile ไม่ล้นจอ, ลิงก์ภายในไม่เสีย
 - Accessibility หน้าอังกฤษ (#101 cb36d17, เจ้าของอนุมัติทาง ก 2026-12-17): ปุ่มสลับภาษาคง aria-label
@@ -191,7 +191,10 @@ Phase 2 บน Project A:
   ("Thai Gold Market", "Buying Service"), "4 questions" (หน้าไทยคง "04 คำถาม"), ชื่อแบรนด์ "Kai Richy Diamond" ตามตัวอักษรบนโลโก้
   (ทุกหน้าอังกฤษ ส่วนรูปแชร์ภาษาไทยใน `src/lib/seo.ts` คง "KAI RICHY Diamond" ตามคำสั่ง), FAQ X-Ray ใช้ "chemical solutions"
   แทน "acid" ให้ตรงกับคำว่า "น้ำยา", alt รูปที่มีชื่อคุณไก่ คุณบี คุณกานต์คงไว้ ตรวจ Production แล้ว (หน้าไทย 0 บรรทัดเปลี่ยน)
-  ป้าย DRAFT ของ 5 หน้านี้ยังอยู่: รายการที่เหลือในตารางยังไม่ได้อนุมัติ
+  ต่อมาเจ้าของอนุมัติข้อความทั้ง 137 รายการ (ดูรายการถัดไป)
+- เปลี่ยนป้าย DRAFT เป็น Approved ของ `/en`, `/en/we-buy`, `/en/locations`, `/en/services/x-ray`, `/en/contact`
+  (PR นี้, เจ้าของอนุมัติข้อความทั้ง 137 รายการ 2026-12-17): แก้เฉพาะ comment ใน route file, component และ `en-pages.ts`
+  ไม่แก้เนื้อหาข้อความ
 - หน้าอังกฤษบริการหลอมทองและรับฝากขาย (#104 b48afa1, deploy dpl_4UBDD1ZK2S5G8eGJeQmNU69mZYnr READY): `/en/services/gold-melting`,
   `/en/services/consignment` คู่กับหน้าไทยใน `LOCALE_PAIRS` เนื้อหาหน้าอยู่ใน `GoldMeltingPage` และ `ConsignmentPage` (รับ `lang`)
   ข้อความ `meltingEn`, `consignmentEn` เจ้าของอนุมัติทั้ง 48 รายการ 2026-12-17 (artifact "ตรวจข้อความ DRAFT หลอมทองและรับฝากขาย")
@@ -206,9 +209,9 @@ Phase 2 บน Project A:
 - หน้าอังกฤษที่มี: `/en`, `/en/we-buy`, `/en/locations`, `/en/services/x-ray`, `/en/about`, `/en/contact`,
   `/en/products`, `/en/services`, `/en/services/gold-melting`, `/en/services/consignment`
   หน้าสินค้ารายชิ้น, `/pawn-ticket`, `/richy-gold` และบทความยังเป็นภาษาไทย (ลิงก์จากหน้าอังกฤษติด hrefLang="th")
-  สถานะอนุมัติ: อนุมัติแล้ว `/en/about`, `/en/products`, `/en/services`, `/en/services/gold-melting`, `/en/services/consignment`
-  ยังติด DRAFT `/en`, `/en/we-buy`, `/en/locations`, `/en/services/x-ray`, `/en/contact`
-- งานถัดไปที่เจ้าของเลื่อนไว้ (2026-12-17): อนุมัติและเปลี่ยนป้าย DRAFT ของ 5 หน้าข้างบน, วางแผน `/en/products/[slug]`
+  สถานะอนุมัติ: หน้าอังกฤษทั้ง 10 หน้าเจ้าของอนุมัติแล้ว (`/en/about` 2026-12-08, หน้าอื่น 2026-12-17)
+  ข้อความอังกฤษใหม่ต่อจากนี้ยังต้องติดป้าย DRAFT จนกว่าเจ้าของจะอนุมัติ
+- งานถัดไปที่เจ้าของเลื่อนไว้ (2026-12-17): วางแผน `/en/products/[slug]`
   (ถ้าต้องแก้ฐานข้อมูลหรือ migration ต้องขออนุมัติแยก)
 - ข้อมูลในฐาน (อ่านอย่างเดียว 2026-12-16): สินค้า 32 รายการ (published 30, draft 2) เจ้าของเพิ่มผ่าน /admin
 - PR ที่ยังเปิดค้าง: #46 Google Reviews (รอ API key และ Place ID)

@@ -25,7 +25,7 @@ const twoColumns = <P extends { width: number; height: number }>(list: P[]) => {
   return cols;
 };
 
-// Locations page body, shared by /locations (Thai) and /en/locations (English draft).
+// Locations page body, shared by /locations (Thai) and /en/locations (English).
 // Related pages under the Thai lead (the English list is locationsEn.related). The gold-melting page is Thai-only,
 // so it is linked from the Thai page only.
 const relatedTh = [

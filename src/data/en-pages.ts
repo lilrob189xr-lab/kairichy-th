@@ -1,9 +1,9 @@
 /**
  * English SEO copy for the English pages (/en, /en/we-buy, /en/locations, /en/services/x-ray, /en/about, /en/contact,
  * /en/products, /en/services, /en/services/gold-melting, /en/services/consignment).
- * British English throughout. Each page's approval status is noted in its route file (src/app/en/.../page.tsx): pages
- * still marked DRAFT there await owner approval. /en/products, /en/services, /en/services/gold-melting and
- * /en/services/consignment were approved 2026-12-17.
+ * British English throughout. Each page's approval status is noted in its route file (src/app/en/.../page.tsx).
+ * Every English page is owner-approved: /en/about 2026-12-08; all others 2026-12-17 (/en, /en/we-buy, /en/locations,
+ * /en/services/x-ray and /en/contact after the review of 137 lines). New copy must be marked DRAFT until approved.
  *
  * Rules: only facts already on the site (branches.ts, services.ts, webuy.ts, the Thai pages). No prices, no price or
  * valuation guarantees, no new services. Thai text lives in the page components and is not changed by this file.
@@ -57,7 +57,7 @@ export const homeEn = {
   categoriesLink: "All Categories",
   selectedH2: "Selected Pieces",
   selectedCta: "View the Full Collection",
-  // DRAFT 2026-12-17 (review H-13, H-28): English eyebrow labels, so they no longer repeat the H2 beneath them.
+  // Owner-approved 2026-12-17 (review H-13, H-28): English eyebrow labels, so they no longer repeat the H2 beneath them.
   // The Thai home page keeps "Gold Price Reference" and "We Buy".
   goldPriceLabel: "Thai Gold Market",
   weBuyLabel: "Buying Service",
@@ -224,7 +224,7 @@ export const contactEn = {
     description:
       "Contact KAI RICHY at Central Phuket Floresta or RICHY GOLD at Naka Market in Phuket: LINE, telephone, Facebook and directions.",
     // Same branded share image as the Thai contact page (no approved contact-specific photo).
-    // DRAFT 2026-12-17 (review C-03): brand written "Kai Richy Diamond", as on the logo artwork and /en/locations.
+    // Owner-approved 2026-12-17 (review C-03): brand written "Kai Richy Diamond", as on the logo artwork and /en/locations.
     ogImage: { src: "/images/brand/og-default.jpg", width: 1200, height: 630, alt: "Kai Richy Diamond logo on emerald green with the line The Art of Timeless Value" },
     keywords: {
       primary: "contact KAI RICHY Phuket",
@@ -273,7 +273,7 @@ export const xrayEn = {
         {
           q: "Will X-Ray testing damage my piece?",
           a: ["No. The inspection is non-destructive: there is no scratching, cutting or chemical solutions applied to the gold."],
-          // DRAFT 2026-12-17 (review X-16, owner decision C): "chemical solutions" follows the Thai "น้ำยา"; was "acid".
+          // Owner-approved 2026-12-17 (review X-16, owner decision C): "chemical solutions" follows the Thai "น้ำยา"; was "acid".
         },
         {
           q: "Can you test gold jewellery and other jewellery?",

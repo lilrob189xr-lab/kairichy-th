@@ -3,8 +3,8 @@ import ContactPage from "@/components/pages/ContactPage";
 import { contactEn } from "@/data/en-pages";
 import { enMetadata } from "@/lib/en-metadata";
 
-// DRAFT English page: the page copy is the English text already inside ContactPage.tsx; the SEO copy lives in
-// src/data/en-pages.ts. Both await owner approval before production.
+// English page (owner-approved 2026-12-17, review of 137 lines): the page copy is the English text inside
+// ContactPage.tsx; the SEO copy lives in src/data/en-pages.ts.
 export const metadata: Metadata = enMetadata("/contact", contactEn.seo);
 
 export default function Page() {
