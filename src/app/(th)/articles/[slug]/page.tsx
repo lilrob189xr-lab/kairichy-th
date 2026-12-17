@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { articles, getArticle } from "@/data/articles";
 import { pageSocial } from "@/lib/seo";
+import { withLanguages } from "@/lib/i18n-routes";
 import { siteName, siteUrl } from "@/lib/site";
 import { brand } from "@/data/brand";
 import { breadcrumbLd, jsonLd } from "@/lib/jsonld";
@@ -22,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: a.title,
     description: a.description,
-    ...pageSocial(`/articles/${a.slug}`, { title: a.title, description: a.description }),
+    ...withLanguages(`/articles/${a.slug}`, pageSocial(`/articles/${a.slug}`, { title: a.title, description: a.description })),
   };
 }
 
