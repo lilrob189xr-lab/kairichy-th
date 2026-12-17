@@ -181,7 +181,7 @@ export const additionalServices = [
     branch: { th: "ทั้งสองสาขา", en: "Both branches" } as Bi,
   },
   {
-    // Owner-confirmed terms (src/data/consignment.ts). Both branches; the detail page is Thai only.
+    // Owner-confirmed terms (src/data/consignment.ts). Both branches; detail page /services/consignment (English draft at /en/...).
     id: "consignment", href: "/services/consignment", labelEn: "Consignment",
     title: { th: "รับฝากขาย", en: "Consignment" } as Bi,
     body: {

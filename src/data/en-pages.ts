@@ -362,3 +362,132 @@ export const servicesEn = {
     more: "See full details on buying and trade-ins for gold, diamonds and luxury watches in Phuket",
   },
 };
+
+/**
+ * /en/services/gold-melting. DRAFT (2026-12-17): awaits owner approval.
+ * Translates the Thai page and meltingFaq (src/data/service-faq.ts): same facts, nothing added. Naka branch only.
+ */
+export const meltingEn = {
+  seo: {
+    title: "Gold Melting Service in Phuket | RICHY GOLD, Naka Market",
+    description:
+      "Gold melting in Phuket at RICHY GOLD, Naka Market: what gold melting is, which branch offers it and common questions. Call 082-974-4242 or ask on LINE.",
+    ogImage: brandShareImage, // same branded share image as the Thai page
+    keywords: { primary: "gold melting Phuket", secondary: ["gold melting service Phuket", "RICHY GOLD Naka Market", "melt old gold Phuket"] },
+  } satisfies PageSeo,
+  eyebrow: "Gold Melting",
+  h1: "Gold Melting in Phuket",
+  lead:
+    "Gold melting uses high heat to melt gold and recast it as a bar or nugget, combining old or damaged gold into a single piece and showing its true gold content. The service is available only at RICHY GOLD, Naka Market.",
+  ctaLine: "Enquire on LINE",
+  ctaCall: "Call the Branch",
+  aboutLabel: "About the Service",
+  aboutH2: "Available Only at RICHY GOLD, Naka Market",
+  aboutBody: [
+    "KAI RICHY offers gold melting, provided only at our RICHY GOLD branch at Naka Market, Phuket.",
+    "For details, ask us on LINE or call the branch.",
+  ],
+  ctaAll: "All Services",
+  branchLabel: "Branch",
+  branchH2: "Branch Offering Gold Melting",
+  faqH2: "Gold Melting: Frequently Asked Questions",
+  faq: [
+    {
+      items: [
+        {
+          q: "Where can I have gold melted in Phuket?",
+          a: [
+            `KAI RICHY's gold melting service is at the RICHY GOLD branch, Naka Market: ${nk.addressEn}`,
+            `${nk.hoursEn}. Tel. ${nk.phoneDisplay}`,
+          ],
+        },
+        {
+          q: "Can I have gold melted at the Central Phuket Floresta branch?",
+          a: ["No. Gold melting is available only at the Naka Market branch. The Central Phuket Floresta branch offers precious metal testing with an X-Ray machine."],
+        },
+        {
+          q: "Can I sell my gold to the shop after it is melted?",
+          a: ["RICHY GOLD buys gold. See the types of gold we buy on our We Buy page, and ask the branch directly about melting and selling."],
+          link: { href: "/we-buy#gold-precious-metals", label: "Gold & precious metals we buy" },
+        },
+        {
+          q: "How long does it take, and how much does it cost?",
+          a: ["It depends on the piece. Please ask the Naka Market branch before you travel, on LINE or by phone."],
+        },
+      ],
+    },
+  ] satisfies FaqGroup[],
+};
+
+/**
+ * /en/services/consignment. DRAFT (2026-12-17): awaits owner approval.
+ * Translates src/data/consignment.ts (owner-confirmed terms 2026-12-08). Never add amounts, fee rates, sale times or any
+ * promise of a price or return, and never call it pawning.
+ * Watches: the owner confirmed on 2026-12-17 that luxury watches of other brands are accepted as well as Rolex, so the
+ * English page says "luxury watches" (no brand list). The Thai page and consignment.ts still say Rolex (not changed here).
+ */
+export const consignmentEn = {
+  seo: {
+    title: "Consign Gold, Diamonds & Luxury Watches in Phuket | KAI RICHY",
+    description:
+      "Consign gold, diamonds and luxury watches on a month-to-month contract, and be paid the agreed net amount once your item sells. At both KAI RICHY branches in Phuket.",
+    ogImage: brandShareImage, // same branded share image as the Thai page
+    keywords: { primary: "consignment Phuket", secondary: ["consign gold Phuket", "consign luxury watch Phuket", "sell diamonds on consignment Phuket"] },
+  } satisfies PageSeo,
+  h1: "Consign Gold, Diamonds & Luxury Watches",
+  lead:
+    "Leave your gold, diamonds or luxury watch with us to sell on your behalf, and be paid the agreed net amount once it sells. Available at both of our branches in Phuket.",
+  ctaLine: "Enquire on LINE",
+  call: "Call",
+  assetsH2: "Items We Accept for Consignment",
+  assetsIntro: "We accept three types of item for consignment. Every item is inspected and valued at the branch before we accept it.",
+  // Same order and rows as consignment.ts assets (gold, diamonds, watches).
+  assets: [
+    { title: "Gold", rows: [
+      { k: "Inspection", v: "Non-destructive X-Ray testing at the branch" },
+      { k: "Valuation", v: "Valued at the branch before consignment" },
+    ] },
+    { title: "Diamonds", rows: [
+      { k: "Inspection", v: "Inspected at the branch before consignment" },
+      { k: "Valuation", v: "Valued at the branch" },
+    ] },
+    { title: "Luxury Watches", rows: [
+      { k: "Requirement", v: "Complete set: box and papers" },
+      { k: "Assessment", v: "Based on the model and condition of the watch" },
+      { k: "Valuation", v: "Inspected and valued at the branch before consignment" },
+    ] },
+  ],
+  highlights: ["Valued at the branch", "Inspected before consignment", "Original national ID card", "Month-to-month contract"],
+  notAccepted: "We do not accept designer handbags for consignment.",
+  stepsLink: "See how it works",
+  terms: {
+    title: "Contract Terms", // the eyebrow above already reads "Monthly Contract"
+    intro: "Consignment runs on a month-to-month contract. The net amount and the service fee are agreed before the contract is made.",
+    contractTitle: "Contract period",
+    contract: [
+      "Month-to-month contract, minimum one month",
+      "If the item has not sold when the contract ends, you can renew it month by month",
+    ],
+    paymentTitle: "Fees and payment",
+    payment: [
+      "A service fee at the agreed rate when the item sells, or an agreed monthly care fee",
+      "You are paid for the item once the shop has sold it, at the agreed net amount",
+    ],
+    documentsTitle: "Documents required",
+    documents: ["The consignor's original national ID card"],
+  },
+  stepsH2: "How Consignment Works",
+  steps: [
+    { title: "Contact a branch", body: "Ask on LINE or call either branch, then bring your item and your original national ID card to the shop." },
+    { title: "Inspection and valuation", body: "The shop inspects and values your item at the counter." },
+    { title: "Agree and sign", body: "Agree the net amount and the service fee, then sign a month-to-month contract (minimum one month)." },
+    { title: "We sell your item", body: "The shop offers your item for sale. If it has not sold when the contract ends, you can renew month by month." },
+    { title: "Paid once it sells", body: "You receive the agreed net amount once the shop has sold your item." },
+  ],
+  branchLabel: "Branches",
+  branchH2: "Available at Both Branches",
+  branchesLink: "Addresses, opening hours and maps for both branches",
+  noteLabel: "Terms of service:",
+  disclaimer:
+    "The shop inspects and values every item before accepting it for consignment. The net amount, service fee and terms are as agreed in each customer's contract.",
+};

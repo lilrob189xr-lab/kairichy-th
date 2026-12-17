@@ -1,6 +1,6 @@
 import type { BranchId } from "@/data/branches";
 
-// Consignment service (รับฝากขาย): owner-confirmed terms (2026-12-08). Thai page only (no English version yet).
+// Consignment service (รับฝากขาย): owner-confirmed terms (2026-12-08). English draft: consignmentEn in src/data/en-pages.ts.
 // The customer leaves the item with the shop to sell and is paid when it sells. Both branches.
 // Accepted: gold, diamonds and Rolex watches with box and papers. Not accepted: brand-name bags. Other watch brands
 // are not listed yet. Never add amounts, fee rates, sale times or any promise of a price or return.
