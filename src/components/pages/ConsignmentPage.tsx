@@ -12,7 +12,7 @@ import ServiceCategorySection from "@/components/brand/ServiceCategorySection";
 import LineLink from "@/components/i18n/LineLink";
 import BranchServiceCard from "@/components/brand/BranchServiceCard";
 
-// Consignment page body (รับฝากขาย), shared by /services/consignment (Thai) and /en/services/consignment (English draft).
+// Consignment page body (รับฝากขาย), shared by /services/consignment (Thai) and /en/services/consignment (English).
 // Both branches, owner-confirmed terms 2026-12-08. Same building blocks as the pawn ticket page (split hero, GreekKey,
 // numbered svcx section, steps, branch cards). Icons stand in for product photos until real ones exist; the hero photo
 // is the real Floresta counter. No structured data: no rating, price or offer.

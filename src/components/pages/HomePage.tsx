@@ -29,7 +29,7 @@ const keepPhraseTogether = (text: string, phrase: string) =>
 // Verified facts only, as the visible page and the branch's Google Business Profile state them.
 const FLORESTA_LD_DESCRIPTION = "KAI RICHY (ร้านเพชรคุณไก่ริชชี่) ร้านทอง ร้านเพชร และเครื่องประดับ ชั้น 3 ศูนย์การค้าเซ็นทรัล ภูเก็ต ฟลอเรสต้า รับซื้อทอง เพชร และนาฬิกาหรู ตรวจสอบด้วยเครื่อง X-Ray";
 
-// Home page body, shared by / (Thai) and /en (English draft). Thai output is unchanged; English copy is in src/data/en-pages.ts.
+// Home page body, shared by / (Thai) and /en (English). Thai output is unchanged; English copy is in src/data/en-pages.ts.
 export default async function HomePage({ lang }: { lang: Lang }) {
   const t = (th: string, en: string) => (lang === "en" ? en : th);
   // Showcase uses published (owner-confirmed) products only; the section is hidden when there are none.

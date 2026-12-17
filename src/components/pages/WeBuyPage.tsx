@@ -17,7 +17,7 @@ import { ukSpelling } from "@/lib/uk";
 import { jsonLd, breadcrumbLd } from "@/lib/jsonld";
 import "./we-buy.css";
 
-// WE BUY page body, shared by /we-buy (Thai) and /en/we-buy (English draft).
+// WE BUY page body, shared by /we-buy (Thai) and /en/we-buy (English).
 // Buying categories (01-03) are the owner-approved texts in src/data/services.ts; Thai steps and FAQ come from
 // src/data/webuy.ts, English ones from src/data/en-pages.ts.
 const buyingCategories = serviceCategories.filter((c) => ["diamond-fine-jewelry", "gold-precious-metals", "luxury-watches"].includes(c.id));

@@ -11,7 +11,7 @@ import ArticleList from "@/components/brand/ArticleList";
 import { meltingFaq } from "@/data/service-faq";
 import { meltingEn } from "@/data/en-pages";
 
-// Gold melting page body, shared by /services/gold-melting (Thai) and /en/services/gold-melting (English draft).
+// Gold melting page body, shared by /services/gold-melting (Thai) and /en/services/gold-melting (English).
 // Search intent: the service itself (บริการหลอมทอง, หลอมทองภูเก็ต). The shop page is /richy-gold.
 // Only facts already on the site; no service steps until the owner confirms them.
 // The route files import services.css (same CSS order as before).
