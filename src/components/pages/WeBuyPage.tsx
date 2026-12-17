@@ -105,7 +105,7 @@ export default function WeBuyPage({ lang }: { lang: Lang }) {
       </section>
 
       {/* FAQ (with FAQPage structured data) */}
-      {en ? <FaqSection groups={weBuyEn.faq} title={weBuyEn.faqH2} /> : <FaqSection groups={faqGroups} />}
+      {en ? <FaqSection groups={weBuyEn.faq} title={weBuyEn.faqH2} lang="en" /> : <FaqSection groups={faqGroups} />}
       {/* Related articles are Thai-only, so they are not shown on the English page. */}
       {!en && (
         <section className="section section--white">

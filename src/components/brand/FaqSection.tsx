@@ -20,8 +20,9 @@ export const faqLd = (groups: FaqGroup[]) => ({
 });
 
 /** The site's FAQ block (aside heading + grouped <details>), with its FAQPage JSON-LD. */
-export default function FaqSection({ groups, title = "คำถามที่พบบ่อย", intro, tone = "ivory" }: {
-  groups: FaqGroup[]; title?: string; intro?: string; tone?: "ivory" | "white";
+/** `lang`: English pages pass "en" so the question count reads "4 questions" (Thai keeps the two-digit "04"). */
+export default function FaqSection({ groups, title = "คำถามที่พบบ่อย", intro, tone = "ivory", lang = "th" }: {
+  groups: FaqGroup[]; title?: string; intro?: string; tone?: "ivory" | "white"; lang?: "th" | "en";
 }) {
   let n = 0;
   const total = groups.reduce((sum, g) => sum + g.items.length, 0);
@@ -34,7 +35,7 @@ export default function FaqSection({ groups, title = "คำถามที่�
             <p className="label shead__label"><GreekIcon name="column" size={18} />FAQ</p>
             <h2>{title}</h2>
             {intro && <p>{intro}</p>}
-            <p className="faqx__count"><span className="en">{String(total).padStart(2, "0")}</span> <T th="คำถาม" en="questions" /></p>
+            <p className="faqx__count"><span className="en">{lang === "en" ? String(total) : String(total).padStart(2, "0")}</span> <T th="คำถาม" en="questions" /></p>
             <div className="faqx__help">
               <p className="faqx__help-title"><T th="ไม่พบคำตอบที่ต้องการ?" en="Can’t find your answer?" /></p>
               <p className="faqx__help-text"><T th="ส่งรูปหรือรายละเอียดมาถามทาง LINE หรือโทรหาสาขาได้โดยตรง" en="Send us photos or details on LINE, or call a branch directly." /></p>

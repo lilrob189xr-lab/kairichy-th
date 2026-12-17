@@ -67,7 +67,7 @@ export default function XRayPage({ lang }: { lang: Lang }) {
           </p>
         </div>
       </section>
-      {en ? <FaqSection groups={xrayEn.faq} title={xrayEn.faqH2} tone="white" /> : <FaqSection groups={xrayFaq} tone="white" />}
+      {en ? <FaqSection groups={xrayEn.faq} title={xrayEn.faqH2} tone="white" lang="en" /> : <FaqSection groups={xrayFaq} tone="white" />}
       {/* Related articles are Thai-only, so they are not shown on the English page. */}
       {!en && (
         <section className="section section--white svc-guides">

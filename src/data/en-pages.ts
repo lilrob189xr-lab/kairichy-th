@@ -56,6 +56,10 @@ export const homeEn = {
   categoriesLink: "All Categories",
   selectedH2: "Selected Pieces",
   selectedCta: "View the Full Collection",
+  // DRAFT 2026-12-17 (review H-13, H-28): English eyebrow labels, so they no longer repeat the H2 beneath them.
+  // The Thai home page keeps "Gold Price Reference" and "We Buy".
+  goldPriceLabel: "Thai Gold Market",
+  weBuyLabel: "Buying Service",
   weBuyBody:
     "Thinking of selling gold, diamonds, jewellery or a luxury watch? KAI RICHY buys a wide range of valuables in Phuket. Tell us about your piece on LINE, or ask at either branch.",
   weBuyCta: "Sell to KAI RICHY",
@@ -219,7 +223,8 @@ export const contactEn = {
     description:
       "Contact KAI RICHY at Central Phuket Floresta or RICHY GOLD at Naka Market in Phuket: LINE, telephone, Facebook and directions.",
     // Same branded share image as the Thai contact page (no approved contact-specific photo).
-    ogImage: { src: "/images/brand/og-default.jpg", width: 1200, height: 630, alt: "KAI RICHY Diamond logo on emerald green with the line The Art of Timeless Value" },
+    // DRAFT 2026-12-17 (review C-03): brand written "Kai Richy Diamond", as on the logo artwork and /en/locations.
+    ogImage: { src: "/images/brand/og-default.jpg", width: 1200, height: 630, alt: "Kai Richy Diamond logo on emerald green with the line The Art of Timeless Value" },
     keywords: {
       primary: "contact KAI RICHY Phuket",
       secondary: ["jewellery shop Phuket contact", "RICHY GOLD Naka Market phone", "KAI RICHY LINE"],
