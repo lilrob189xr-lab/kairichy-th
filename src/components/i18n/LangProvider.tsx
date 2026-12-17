@@ -93,6 +93,8 @@ export function LangToggle() {
     return (
       <a
         className="lang-toggle" href={target} hrefLang={lang === "th" ? "en" : "th"} aria-label={aria}
+        // English pages: the Thai label is read with a Thai voice (WCAG 3.1.2). Thai pages render exactly as before.
+        {...(lang === "en" ? { lang: "th" } : {})}
         onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; e.preventDefault(); toggle(); }}
       >
         {label}
@@ -100,7 +102,7 @@ export function LangToggle() {
     );
   }
   return (
-    <button type="button" className="lang-toggle" onClick={toggle} aria-label={aria}>
+    <button type="button" className="lang-toggle" onClick={toggle} aria-label={aria} {...(lang === "en" ? { lang: "th" } : {})}>
       {label}
     </button>
   );
