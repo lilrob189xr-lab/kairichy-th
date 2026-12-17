@@ -221,12 +221,29 @@ Phase 2 บน Project A:
   ไม่ล้นจอ, canonical, hreflang และ JSON-LD ถูก), ลิงก์ภายใน 77 ไม่เสีย, ราคาตรงหน้าไทย 7/7
   ข้อสังเกตที่คงไว้ตามที่เจ้าของสั่ง: `<html lang>` ของหน้า 404 อังกฤษกลับเป็น "th" หลังโหลดเสร็จ (LangProvider)
 - หน้าอังกฤษที่มี: `/en`, `/en/we-buy`, `/en/locations`, `/en/services/x-ray`, `/en/about`, `/en/contact`,
-  `/en/products`, `/en/services`, `/en/services/gold-melting`, `/en/services/consignment` และ `/en/products/<slug>` 29 หน้า
-  `/pawn-ticket`, `/richy-gold` และบทความยังเป็นภาษาไทย (ลิงก์จากหน้าอังกฤษติด hrefLang="th")
-  สถานะอนุมัติ: หน้าอังกฤษทั้งหมดเจ้าของอนุมัติแล้ว (`/en/about` 2026-12-08, หน้าอื่นและหน้าสินค้า 2026-12-17)
+  `/en/products`, `/en/services`, `/en/services/gold-melting`, `/en/services/consignment`, `/en/richy-gold`, `/en/pawn-ticket`
+  และ `/en/products/<slug>` 29 หน้า บทความยังเป็นภาษาไทย (ลิงก์จากหน้าอังกฤษติด hrefLang="th") `/en/articles` เจ้าของให้แยกทำอีกรอบ
+  สถานะอนุมัติ: หน้าอังกฤษทั้งหมดเจ้าของอนุมัติแล้ว (`/en/about` 2026-12-08, หน้าอื่นและหน้าสินค้า 2026-12-17,
+  `/en/richy-gold` และ `/en/pawn-ticket` 2026-12-18)
   ข้อความอังกฤษใหม่ต่อจากนี้ยังต้องติดป้าย DRAFT จนกว่าเจ้าของจะอนุมัติ
-- ทางเลือก ข (เพิ่มคอลัมน์ `description_en`, `attributes_en`, `product_images.alt_en` พร้อม Admin UI เพื่อแปลรายละเอียดและสเปกครบ)
-  เจ้าของให้ "พิจารณาทีหลัง" ยังไม่เริ่ม และต้องขออนุมัติ migration แยก
+- ทางเลือก ข (คอลัมน์ภาษาอังกฤษของแคตตาล็อกพร้อม Admin UI) เจ้าของอนุมัติให้เริ่ม 2026-12-17/18 โดยแบ่งเป็น 3 ขั้น:
+  - ขั้น 1 Migration 0007 `english_catalog_text`: เสร็จ (PR #109 merge 99113bc, รันบน Project A ด้วย `execute_sql` เป็น transaction เดียว
+    และบันทึกประวัติ migration แบบ Repair เว้น 0006) เพิ่ม `products.description_en`, `attributes_en`, `confirmed_description_en`,
+    `confirmed_attributes_en` และ `product_images.alt_en` (ว่างทั้งหมด, constraints ใหม่ 6, flag ยืนยันแยกจากฝั่งไทย,
+    `attributes_en` ไม่ห้าม label ของสเปกหลักและไม่มี trigger ทำความสะอาด) fingerprint ก่อน/หลังตรงกัน
+    (สินค้า 32, รูป 85, admin 1, audit_log 381, policies 25, triggers 18, md5 ข้อมูล, ACL/RLS, auth) Docker 351/351 (section 7h),
+    Advisors ไม่มีรายการใหม่ rollback: `supabase/rollback/0007_english_catalog_text.down.sql` (ยังไม่เคยรันบนฐานจริง)
+  - ขั้น 2 Admin UI (ช่องกรอกอังกฤษและ checkbox ยืนยันใน `/admin`, ขยาย `admin-catalog.ts` และ `admin-rules.ts`, ใช้บนมือถือได้): ยังไม่เริ่ม
+  - ขั้น 3 หน้า `/en/products/[slug]` แสดงข้อความอังกฤษเต็ม: ยังไม่เริ่ม ต้องมีข้อความที่เจ้าของยืนยันในฐานก่อน และติดป้าย DRAFT จนกว่าจะอนุมัติ
+  - Migration 0006 (`luxury_priority`) ยังไม่ได้ใช้บนฐาน (list_migrations แสดง 0001-0005 และ 0007) เว็บใช้ตัวสำรองอยู่
+- `/en/richy-gold` และ `/en/pawn-ticket` (#110 404a6ac, deploy dpl_AGpFHY3quvwAQRzsdSULN8zjLfen READY, ไม่แตะฐานข้อมูล ไม่มี migration):
+  British English ตามตารางที่เจ้าของอนุมัติ (RG-01 ถึง RG-46, PT-01 ถึง PT-69, ข้อตัดสินใจ D1 ถึง D5) ข้อความอยู่ใน `richyGoldEn` และ
+  `pawnTicketEn` (`src/data/en-pages.ts`) หน้าอยู่ใน `RichyGoldEnPage` และ `PawnTicketEnPage` ที่สะท้อนโครงสร้างหน้าไทย
+  (ไม่แก้ไฟล์หน้าไทยนอกจาก metadata `withLanguages` ไฟล์ละ 1 บรรทัด) การ์ดรับฝากขายใช้ "luxury watches", "แปรรูปทอง" เป็น "processing",
+  เอกสารตั๋วจำนำ "national ID card or passport", ศัพท์กฎหมาย government pawnshops, pawnbroker, power of attorney
+  `LOCALE_PAIRS` เพิ่ม 2 คู่ (canonical, hreflang, sitemap, ปุ่มสลับภาษา และลิงก์ในเมนูตามคู่) ตรวจ Production แล้ว: 4 หน้า (ไทย/อังกฤษ) ตอบ 200,
+  หน้าอังกฤษไม่มีตัวอักษรไทยในข้อความ Desktop และ Mobile ไม่ล้นจอ, canonical และ hreflang ถูก, ราคาทองแสดงปกติ, sitemap 89 URL,
+  `/en/articles` ตอบ 404 (ยังไม่ทำ) JSON-LD ของ `/en/richy-gold` ใช้ที่อยู่ไทยของสาขาตามเดิม (เอนทิตีเดียวกับหน้าอื่น)
 - ข้อมูลในฐาน (อ่านอย่างเดียว 2026-12-16): สินค้า 32 รายการ (published 30, draft 2) เจ้าของเพิ่มผ่าน /admin
 - PR ที่ยังเปิดค้าง: #46 Google Reviews (รอ API key และ Place ID)
   ปิดโดยไม่ merge แล้ว: #1, #2 (branch เก่า), #37 GA4 (2026-12-10)
