@@ -15,7 +15,7 @@ import { ukSpelling } from "@/lib/uk";
 import { jsonLd, breadcrumbLd } from "@/lib/jsonld";
 
 /**
- * Services overview body for /services (Thai) and /en/services (English, DRAFT copy in src/data/en-pages.ts and the
+ * Services overview body for /services (Thai) and /en/services (English, owner-approved copy in src/data/en-pages.ts and the
  * English text already in src/data/services.ts). Thai markup is unchanged from the former app/(th)/services/page.tsx;
  * the page CSS (services.css) is imported by each route file, as before.
  */
