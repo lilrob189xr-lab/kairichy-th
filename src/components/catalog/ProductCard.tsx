@@ -6,6 +6,7 @@ import { T } from "@/components/i18n/LangProvider";
 import LineLink from "@/components/i18n/LineLink";
 import { siteUrl } from "@/lib/site";
 import { ukSpelling } from "@/lib/uk";
+import { isEnProductSlug } from "@/lib/en-products";
 
 /** `lang="en"` (English pages): the link label and image alt use the English product name when it exists.
  *  Product data is not changed; Thai pages pass no `lang` and render exactly as before. */
@@ -37,7 +38,8 @@ export default function ProductCard({ item, priority = false, lang }: { item: Ca
         <h3 className="pcard__title"><Link href={`/products/${item.slug}`}><T th={item.title} en={item.titleEn ?? item.title} /></Link></h3>
         {/* One tap to LINE, with this piece's name and page link copied for the chat. */}
         {!item.isDraft && (
-          <LineLink className="link-gold pcard__cta" product={{ name: item.title, url: `${siteUrl}/products/${item.slug}` }}>
+          // English pages: the copied LINE message names the piece in English and links its English page when it has one.
+          <LineLink className="link-gold pcard__cta" product={enName && isEnProductSlug(item.slug) ? { name: enName, url: `${siteUrl}/en/products/${item.slug}` } : { name: item.title, url: `${siteUrl}/products/${item.slug}` }}>
             <T th="สอบถามทาง LINE" en="Enquire on LINE" />
           </LineLink>
         )}
