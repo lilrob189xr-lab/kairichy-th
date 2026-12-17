@@ -193,7 +193,7 @@ Phase 2 บน Project A:
   แทน "acid" ให้ตรงกับคำว่า "น้ำยา", alt รูปที่มีชื่อคุณไก่ คุณบี คุณกานต์คงไว้ ตรวจ Production แล้ว (หน้าไทย 0 บรรทัดเปลี่ยน)
   ต่อมาเจ้าของอนุมัติข้อความทั้ง 137 รายการ (ดูรายการถัดไป)
 - เปลี่ยนป้าย DRAFT เป็น Approved ของ `/en`, `/en/we-buy`, `/en/locations`, `/en/services/x-ray`, `/en/contact`
-  (PR นี้, เจ้าของอนุมัติข้อความทั้ง 137 รายการ 2026-12-17): แก้เฉพาะ comment ใน route file, component และ `en-pages.ts`
+  (#106, เจ้าของอนุมัติข้อความทั้ง 137 รายการ 2026-12-17): แก้เฉพาะ comment ใน route file, component และ `en-pages.ts`
   ไม่แก้เนื้อหาข้อความ
 - หน้าอังกฤษบริการหลอมทองและรับฝากขาย (#104 b48afa1, deploy dpl_4UBDD1ZK2S5G8eGJeQmNU69mZYnr READY): `/en/services/gold-melting`,
   `/en/services/consignment` คู่กับหน้าไทยใน `LOCALE_PAIRS` เนื้อหาหน้าอยู่ใน `GoldMeltingPage` และ `ConsignmentPage` (รับ `lang`)
