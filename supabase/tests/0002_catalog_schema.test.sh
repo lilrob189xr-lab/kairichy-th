@@ -8,6 +8,7 @@
 # small auth schema), applies 0001 + 0002 as role postgres, imports the seed,
 # and checks the data, RLS, grants, audit log, constraints and rollback.
 # Section 7c applies 0003 (W-1b, no TRUNCATE for service_role) and its rollback.
+# Section 7h applies 0007 (English catalog text columns), its constraints and rollback.
 # Section 7f checks the website's database reader (B1) as the anon role.
 #
 # It never connects to Supabase. It needs Docker, Node and `pnpm install`.
@@ -28,6 +29,8 @@ M4="$ROOT/supabase/migrations/0004_spec_normalize.sql"
 M4_DOWN="$ROOT/supabase/rollback/0004_spec_normalize.down.sql"
 M5="$ROOT/supabase/migrations/0005_slug_concurrency_lock.sql"
 M5_DOWN="$ROOT/supabase/rollback/0005_slug_concurrency_lock.down.sql"
+M7="$ROOT/supabase/migrations/0007_english_catalog_text.sql"
+M7_DOWN="$ROOT/supabase/rollback/0007_english_catalog_text.down.sql"
 SEED="$ROOT/supabase/seed/catalog_seed.sql"
 EXPORT="$ROOT/supabase/scripts/export-catalog.sql"
 COMPARE="$ROOT/supabase/scripts/compare-catalog.mjs"
@@ -869,6 +872,80 @@ expect_match "admin aal2 cannot edit the audit log" "permission denied" \
 expect_eq "every 7g write was rolled back (audit_log count unchanged)" "$AUDIT_N0" "$(q "select count(*) from public.audit_log")"
 expect_eq "kr-017 updated_at unchanged" "$UA" "$(q "select updated_at from public.products where id = 'kr-017'")"
 if compare_db; then ok "the data still matches src/data after 7g"; else bad "compare after 7g" "$out"; fi
+echo
+echo "7h. 0007: English catalog text columns (description_en, attributes_en, alt_en)"
+ACL7="$(q "$ACL_SQL")"; POL7="$(q "$POL_SQL")"; AUTH7="$(q "$AUTH_SQL")"; FNACL7="$(q "$FN_ACL_SQL")"
+TRIG7="$(q "$TRIG_COUNT_SQL")"
+ROWS7="$(q "select (select count(*) from public.products) || '/' || (select count(*) from public.product_images) || '/' || (select count(*) from public.admin_users) || '/' || (select count(*) from public.audit_log)")"
+DATA7_SQL="select md5(string_agg(to_jsonb(p)::text, ';' order by id)) from public.products p"
+IMG7_SQL="select md5(string_agg(to_jsonb(i)::text, ';' order by id)) from public.product_images i"
+EN_COLS_SQL="select count(*) from information_schema.columns where table_schema = 'public' and ((table_name = 'products' and column_name in ('description_en', 'attributes_en', 'confirmed_description_en', 'confirmed_attributes_en')) or (table_name = 'product_images' and column_name = 'alt_en'))"
+DATA7="$(q "$DATA7_SQL")"; IMG7="$(q "$IMG7_SQL")"
+expect_eq "before 0007: no English text columns" "0" "$(q "$EN_COLS_SQL")"
+run_ok "0007 ran" postgres "$M7"
+expect_match "0007 is not safe to run twice (it says so)" "already exists" "$(run_file postgres "$M7" || true)"
+expect_eq "the 5 new columns exist" "5" "$(q "$EN_COLS_SQL")"
+expect_eq "new columns start empty on all 31 products and 88 images" "31|31|31|0|0|88|88" \
+  "$(q "select count(*) || '|' || count(*) filter (where description_en is null) || '|' || count(*) filter (where attributes_en = '[]'::jsonb) || '|' || count(*) filter (where confirmed_description_en) || '|' || count(*) filter (where confirmed_attributes_en) || '|' || (select count(*) from public.product_images) || '|' || (select count(*) from public.product_images where alt_en is null) from public.products")"
+expect_eq "the existing product data is byte for byte as before (new columns left out)" "$DATA7" \
+  "$(q "select md5(string_agg((to_jsonb(p) - 'description_en' - 'attributes_en' - 'confirmed_description_en' - 'confirmed_attributes_en')::text, ';' order by id)) from public.products p")"
+expect_eq "the existing image data is byte for byte as before (alt_en left out)" "$IMG7" \
+  "$(q "select md5(string_agg((to_jsonb(i) - 'alt_en')::text, ';' order by id)) from public.product_images i")"
+expect_eq "rows, grants, RLS flags, policies, function ACLs, triggers and auth are as before 0007" \
+  "$ROWS7|$ACL7|$POL7|$FNACL7|$TRIG7|$AUTH7" \
+  "$(q "select (select count(*) from public.products) || '/' || (select count(*) from public.product_images) || '/' || (select count(*) from public.admin_users) || '/' || (select count(*) from public.audit_log)")|$(q "$ACL_SQL")|$(q "$POL_SQL")|$(q "$FN_ACL_SQL")|$(q "$TRIG_COUNT_SQL")|$(q "$AUTH_SQL")"
+if compare_db; then ok "the data still matches src/data after 0007"; else bad "compare after 0007" "$out"; fi
+
+# Constraints (each statement runs in a transaction that rolls back)
+EN7="update public.products set"
+expect_match "description_en without the flag is refused" "products_description_en_confirmed" \
+  "$(as_role_rb postgres '{}' "$EN7 description_en = 'A ring.' where id = 'kr-017';")"
+expect_eq "description_en with the flag is accepted" "A ring.|t" \
+  "$(as_role_rb postgres '{}' "$EN7 description_en = 'A ring.', confirmed_description_en = true where id = 'kr-017' returning description_en, confirmed_description_en;")"
+expect_match "a blank description_en is refused (any whitespace)" "products_description_en_not_blank" \
+  "$(as_role_rb postgres '{}' "$EN7 description_en = E' \\t\\n', confirmed_description_en = true where id = 'kr-017';")"
+expect_match "attributes_en without the flag is refused" "products_attributes_en_confirmed" \
+  "$(as_role_rb postgres '{}' "$EN7 attributes_en = '[{\"label\":\"Brand\",\"value\":\"Cartier\"}]' where id = 'kr-017';")"
+expect_eq "attributes_en with the flag is accepted" "1" \
+  "$(as_role_rb postgres '{}' "$EN7 attributes_en = '[{\"label\":\"Brand\",\"value\":\"Cartier\"}]', confirmed_attributes_en = true where id = 'kr-017' returning jsonb_array_length(attributes_en);")"
+expect_match "attributes_en that is not an array is refused" "products_attributes_en_is_array" \
+  "$(as_role_rb postgres '{}' "$EN7 attributes_en = '{}', confirmed_attributes_en = true where id = 'kr-017';")"
+expect_match "attributes_en with a blank value is refused" "products_attributes_en_shape" \
+  "$(as_role_rb postgres '{}' "$EN7 attributes_en = '[{\"label\":\"Brand\",\"value\":\"  \"}]', confirmed_attributes_en = true where id = 'kr-017';")"
+expect_match "attributes_en with an item that is not an object is refused" "products_attributes_en_shape" \
+  "$(as_role_rb postgres '{}' "$EN7 attributes_en = '[\"Brand\"]', confirmed_attributes_en = true where id = 'kr-017';")"
+expect_match "a blank alt_en is refused" "product_images_alt_en_not_blank" \
+  "$(as_role_rb postgres '{}' "update public.product_images set alt_en = '  ' where id = (select min(id) from public.product_images);")"
+expect_eq "alt_en is accepted without any flag" "Ring on white" \
+  "$(as_role_rb postgres '{}' "update public.product_images set alt_en = 'Ring on white' where id = (select min(id) from public.product_images) returning alt_en;")"
+
+# Through the API as each role (RLS and the audit log still apply)
+AUD7="update public.products set description_en = 'A ring.', confirmed_description_en = true where id = 'kr-017' returning description_en;"
+expect_eq "admin aal2 can save English text" "A ring." "$(as_role_rb authenticated "$ADMIN_AAL2" "$AUD7")"
+expect_eq "admin aal2: the save is audited with the new column" "1" \
+  "$(as_role_rb authenticated "$ADMIN_AAL2" "$AUD7
+select count(*) from public.audit_log where table_name = 'products' and record_id = 'kr-017' and new_data ->> 'description_en' = 'A ring.';" | tail -1)"
+expect_eq "admin aal1 saving English text changes 0 rows" "0" \
+  "$(as_role_rb authenticated "$ADMIN_AAL1" "with u as ($(printf '%s' "${AUD7%;}" | sed 's/ returning description_en$//') returning 1) select count(*) from u;")"
+expect_eq "normal user aal2 saving English text changes 0 rows" "0" \
+  "$(as_role_rb authenticated "$USER_AAL2" "with u as ($(printf '%s' "${AUD7%;}" | sed 's/ returning description_en$//') returning 1) select count(*) from u;")"
+expect_match "anon cannot save English text" "permission denied" "$(as_role_rb anon "$ANON" "$AUD7")"
+expect_eq "anon reads the English columns of published products (empty)" "0" \
+  "$(as_role_rb anon "$ANON" "select count(*) from public.products where description_en is not null;")"
+
+# Rollback
+run_ok "0007 rollback ran" postgres "$M7_DOWN"
+expect_eq "after rollback: the 5 columns are gone" "0" "$(q "$EN_COLS_SQL")"
+expect_eq "after rollback: the product and image data are byte for byte as before 0007" "$DATA7|$IMG7" "$(q "$DATA7_SQL")|$(q "$IMG7_SQL")"
+expect_eq "after rollback: rows, grants, policies, function ACLs, triggers and auth are as before" \
+  "$ROWS7|$ACL7|$POL7|$FNACL7|$TRIG7|$AUTH7" \
+  "$(q "select (select count(*) from public.products) || '/' || (select count(*) from public.product_images) || '/' || (select count(*) from public.admin_users) || '/' || (select count(*) from public.audit_log)")|$(q "$ACL_SQL")|$(q "$POL_SQL")|$(q "$FN_ACL_SQL")|$(q "$TRIG_COUNT_SQL")|$(q "$AUTH_SQL")"
+run_ok "0007 rollback is safe to run twice" postgres "$M7_DOWN"
+run_ok "0007 re-applies after rollback" postgres "$M7"
+expect_eq "after re-apply: the 5 columns exist again" "5" "$(q "$EN_COLS_SQL")"
+run_ok "0007 rolled back again before the 0005 / 0004 / 0002 rollbacks" postgres "$M7_DOWN"
+if compare_db; then ok "the data still matches src/data after 7h"; else bad "compare after 7h" "$out"; fi
+
 run_ok "0005 rolled back first (order: 0005, 0004, then 0002)" postgres "$M5_DOWN"
 run_ok "0004 rolled back next" postgres "$M4_DOWN"
 
