@@ -3,6 +3,7 @@ import { brand } from "@/data/brand";
 import { contact } from "@/data/contact";
 import { branches, branchGeo, type Branch } from "@/data/branches";
 import { ownerVideo } from "@/data/owner-video";
+import { locationsEn } from "@/data/en-pages";
 
 /** Stable @id of the business, so every page's structured data points at the same Organization entity. */
 const ORG_ID = `${siteUrl}/#organization`;
@@ -88,9 +89,26 @@ export const ownerVideoLd = (lang: "th" | "en" = "th") => ({
 const hhmm = (min: number) => `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
 const EVERY_DAY = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
+/** Area the business serves: the branches are in Phuket (Mueang Phuket) and every service page names Phuket. */
+export const AREA_SERVED = { "@type": "City", name: "Phuket" } as const;
+
+type LdLang = "th" | "en";
+
+/** One name per branch per page language, shared by every page that describes the branch (same @id), so the name never
+ *  differs between pages. Thai pages use the Google Business Profile name (Floresta gbpName, Naka nameTh) so Google matches the
+ *  Maps listing; English pages use the English branch name and keep the Thai Maps name and the brand as alternateName. */
+export const branchNames = (b: Branch, lang: LdLang) => {
+  const gbp = b.gbpName ?? b.nameTh;
+  if (lang === "en") {
+    const name = locationsEn.jsonLdNames[b.id];
+    return { name, alternateName: [...new Set([b.brandName, gbp, b.nameTh].filter((n) => n !== name))] };
+  }
+  return { name: gbp, alternateName: [...new Set([b.brandName, b.nameTh, ...(b.nameEn ? [b.nameEn] : [])].filter((n) => n !== gbp))] };
+};
+
 /** One branch as a JewelryStore on its own page. Verified branch facts only (no ratings, reviews or prices);
  *  postcode, coordinates and hours are derived from the same branch data the visible page uses. */
-export const branchLd = (b: Branch, path: string, description: string) => {
+export const branchLd = (b: Branch, path: string, description: string, lang: LdLang = "th") => {
   const geo = branchGeo(b);
   const postalCode = b.address.match(/\d{5}/g)?.pop();
   return {
@@ -98,9 +116,7 @@ export const branchLd = (b: Branch, path: string, description: string) => {
     "@type": "JewelryStore",
     // Same @id as the branch on /locations (and /en/locations), so every page describes one Naka/Floresta entity.
     "@id": `${siteUrl}/locations#${b.id}`,
-    // Name as on the branch's Google Business Profile (Naka: nameTh is that name), so Google matches the listing.
-    name: b.gbpName ?? b.nameTh,
-    alternateName: [b.brandName, ...(b.gbpName ? [b.nameTh] : []), ...(b.nameEn ? [b.nameEn] : [])],
+    ...branchNames(b, lang),
     description,
     // Same url as the branch on /locations (same @id): the page its Google Business Profile links to. The page that shows this schema is its mainEntityOfPage.
     url: `${siteUrl}${b.gbpWebsitePath}`,
@@ -110,8 +126,24 @@ export const branchLd = (b: Branch, path: string, description: string) => {
     // The branch's own Google Business Profile: tells Google this JewelryStore and that Maps listing are one entity.
     sameAs: [b.gbpUrl],
     parentOrganization: { "@id": ORG_ID },
+    areaServed: AREA_SERVED,
     address: { "@type": "PostalAddress", streetAddress: b.address, addressLocality: "เมืองภูเก็ต", addressRegion: "ภูเก็ต", ...(postalCode ? { postalCode } : {}), addressCountry: "TH" },
     ...(geo ? { geo: { "@type": "GeoCoordinates", latitude: geo.lat, longitude: geo.lng } } : {}),
     openingHoursSpecification: [{ "@type": "OpeningHoursSpecification", dayOfWeek: EVERY_DAY, opens: hhmm(b.openMin), closes: hhmm(b.closeMin) }],
   };
 };
+
+export type ServiceKey = "xray" | "goldMelting" | "consignment" | "pawnTicket" | "buying";
+
+/** A service as offered by the branches that really provide it (flags in data/branches.ts; Naka alone melts gold).
+ *  Name is the page's own heading; no prices, ratings or claims. Providers point at the branch @ids used on /locations. */
+export const serviceLd = (key: ServiceKey, name: string, path: string) => ({
+  "@context": "https://schema.org",
+  "@type": "Service",
+  "@id": `${siteUrl}${path}#service`,
+  name,
+  serviceType: name,
+  url: `${siteUrl}${path}`,
+  areaServed: AREA_SERVED,
+  provider: branches.filter((b) => key === "buying" || b.services[key]).map((b) => ({ "@id": `${siteUrl}/locations#${b.id}` })),
+});

@@ -43,7 +43,7 @@ export default async function HomePage({ lang }: { lang: Lang }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(organizationLd())} />
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(ownerVideoLd(lang))} />
       {/* The Floresta branch's Google Business Profile lists the home page as its website, so the branch is described here too (same @id as /locations). */}
-      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(branchLd(getBranch("kai-richy-floresta"), lang === "en" ? "/en" : "/", FLORESTA_LD_DESCRIPTION))} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(branchLd(getBranch("kai-richy-floresta"), lang === "en" ? "/en" : "/", FLORESTA_LD_DESCRIPTION, lang))} />
       {/* 1. Hero: AI brand visuals (atmosphere only, no jewelry) beside a quiet statement. Text never sits on a photo. */}
       <section className="lux-hero">
         <div className="container lux-hero__grid">

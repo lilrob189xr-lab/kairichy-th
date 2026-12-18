@@ -1,4 +1,5 @@
 import Link from "@/components/i18n/LocalLink";
+import { jsonLd, serviceLd } from "@/lib/jsonld";
 import type { Lang } from "@/components/i18n/LangProvider";
 import { T } from "@/components/i18n/LangProvider";
 import { branches } from "@/data/branches";
@@ -20,6 +21,7 @@ export default function GoldMeltingPage({ lang }: { lang: Lang }) {
   const offering = branches.filter((b) => b.services.goldMelting);
   return (
     <div className="air lux-ed--svc">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(serviceLd("goldMelting", en ? "Gold Melting in Phuket" : "บริการหลอมทอง", en ? "/en/services/gold-melting" : "/services/gold-melting"))} />
       <section className="page-hero">
         <div className="container">
           <p className="label gold">{en ? meltingEn.eyebrow : "Gold Melting"}</p>

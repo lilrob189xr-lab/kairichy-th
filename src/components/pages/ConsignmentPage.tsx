@@ -1,4 +1,5 @@
 import Link from "@/components/i18n/LocalLink";
+import { jsonLd, serviceLd } from "@/lib/jsonld";
 import type { Lang } from "@/components/i18n/LangProvider";
 import { getBranch } from "@/data/branches";
 import { photos } from "@/data/photos";
@@ -36,6 +37,7 @@ export default function ConsignmentPage({ lang }: { lang: Lang }) {
   const highlights = en ? ce.highlights : cn.highlights;
   return (
     <div className="air lux-ed--svc">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(serviceLd("consignment", en ? "Consign Gold, Diamonds & Luxury Watches" : "รับฝากขายทองคำ เพชร และนาฬิกา Rolex", en ? "/en/services/consignment" : "/services/consignment"))} />
       {/* Hero (pawn ticket / WE BUY layout) */}
       <section className="page-hero page-hero--split wb-hero">
         <div className="container">

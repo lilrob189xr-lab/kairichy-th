@@ -4,6 +4,7 @@ import { photos } from "@/data/photos";
 import type { Bi, ServiceCategory } from "@/data/services";
 import { pawnTicket as pt } from "@/data/pawn-ticket";
 import { pawnTicketEn as t } from "@/data/en-pages";
+import { jsonLd, serviceLd } from "@/lib/jsonld";
 import Photo from "@/components/ui/Photo";
 import GreekIcon, { GreekKey } from "@/components/ui/GreekIcon";
 import ServiceCategorySection from "@/components/brand/ServiceCategorySection";
@@ -45,6 +46,7 @@ export default function PawnTicketEnPage() {
   const offering = pt.branchIds.map(getBranch);
   return (
     <div className="air">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(serviceLd("pawnTicket", "Pawn Ticket Purchase and Redemption", "/en/pawn-ticket"))} />
       {/* Hero (WE BUY layout) */}
       <section className="page-hero page-hero--split wb-hero">
         <div className="container">

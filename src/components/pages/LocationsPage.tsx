@@ -2,7 +2,7 @@ import type { Lang } from "@/components/i18n/LangProvider";
 import { branches, branchGeo, type Branch } from "@/data/branches";
 import { photosOf } from "@/data/photos";
 import { siteName, siteUrl } from "@/lib/site";
-import { jsonLd as ldScript, breadcrumbLd } from "@/lib/jsonld";
+import { jsonLd as ldScript, breadcrumbLd, branchNames, AREA_SERVED } from "@/lib/jsonld";
 import Photo from "@/components/ui/Photo";
 import OpenStatus from "@/components/i18n/OpenStatus";
 import ContactCta from "@/components/brand/ContactCta";
@@ -50,11 +50,8 @@ const jsonLdFor = (lang: Lang) => branches.map((b) => {
     "@context": "https://schema.org",
     "@type": "JewelryStore",
     "@id": `${siteUrl}/locations#${b.id}`,
-    // RICHY GOLD (Naka) uses its Google Business Profile name on both languages, since both pages share one @id.
-    name: b.id === "richy-gold-naka"
-      ? b.nameTh
-      : (lang === "en" ? locationsEn.jsonLdNames[b.id] : "KAI RICHY สาขาเซ็นทรัล ภูเก็ต ฟลอเรสต้า"),
-    ...(b.id === "richy-gold-naka" ? { alternateName: [b.brandName, locationsEn.jsonLdNames[b.id]] } : { alternateName: b.gbpName ? [b.brandName, b.gbpName] : b.brandName }),
+    // One name per language for each branch, shared with branchLd, so every page with this @id agrees.
+    ...branchNames(b, lang),
     telephone: b.phoneHref.replace("tel:", ""),
     address: lang === "en"
       ? { "@type": "PostalAddress", streetAddress: b.addressEn ?? b.address, addressLocality: "Mueang Phuket", addressRegion: "Phuket", postalCode: postcodeOf(b), addressCountry: "TH" }
@@ -68,6 +65,7 @@ const jsonLdFor = (lang: Lang) => branches.map((b) => {
     // url = the page the branch's Google Business Profile links to, same on every page that describes this @id.
     ...(siteUrl ? { url: `${siteUrl}${b.gbpWebsitePath}` } : {}),
     parentOrganization: { "@type": "Organization", "@id": `${siteUrl}/#organization`, name: siteName, url: siteUrl },
+    areaServed: AREA_SERVED,
   };
 });
 
