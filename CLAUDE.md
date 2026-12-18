@@ -256,6 +256,13 @@ Phase 2 บน Project A:
   `CategoriesPage` ใช้ร่วมกับหน้าไทย `CategoryCard` รับ `lang="en"` หน้าไทยเปลี่ยนเฉพาะ hreflang และปุ่มสลับภาษา (เนื้อหาเหมือนเดิม
   เทียบกับ Production แล้ว) `LOCALE_PAIRS` เพิ่ม `/categories` sitemap 96 URL ตรวจ Production แล้ว: Desktop และ Mobile 200,
   ไม่มีตัวอักษรไทยในข้อความและ alt, ไม่ล้นจอ, canonical และ hreflang ถูก, ลิงก์ 6 ไม่เสีย, ลิงก์ส่วนท้ายและหน้าแรกอังกฤษชี้หน้าอังกฤษ
+- Phase 10 AI Visibility & Local SEO (PR #116 c40fd01, merge 2026-12-18, ไม่แตะฐานข้อมูล ไม่มี migration): แก้ JSON-LD (ชื่อสาขาภาษาอังกฤษตรงกันทุกหน้า,
+  `areaServed` ภูเก็ต, Service schema ของ X-Ray หลอมทอง (เฉพาะ RICHY GOLD นาคา) รับฝากขาย ตั๋วจำนำ และรับซื้อ) และ title/description ของ 20 หน้า
+  ที่เจ้าของอนุมัติ (title ไม่เกิน 65 ตัวอักษร, description ไม่เกิน 165, ใช้ "Jewelry" แบบอเมริกันในข้อความอังกฤษ) ตรวจ Production แล้ว 20/20
+  ยังค้าง: FAQ หน้าแรก (แถว 2) พักไว้, "รับซื้อเครื่องประดับแบรนด์เนม" ยังไม่อนุมัติ (ต้องให้เจ้าของยืนยันข้อเท็จจริงของร้านก่อน)
+  Search Console: เจ้าของใช้ `sc-domain:kairichy.com` เป็น property หลัก (Make 9272258 ใช้ค่านี้แล้ว) ตรวจ index 2026-12-18: 96 URL
+  index แล้ว 60 (ไทย 43, อังกฤษ 17) ที่เหลือรอ Google crawl (หน้า `/en/products/<slug>` ส่วนใหญ่ยังไม่ index) ผลตรวจ Product snippet
+  ของสินค้าที่ไม่มีราคายืนยันจะขึ้น ERROR เรื่อง offers ตามที่ออกแบบ ห้ามแต่งราคาหรือรีวิว `uploadDate` ของวิดีโอมี `+07:00` แล้ว
 - ข้อมูลในฐาน (อ่านอย่างเดียว 2026-12-16): สินค้า 32 รายการ (published 30, draft 2) เจ้าของเพิ่มผ่าน /admin
 - PR ที่ยังเปิดค้าง: #46 Google Reviews (รอ API key และ Place ID)
   ปิดโดยไม่ merge แล้ว: #1, #2 (branch เก่า), #37 GA4 (2026-12-10)
