@@ -3,9 +3,9 @@ import { pageSocial } from "@/lib/seo";
 import { withLanguages } from "@/lib/i18n-routes";
 import LocationsPage from "@/components/pages/LocationsPage";
 
-const pageTitle = { absolute: "ร้านทอง เซ็นทรัล ภูเก็ต ฟลอเรสต้า และตลาดนาคา | สาขา KAI RICHY" };
+const pageTitle = { absolute: "ร้านเพชร ร้านทอง ฟลอเรสต้า และตลาดนาคา ภูเก็ต | KAI RICHY" };
 const pageDescription =
-  "ร้านทอง KAI RICHY ศูนย์การค้าเซ็นทรัล ภูเก็ต ฟลอเรสต้า ชั้น 3 (ตรงข้าม Boots) และ RICHY GOLD ริชชี่โกลด์ หลอมทอง ตลาดท้ายรถนาคา ที่อยู่ เวลาเปิดทำการ เบอร์โทรศัพท์ และแผนที่";
+  "KAI RICHY ร้านจิวเวลรี่และร้านเพชร ชั้น 3 เซ็นทรัล ภูเก็ต ฟลอเรสต้า (ตรงข้าม Boots) และ RICHY GOLD หลอมทอง ตลาดท้ายรถนาคา ที่อยู่ เวลาเปิด เบอร์โทร และแผนที่";
 
 export const metadata: Metadata = {
   title: pageTitle,

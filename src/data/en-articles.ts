@@ -7,6 +7,9 @@ export interface ArticleEn {
   slug: string;
   title: string;
   description: string;
+  /** Optional <title> / meta description when they differ from the visible H1 and lead (SEO length limits). The H1 stays `title`. */
+  metaTitle?: string;
+  metaDescription?: string;
   intro: string;
   sections: ArticleSection[];
   /** Same order as the Thai article's `related`; the hrefs come from there. */
@@ -33,6 +36,8 @@ export const articlesEnIndex = {
 export const articlesEn: ArticleEn[] = [
   {
     "slug": "how-to-check-real-gold",
+    "metaTitle": "Check Real vs Fake Gold & X-Ray Testing in Phuket",
+    "metaDescription": "Check real vs fake gold by hallmarks, weight and warranty cards, what not to try yourself, and non-destructive X-Ray metal testing at KAI RICHY in Phuket.",
     "title": "How to Check Whether Gold Is Real or Fake, and X-Ray Testing in Phuket",
     "description": "A first check of real and fake gold using hallmarks, weight and warranty cards, what not to try yourself, and non-destructive X-Ray precious metal testing at KAI RICHY in Phuket.",
     "intro": "Fake and gold-plated pieces can now look very convincing, and the naked eye can only tell you so much. This guide covers what you can check yourself, what you should not do, and when to have a shop test the piece with proper equipment.",
@@ -93,6 +98,8 @@ export const articlesEn: ArticleEn[] = [
   },
   {
     "slug": "sell-gold-diamonds-phuket",
+    "metaTitle": "Sell Gold & Diamond Jewelry in Phuket: How to Prepare",
+    "metaDescription": "Before selling gold, diamonds, diamond rings and jewelry in Phuket: documents to bring, the reference gold price, what affects a diamond value, and how to enquire.",
     "title": "Selling Gold, Diamonds and Diamond Rings in Phuket: What to Prepare",
     "description": "How to prepare before selling gold, diamonds, diamond rings and jewellery in Phuket: the documents to bring, the gold price used as a reference, what affects a diamond's value, and how to enquire with KAI RICHY.",
     "intro": "Before you sell gold or diamonds, having your items and information ready means a quicker and clearer valuation. This guide covers what to know, for both gold and diamond jewellery.",
@@ -150,6 +157,8 @@ export const articlesEn: ArticleEn[] = [
   },
   {
     "slug": "sell-luxury-watch-phuket",
+    "metaTitle": "Sell a Pre-Owned Luxury Watch in Phuket (Rolex, AP)",
+    "metaDescription": "Selling a pre-owned Rolex, Patek Philippe, Audemars Piguet or TAG Heuer in Phuket: accessories to have, what to avoid, and sending LINE photos for an estimate.",
     "title": "Selling a Pre-Owned Luxury Watch in Phuket (Rolex, Patek Philippe, AP): What to Know",
     "description": "How to prepare to sell a pre-owned Rolex, Patek Philippe, Audemars Piguet or TAG Heuer watch in Phuket: the accessories to have, what not to do before selling, and sending photos on LINE for an initial estimate.",
     "intro": "Pre-owned luxury watches have a clear resale market, but the price depends on many details. Having your information ready helps us give you a more accurate valuation, more quickly.",
@@ -197,6 +206,7 @@ export const articlesEn: ArticleEn[] = [
   },
   {
     "slug": "gold-melting-guide",
+    "metaTitle": "Gold Melting in Phuket: What It Is and What to Melt",
     "title": "What Is Gold Melting, Which Gold Should Be Melted, and Gold Melting in Phuket",
     "description": "What gold melting is, which old, scrap and damaged gold is usually melted, what to know beforehand, and the gold melting service at RICHY GOLD, Naka Market, Phuket.",
     "intro": "Many households keep old gold, a broken chain or a single earring. Melting gold is one way to combine these pieces into one and get a clearer idea of their value.",
@@ -239,6 +249,8 @@ export const articlesEn: ArticleEn[] = [
   },
   {
     "slug": "jewelry-care-safety",
+    "metaTitle": "Caring for and Storing Gold & Diamond Jewelry",
+    "metaDescription": "How to care for gold and diamond jewelry day to day, clean it safely, store it to avoid scratches and loss, and when to have it checked or repaired by a shop.",
     "title": "Caring for and Storing Gold and Diamond Jewellery Safely",
     "description": "How to care for gold and diamond jewellery day to day, clean it safely, store it to avoid scratches and loss, and when to have it checked or repaired by a shop.",
     "intro": "Gold and diamond jewellery can last for decades if it is looked after properly. Simple daily care protects both its beauty and its value, and reduces the risk of a diamond or gemstone coming loose.",

@@ -5,9 +5,9 @@ import { catalogConfig } from "@/lib/catalog";
 import ProductsPage from "@/components/pages/ProductsPage";
 import "../../catalog.css";
 
-const pageTitle = "คอลเลกชันเครื่องประดับ";
+const pageTitle = "คอลเลกชันจิวเวลรี่และเครื่องประดับหรู ภูเก็ต";
 const pageDescription =
-  "ชมคอลเลกชันเครื่องประดับของ KAI RICHY ทองคำ เพชร และอื่น ๆ สอบถามรายละเอียดสินค้าทาง LINE หรือโทรถึงสาขา";
+  "ชมคอลเลกชันจิวเวลรี่ เพชร ทองคำ และเครื่องประดับหรูของ KAI RICHY ภูเก็ต สอบถามรายละเอียดสินค้าทาง LINE หรือโทรถึงสาขา";
 
 // Catalog pages are rebuilt from the database at most every 5 minutes (ISR).
 export const revalidate = 300;
