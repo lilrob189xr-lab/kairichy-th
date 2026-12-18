@@ -60,7 +60,7 @@ const gallery = ["4329AD16", "84B55986", "D7C57040", "XRAY"] as const;
 export default function RichyGoldEnPage() {
   const naka = branches.filter((b) => b.services.goldMelting);
   const ld = [
-    branchLd(getBranch("richy-gold-naka"), "/en/richy-gold", t.schemaDescription),
+    branchLd(getBranch("richy-gold-naka"), "/en/richy-gold", t.schemaDescription, "en"),
     breadcrumbLd([{ name: t.crumbs.home, path: "/en" }, { name: t.crumbs.page, path: "/en/richy-gold" }]),
   ];
   return (

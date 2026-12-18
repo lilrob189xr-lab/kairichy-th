@@ -25,9 +25,9 @@ export interface PageSeo {
 
 export const homeEn = {
   seo: {
-    title: "KAI RICHY | Jewellery Store in Phuket – Gold & Diamonds",
+    title: "KAI RICHY | Premium Jewelry Store in Phuket – Gold & Diamonds",
     description:
-      "Discover fine jewellery, gold and diamonds at KAI RICHY, a jewellery store in Phuket with branches at Central Phuket Floresta and Naka Market.",
+      "KAI RICHY is a premium jewelry store in Phuket for gold and diamonds, with two branches: KAI RICHY at Central Phuket Floresta and RICHY GOLD at Naka Market.",
     ogImage: { src: "/images/branches/CEBE7D37.jpg", width: 1320, height: 982, alt: "KAI RICHY jewellery display counter at Central Phuket Floresta" },
     keywords: {
       primary: "jewellery store Phuket",
@@ -72,9 +72,9 @@ export const homeEn = {
 
 export const weBuyEn = {
   seo: {
-    title: "Sell Gold, Diamonds & Luxury Watches in Phuket | KAI RICHY",
+    title: "Jewelry Buying Services Phuket: Sell Diamonds & Gold | KAI RICHY",
     description:
-      "Sell gold, diamond jewellery and luxury watches such as Rolex in Phuket. KAI RICHY offers on-site valuation and X-Ray precious metal testing. Enquire on LINE.",
+      "Sell diamonds, gold, jewelry and luxury watches such as Rolex in Phuket. KAI RICHY offers on-site valuation and X-Ray precious metal testing. Enquire on LINE.",
     ogImage: { src: "/images/branches/4329AD16.jpg", width: 1477, height: 1108, alt: "Inside RICHY GOLD at Naka Market, Phuket" },
     keywords: {
       primary: "sell gold Phuket",
@@ -198,9 +198,9 @@ export const weBuyEn = {
 
 export const locationsEn = {
   seo: {
-    title: "Jewellery & Gold Shop Branches in Phuket | KAI RICHY",
+    title: "Diamond Shop & Jewelry Store in Phuket | KAI RICHY",
     description:
-      "Visit KAI RICHY at Central Phuket Floresta (3rd floor, opposite Boots) or RICHY GOLD at Naka Market. Addresses, opening hours, phone numbers and directions.",
+      "Two branches in Phuket: KAI RICHY at Central Phuket Floresta (3rd floor, opposite Boots) and RICHY GOLD at Naka Market. Addresses, hours, phones and directions.",
     ogImage: { src: "/images/about/brand-sign.jpg", width: 2048, height: 1365, alt: "Kai Richy Diamond logo sign at the KAI RICHY storefront" },
     keywords: {
       primary: "jewellery Central Phuket Floresta",
@@ -319,9 +319,9 @@ const brandShareImage = {
  */
 export const productsEn = {
   seo: {
-    title: "Jewellery Collection in Phuket | Gold & Diamonds | KAI RICHY",
+    title: "Luxury Jewelry Collection in Phuket | KAI RICHY",
     description:
-      "Browse the KAI RICHY jewellery collection of gold, diamonds and more. Enquire about any piece on LINE or call our branches in Phuket.",
+      "Browse the KAI RICHY luxury jewelry collection of diamonds, gold and more in Phuket. Enquire about any piece on LINE or call our branches.",
     ogImage: brandShareImage,
     keywords: {
       primary: "jewellery collection Phuket",
@@ -341,9 +341,9 @@ export const productsEn = {
  */
 export const servicesEn = {
   seo: {
-    title: "Jewellery & Gold Services in Phuket | KAI RICHY",
+    title: "Jewelry & Gold Services in Phuket | KAI RICHY",
     description:
-      "KAI RICHY services in Phuket: buying and trade-ins, X-Ray gold testing, gold melting at RICHY GOLD, consignment, and jewellery care and repair.",
+      "KAI RICHY services in Phuket: buying and trade-ins, X-Ray gold testing, gold melting at RICHY GOLD, consignment, and jewelry care and repair.",
     ogImage: brandShareImage,
     keywords: {
       primary: "jewellery services Phuket",
@@ -501,9 +501,9 @@ export const consignmentEn = {
  */
 export const richyGoldEn = {
   seo: {
-    title: "Gold Melting Shop at Naka Market, Phuket | RICHY GOLD by KAI RICHY",
+    title: "Gold Melting, Naka Market Phuket | RICHY GOLD by KAI RICHY",
     description:
-      "RICHY GOLD, a gold melting shop at Naka Market in Phuket and a branch of KAI RICHY. We melt gold, analyse and process gold, and test gold purity with non-destructive X-Ray. Call 082-974-4242.",
+      "RICHY GOLD at Naka Market, Phuket, a separate branch of the KAI RICHY business: gold melting, gold analysis and processing, X-Ray purity testing. Call 082-974-4242.",
     ogImage: { src: "/images/branches/4329AD16.jpg", width: 1477, height: 1108, alt: "Inside RICHY GOLD at Naka Market, Phuket" },
     keywords: { primary: "gold melting shop Phuket", secondary: ["RICHY GOLD Naka Market", "gold melting Phuket", "gold purity testing Phuket"] },
   } satisfies PageSeo,
@@ -558,9 +558,9 @@ export const richyGoldEn = {
  */
 export const pawnTicketEn = {
   seo: {
-    title: "Pawn Ticket Purchase and Redemption in Phuket | KAI RICHY and RICHY GOLD",
+    title: "Pawn Ticket Purchase and Redemption in Phuket | KAI RICHY",
     description:
-      "We consider buying pawn tickets and can handle the redemption of gold, diamonds, jewellery and other valuables at both Phuket branches: KAI RICHY at Central Phuket Floresta and RICHY GOLD at Naka Market.",
+      "We consider buying pawn tickets and can redeem gold, diamonds, jewelry and valuables at both Phuket branches: KAI RICHY (Floresta) and RICHY GOLD (Naka Market).",
     ogImage: { src: "/images/branches/D7C57040.jpg", width: 1477, height: 1108, alt: "Counter inside RICHY GOLD, Naka Market" },
     keywords: { primary: "pawn ticket redemption Phuket", secondary: ["buy pawn tickets Phuket", "pawn ticket Phuket", "redeem pawned gold Phuket"] },
   } satisfies PageSeo,

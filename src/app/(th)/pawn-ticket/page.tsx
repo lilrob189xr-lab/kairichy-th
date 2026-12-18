@@ -4,6 +4,7 @@ import { getBranch } from "@/data/branches";
 import { photos } from "@/data/photos";
 import type { Bi, ServiceCategory } from "@/data/services";
 import { pawnTicket as pt } from "@/data/pawn-ticket";
+import { jsonLd, serviceLd } from "@/lib/jsonld";
 import { pageSocial } from "@/lib/seo";
 import { withLanguages } from "@/lib/i18n-routes";
 import Photo from "@/components/ui/Photo";
@@ -57,6 +58,7 @@ export default function PawnTicketPage() {
   const offering = pt.branchIds.map(getBranch);
   return (
     <div className="air">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(serviceLd("pawnTicket", "รับซื้อและไถ่ถอนตั๋วจำนำ", "/pawn-ticket"))} />
       {/* Hero (WE BUY layout) */}
       <section className="page-hero page-hero--split wb-hero">
         <div className="container">

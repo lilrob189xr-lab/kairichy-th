@@ -27,6 +27,7 @@ const keepPhraseTogether = (text: string, phrase: string) =>
   text.endsWith(phrase) ? <>{text.slice(0, -phrase.length)}<span style={{ whiteSpace: "nowrap" }}>{phrase}</span></> : text;
 
 // Verified facts only, as the visible page and the branch's Google Business Profile state them.
+const FLORESTA_LD_DESCRIPTION_EN = "KAI RICHY is a premium jewelry store in Phuket for gold and diamonds, with two branches: KAI RICHY at Central Phuket Floresta and RICHY GOLD at Naka Market.";
 const FLORESTA_LD_DESCRIPTION = "KAI RICHY (ร้านเพชรคุณไก่ริชชี่) ร้านทอง ร้านเพชร และเครื่องประดับ ชั้น 3 ศูนย์การค้าเซ็นทรัล ภูเก็ต ฟลอเรสต้า รับซื้อทอง เพชร และนาฬิกาหรู ตรวจสอบด้วยเครื่อง X-Ray";
 
 // Home page body, shared by / (Thai) and /en (English). Thai output is unchanged; English copy is in src/data/en-pages.ts.
@@ -43,7 +44,7 @@ export default async function HomePage({ lang }: { lang: Lang }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(organizationLd())} />
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(ownerVideoLd(lang))} />
       {/* The Floresta branch's Google Business Profile lists the home page as its website, so the branch is described here too (same @id as /locations). */}
-      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(branchLd(getBranch("kai-richy-floresta"), lang === "en" ? "/en" : "/", FLORESTA_LD_DESCRIPTION))} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(branchLd(getBranch("kai-richy-floresta"), lang === "en" ? "/en" : "/", lang === "en" ? FLORESTA_LD_DESCRIPTION_EN : FLORESTA_LD_DESCRIPTION, lang))} />
       {/* 1. Hero: AI brand visuals (atmosphere only, no jewelry) beside a quiet statement. Text never sits on a photo. */}
       <section className="lux-hero">
         <div className="container lux-hero__grid">

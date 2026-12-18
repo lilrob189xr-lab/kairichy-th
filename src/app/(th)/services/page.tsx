@@ -6,9 +6,9 @@ import "../../services.css";
 
 // Search intent: "what services does KAI RICHY offer" (overview). Buying details live on /we-buy, so this title
 // does not target the "รับซื้อทอง ภูเก็ต" keyword. Absolute: it already ends with the brand.
-const pageTitle = { absolute: "บริการ KAI RICHY ภูเก็ต | รับซื้อ เทิร์น หลอมทอง ตรวจทอง X-Ray รับฝากขาย" };
+const pageTitle = { absolute: "บริการร้านจิวเวลรี่ภูเก็ต: รับซื้อ หลอมทอง X-Ray | KAI RICHY" };
 const pageDescription =
-  "รวมบริการของ KAI RICHY ในภูเก็ต: รับซื้อและเทิร์น (ดูรายละเอียดที่หน้า WE BUY) ตรวจทองด้วยเครื่อง X-Ray หลอมทองที่ RICHY GOLD รับฝากขาย และซ่อมแซมดูแลเครื่องประดับ ที่เซ็นทรัล ภูเก็ต ฟลอเรสต้า และตลาดท้ายรถนาคา";
+  "บริการของ KAI RICHY ในภูเก็ต: รับซื้อและเทิร์นทอง เพชร นาฬิกา ตรวจทอง X-Ray หลอมทองที่ RICHY GOLD รับฝากขาย ที่เซ็นทรัล ภูเก็ต ฟลอเรสต้า และตลาดท้ายรถนาคา";
 
 export const metadata: Metadata = {
   title: pageTitle,

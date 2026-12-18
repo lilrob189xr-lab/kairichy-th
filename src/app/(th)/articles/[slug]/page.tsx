@@ -20,10 +20,12 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const a = getArticle((await params).slug);
   if (!a) return {};
+  const title = a.metaTitle ?? a.title;
+  const description = a.metaDescription ?? a.description;
   return {
-    title: a.title,
-    description: a.description,
-    ...withLanguages(`/articles/${a.slug}`, pageSocial(`/articles/${a.slug}`, { title: a.title, description: a.description })),
+    title,
+    description,
+    ...withLanguages(`/articles/${a.slug}`, pageSocial(`/articles/${a.slug}`, { title, description })),
   };
 }
 

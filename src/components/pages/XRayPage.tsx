@@ -1,4 +1,5 @@
 import Link from "@/components/i18n/LocalLink";
+import { jsonLd, serviceLd } from "@/lib/jsonld";
 import type { Lang } from "@/components/i18n/LangProvider";
 import { branches } from "@/data/branches";
 import { photos } from "@/data/photos";
@@ -18,6 +19,7 @@ export default function XRayPage({ lang }: { lang: Lang }) {
   const offering = branches.filter((b) => b.services.xray);
   return (
     <div className="air lux-ed--svc">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(serviceLd("xray", en ? "Precious Metal Testing in Phuket" : "ตรวจสอบโลหะมีค่าด้วยเครื่อง X-Ray", en ? "/en/services/x-ray" : "/services/x-ray"))} />
       <section className="page-hero">
         <div className="container">
           <p className="label gold">{en ? xrayEn.eyebrow : "X-Ray Testing"}</p>

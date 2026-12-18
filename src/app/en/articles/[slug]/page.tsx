@@ -24,14 +24,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const a = getArticleEn((await params).slug);
   if (!a) return {};
   const path = `/en/articles/${a.slug}`;
-  const title = `${a.title} | KAI RICHY`;
+  const description = a.metaDescription ?? a.description;
+  const title = `${a.metaTitle ?? a.title} | KAI RICHY`;
   const image = { ...defaultShareImage, alt: "Kai Richy Diamond logo on emerald green with the line The Art of Timeless Value" };
   return {
-    title: a.title,
-    description: a.description,
+    title: a.metaTitle ?? a.title,
+    description,
     alternates: localeAlternates(`/articles/${a.slug}`, "en"),
-    openGraph: { type: "article", locale: "en_GB", alternateLocale: ["th_TH"], siteName: "KAI RICHY", title, description: a.description, url: path, images: [image] },
-    twitter: { card: "summary_large_image", title, description: a.description, images: [image.url] },
+    openGraph: { type: "article", locale: "en_GB", alternateLocale: ["th_TH"], siteName: "KAI RICHY", title, description, url: path, images: [image] },
+    twitter: { card: "summary_large_image", title, description, images: [image.url] },
   };
 }
 
