@@ -102,7 +102,7 @@ You are continuing work from a previous chat. That chat is gone; this file is th
 
 **Make**
 - ซีนาริโอบอทจริง 9171015 (active, instant, แก้ล่าสุด 2026-12-15, โมดูล 14 watchMessages webhook `hook:facebook-messenger3`, 18 Router, 15 ai-tools:Ask v2, 16/17/19 http:MakeRequest) · ซีนาริโอ SEO 9272258 (active, รันถัดไป 2027-01-01 02:00)
-- ซีนาริโอทดสอบ 9286091: `[TEST] ทดสอบบอท Messenger — ห้ามเปิดใช้งานจริง` (inactive) · Custom webhook id 4324868 URL `https://hook.eu1.make.com/0urnsdy7jjmal2ytnrhphi3zgut6aesi` (ยังเป็น trigger อยู่ ณ ตอนตรวจล่าสุด)
+- ซีนาริโอทดสอบ 9286091: `[TEST] ทดสอบบอท Messenger — ห้ามเปิดใช้งานจริง` (inactive) · Custom webhook id 4324868 (URL ไม่บันทึกในไฟล์ ดูได้ในหน้า Make) (ยังเป็น trigger อยู่ ณ ตอนตรวจล่าสุด)
 - Telegram connection id 14115702 (authorized, ok) บอท @Richygold_bot ผู้รับ Chat ID **6713674356** (แชตส่วนตัวของเจ้าของ)
 - โมดูล watchMessages ไม่มีฟิลด์ is_echo/app_id ใน spec; ฟิลด์ที่มี: sender.id, recipient.id, timestamp, message{mid, text, reply_to.mid, quick_reply, attachments[type, payload.url/id/sticker_id/coordinates/product]}, referral; ใน 25 รันก่อนหน้าไม่มี echo เลย
 - ตอนสร้าง webhook Messenger ต้องกรอก **Verify Token** เอง (ตั้งข้อความเอง แล้ววางตัวเดียวกันใน Meta) API สร้างแทนไม่ได้ (`autoCreatable: false`)
