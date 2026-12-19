@@ -77,7 +77,7 @@ export default async function ProductDetailPage({ p, lang, en }: { p: Product; l
     <section className="section section--white lux-ed--pdetail" style={{ paddingTop: "var(--sp-7)" }}>
       <div className="container">
         {!isDraft && <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(crumbs)} />}
-        {!isDraft && <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(product)} />}
+        {!isDraft && product && <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(product)} />}
         <nav className="crumbs" aria-label="เส้นทาง">
           <Link href="/products"><T th="สินค้าและเครื่องประดับ" en="Collection" /></Link>
           {cat && <> <span aria-hidden="true">/</span> <Link href={`/products?category=${cat.slug}`}><T th={cat.nameTh} en={ukSpelling(cat.nameEn)} /></Link></>}
@@ -166,7 +166,7 @@ async function EnglishBody({ p, en }: { p: Product; en: EnglishProduct }) {
     <section className="section section--white lux-ed--pdetail" style={{ paddingTop: "var(--sp-7)" }}>
       <div className="container">
         <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(crumbs)} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(product)} />
+        {product && <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(product)} />}
         {/* aria-label "Breadcrumb": approved by the owner 2026-12-17 (E-10) */}
         <nav className="crumbs" aria-label="Breadcrumb">
           <Link href="/en/products">Collection</Link>
