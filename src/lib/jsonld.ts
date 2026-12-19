@@ -54,8 +54,11 @@ const BRAND_LABEL = /^(แบรนด์|ยี่ห้อ|brand)$/i;
  * name = H1, description = the visible description, images = the gallery photos, price = the visible price.
  * Left out unless confirmed and visible: brand (only a confirmed "แบรนด์"/"Brand" spec), offers (only a confirmed price).
  * Never written: availability, SKU, GTIN, ratings, reviews.
+ * Returns null when there is no confirmed visible price: Google requires offers, review or aggregateRating for a
+ * Product, and we never invent ratings, so a product without a price gets no Product structured data (Search Console, 2026-12-19).
  */
 export const productLd = (p: ProductLdInput) => {
+  if (p.price === null) return null;
   const url = `${siteUrl}${p.path ?? `/products/${p.slug}`}`;
   const brand = p.attributes.find((a) => BRAND_LABEL.test(a.label.trim()) && a.value.trim());
   const images = p.imagePaths.map((src) => (src.startsWith("/") ? `${siteUrl}${src}` : src));
@@ -68,7 +71,7 @@ export const productLd = (p: ProductLdInput) => {
     ...(p.description ? { description: p.description } : {}),
     ...(images.length > 0 ? { image: images } : {}),
     ...(brand ? { brand: { "@type": "Brand", name: brand.value.trim() } } : {}),
-    ...(p.price !== null ? { offers: { "@type": "Offer", url, price: p.price, priceCurrency: "THB" } } : {}),
+    offers: { "@type": "Offer", url, price: p.price, priceCurrency: "THB" },
   };
 };
 
