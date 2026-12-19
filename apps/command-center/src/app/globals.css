@@ -1,0 +1,11 @@
+/* Command Center only. Never shared with the website. */
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;background:#f6f5f1;color:#1d1b16}
+a{color:inherit}.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding:12px 16px;background:#1d1b16;color:#f6f5f1}
+.top nav{display:flex;flex-wrap:wrap;gap:6px 16px}.top a{text-decoration:none;padding:4px 0}.wrap{max-width:1100px;margin:0 auto;padding:16px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.card{background:#fff;border:1px solid #e3dfd3;border-radius:10px;padding:16px;overflow-wrap:anywhere}
+.stack{display:grid;gap:10px}label{display:grid;gap:4px;font-size:14px}input,select,textarea{font:inherit;padding:10px;border:1px solid #bdb6a3;border-radius:8px;width:100%}
+.btn{font:inherit;padding:10px 14px;border:0;border-radius:8px;background:#1d1b16;color:#fff;cursor:pointer;min-height:44px}.btn.danger{background:#a4262c}.btn:disabled{opacity:.5}
+.muted{color:#6b665a}.err{color:#a4262c}.stopbar{background:#a4262c;color:#fff;padding:10px 16px;font-weight:600}.badge{display:inline-block;padding:2px 8px;border-radius:99px;background:#ece8da;font-size:12px}
+.login{min-height:100vh;display:grid;place-items:center;padding:16px}.login .card{width:min(420px,100%)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px;border-bottom:1px solid #eee9da;vertical-align:top}.scroll{overflow-x:auto}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f6f5f1;padding:8px;border-radius:6px;font-size:12px;margin:4px 0}

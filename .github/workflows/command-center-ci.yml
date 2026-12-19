@@ -1,0 +1,66 @@
+# KAI RICHY Command Center: checks only. Never deploys. Does not touch the website's `build` check (ci.yml).
+name: Command Center CI
+
+on:
+  pull_request:
+    paths: ["apps/command-center/**", ".github/workflows/command-center-ci.yml", "tsconfig.json"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cc-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cc-build:
+    name: cc-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    defaults:
+      run:
+        working-directory: apps/command-center
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: apps/command-center/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test
+      - run: pnpm build
+      - run: pnpm scan:bundle
+      - name: Database tests (RLS, immutability, idempotency, rollback) in throwaway Postgres
+        run: bash supabase/tests/0001_cc_core.test.sh
+      - name: Website untouched (only approved files outside the module)
+        run: node scripts/verify-website-untouched.mjs origin/${{ github.base_ref || 'main' }}
+
+  website-still-builds:
+    name: website-still-builds
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm build
