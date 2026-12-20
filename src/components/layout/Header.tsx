@@ -8,10 +8,10 @@ import { mainNav } from "@/data/navigation";
 import { branches } from "@/data/branches";
 import { T, LangToggle, useLang } from "@/components/i18n/LangProvider";
 import LineLink from "@/components/i18n/LineLink";
-import { counterpartOf, isEnPath } from "@/lib/i18n-routes";
+import { counterpartOf, isEnPath, normalizePathname } from "@/lib/i18n-routes";
 
 export default function Header() {
-  const rawPath = usePathname() || "/";
+  const rawPath = normalizePathname(usePathname());
   // Menu items use Thai hrefs (LocalLink maps them); compare against the Thai path so English pages highlight too.
   const pathname = isEnPath(rawPath) ? counterpartOf(rawPath) ?? rawPath : rawPath;
   const [open, setOpen] = useState(false);

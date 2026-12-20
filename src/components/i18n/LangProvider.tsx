@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { counterpartOf, isEnPath, isPairedThPath } from "@/lib/i18n-routes";
+import { counterpartOf, isEnPath, isPairedThPath, normalizePathname } from "@/lib/i18n-routes";
 
 export type Lang = "th" | "en";
 /** Default language. V5 content is Thai-first; change to "en" to start in English like the static Redesign. */
@@ -21,7 +21,7 @@ const LangContext = createContext<LangCtx>({ lang: DEFAULT_LANG, toggle: () => {
 export const useLang = () => useContext(LangContext);
 
 export function LangProvider({ children }: { children: ReactNode }) {
-  const pathname = usePathname() || "/";
+  const pathname = normalizePathname(usePathname());
   const router = useRouter();
   // Pages with a separate English URL (src/lib/i18n-routes.ts) take their language from the URL, so the server HTML
   // is already in the right language for search engines. Other pages keep the saved on-page choice as before.
@@ -85,7 +85,7 @@ export function T({ th, en }: { th: ReactNode; en?: ReactNode }) {
  *  (crawlable, works without JavaScript) to the same page in the other language; elsewhere it switches the text in place. */
 export function LangToggle() {
   const { lang, toggle } = useLang();
-  const pathname = usePathname() || "/";
+  const pathname = normalizePathname(usePathname());
   const target = counterpartOf(pathname);
   const label = lang === "th" ? "EN" : "TH";
   const aria = lang === "th" ? "Switch to English" : "เปลี่ยนเป็นภาษาไทย";
