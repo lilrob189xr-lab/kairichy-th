@@ -1,6 +1,6 @@
 import { siteName, siteUrl } from "@/lib/site";
 import { brand } from "@/data/brand";
-import { contact } from "@/data/contact";
+import { contact, WHATSAPP_URL } from "@/data/contact";
 import { branches, branchGeo, type Branch } from "@/data/branches";
 import { ownerVideo } from "@/data/owner-video";
 import { locationsEn } from "@/data/en-pages";
@@ -22,7 +22,8 @@ export const organizationLd = () => ({
   logo: `${siteUrl}${brand.logoArtwork.src}`,
   slogan: brand.tagline,
   // Official profiles: Facebook Page, LINE and the Google Business Profile (Maps) of each branch. Each lists www.kairichy.com back.
-  sameAs: [contact.facebook.split("?")[0], contact.line.url, ...branches.map((b) => b.gbpUrl)],
+  // WhatsApp Business chat link added (owner-confirmed 2026-12-20).
+  sameAs: [contact.facebook.split("?")[0], contact.line.url, WHATSAPP_URL, ...branches.map((b) => b.gbpUrl)],
 });
 
 /** Breadcrumb trail: name and absolute URL per step, in order. */
@@ -50,6 +51,15 @@ export type ProductLdInput = {
 const BRAND_LABEL = /^(แบรนด์.*|ยี่ห้อ|brand)$/i;
 
 /**
+ * Owner-confirmed brand and item condition for specific products that have no brand spec (owner-confirmed 2026-12-20).
+ * Keyed by slug; no other product gets itemCondition from here, and availability is never written.
+ */
+const CONFIRMED_PRODUCT_META: Record<string, { brand: string; itemCondition: "https://schema.org/UsedCondition" }> = {
+  "chanel-j12-white-diamond": { brand: "Chanel", itemCondition: "https://schema.org/UsedCondition" },
+  "tiffany-t-wire-bracelet": { brand: "Tiffany & Co.", itemCondition: "https://schema.org/UsedCondition" },
+};
+
+/**
  * Product structured data for one published product page. Every value is what the page shows:
  * name = H1, description = the visible description, images = the gallery photos, price = the visible price.
  * Left out unless confirmed: brand (only a confirmed spec whose label starts with "แบรนด์", or "ยี่ห้อ"/"Brand"; when the
@@ -65,7 +75,8 @@ export const productLd = (p: ProductLdInput) => {
   const brandSpec = p.attributes.find((a) => BRAND_LABEL.test(a.label.trim()) && a.value.trim());
   // "Cartier — Love Ring" -> "Cartier"; a value without "—" (e.g. "Jubilee Diamond", "Lukfook") is used as is.
   const brandName = brandSpec ? brandSpec.value.split("—")[0].trim() : "";
-  const brand = brandName ? { value: brandName } : undefined;
+  const confirmed = CONFIRMED_PRODUCT_META[p.slug];
+  const brand = brandName ? { value: brandName } : confirmed ? { value: confirmed.brand } : undefined;
   const images = p.imagePaths.map((src) => (src.startsWith("/") ? `${siteUrl}${src}` : src));
   return {
     "@context": "https://schema.org",
@@ -76,7 +87,10 @@ export const productLd = (p: ProductLdInput) => {
     ...(p.description ? { description: p.description } : {}),
     ...(images.length > 0 ? { image: images } : {}),
     ...(brand ? { brand: { "@type": "Brand", name: brand.value.trim() } } : {}),
-    offers: { "@type": "Offer", url, price: p.price, priceCurrency: "THB", seller: { "@id": ORG_ID } },
+    offers: {
+      "@type": "Offer", url, price: p.price, priceCurrency: "THB", seller: { "@id": ORG_ID },
+      ...(confirmed ? { itemCondition: confirmed.itemCondition } : {}),
+    },
   };
 };
 
