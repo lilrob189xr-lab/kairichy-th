@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { branches } from "@/data/branches";
-import { contact, WHATSAPP_URL } from "@/data/contact";
+import { WHATSAPP_URL } from "@/data/contact";
 import { T, useLang } from "@/components/i18n/LangProvider";
 import LineLink from "@/components/i18n/LineLink";
 import "./floating-contact-avoid.css";
@@ -82,12 +82,6 @@ export default function FloatingContact() {
           >
             <span className="fc__t"><T th="แชททาง WhatsApp" en="Chat on WhatsApp" /></span>
             <span className="fc__s">WhatsApp Business</span>
-          </a>
-        </li>
-        <li>
-          <a className="fc__item" href={contact.facebook} target="_blank" rel="noopener noreferrer" onClick={close}>
-            <span className="fc__t">Facebook</span>
-            <span className="fc__s">Kai Richy</span>
           </a>
         </li>
         {branches.map((b) => (
