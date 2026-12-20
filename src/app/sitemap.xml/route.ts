@@ -56,6 +56,7 @@ async function entries(): Promise<Entry[]> {
     "/about",
     "/locations",
     "/contact",
+    "/privacy",
     "/articles",
   ];
   const updatedAt = await getUpdatedAt();
