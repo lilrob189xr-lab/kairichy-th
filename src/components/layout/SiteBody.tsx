@@ -6,6 +6,7 @@ import MobileDock from "@/components/layout/MobileDock";
 import FloatingContact from "@/components/layout/FloatingContact";
 import { LangProvider } from "@/components/i18n/LangProvider";
 import { Analytics } from "@vercel/analytics/next";
+import GoogleAnalytics from "@/components/analytics/GoogleAnalytics";
 
 // Fonts are self-hosted (src/app/fonts.css + public/fonts/). Preload the same 6 first-screen files as before:
 // Cormorant + Inter latin, IBM Plex Sans Thai (thai subset) 300-600. Noto Sans Thai stays unpreloaded.
@@ -32,6 +33,7 @@ export default function SiteBody({ lang, children }: { lang: "th" | "en"; childr
         <FloatingContact />
       </LangProvider>
       <Analytics />
+      <GoogleAnalytics />
     </body>
   );
 }
