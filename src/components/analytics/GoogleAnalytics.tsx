@@ -23,7 +23,28 @@ const phoneBranch = (href: string): Branch =>
 const mapsBranch = (href: string): Branch =>
   href.includes("MbSLxKoVR9PvHVa8A") ? "central_floresta" : href.includes("i1pFU2b1dgCZgCMR6") ? "richy_gold_naka" : "unknown";
 
-/** Loads GA4 and sends conversion clicks: LINE, phone, Google Maps directions and Google review. */
+type ContactLocation =
+  | "floating_contact"
+  | "mobile_dock"
+  | "header_cta"
+  | "header_menu"
+  | "footer"
+  | "product_card"
+  | "product_detail_mobile"
+  | "page_content";
+
+/** Where on the page the clicked contact link sits, so the same channel can be compared by placement. */
+const getContactLocation = (el: Element): ContactLocation =>
+  el.closest(".fc") ? "floating_contact"
+  : el.closest(".dock") ? "mobile_dock"
+  : el.closest(".site-header .header-cta") ? "header_cta"
+  : el.closest(".site-header .mobile-actions") ? "header_menu"
+  : el.closest("footer.site-footer") ? "footer"
+  : el.closest(".pcard") ? "product_card"
+  : el.closest(".pdetail__mobile-cta") ? "product_detail_mobile"
+  : "page_content";
+
+/** Loads GA4 and sends conversion clicks: LINE, WhatsApp, phone, Google Maps directions and Google review. */
 export default function GoogleAnalytics() {
   const pathname = usePathname() ?? "";
   // /admin has a strict Content-Security-Policy that blocks Google scripts, so GA4 stays off there.
@@ -43,27 +64,32 @@ export default function GoogleAnalytics() {
       const link_url = anchor.href;
       // Visible text of the clicked link, so "นำทาง" and "อ่านรีวิวลูกค้าบน Google" (same Maps URL) can be told apart.
       const link_text = (anchor.textContent ?? "").trim().replace(/\s+/g, " ").slice(0, 100);
+      const contact_location = getContactLocation(anchor);
 
       if (href.includes("line.me")) {
         window.gtag?.("event", "line_click", {
           link_url,
           link_text,
           page_path,
+          contact_location,
         });
+      } else if (href.includes("wa.me") || href.includes("whatsapp.com")) {
+        window.gtag?.("event", "whatsapp_click", { link_url, link_text, page_path, contact_location });
       } else if (href.startsWith("tel:")) {
         window.gtag?.("event", "phone_click", {
           phone_number: href.slice("tel:".length),
           branch: phoneBranch(href),
           page_path,
+          contact_location,
         });
       } else if (href.includes("g.page/r/") || href.includes("search.google.com/local/writereview")) {
-        window.gtag?.("event", "google_review_click", { link_url, link_text, page_path });
+        window.gtag?.("event", "google_review_click", { link_url, link_text, page_path, contact_location });
       } else if (href.includes("maps.app.goo.gl") || href.includes("google.com/maps")) {
         // The branch "read customer reviews on Google" links point at the same Maps URL as directions; route them by text.
         if (/รีวิว|review/i.test(link_text)) {
-          window.gtag?.("event", "google_review_click", { link_url, link_text, branch: mapsBranch(href), page_path });
+          window.gtag?.("event", "google_review_click", { link_url, link_text, branch: mapsBranch(href), page_path, contact_location });
         } else {
-          window.gtag?.("event", "directions_click", { link_url, link_text, branch: mapsBranch(href), page_path });
+          window.gtag?.("event", "directions_click", { link_url, link_text, branch: mapsBranch(href), page_path, contact_location });
         }
       }
     };
