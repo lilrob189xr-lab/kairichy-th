@@ -60,3 +60,40 @@ export const meltingFaq: FaqGroup[] = [
     ],
   },
 ];
+
+// /locations (Local SEO Quick Win, owner-approved 2026-12-20): answered only with facts the site already states
+// (branches.ts: location, hours, phones; LINE from contact.ts; gold melting at Naka only). No parking, fees or prices.
+export const locationsFaq: FaqGroup[] = [
+  {
+    items: [
+      {
+        q: "KAI RICHY มีสาขาในภูเก็ตที่ไหนบ้าง",
+        a: [
+          "สาขา 01 KAI RICHY: " + fl.locationNote + " ที่อยู่ " + fl.address,
+          "สาขา 02 " + nk.brandName + " (" + nk.nameTh + "): " + nk.address,
+        ],
+      },
+      {
+        q: "แต่ละสาขาเปิดกี่โมง",
+        a: [
+          "สาขาเซ็นทรัล ภูเก็ต ฟลอเรสต้า (" + fl.brandName + ") เปิด" + fl.hours,
+          "สาขาตลาดท้ายรถนาคา (" + nk.brandName + ") เปิด" + nk.hours,
+        ],
+      },
+      {
+        q: "หลอมทองได้ที่สาขาไหน",
+        a: [
+          "บริการหลอมทองมีเฉพาะสาขา " + nk.brandName + " ตลาดท้ายรถนาคา เปิด" + nk.hours + " โทร " + nk.phoneDisplay,
+          "สาขาเซ็นทรัล ภูเก็ต ฟลอเรสต้า (" + fl.brandName + ") มีบริการตรวจสอบโลหะมีค่าด้วยเครื่อง X-Ray",
+        ],
+      },
+      {
+        q: "ติดต่อสาขาทางโทรศัพท์หรือ LINE ได้อย่างไร",
+        a: [
+          "โทรสาขาเซ็นทรัล ภูเก็ต ฟลอเรสต้า (" + fl.brandName + ") " + fl.phoneDisplay + " หรือสาขาตลาดท้ายรถนาคา (" + nk.brandName + ") " + nk.phoneDisplay,
+          "หรือกดปุ่มสอบถามทาง LINE บนเว็บไซต์ เพื่อส่งรูปหรือรายละเอียดมาสอบถามได้",
+        ],
+      },
+    ],
+  },
+];

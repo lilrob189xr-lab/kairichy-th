@@ -6,6 +6,9 @@ import { jsonLd as ldScript, breadcrumbLd, branchNames, AREA_SERVED } from "@/li
 import Photo from "@/components/ui/Photo";
 import OpenStatus from "@/components/i18n/OpenStatus";
 import ContactCta from "@/components/brand/ContactCta";
+import FaqSection from "@/components/brand/FaqSection";
+import LineLink from "@/components/i18n/LineLink";
+import { locationsFaq } from "@/data/service-faq";
 import BranchMap from "@/components/brand/BranchMap";
 import { T } from "@/components/i18n/LangProvider";
 import GreekIcon from "@/components/ui/GreekIcon";
@@ -83,8 +86,8 @@ export default function LocationsPage({ lang }: { lang: Lang }) {
       <section className="page-hero lux-ed-lc-hero">
         <div className="container">
           <p className="label gold"><GreekIcon name="column" size={18} />Our Branches</p>
-          <h1><T th="สาขาในภูเก็ต" en={locationsEn.h1} /></h1>
-          <p className="reading lead"><T th="สองสาขาในจังหวัดภูเก็ต พร้อมให้คำแนะนำและดูแลคุณ" en={locationsEn.lead} /></p>
+          <h1><T th="ร้านทอง ร้านเพชร เซ็นทรัล ภูเก็ต ฟลอเรสต้า และร้านหลอมทอง นาคา" en={locationsEn.h1} /></h1>
+          <p className="reading lead"><T th="KAI RICHY สาขาเซ็นทรัล ภูเก็ต ฟลอเรสต้า ชั้น 3 (ตรงข้าม Boots) เปิดทุกวัน 10:00–20:00 น. และ RICHY GOLD ร้านหลอมทอง ตลาดท้ายรถนาคา เปิดทุกวัน 09:00–19:30 น. โทรหรือสอบถามทาง LINE ได้ทุกวัน" en={locationsEn.lead} /></p>
           <p className="reading" style={{ display: "flex", flexWrap: "wrap", gap: "var(--sp-2) var(--sp-5)" }}>
             {(en ? locationsEn.related : relatedTh).map((r) => <Link key={r.href} className="link-gold" href={r.href}>{r.label}</Link>)}
           </p>
@@ -135,6 +138,8 @@ export default function LocationsPage({ lang }: { lang: Lang }) {
                 <div className="inquiry">
                   <a className="btn btn--primary" href={b.phoneHref} aria-label={en ? `Call ${b.phoneDisplay}` : `โทร ${b.phoneDisplay}`}><T th="โทรหาสาขา" en="Call" /></a>
                   <a className="btn btn--secondary" href={b.mapsUrl} target="_blank" rel="noopener noreferrer"><T th="นำทางด้วย Google Maps" en="Directions on Google Maps" /></a>
+                  {/* LINE enquiry for this branch (Local SEO Quick Win, owner-approved 2026-12-20). */}
+                  <LineLink className="btn btn--secondary"><T th="สอบถามทาง LINE" en="Enquire on LINE" /></LineLink>
                   <a className="link-gold" href={b.mapsUrl} target="_blank" rel="noopener noreferrer"><T th="อ่านรีวิวลูกค้าบน Google" en="Customer reviews on Google" /></a>
                 </div>
                 <BranchMap branch={b} lang={en ? "en" : "th"} />
@@ -156,6 +161,9 @@ export default function LocationsPage({ lang }: { lang: Lang }) {
           </section>
         );
       })}
+
+      {/* Thai only: 4 branch FAQs with FAQPage JSON-LD, built from confirmed branch facts (no parking, fees or prices). */}
+      {!en && <FaqSection groups={locationsFaq} tone="white" />}
 
       <ContactCta />
     </div>

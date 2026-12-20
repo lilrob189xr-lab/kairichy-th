@@ -41,11 +41,13 @@ export default function GoogleAnalytics() {
       if (!href) return;
       const page_path = window.location.pathname;
       const link_url = anchor.href;
+      // Visible text of the clicked link, so "นำทาง" and "อ่านรีวิวลูกค้าบน Google" (same Maps URL) can be told apart.
+      const link_text = (anchor.textContent ?? "").trim().replace(/\s+/g, " ").slice(0, 100);
 
       if (href.includes("line.me")) {
         window.gtag?.("event", "line_click", {
           link_url,
-          link_text: (anchor.textContent ?? "").trim().slice(0, 100),
+          link_text,
           page_path,
         });
       } else if (href.startsWith("tel:")) {
@@ -55,9 +57,14 @@ export default function GoogleAnalytics() {
           page_path,
         });
       } else if (href.includes("g.page/r/") || href.includes("search.google.com/local/writereview")) {
-        window.gtag?.("event", "google_review_click", { link_url, page_path });
+        window.gtag?.("event", "google_review_click", { link_url, link_text, page_path });
       } else if (href.includes("maps.app.goo.gl") || href.includes("google.com/maps")) {
-        window.gtag?.("event", "directions_click", { link_url, branch: mapsBranch(href), page_path });
+        // The branch "read customer reviews on Google" links point at the same Maps URL as directions; route them by text.
+        if (/รีวิว|review/i.test(link_text)) {
+          window.gtag?.("event", "google_review_click", { link_url, link_text, branch: mapsBranch(href), page_path });
+        } else {
+          window.gtag?.("event", "directions_click", { link_url, link_text, branch: mapsBranch(href), page_path });
+        }
       }
     };
 
