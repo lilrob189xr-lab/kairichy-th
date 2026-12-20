@@ -46,7 +46,12 @@ const nextConfig = {
   images: { formats: ["image/avif", "image/webp"] },
   // /sitemap used to return 404; the generated sitemap lives at /sitemap.xml
   async redirects() {
-    return [{ source: "/sitemap", destination: "/sitemap.xml", permanent: true }];
+    return [
+      { source: "/sitemap", destination: "/sitemap.xml", permanent: true },
+      // Privacy Policy lives at /privacy (Thai) and /en/privacy (English).
+      { source: "/privacy-policy", destination: "/privacy", permanent: true },
+      { source: "/en/privacy-policy", destination: "/en/privacy", permanent: true },
+    ];
   },
   async headers() {
     return [

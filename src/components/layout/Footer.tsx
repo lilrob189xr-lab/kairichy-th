@@ -69,7 +69,7 @@ export default function Footer() {
           </nav>
         </div>
 
-        <div className="footer-bottom">© {new Date().getFullYear()} KAI RICHY. <T th="สงวนลิขสิทธิ์" en="All rights reserved" /></div>
+        <div className="footer-bottom"><span>© {new Date().getFullYear()} KAI RICHY. <T th="สงวนลิขสิทธิ์" en="All rights reserved" /></span>{" "}<Link href="/privacy" className="footer-privacy"><T th="นโยบายความเป็นส่วนตัว" en="Privacy Policy" /></Link></div>
       </div>
     </footer>
   );

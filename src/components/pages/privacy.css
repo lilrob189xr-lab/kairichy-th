@@ -1,0 +1,11 @@
+/* Privacy Policy page (/privacy, /en/privacy): plain readable text sections using the site's existing type and colours. */
+.privacy-body { color: var(--ink); }
+.privacy-section { margin-bottom: var(--sp-8); }
+.privacy-section h2 { font-size: 21px; line-height: 1.4; margin-bottom: var(--sp-3); }
+.privacy-section p + p { margin-top: var(--sp-3); }
+.privacy-section ul { margin: var(--sp-3) 0 0; padding-left: 1.25em; }
+.privacy-section li { margin-bottom: var(--sp-2); line-height: 1.7; }
+.privacy-contact { list-style: none; padding-left: 0 !important; }
+.privacy-contact li { margin-bottom: var(--sp-4); }
+.privacy-page a { text-decoration: underline; text-underline-offset: 3px; }
+.privacy-back { margin-top: var(--sp-6); }
