@@ -1,0 +1,82 @@
+"use client";
+
+import Script from "next/script";
+import { useEffect } from "react";
+import { usePathname } from "next/navigation";
+
+// GA4 Measurement ID. When it is not set, this component renders nothing
+// and adds no listeners, so the site behaves exactly as before.
+const gaId = process.env.NEXT_PUBLIC_GA_ID;
+
+declare global {
+  interface Window {
+    dataLayer?: unknown[];
+    gtag?: (...args: unknown[]) => void;
+  }
+}
+
+type Branch = "central_floresta" | "richy_gold_naka" | "unknown";
+
+const phoneBranch = (href: string): Branch =>
+  href.includes("934159898") ? "central_floresta" : href.includes("829744242") ? "richy_gold_naka" : "unknown";
+
+const mapsBranch = (href: string): Branch =>
+  href.includes("MbSLxKoVR9PvHVa8A") ? "central_floresta" : href.includes("i1pFU2b1dgCZgCMR6") ? "richy_gold_naka" : "unknown";
+
+/** Loads GA4 and sends conversion clicks: LINE, phone, Google Maps directions and Google review. */
+export default function GoogleAnalytics() {
+  const pathname = usePathname() ?? "";
+  // /admin has a strict Content-Security-Policy that blocks Google scripts, so GA4 stays off there.
+  const isAdmin = pathname === "/admin" || pathname.startsWith("/admin/");
+  const enabled = Boolean(gaId) && !isAdmin;
+
+  useEffect(() => {
+    if (!enabled) return;
+
+    const onClick = (event: MouseEvent) => {
+      const target = event.target instanceof Element ? event.target : null;
+      const anchor = target?.closest("a");
+      if (!anchor) return;
+      const href = anchor.getAttribute("href") ?? "";
+      if (!href) return;
+      const page_path = window.location.pathname;
+      const link_url = anchor.href;
+
+      if (href.includes("line.me")) {
+        window.gtag?.("event", "line_click", {
+          link_url,
+          link_text: (anchor.textContent ?? "").trim().slice(0, 100),
+          page_path,
+        });
+      } else if (href.startsWith("tel:")) {
+        window.gtag?.("event", "phone_click", {
+          phone_number: href.slice("tel:".length),
+          branch: phoneBranch(href),
+          page_path,
+        });
+      } else if (href.includes("g.page/r/") || href.includes("search.google.com/local/writereview")) {
+        window.gtag?.("event", "google_review_click", { link_url, page_path });
+      } else if (href.includes("maps.app.goo.gl") || href.includes("google.com/maps")) {
+        window.gtag?.("event", "directions_click", { link_url, branch: mapsBranch(href), page_path });
+      }
+    };
+
+    // Capture phase, so a click is still counted if a component stops propagation.
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, [enabled]);
+
+  if (!enabled || !gaId) return null;
+
+  return (
+    <>
+      <Script src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`} strategy="afterInteractive" />
+      <Script id="ga4-init" strategy="afterInteractive">
+        {`window.dataLayer = window.dataLayer || [];
+window.gtag = window.gtag || function gtag(){window.dataLayer.push(arguments);};
+window.gtag("js", new Date());
+window.gtag("config", ${JSON.stringify(gaId)});`}
+      </Script>
+    </>
+  );
+}
