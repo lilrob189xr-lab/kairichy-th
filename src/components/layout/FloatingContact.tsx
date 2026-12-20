@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { branches } from "@/data/branches";
-import { contact } from "@/data/contact";
+import { WHATSAPP_URL } from "@/data/contact";
 import { T, useLang } from "@/components/i18n/LangProvider";
 import LineLink from "@/components/i18n/LineLink";
 import "./floating-contact-avoid.css";
@@ -74,10 +74,14 @@ export default function FloatingContact() {
             <span className="fc__s">LINE</span>
           </LineLink>
         </li>
+        {/* WhatsApp Business direct chat (owner-confirmed 2026-12-20): same item style as the other channels. */}
         <li>
-          <a className="fc__item" href={contact.facebook} target="_blank" rel="noopener noreferrer" onClick={close}>
-            <span className="fc__t">Facebook</span>
-            <span className="fc__s">Kai Richy</span>
+          <a
+            className="fc__item" href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" onClick={close}
+            aria-label={en ? "Chat with KAI RICHY on WhatsApp (opens in a new tab)" : "แชทกับ KAI RICHY ทาง WhatsApp (เปิดแท็บใหม่)"}
+          >
+            <span className="fc__t"><T th="แชททาง WhatsApp" en="Chat on WhatsApp" /></span>
+            <span className="fc__s">WhatsApp Business</span>
           </a>
         </li>
         {branches.map((b) => (

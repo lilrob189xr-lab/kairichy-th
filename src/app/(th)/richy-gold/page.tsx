@@ -10,6 +10,7 @@ import Photo from "@/components/ui/Photo";
 import GreekIcon, { GreekKey } from "@/components/ui/GreekIcon";
 import BranchCard from "@/components/brand/BranchCard";
 import GoldPrice from "@/components/brand/GoldPrice";
+import { getGold } from "@/lib/gold";
 import ContactCta from "@/components/brand/ContactCta";
 import LineLink from "@/components/i18n/LineLink";
 import FaqSection from "@/components/brand/FaqSection";
@@ -104,7 +105,9 @@ const reasons: { icon: ReactNode; th: string; en: string }[] = [
 
 const gallery = ["4329AD16", "84B55986", "D7C57040", "XRAY"] as const;
 
-export default function RichyGoldPage() {
+export default async function RichyGoldPage() {
+  // P1 gold price SSR: null on failure or timeout, then the client loads it as before.
+  const gold = await getGold();
   const naka = branches.filter((b) => b.services.goldMelting);
   const ld = [
     branchLd(getBranch("richy-gold-naka"), "/richy-gold", schemaDescription),
@@ -178,7 +181,7 @@ export default function RichyGoldPage() {
       {/* "How it works" section removed for now (no process photos yet). Re-add with buySteps from @/data/webuy when ready. */}
 
       {/* Live reference price (fetches /api/gold; nothing hard-coded) */}
-      <GoldPrice variant="home" />
+      <GoldPrice variant="home" initialData={gold.ok ? gold.data : null} />
 
       {/* Gallery: owner-approved photos only */}
       <section className="section section--white" id="gallery">
@@ -216,3 +219,6 @@ export default function RichyGoldPage() {
     </div>
   );
 }
+
+// P1 gold price SSR (owner-approved 2026-12-20): regenerate so the reference price in the first HTML stays fresh.
+export const revalidate = 300;

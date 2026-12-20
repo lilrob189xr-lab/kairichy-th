@@ -11,3 +11,6 @@ export const metadata: Metadata = enMetadata("/services", servicesEn.seo);
 export default function Page() {
   return <ServicesPage lang="en" />;
 }
+
+// P1 gold price SSR (owner-approved 2026-12-20): regenerate so the reference price in the first HTML stays fresh.
+export const revalidate = 300;

@@ -9,3 +9,6 @@ export const metadata: Metadata = enMetadata("/richy-gold", richyGoldEn.seo);
 export default function Page() {
   return <RichyGoldEnPage />;
 }
+
+// P1 gold price SSR (owner-approved 2026-12-20): regenerate so the reference price in the first HTML stays fresh.
+export const revalidate = 300;
