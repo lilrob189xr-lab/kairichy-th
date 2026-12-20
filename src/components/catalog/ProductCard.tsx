@@ -1,7 +1,7 @@
 import Link from "@/components/i18n/LocalLink";
-import Image from "next/image";
 import type { CardModel } from "@/lib/catalog";
 import DiamondMark from "./DiamondMark";
+import ProductCardImage from "./ProductCardImage";
 import { T } from "@/components/i18n/LangProvider";
 import LineLink from "@/components/i18n/LineLink";
 import { siteUrl } from "@/lib/site";
@@ -19,14 +19,13 @@ export default function ProductCard({ item, priority = false, lang }: { item: Ca
     <article className={`pcard${item.isDraft ? " pcard--draft" : ""}`}>
       <Link href={`/products/${item.slug}`} className="pcard__media" aria-label={enName ?? item.title}>
         {item.image ? (
-          <Image
+          <ProductCardImage
             src={item.image.card?.src ?? item.image.src}
             alt={enName ? `${enName}, actual product photograph from KAI RICHY` : item.image.alt}
-            fill
             sizes="(min-width:1024px) 25vw, (min-width:768px) 33vw, 50vw"
             style={{ objectFit: "cover", objectPosition: item.image.focus ?? "center" }}
             priority={priority}
-            data-mat={notFourFive ? "1" : undefined}
+            mat={notFourFive}
           />
         ) : (
           <span className="placeholder"><DiamondMark /></span>
