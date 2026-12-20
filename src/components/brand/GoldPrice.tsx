@@ -14,8 +14,10 @@ type State = { status: "loading" } | { status: "ok"; data: GoldPrices } | { stat
 
 /** Reference gold price (Home + Services). Prices come only from /api/gold; nothing is hard-coded. */
 /** `label`: optional eyebrow text (the English home page passes its own); defaults to "Gold Price Reference". */
-export default function GoldPrice({ variant, label = "Gold Price Reference" }: { variant: "home" | "services"; label?: string }) {
-  const [state, setState] = useState<State>({ status: "loading" });
+/** `initialData`: reference price fetched on the server for the first HTML (P1 SSR, owner-approved 2026-12-20).
+ *  null/absent: starts in the loading state and the client fetches /api/gold, as before. */
+export default function GoldPrice({ variant, label = "Gold Price Reference", initialData = null }: { variant: "home" | "services"; label?: string; initialData?: GoldPrices | null }) {
+  const [state, setState] = useState<State>(initialData ? { status: "ok", data: initialData } : { status: "loading" });
   // English readers: the English We Buy page has the same gold-buying section (the services page is Thai-only).
   const { lang } = useLang();
   const buyingHref = lang === "en" ? "/en/we-buy#gold-precious-metals" : "/services#gold-precious-metals";

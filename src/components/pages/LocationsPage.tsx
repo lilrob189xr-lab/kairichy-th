@@ -8,7 +8,7 @@ import OpenStatus from "@/components/i18n/OpenStatus";
 import ContactCta from "@/components/brand/ContactCta";
 import FaqSection from "@/components/brand/FaqSection";
 import LineLink from "@/components/i18n/LineLink";
-import { locationsFaq } from "@/data/service-faq";
+import { locationsFaqWithP1, locationsFaqEn } from "@/data/service-faq";
 import BranchMap from "@/components/brand/BranchMap";
 import { T } from "@/components/i18n/LangProvider";
 import GreekIcon from "@/components/ui/GreekIcon";
@@ -163,7 +163,9 @@ export default function LocationsPage({ lang }: { lang: Lang }) {
       })}
 
       {/* Thai only: 4 branch FAQs with FAQPage JSON-LD, built from confirmed branch facts (no parking, fees or prices). */}
-      {!en && <FaqSection groups={locationsFaq} tone="white" />}
+      {/* Branch FAQs with FAQPage JSON-LD, built from confirmed branch facts (no parking, fees or prices).
+          Thai: 4 existing + 2 P1 questions. English: the same 6 questions (P1, owner-approved 2026-12-20). */}
+      {en ? <FaqSection groups={locationsFaqEn} tone="white" lang="en" /> : <FaqSection groups={locationsFaqWithP1} tone="white" />}
 
       <ContactCta />
     </div>

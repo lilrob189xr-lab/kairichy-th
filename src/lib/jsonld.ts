@@ -47,12 +47,14 @@ export type ProductLdInput = {
   path?: string;
 };
 
-const BRAND_LABEL = /^(แบรนด์|ยี่ห้อ|brand)$/i;
+const BRAND_LABEL = /^(แบรนด์.*|ยี่ห้อ|brand)$/i;
 
 /**
  * Product structured data for one published product page. Every value is what the page shows:
  * name = H1, description = the visible description, images = the gallery photos, price = the visible price.
- * Left out unless confirmed and visible: brand (only a confirmed "แบรนด์"/"Brand" spec), offers (only a confirmed price).
+ * Left out unless confirmed: brand (only a confirmed spec whose label starts with "แบรนด์", or "ยี่ห้อ"/"Brand"; when the
+ * value is "Brand — model", only the brand before "—" is used), offers (only a confirmed price).
+ * offers.seller points at the Organization @id of KAI RICHY (P1, owner-approved 2026-12-20).
  * Never written: availability, SKU, GTIN, ratings, reviews.
  * Returns null when there is no confirmed visible price: Google requires offers, review or aggregateRating for a
  * Product, and we never invent ratings, so a product without a price gets no Product structured data (Search Console, 2026-12-19).
@@ -60,7 +62,10 @@ const BRAND_LABEL = /^(แบรนด์|ยี่ห้อ|brand)$/i;
 export const productLd = (p: ProductLdInput) => {
   if (p.price === null) return null;
   const url = `${siteUrl}${p.path ?? `/products/${p.slug}`}`;
-  const brand = p.attributes.find((a) => BRAND_LABEL.test(a.label.trim()) && a.value.trim());
+  const brandSpec = p.attributes.find((a) => BRAND_LABEL.test(a.label.trim()) && a.value.trim());
+  // "Cartier — Love Ring" -> "Cartier"; a value without "—" (e.g. "Jubilee Diamond", "Lukfook") is used as is.
+  const brandName = brandSpec ? brandSpec.value.split("—")[0].trim() : "";
+  const brand = brandName ? { value: brandName } : undefined;
   const images = p.imagePaths.map((src) => (src.startsWith("/") ? `${siteUrl}${src}` : src));
   return {
     "@context": "https://schema.org",
@@ -71,7 +76,7 @@ export const productLd = (p: ProductLdInput) => {
     ...(p.description ? { description: p.description } : {}),
     ...(images.length > 0 ? { image: images } : {}),
     ...(brand ? { brand: { "@type": "Brand", name: brand.value.trim() } } : {}),
-    offers: { "@type": "Offer", url, price: p.price, priceCurrency: "THB" },
+    offers: { "@type": "Offer", url, price: p.price, priceCurrency: "THB", seller: { "@id": ORG_ID } },
   };
 };
 

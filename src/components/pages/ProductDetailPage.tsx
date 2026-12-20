@@ -222,14 +222,15 @@ async function EnglishBody({ p, en }: { p: Product; en: EnglishProduct }) {
     ...(cat && catName ? [{ name: catName, path: `/en/products?category=${cat.slug}` }] : []),
     { name: en.name, path },
   ]);
-  // Same rules as the Thai page: only what this page shows. The English page shows no Thai specs, so no brand.
+  // Same rules as the Thai page: only what this page shows. Brand is read only from the owner-confirmed brand spec
+  // (structured data only; the Thai spec rows are still not shown on the English page). P1, owner-approved 2026-12-20.
   const product = productLd({
     slug: p.slug,
     path,
     title: en.name,
     description: en.seo.description,
     imagePaths: p.verification === "photo-needs-owner-confirmation" ? [] : p.images.map((im) => im.src),
-    attributes: [],
+    attributes: p.confirmed.attributes ? p.attributes : [],
     price,
   });
 

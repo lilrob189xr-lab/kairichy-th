@@ -5,6 +5,7 @@ import { photos } from "@/data/photos";
 import Photo from "@/components/ui/Photo";
 import ServicesContact from "@/components/brand/ServicesContact";
 import GoldPrice from "@/components/brand/GoldPrice";
+import { getGold } from "@/lib/gold";
 import { T } from "@/components/i18n/LangProvider";
 import GreekIcon from "@/components/ui/GreekIcon";
 import Icon from "@/components/ui/Icon";
@@ -71,7 +72,9 @@ function Category({ c, dark, en }: { c: ServiceCategory; dark: boolean; en: bool
   );
 }
 
-export default function ServicesPage({ lang }: { lang: Lang }) {
+export default async function ServicesPage({ lang }: { lang: Lang }) {
+  // P1 gold price SSR: null on failure or timeout, then the client loads it as before.
+  const gold = await getGold();
   const en = lang === "en";
   return (
     <div className="air lux-ed--svc">
@@ -134,7 +137,7 @@ export default function ServicesPage({ lang }: { lang: Lang }) {
 
       {otherCategories.map((c, i) => <Category key={c.id} c={c} dark={i % 2 === 0} en={en} />)}
 
-      <GoldPrice variant="services" />
+      <GoldPrice variant="services" initialData={gold.ok ? gold.data : null} />
 
       <section className="section section--forest svcx-extra" aria-labelledby="extra-h">
         <div className="container">

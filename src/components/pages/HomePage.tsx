@@ -12,6 +12,9 @@ import CategoryTile from "@/components/brand/CategoryTile";
 import BranchCard from "@/components/brand/BranchCard";
 import FactsBar from "@/components/brand/FactsBar";
 import GoldPrice from "@/components/brand/GoldPrice";
+import FaqSection from "@/components/brand/FaqSection";
+import { homeFaq, homeFaqEn } from "@/data/service-faq";
+import { getGold } from "@/lib/gold";
 import { T } from "@/components/i18n/LangProvider";
 import LineLink from "@/components/i18n/LineLink";
 import ProductCard from "@/components/catalog/ProductCard";
@@ -33,6 +36,8 @@ const FLORESTA_LD_DESCRIPTION = "KAI RICHY (ร้านเพชรคุณไ
 
 // Home page body, shared by / (Thai) and /en (English). Thai output is unchanged; English copy is in src/data/en-pages.ts.
 export default async function HomePage({ lang }: { lang: Lang }) {
+  // P1 gold price SSR (owner-approved 2026-12-20): server-side reference price for the first HTML; null on failure, then the client loads it as before.
+  const gold = await getGold();
   const t = (th: string, en: string) => (lang === "en" ? en : th);
   // Showcase uses published (owner-confirmed) products only; the section is hidden when there are none.
   const featuredIds = ["kr-001", "kr-004", "kr-v2-009", "kr-005"]; // best photographs first
@@ -84,7 +89,7 @@ export default async function HomePage({ lang }: { lang: Lang }) {
       <FactsBar />
 
       {/* Gold price reference (Phase 7A.1): directly under the facts bar, one instance only */}
-      <GoldPrice variant="home" {...(lang === "en" ? { label: homeEn.goldPriceLabel } : {})} />
+      <GoldPrice variant="home" initialData={gold.ok ? gold.data : null} {...(lang === "en" ? { label: homeEn.goldPriceLabel } : {})} />
 
       {/* 2. Brand introduction: the owner's introduction video (owner-approved, see src/data/owner-video.ts) */}
       <section className="section section--ivory" aria-labelledby="our-story-title">
@@ -197,6 +202,9 @@ export default async function HomePage({ lang }: { lang: Lang }) {
           </div>
         </div>
       </section>
+
+      {/* P1 Q&A (owner-approved 2026-12-20): 4 questions with FAQPage JSON-LD, built from confirmed branch facts. */}
+      {lang === "en" ? <FaqSection groups={homeFaqEn} tone="white" lang="en" /> : <FaqSection groups={homeFaq} tone="white" />}
 
     </div>
   );
