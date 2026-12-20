@@ -38,7 +38,7 @@ export const productSeo: Record<string, { th: ProductSeo; en: ProductSeo }> = {
     en: { title: "Rolex Oyster Perpetual 41mm Green Dial", description: "Rolex Oyster Perpetual 41mm, green dial, Oystersteel case and bracelet, Calibre 3230 movement, with box, warranty card, and green seal at KAI RICHY Phuket." },
   },
   "cartier-love-white-gold02": {
-    th: { title: "แหวน Cartier Love Ring ทองคำขาว 18K", description: "แหวน Cartier Love Ring ทองคำขาว 18K ลายสกรูอันเป็นเอกลักษณ์ เรียบหรู ใส่ได้ทุกวันทั้งชายและหญิง สินค้าแท้ตรวจสอบโดย KAI RICHY ภูเก็ต สอบถามทาง LINE" },
+    th: { title: "แหวน Cartier Love Ring ทองคำขาว 18K (White Gold) ไซซ์ 58 ของแท้ ภูเก็ต", description: "แหวน Cartier Love Ring ทองคำขาว 18K (Au750 White Gold) ไซซ์ 58 ลายสกรูเอกลักษณ์ สินค้าแท้คัดสรรและตรวจสอบด้วย X-Ray โดย KAI RICHY ภูเก็ต สอบถามราคาทาง LINE" },
     en: { title: "Cartier Love Ring 18K White Gold", description: "Cartier Love Ring in 18K white gold with iconic screw motifs. Unisex everyday luxury piece, verified authentic by KAI RICHY Phuket. Enquire via LINE." },
   },
   "thai-openwork-nak-belt": {
@@ -82,7 +82,7 @@ export const productSeo: Record<string, { th: ProductSeo; en: ProductSeo }> = {
     en: { title: "Jubilee Gold Solitaire Ring with Pavé Band", description: "Jubilee 4-prong solitaire diamond ring in gold with a pavé-set band, ideal for engagements or milestone occasions. X-Ray tested at KAI RICHY Phuket." },
   },
   "cartier-love-ring-18k": {
-    th: { title: "แหวน Cartier Love Ring ทองคำ 18K (Au750)", description: "แหวน Cartier Love Ring รุ่นคลาสสิก ทองคำ 18K (Au750) ลายสกรูเอกลักษณ์ ใส่ได้ทุกวันทั้งชายและหญิง พร้อมกล่อง Cartier ที่ KAI RICHY ภูเก็ต สอบถามทาง LINE" },
+    th: { title: "แหวน Cartier Love Ring ทองคำ 18K (Au750) ราคา 34,000 บาท", description: "แหวน Cartier Love Ring ทองคำแท้ 18K (Au750) ไซซ์ 60 ราคา 34,000 บาท พร้อมกล่อง Cartier สินค้าแท้ตรวจด้วยเครื่อง X-Ray ที่ KAI RICHY ภูเก็ต สอบถามทาง LINE" },
     en: { title: "Cartier Love Ring 18K Yellow Gold (Au750)", description: "Classic Cartier Love Ring in 18K yellow gold (Au750) with signature screw motif. Unisex daily piece with Cartier box at KAI RICHY Phuket. Enquire via LINE." },
   },
   "oval-halo-diamond-ring": {

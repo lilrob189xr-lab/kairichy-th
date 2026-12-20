@@ -4,6 +4,8 @@ import InquiryActions from "@/components/catalog/InquiryActions";
 import ProductGallery from "@/components/catalog/ProductGallery";
 import ProductNav from "@/components/catalog/ProductNav";
 import { T } from "@/components/i18n/LangProvider";
+import LineLink from "@/components/i18n/LineLink";
+import { branches } from "@/data/branches";
 import { ukSpelling } from "@/lib/uk";
 import { catalogConfig, categoryOf, getCategories, getVisibleProducts, titleOf } from "@/lib/catalog";
 import { englishProductOf, type EnglishProduct } from "@/lib/en-product-page";
@@ -48,6 +50,19 @@ const withEnglishAlt = (p: Product, name: string) =>
     alt: all.length > 1 ? `${name}, actual product photograph ${k + 1} of ${all.length} from KAI RICHY` : `${name}, actual product photograph from KAI RICHY`,
   }));
 
+const CARTIER_CROSS_LINKS: Record<string, { slug: string; title: string; spec: string }> = {
+  "cartier-love-ring-18k": {
+    slug: "cartier-love-white-gold02",
+    title: "แหวน Cartier Love Ring ทองคำขาว 18K (White Gold)",
+    spec: "ทองคำขาว 18K (Au750 White Gold) · ไซซ์ 58 · สอบถามราคาทาง LINE",
+  },
+  "cartier-love-white-gold02": {
+    slug: "cartier-love-ring-18k",
+    title: "แหวน Cartier Love Ring ทองคำ 18K (Au750)",
+    spec: "ทองคำ 18K (Au750 Yellow Gold) · ไซซ์ 60 · ราคา 34,000 บาท พร้อมกล่อง Cartier",
+  },
+};
+
 export default async function ProductDetailPage({ p, lang, en }: { p: Product; lang: "th" | "en"; en?: EnglishProduct }) {
   if (lang === "en") return <EnglishBody p={p} en={en!} />;
   const cat = categoryOf(p, await getCategories());
@@ -89,29 +104,52 @@ export default async function ProductDetailPage({ p, lang, en }: { p: Product; l
           </div>
 
           <div className="pdetail__info">
-            {cat && <p className="label gold"><span className="label-th">{cat.nameTh}</span> · <span className="en">{ukSpelling(cat.nameEn)}</span></p>}
-            <h1>{titleOf(p)}</h1>
-            {p.confirmed.name && p.nameEn && <p className="label en">{ukSpelling(p.nameEn)}</p>}
+            <div className="pdetail__head">
+              {cat && <p className="label gold"><span className="label-th">{cat.nameTh}</span> · <span className="en">{ukSpelling(cat.nameEn)}</span></p>}
+              <h1>{titleOf(p)}</h1>
+              {p.confirmed.name && p.nameEn && <p className="label en">{ukSpelling(p.nameEn)}</p>}
+              {!isDraft && (
+                <div className="pdetail__mobile-quick">
+                  {p.confirmed.price && p.price !== null && (
+                    <p className="pdetail__mobile-price">
+                      <span className="pdetail__mobile-price-label"><T th="ราคา" en="Price" /></span>
+                      <strong>{p.price.toLocaleString("th-TH")} <T th="บาท" en="THB" /></strong>
+                    </p>
+                  )}
+                  <div className="pdetail__mobile-cta">
+                    <LineLink className="btn btn--primary" product={{ name: titleOf(p), url: `${siteUrl}/products/${p.slug}` }}>
+                      <T th="สอบถามทาง LINE" en="Enquire on LINE" />
+                    </LineLink>
+                    {branches[0] && (
+                      <a className="btn btn--secondary" href={branches[0].phoneHref}>
+                        <T th="โทร" en="Call" /> {branches[0].phoneDisplay}
+                      </a>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
 
-            {p.confirmed.description && p.description && <p>{p.description}</p>}
+            <div className="pdetail__body">
+              {p.confirmed.description && p.description && <p>{p.description}</p>}
 
-            {(p.confirmed.productCode && p.productCode) || (p.confirmed.price && p.price !== null) || (p.confirmed.attributes && p.attributes.length > 0) ? (
-              <dl className="specs">
-                {p.confirmed.productCode && p.productCode && (<Fragment><dt><T th="รหัสสินค้า" en="Product code" /></dt><dd>{p.productCode}</dd></Fragment>)}
-                {p.confirmed.price && p.price !== null && (<Fragment><dt><T th="ราคา" en="Price" /></dt><dd>{p.price.toLocaleString("th-TH")} <T th="บาท" en="THB" /></dd></Fragment>)}
-                {p.confirmed.attributes && p.attributes.map((a) => (<Fragment key={a.label}><dt>{a.label}</dt><dd>{a.value}</dd></Fragment>))}
-              </dl>
-            ) : null}
+              {(p.confirmed.productCode && p.productCode) || (p.confirmed.price && p.price !== null) || (p.confirmed.attributes && p.attributes.length > 0) ? (
+                <dl className="specs">
+                  {p.confirmed.productCode && p.productCode && (<Fragment><dt><T th="รหัสสินค้า" en="Product code" /></dt><dd>{p.productCode}</dd></Fragment>)}
+                  {p.confirmed.price && p.price !== null && (<Fragment><dt><T th="ราคา" en="Price" /></dt><dd>{p.price.toLocaleString("th-TH")} <T th="บาท" en="THB" /></dd></Fragment>)}
+                  {p.confirmed.attributes && p.attributes.map((a) => (<Fragment key={a.label}><dt>{a.label}</dt><dd>{a.value}</dd></Fragment>))}
+                </dl>
+              ) : null}
 
-            {!isDraft && (
-              <>
-                <hr className="rule-gold" />
-                {/* Owner-confirmed (2026-12-05): every piece is genuine; most are pre-owned. Condition per piece is asked on LINE. */}
-                <p className="pdetail__assure"><T th="สินค้าแท้ทุกชิ้น คัดสรรและตรวจสอบโดย KAI RICHY สินค้าส่วนใหญ่เป็นสินค้ามือสอง สอบถามสภาพของแต่ละชิ้นได้ทาง LINE" en="Every piece is authentic, selected and inspected by KAI RICHY. Most pieces are pre-owned; ask us on LINE about the condition of each piece." /></p>
-                <p><T th="สนใจสินค้าชิ้นนี้ สอบถามรายละเอียดได้ที่สาขา" en="Interested in this piece? Ask for details at either branch." /></p>
-                <InquiryActions product={{ name: titleOf(p), url: `${siteUrl}/products/${p.slug}` }} />
-              </>
-            )}
+              {!isDraft && (
+                <>
+                  <hr className="rule-gold" />
+                  {/* Owner-confirmed (2026-12-05): every piece is genuine; most are pre-owned. Condition per piece is asked on LINE. */}
+                  <p className="pdetail__assure"><T th="สินค้าแท้ทุกชิ้น คัดสรรและตรวจสอบโดย KAI RICHY สินค้าส่วนใหญ่เป็นสินค้ามือสอง สอบถามสภาพของแต่ละชิ้นได้ทาง LINE" en="Every piece is authentic, selected and inspected by KAI RICHY. Most pieces are pre-owned; ask us on LINE about the condition of each piece." /></p>
+                  <p><T th="สนใจสินค้าชิ้นนี้ สอบถามรายละเอียดได้ที่สาขา" en="Interested in this piece? Ask for details at either branch." /></p>
+                  <InquiryActions product={{ name: titleOf(p), url: `${siteUrl}/products/${p.slug}` }} />
+                </>
+              )}
 
             {isDraft && catalogConfig.previewDrafts && (
               <aside className="draft-note">
@@ -126,8 +164,41 @@ export default async function ProductDetailPage({ p, lang, en }: { p: Product; l
                 {p.internal.note && <p>หมายเหตุ: {p.internal.note}</p>}
               </aside>
             )}
+            </div>
           </div>
         </div>
+
+        {!isDraft && CARTIER_CROSS_LINKS[p.slug] && (
+          <div className="pdetail-extras">
+            <section className="pdetail-trust" aria-labelledby="pdetail-trust-heading">
+              <p className="label gold">KAI RICHY · PHUKET</p>
+              <h2 id="pdetail-trust-heading">การตรวจสอบความแท้และบริการที่ KAI RICHY ภูเก็ต</h2>
+              <div className="pdetail-trust__grid">
+                <div className="pdetail-trust__card">
+                  <h3>คัดสรรและตรวจสอบความแท้</h3>
+                  <p>สินค้าแท้ทุกชิ้น คัดสรรและตรวจสอบโดย KAI RICHY พร้อมบริการตรวจสอบโลหะมีค่าด้วยเครื่อง X-Ray แบบไม่ทำลายชิ้นงาน</p>
+                  <Link className="link-gold" href="/services/x-ray">ดูรายละเอียดบริการตรวจ X-Ray →</Link>
+                </div>
+                <div className="pdetail-trust__card">
+                  <h3>ดูแลและให้คำปรึกษา 2 สาขาในภูเก็ต</h3>
+                  <p>นัดชมสินค้าจริงหรือสอบถามรายละเอียดได้ที่ KAI RICHY ชั้น 3 เซ็นทรัล ภูเก็ต ฟลอเรสต้า (โทร 093-415-9898) และ RICHY GOLD ตลาดท้ายรถนาคา (โทร 082-974-4242)</p>
+                  <Link className="link-gold" href="/locations">ดูแผนที่และเวลาเปิดทำการทั้ง 2 สาขา →</Link>
+                </div>
+              </div>
+            </section>
+
+            <section className="pdetail-related" aria-labelledby="pdetail-related-heading">
+              <p className="label gold">Cartier Love Collection</p>
+              <h2 id="pdetail-related-heading">แหวน Cartier Love Ring รุ่นอื่นในคอลเลกชัน</h2>
+              <Link className="pdetail-related__card" href={`/products/${CARTIER_CROSS_LINKS[p.slug].slug}`}>
+                <span className="pdetail-related__title">{CARTIER_CROSS_LINKS[p.slug].title}</span>
+                <span className="pdetail-related__spec">{CARTIER_CROSS_LINKS[p.slug].spec}</span>
+                <span className="pdetail-related__cta">ดูรายละเอียดสินค้า →</span>
+              </Link>
+            </section>
+          </div>
+        )}
+
         <ProductNav prev={target(all[at - 1])} next={target(all[at + 1])} backHref={cat ? `/products?category=${cat.slug}` : "/products"} />
       </div>
     </section>
@@ -179,24 +250,42 @@ async function EnglishBody({ p, en }: { p: Product; en: EnglishProduct }) {
           </div>
 
           <div className="pdetail__info">
-            {catName && <p className="label gold"><span className="en">{catName}</span></p>}
-            <h1>{en.name}</h1>
+            <div className="pdetail__head">
+              {catName && <p className="label gold"><span className="en">{catName}</span></p>}
+              <h1>{en.name}</h1>
+              <div className="pdetail__mobile-quick">
+                {price !== null && (
+                  <p className="pdetail__mobile-price">
+                    <span className="pdetail__mobile-price-label">Price</span>
+                    <strong>{price.toLocaleString("en-GB")} THB</strong>
+                  </p>
+                )}
+                <div className="pdetail__mobile-cta">
+                  <LineLink className="btn btn--primary" product={{ name: en.name, url: `${siteUrl}${path}` }}>Enquire on LINE</LineLink>
+                  {branches[0] && (
+                    <a className="btn btn--secondary" href={branches[0].phoneHref}>Call {branches[0].phoneDisplay}</a>
+                  )}
+                </div>
+              </div>
+            </div>
 
-            {/* Owner-approved English description (product-seo.ts, WP-1B), used as the intro (approved 2026-12-17). */}
-            <p>{en.seo.description}</p>
+            <div className="pdetail__body">
+              {/* Owner-approved English description (product-seo.ts, WP-1B), used as the intro (approved 2026-12-17). */}
+              <p>{en.seo.description}</p>
 
-            {price !== null || specs.length > 0 ? (
-              <dl className="specs">
-                {price !== null && (<Fragment><dt>Price</dt><dd>{price.toLocaleString("en-GB")} THB</dd></Fragment>)}
-                {specs.map((s) => (<Fragment key={s.label}><dt>{s.label}</dt><dd>{s.value}</dd></Fragment>))}
-              </dl>
-            ) : null}
+              {price !== null || specs.length > 0 ? (
+                <dl className="specs">
+                  {price !== null && (<Fragment><dt>Price</dt><dd>{price.toLocaleString("en-GB")} THB</dd></Fragment>)}
+                  {specs.map((s) => (<Fragment key={s.label}><dt>{s.label}</dt><dd>{s.value}</dd></Fragment>))}
+                </dl>
+              ) : null}
 
-            <hr className="rule-gold" />
-            <p className="pdetail__assure">Every piece is authentic, selected and inspected by KAI RICHY. Most pieces are pre-owned; ask us on LINE about the condition of each piece.</p>
-            {/* Approved by the owner 2026-12-17 (E-06), including "ask us on LINE for its full specifications". */}
-            <p>Interested in this piece? Ask us on LINE for its full specifications, or ask for details at either branch.</p>
-            <InquiryActions product={{ name: en.name, url: `${siteUrl}${path}` }} />
+              <hr className="rule-gold" />
+              <p className="pdetail__assure">Every piece is authentic, selected and inspected by KAI RICHY. Most pieces are pre-owned; ask us on LINE about the condition of each piece.</p>
+              {/* Approved by the owner 2026-12-17 (E-06), including "ask us on LINE for its full specifications". */}
+              <p>Interested in this piece? Ask us on LINE for its full specifications, or ask for details at either branch.</p>
+              <InquiryActions product={{ name: en.name, url: `${siteUrl}${path}` }} />
+            </div>
           </div>
         </div>
         <ProductNav lang="en" prev={target(all[at - 1])} next={target(all[at + 1])} backHref={cat ? `/en/products?category=${cat.slug}` : "/en/products"} />

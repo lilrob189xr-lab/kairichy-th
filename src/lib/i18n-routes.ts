@@ -26,7 +26,20 @@ export const LOCALE_PAIRS: { th: string; en: string }[] = [
   { th: "/categories", en: "/en/categories" },
 ];
 
-const strip = (p: string) => (p.length > 1 ? p.replace(/\/+$/, "") : p);
+/**
+ * Normalize Next.js App Router pathnames so server/ISR rendering (which can pass "/index" for "/"
+ * on Vercel ISR revalidation) matches client hydration ("/").
+ */
+export function normalizePathname(pathname: string | null | undefined): string {
+  if (!pathname || pathname === "/index" || pathname === "/index.html") return "/";
+  const cleaned = pathname.replace(/\/index(?:\.html)?$/, "");
+  return cleaned || "/";
+}
+
+const strip = (p: string) => {
+  const n = normalizePathname(p);
+  return n.length > 1 ? n.replace(/\/+$/, "") : n;
+};
 
 /** Product pages pair by pattern: /products/<slug> ↔ /en/products/<slug>, only for slugs listed in en-products.ts. */
 const productPair = (path: string): { th: string; en: string } | undefined => {

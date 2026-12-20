@@ -5,9 +5,9 @@ import GoldMeltingPage from "@/components/pages/GoldMeltingPage";
 import "../../../services.css";
 
 // Search intent: the service itself (บริการหลอมทอง, หลอมทองภูเก็ต). The shop page is /richy-gold.
-const pageTitle = { absolute: "บริการหลอมทอง ภูเก็ต รายละเอียดและคำถามที่พบบ่อย | RICHY GOLD" };
+const pageTitle = { absolute: "บริการหลอมทองคืออะไร ขั้นตอนและคำถามที่พบบ่อย | RICHY GOLD" };
 const pageDescription =
-  "รายละเอียดบริการหลอมทองในภูเก็ต ที่ RICHY GOLD (ริชชี่โกลด์ หลอมทอง) ตลาดท้ายรถนาคา: การหลอมทองคืออะไร สาขาที่ให้บริการ และคำถามที่พบบ่อย โทร 082-974-4242 หรือสอบถามทาง LINE";
+  "ทำความรู้จักบริการหลอมทองของ RICHY GOLD: การหลอมทองคืออะไร เหมาะกับทองแบบไหน ให้บริการเฉพาะสาขาตลาดท้ายรถนาคา พร้อมคำถามที่พบบ่อย โทร 082-974-4242 หรือสอบถามทาง LINE";
 
 export const metadata: Metadata = {
   title: pageTitle,

@@ -49,6 +49,7 @@ export default function GoldMeltingPage({ lang }: { lang: Lang }) {
             </div>
             <div className="inquiry" style={{ marginTop: "var(--sp-5)" }}>
               <LineLink className="btn btn--on-green"><T th="สอบถามทาง LINE" en={meltingEn.ctaLine} /></LineLink>
+              <Link className="btn btn--on-green" href="/richy-gold"><T th="ข้อมูลร้านหลอมทอง RICHY GOLD นาคา" en="RICHY GOLD Naka branch" /></Link>
               <Link className="btn btn--on-green" href="/services"><T th="บริการทั้งหมด" en={meltingEn.ctaAll} /></Link>
             </div>
           </div>

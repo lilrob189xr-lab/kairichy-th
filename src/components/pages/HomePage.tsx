@@ -13,6 +13,7 @@ import BranchCard from "@/components/brand/BranchCard";
 import FactsBar from "@/components/brand/FactsBar";
 import GoldPrice from "@/components/brand/GoldPrice";
 import { T } from "@/components/i18n/LangProvider";
+import LineLink from "@/components/i18n/LineLink";
 import ProductCard from "@/components/catalog/ProductCard";
 import GreekIcon, { GreekKey } from "@/components/ui/GreekIcon";
 import { jsonLd, organizationLd, ownerVideoLd, branchLd } from "@/lib/jsonld";
@@ -52,9 +53,17 @@ export default async function HomePage({ lang }: { lang: Lang }) {
             <p className="lux-hero__label en">{brand.tagline}</p>
             <h1><T th="ร้าน&#8288;ทองและร้าน&#8288;เพชรใน&#8288;ภูเก็ต" en={homeEn.h1} /></h1>
             <p className="lux-hero__lead"><T th="KAI RICHY (ไก่ ริชชี่) ร้านทองและร้านเพชรที่เซ็นทรัล ภูเก็ต ฟลอเรสต้า พร้อม RICHY GOLD ร้านหลอมทองที่ตลาดท้ายรถนาคา" en={homeEn.lead} /></p>
-            <div className="inquiry">
-              <Link className="btn btn--primary" href="/products"><T th="ชมคอลเลกชัน" en={homeEn.ctaCollection} /></Link>
-              <Link className="btn btn--secondary" href="/locations"><T th="สาขาในภูเก็ต" en={homeEn.ctaBranches} /></Link>
+            <div className="lux-hero__cta">
+              <LineLink className="btn btn--primary lux-hero__cta-line">
+                <T th="สอบถาม / ประเมินราคาทาง LINE" en="Enquire / Get a Valuation on LINE" />
+              </LineLink>
+              <div className="lux-hero__cta-row">
+                <Link className="btn btn--secondary" href="/products"><T th="ชมคอลเลกชัน" en={homeEn.ctaCollection} /></Link>
+                <Link className="btn btn--secondary" href="/locations"><T th="สาขาในภูเก็ต" en={homeEn.ctaBranches} /></Link>
+              </div>
+              <Link className="lux-hero__webuy" href="/we-buy">
+                <T th="ต้องการขายทอง เพชร หรือนาฬิกาหรู? ดูบริการรับซื้อ (WE BUY) →" en="Looking to sell gold, diamonds, or luxury watches? See We Buy →" />
+              </Link>
             </div>
           </div>
           <div className="lux-hero__art">

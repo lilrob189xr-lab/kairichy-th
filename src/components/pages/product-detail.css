@@ -49,15 +49,15 @@
 
 /* ---------- Info column ---------- */
 .lux-ed--pdetail .pdetail__info { color: var(--ink); }
-.lux-ed--pdetail .pdetail__info > .label.gold { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0 0 14px; font: 500 12.5px/1.5 var(--font-body); letter-spacing: .16em; color: var(--gold-600); }
-.lux-ed--pdetail .pdetail__info > .label.gold::before { background: var(--gold-600); }
-.lux-ed--pdetail .pdetail__info > .label.gold .label-th { font: 500 14px/1.5 var(--font-thai); letter-spacing: 0; text-transform: none; color: var(--green-900); }
-.lux-ed--pdetail .pdetail__info > .label.gold .en { font-family: var(--font-body); }
+.lux-ed--pdetail .pdetail__head > .label.gold { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0 0 14px; font: 500 12.5px/1.5 var(--font-body); letter-spacing: .16em; color: var(--gold-600); }
+.lux-ed--pdetail .pdetail__head > .label.gold::before { background: var(--gold-600); }
+.lux-ed--pdetail .pdetail__head > .label.gold .label-th { font: 500 14px/1.5 var(--font-thai); letter-spacing: 0; text-transform: none; color: var(--green-900); }
+.lux-ed--pdetail .pdetail__head > .label.gold .en { font-family: var(--font-body); }
 .lux-ed--pdetail .pdetail__info h1 { margin: 0 0 12px; font: 400 clamp(27px, 7vw, 40px)/1.35 var(--font-display), var(--font-thai); color: var(--green-900); text-wrap: balance; }
-.lux-ed--pdetail .pdetail__info > .label.en { display: block; margin: 0 0 22px; font: 500 12px/1.7 var(--font-body); letter-spacing: .16em; color: var(--ink-55); }
-.lux-ed--pdetail .pdetail__info > .label.en::before { display: none; }
-.lux-ed--pdetail .pdetail__info > p { font-size: 16.5px; line-height: 1.85; color: var(--ink-70); max-width: 34em; }
-@media (min-width: 1024px) { .lux-ed--pdetail .pdetail__info > p { font-size: 17px; } }
+.lux-ed--pdetail .pdetail__head > .label.en { display: block; margin: 0 0 22px; font: 500 12px/1.7 var(--font-body); letter-spacing: .16em; color: var(--ink-55); }
+.lux-ed--pdetail .pdetail__head > .label.en::before { display: none; }
+.lux-ed--pdetail .pdetail__body > p { font-size: 16.5px; line-height: 1.85; color: var(--ink-70); max-width: 34em; }
+@media (min-width: 1024px) { .lux-ed--pdetail .pdetail__body > p { font-size: 17px; } }
 
 /* Specs: an editorial ledger, hairline rows, label left (Thai, letter-spacing 0), value right */
 .lux-ed--pdetail .specs { display: grid; grid-template-columns: minmax(96px, 30%) minmax(0, 1fr); gap: 0; margin: 28px 0; border-top: 1px solid var(--gold-400); }
@@ -98,3 +98,36 @@
 
 /* Draft-only internal note (not public) keeps its look */
 .lux-ed--pdetail .draft-note { border-radius: 0; }
+
+/* ---------- Mobile-first CSS ordering (< 1024px): H1 + price + LINE/Call CTA above gallery; desktop unchanged ---------- */
+.lux-ed--pdetail .pdetail__mobile-quick { display: none; }
+@media (max-width: 1023px) {
+  .lux-ed--pdetail .pdetail { gap: 24px; }
+  .lux-ed--pdetail .pdetail__info { display: contents; }
+  .lux-ed--pdetail .pdetail__head { order: 1; }
+  .lux-ed--pdetail .pdetail__gallery { order: 2; }
+  .lux-ed--pdetail .pdetail__body { order: 3; }
+  .lux-ed--pdetail .pdetail__head > .label.en { margin-bottom: 14px; }
+  .lux-ed--pdetail .pdetail__mobile-quick { display: grid; gap: 12px; margin-top: 10px; }
+  .lux-ed--pdetail .pdetail__mobile-price { display: flex; align-items: baseline; gap: 10px; margin: 0; font-size: 15px; color: var(--ink-70); }
+  .lux-ed--pdetail .pdetail__mobile-price-label { font-size: 14px; color: var(--gold-600); font-weight: 500; }
+  .lux-ed--pdetail .pdetail__mobile-price strong { font-size: 22px; font-weight: 600; color: var(--green-900); }
+  .lux-ed--pdetail .pdetail__mobile-cta { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 8px; }
+  .lux-ed--pdetail .pdetail__mobile-cta .btn { width: 100%; min-height: 48px; padding-inline: 12px; font-size: 15px; letter-spacing: 0; border-radius: 0; justify-content: center; text-align: center; }
+  .lux-ed--pdetail .pdetail__mobile-cta .btn--primary { background: var(--green-900); border-color: var(--green-900); color: var(--ivory); }
+  .lux-ed--pdetail .pdetail__mobile-cta .btn--secondary { background: transparent; border: 1px solid var(--gold-600); color: var(--green-900); }
+}
+
+/* ---------- Structured H2 Trust Box & Cross-Links (Cartier Love product pages) ---------- */
+.lux-ed--pdetail .pdetail-extras { display: grid; gap: 40px; margin-top: 56px; padding-top: 40px; border-top: 1px solid var(--gold-400); }
+.lux-ed--pdetail .pdetail-extras h2 { margin: 6px 0 18px; font: 400 clamp(22px, 5vw, 28px)/1.35 var(--font-display), var(--font-thai); color: var(--green-900); }
+.lux-ed--pdetail .pdetail-trust__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+@media (min-width: 768px) { .lux-ed--pdetail .pdetail-trust__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; } }
+.lux-ed--pdetail .pdetail-trust__card { padding: 22px 24px; border: 1px solid var(--line-light); border-left: 2px solid var(--gold-600); background: rgba(255, 255, 255, .65); display: grid; gap: 10px; align-content: start; }
+.lux-ed--pdetail .pdetail-trust__card h3 { margin: 0; font: 500 17px/1.45 var(--font-thai); color: var(--green-900); }
+.lux-ed--pdetail .pdetail-trust__card p { margin: 0; font-size: 15px; line-height: 1.75; color: var(--ink-70); }
+.lux-ed--pdetail .pdetail-related__card { display: grid; gap: 6px; padding: 22px 24px; border: 1px solid var(--gold-400); background: rgba(255, 255, 255, .75); color: var(--ink); transition: border-color .2s ease, background-color .2s ease; }
+.lux-ed--pdetail .pdetail-related__card:hover { border-color: var(--green-900); background: var(--white); }
+.lux-ed--pdetail .pdetail-related__title { font: 500 18px/1.45 var(--font-thai); color: var(--green-900); }
+.lux-ed--pdetail .pdetail-related__spec { font-size: 15px; line-height: 1.65; color: var(--ink-70); }
+.lux-ed--pdetail .pdetail-related__cta { margin-top: 4px; font-size: 14.5px; font-weight: 500; color: var(--gold-600); }
