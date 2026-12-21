@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "@/components/i18n/LocalLink";
 import type { Lang } from "@/components/i18n/LangProvider";
 import { brand } from "@/data/brand";
-import { branches } from "@/data/branches";
+import { branches, getBranch } from "@/data/branches";
 import { buyCategories } from "@/data/webuy";
 import { photos } from "@/data/photos";
 import { getCategories, getVisibleProducts, toCardModel } from "@/lib/catalog";
@@ -12,10 +12,14 @@ import CategoryTile from "@/components/brand/CategoryTile";
 import BranchCard from "@/components/brand/BranchCard";
 import FactsBar from "@/components/brand/FactsBar";
 import GoldPrice from "@/components/brand/GoldPrice";
+import FaqSection from "@/components/brand/FaqSection";
+import { homeFaq, homeFaqEn } from "@/data/service-faq";
+import { getGold } from "@/lib/gold";
 import { T } from "@/components/i18n/LangProvider";
+import LineLink from "@/components/i18n/LineLink";
 import ProductCard from "@/components/catalog/ProductCard";
 import GreekIcon, { GreekKey } from "@/components/ui/GreekIcon";
-import { jsonLd, organizationLd, ownerVideoLd } from "@/lib/jsonld";
+import { jsonLd, organizationLd, ownerVideoLd, branchLd } from "@/lib/jsonld";
 import { homeEn } from "@/data/en-pages";
 import { ukSpelling } from "@/lib/uk";
 import PawnTicketCard from "@/components/brand/PawnTicketCard";
@@ -26,8 +30,14 @@ import { ownerVideo } from "@/data/owner-video";
 const keepPhraseTogether = (text: string, phrase: string) =>
   text.endsWith(phrase) ? <>{text.slice(0, -phrase.length)}<span style={{ whiteSpace: "nowrap" }}>{phrase}</span></> : text;
 
-// Home page body, shared by / (Thai) and /en (English draft). Thai output is unchanged; English copy is in src/data/en-pages.ts.
+// Verified facts only, as the visible page and the branch's Google Business Profile state them.
+const FLORESTA_LD_DESCRIPTION_EN = "KAI RICHY is a premium jewelry store in Phuket for gold and diamonds, with two branches: KAI RICHY at Central Phuket Floresta and RICHY GOLD at Naka Market.";
+const FLORESTA_LD_DESCRIPTION = "KAI RICHY (ร้านเพชรคุณไก่ริชชี่) ร้านทอง ร้านเพชร และเครื่องประดับ ชั้น 3 ศูนย์การค้าเซ็นทรัล ภูเก็ต ฟลอเรสต้า รับซื้อทอง เพชร และนาฬิกาหรู ตรวจสอบด้วยเครื่อง X-Ray";
+
+// Home page body, shared by / (Thai) and /en (English). Thai output is unchanged; English copy is in src/data/en-pages.ts.
 export default async function HomePage({ lang }: { lang: Lang }) {
+  // P1 gold price SSR (owner-approved 2026-12-20): server-side reference price for the first HTML; null on failure, then the client loads it as before.
+  const gold = await getGold();
   const t = (th: string, en: string) => (lang === "en" ? en : th);
   // Showcase uses published (owner-confirmed) products only; the section is hidden when there are none.
   const featuredIds = ["kr-001", "kr-004", "kr-v2-009", "kr-005"]; // best photographs first
@@ -39,6 +49,8 @@ export default async function HomePage({ lang }: { lang: Lang }) {
     <div className="air">
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(organizationLd())} />
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(ownerVideoLd(lang))} />
+      {/* The Floresta branch's Google Business Profile lists the home page as its website, so the branch is described here too (same @id as /locations). */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(branchLd(getBranch("kai-richy-floresta"), lang === "en" ? "/en" : "/", lang === "en" ? FLORESTA_LD_DESCRIPTION_EN : FLORESTA_LD_DESCRIPTION, lang))} />
       {/* 1. Hero: AI brand visuals (atmosphere only, no jewelry) beside a quiet statement. Text never sits on a photo. */}
       <section className="lux-hero">
         <div className="container lux-hero__grid">
@@ -46,9 +58,17 @@ export default async function HomePage({ lang }: { lang: Lang }) {
             <p className="lux-hero__label en">{brand.tagline}</p>
             <h1><T th="ร้าน&#8288;ทองและร้าน&#8288;เพชรใน&#8288;ภูเก็ต" en={homeEn.h1} /></h1>
             <p className="lux-hero__lead"><T th="KAI RICHY (ไก่ ริชชี่) ร้านทองและร้านเพชรที่เซ็นทรัล ภูเก็ต ฟลอเรสต้า พร้อม RICHY GOLD ร้านหลอมทองที่ตลาดท้ายรถนาคา" en={homeEn.lead} /></p>
-            <div className="inquiry">
-              <Link className="btn btn--primary" href="/products"><T th="ชมคอลเลกชัน" en={homeEn.ctaCollection} /></Link>
-              <Link className="btn btn--secondary" href="/locations"><T th="สาขาในภูเก็ต" en={homeEn.ctaBranches} /></Link>
+            <div className="lux-hero__cta">
+              <LineLink className="btn btn--primary lux-hero__cta-line">
+                <T th="สอบถาม / ประเมินราคาทาง LINE" en="Enquire / Get a Valuation on LINE" />
+              </LineLink>
+              <div className="lux-hero__cta-row">
+                <Link className="btn btn--secondary" href="/products"><T th="ชมคอลเลกชัน" en={homeEn.ctaCollection} /></Link>
+                <Link className="btn btn--secondary" href="/locations"><T th="สาขาในภูเก็ต" en={homeEn.ctaBranches} /></Link>
+              </div>
+              <Link className="lux-hero__webuy" href="/we-buy">
+                <T th="ต้องการขายทอง เพชร หรือนาฬิกาหรู? ดูบริการรับซื้อ (WE BUY) →" en="Looking to sell gold, diamonds, or luxury watches? See We Buy →" />
+              </Link>
             </div>
           </div>
           <div className="lux-hero__art">
@@ -67,6 +87,9 @@ export default async function HomePage({ lang }: { lang: Lang }) {
       <GreekKey className="greek-key--dark" />
 
       <FactsBar />
+
+      {/* Gold price reference (Phase 7A.1): directly under the facts bar, one instance only */}
+      <GoldPrice variant="home" initialData={gold.ok ? gold.data : null} {...(lang === "en" ? { label: homeEn.goldPriceLabel } : {})} />
 
       {/* 2. Brand introduction: the owner's introduction video (owner-approved, see src/data/owner-video.ts) */}
       <section className="section section--ivory" aria-labelledby="our-story-title">
@@ -137,7 +160,7 @@ export default async function HomePage({ lang }: { lang: Lang }) {
       <section className="section section--white air-keep">
         <div className="container editorial editorial--wide-first">
           <div className="editorial__text">
-            <p className="label"><GreekIcon name="scales" size={18} />We Buy</p>
+            <p className="label"><GreekIcon name="scales" size={18} />{lang === "en" ? homeEn.weBuyLabel : "We Buy"}</p>
             <h2 className="display">WE BUY{lang === "th" && <> <em>รับซื้อ</em></>}</h2>
             <span className="eyebrow-rule" />
             <p><T th="เรารับซื้อทองคำ เพชร และเครื่องประดับ สอบถามสินค้าที่สนใจขายได้ทาง LINE หรือติดต่อสาขา" en={homeEn.weBuyBody} /></p>
@@ -158,16 +181,13 @@ export default async function HomePage({ lang }: { lang: Lang }) {
         </div>
       </section>
 
-      {/* Gold price reference (Phase 7A.1) */}
-      <GoldPrice variant="home" />
-
       {/* 7. From our branches */}
       <section className="section section--white">
         <div className="container">
           <SectionHead label="Our Stores" title={t("บรรยากาศร้าน KAI RICHY", homeEn.storesH2)} />
           <div className="mosaic">
             <div className="mosaic__a"><Photo photo={photos["4329AD16"]} ratio="4 / 3" sizes="(min-width:1024px) 60vw, 100vw" tag={t("สาขาตลาดท้ายรถนาคา", homeEn.tags.naka)} /></div>
-            <div className="mosaic__b"><Photo photo={photos["636A36E8"]} ratio="4 / 5" sizes="(min-width:1024px) 30vw, 50vw" focus="center 30%" tag={t("หน้าร้านริชชี่โกลด์หลอมทอง", homeEn.tags.storefront)} /></div>
+            <div className="mosaic__b"><Photo photo={photos["636A36E8"]} ratio="4 / 5" sizes="(min-width:1024px) 30vw, 50vw" focus="center 30%" tag={t("หน้าร้านริชชี่โกลด์ หลอมทอง", homeEn.tags.storefront)} /></div>
             <div className="mosaic__c"><Photo photo={photos["D7C57040"]} ratio="4 / 5" sizes="(min-width:1024px) 30vw, 50vw" tag={t("เคาน์เตอร์สาขาตลาดท้ายรถนาคา", homeEn.tags.counter)} /></div>
           </div>
         </div>
@@ -182,6 +202,9 @@ export default async function HomePage({ lang }: { lang: Lang }) {
           </div>
         </div>
       </section>
+
+      {/* P1 Q&A (owner-approved 2026-12-20): 4 questions with FAQPage JSON-LD, built from confirmed branch facts. */}
+      {lang === "en" ? <FaqSection groups={homeFaqEn} tone="white" lang="en" /> : <FaqSection groups={homeFaq} tone="white" />}
 
     </div>
   );

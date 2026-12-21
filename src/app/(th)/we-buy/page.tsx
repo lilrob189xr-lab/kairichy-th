@@ -6,9 +6,10 @@ import WeBuyPage from "@/components/pages/WeBuyPage";
 // Rebuilt Nov 30 2026. Buying categories (01-03) are the owner-approved texts in src/data/services.ts, rendered verbatim;
 // steps and FAQ come from src/data/webuy.ts; the hero line is the existing Home WE BUY copy.
 // Absolute: the title already ends with the brand, so the layout's "%s | KAI RICHY" template must not add it again.
-const pageTitle = { absolute: "รับซื้อ เทิร์น ทอง เพชร ภูเก็ต | รับซื้อนาฬิกา Rolex | KAI RICHY" };
+// Primary page for "รับซื้อทอง ภูเก็ต" (the keyword leads the title). /richy-gold targets gold melting at Naka instead.
+const pageTitle = { absolute: "รับซื้อเพชร ทอง นาฬิกาหรู ภูเก็ต | KAI RICHY" };
 const pageDescription =
-  "รับซื้อและรับเทิร์นทองคำ เพชร แหวนเพชร ทองเค ทองอิตาลี นาฬิกา Rolex Patek เหรียญเก่า และเครื่องประดับในภูเก็ต ให้ราคาตามสมาคม มีบริการ X-Ray ตรวจสอบ สอบถาม LINE หรือโทรสาขา";
+  "ร้านรับซื้อเพชร ทอง และนาฬิกา Rolex Patek ภูเก็ต รับเทิร์นทองคำ เพชร แหวนเพชร ทองเค ทองอิตาลี เหรียญเก่า เครื่องประดับ ให้ราคาตามสมาคม มีบริการ X-Ray สอบถามทาง LINE";
 
 export const metadata: Metadata = {
   title: pageTitle,

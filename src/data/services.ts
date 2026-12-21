@@ -27,7 +27,7 @@ export const services: Service[] = [
 ];
 
 export const branchTag = (s: Service): string | null =>
-  s.branches === "both" ? "ทั้งสองสาขา" : s.branches === "naka-only" ? "เฉพาะสาขาตลาดท้ายรถนาคา (ริชชี่โกลด์หลอมทอง)" : null;
+  s.branches === "both" ? "ทั้งสองสาขา" : s.branches === "naka-only" ? "เฉพาะสาขาตลาดท้ายรถนาคา (ริชชี่โกลด์ หลอมทอง)" : null;
 
 /* ------------------------------------------------------------------------------------------------
    Phase 7A: owner-approved Services content (four main categories), Thai + English.
@@ -54,7 +54,7 @@ export const servicesIntro: Bi = {
 export const serviceCategories: ServiceCategory[] = [
   {
     id: "diamond-fine-jewelry", no: "01", labelEn: "Diamond & Fine Jewelry",
-    title: { th: "รับซื้อเครื่องประดับเพชรและอัญมณี", en: "Buying Diamonds & Fine Jewellery" },
+    title: { th: "รับซื้อเพชร เครื่องประดับเพชรและอัญมณี ในภูเก็ต", en: "Buying Diamonds & Fine Jewellery" },
     intro: {
       th: "รับซื้อเครื่องประดับเพชรแท้ ทองแท้ เพชรร่วง เพชรเก่า และอัญมณีมีค่าทุกประเภท รวมถึงงานเครื่องประดับโบราณ",
       en: "We buy genuine diamond jewellery, genuine gold, loose diamonds, old diamonds and many kinds of valuable gemstones, including antique jewellery.",
@@ -110,7 +110,7 @@ export const serviceCategories: ServiceCategory[] = [
     callout: {
       title: { th: "บริการประเมินเบื้องต้นจากภาพถ่าย", en: "Initial estimate from photos" },
       body: {
-        th: "ลูกค้าสามารถส่งรูปนาฬิกาเพื่อประเมินราคาเบื้องต้นได้ทันที โดยไม่จำเป็นต้องแกะเครื่องหรือนัดตรวจในสถานที่อื่น",
+        th: "ลูกค้าสามารถส่งรูปนาฬิกาเพื่อประเมินราคาเบื้องต้นได้ทันที โดยไม่จำเป็นต้องแกะเครื่องหรือนัดตรวจในสถานที่อื่น ราคาสุดท้ายขึ้นอยู่กับการตรวจสอบนาฬิกาจริง",
         en: "Customers can send photos of their watch for an initial estimate, without needing to open the watch or arrange an inspection elsewhere. The final price depends on inspection of the actual watch.",
       },
     },
@@ -165,10 +165,10 @@ export const additionalServices = [
     id: "melting", href: "/services/gold-melting", labelEn: "Gold Melting",
     title: { th: "บริการหลอมทอง", en: "Gold melting service" } as Bi,
     body: {
-      th: "KAI RICHY มีบริการหลอมทอง โดยให้บริการเฉพาะที่สาขา RICHY GOLD (ริชชี่โกลด์หลอมทอง สาขาตลาดท้ายรถนาคา) เท่านั้น",
+      th: "KAI RICHY มีบริการหลอมทอง โดยให้บริการเฉพาะที่สาขา RICHY GOLD (ริชชี่โกลด์ หลอมทอง สาขาตลาดท้ายรถนาคา ภูเก็ต) เท่านั้น",
       en: "Gold melting is offered only at our RICHY GOLD branch (Naka Market).",
     } as Bi,
-    branch: { th: "เฉพาะสาขาตลาดท้ายรถนาคา (ริชชี่โกลด์หลอมทอง)", en: "Naka branch only (RICHY GOLD)" } as Bi,
+    branch: { th: "เฉพาะสาขาตลาดท้ายรถนาคา (ริชชี่โกลด์ หลอมทอง)", en: "Naka branch only (RICHY GOLD)" } as Bi,
   },
   {
     // Owner-approved copy (src/data/pawn-ticket.ts). Both branches (owner-confirmed 2026-12-08); the detail page is Thai only.
@@ -181,7 +181,7 @@ export const additionalServices = [
     branch: { th: "ทั้งสองสาขา", en: "Both branches" } as Bi,
   },
   {
-    // Owner-confirmed terms (src/data/consignment.ts). Both branches; the detail page is Thai only.
+    // Owner-confirmed terms (src/data/consignment.ts). Both branches; detail page /services/consignment (English draft at /en/...).
     id: "consignment", href: "/services/consignment", labelEn: "Consignment",
     title: { th: "รับฝากขาย", en: "Consignment" } as Bi,
     body: {

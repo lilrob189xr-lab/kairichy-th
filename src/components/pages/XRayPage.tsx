@@ -1,4 +1,5 @@
 import Link from "@/components/i18n/LocalLink";
+import { jsonLd, serviceLd } from "@/lib/jsonld";
 import type { Lang } from "@/components/i18n/LangProvider";
 import { branches } from "@/data/branches";
 import { photos } from "@/data/photos";
@@ -10,25 +11,31 @@ import FaqSection from "@/components/brand/FaqSection";
 import ArticleList from "@/components/brand/ArticleList";
 import { xrayFaq } from "@/data/service-faq";
 import { xrayEn } from "@/data/en-pages";
+import "../../app/services.css";
 
-// X-Ray page body, shared by /services/x-ray (Thai) and /en/services/x-ray (English draft).
+// X-Ray page body, shared by /services/x-ray (Thai) and /en/services/x-ray (English).
 export default function XRayPage({ lang }: { lang: Lang }) {
   const en = lang === "en";
   const offering = branches.filter((b) => b.services.xray);
   return (
-    <div className="air">
+    <div className="air lux-ed--svc">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(serviceLd("xray", en ? "Precious Metal Testing in Phuket" : "ตรวจสอบโลหะมีค่าด้วยเครื่อง X-Ray", en ? "/en/services/x-ray" : "/services/x-ray"))} />
       <section className="page-hero">
         <div className="container">
           <p className="label gold">{en ? xrayEn.eyebrow : "X-Ray Testing"}</p>
           <h1><T th="ตรวจสอบโลหะมีค่าด้วยเครื่อง X-Ray" en={xrayEn.h1} /></h1>
           <p className="reading lead"><T th="บริการตรวจสอบโลหะมีค่าด้วยเครื่อง X-Ray แบบไม่ทำลายชิ้นงาน เพื่อเพิ่มความมั่นใจให้กับลูกค้า" en={xrayEn.lead} /></p>
+          <div className="lux-ed-svc-herocta">
+            <LineLink className="btn btn--primary"><T th="สอบถามทาง LINE" en={xrayEn.ctaLine} /></LineLink>
+            <a className="btn btn--secondary" href="#branches"><T th="โทรหาสาขา" en="Call a branch" /></a>
+          </div>
         </div>
       </section>
 
       <section className="section section--forest">
         <div className="container editorial xray">
           <div className="xray__media">
-            <Photo photo={photos["XRAY"]} ratio="3 / 4" priority sizes="(min-width:1024px) 34vw, 90vw" focus="center 60%" />
+            <Photo photo={photos["XRAY"]} ratio={`${photos["XRAY"].width} / ${photos["XRAY"].height}`} priority sizes="(min-width:1024px) 34vw, 90vw" focus="center 60%" />
           </div>
           <div>
             <p className="label">{en ? xrayEn.aboutLabel : "About the service"}</p>
@@ -48,7 +55,7 @@ export default function XRayPage({ lang }: { lang: Lang }) {
         </div>
       </section>
 
-      <section className="section section--ivory" aria-labelledby="xray-branches">
+      <section className="section section--ivory" aria-labelledby="xray-branches" id="branches">
         <div className="container">
           <p className="label">{en ? xrayEn.branchesLabel : "Branches"}</p>
           <h2 id="xray-branches" className="ab-h2"><T th="สาขาที่ให้บริการ X-Ray" en={xrayEn.branchesH2} /></h2>
@@ -62,7 +69,7 @@ export default function XRayPage({ lang }: { lang: Lang }) {
           </p>
         </div>
       </section>
-      {en ? <FaqSection groups={xrayEn.faq} title={xrayEn.faqH2} tone="white" /> : <FaqSection groups={xrayFaq} tone="white" />}
+      {en ? <FaqSection groups={xrayEn.faq} title={xrayEn.faqH2} tone="white" lang="en" /> : <FaqSection groups={xrayFaq} tone="white" />}
       {/* Related articles are Thai-only, so they are not shown on the English page. */}
       {!en && (
         <section className="section section--white svc-guides">

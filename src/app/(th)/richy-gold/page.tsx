@@ -1,26 +1,36 @@
 import type { Metadata } from "next";
 import { pageSocial } from "@/lib/seo";
+import { withLanguages } from "@/lib/i18n-routes";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { branches } from "@/data/branches";
+import { branches, getBranch } from "@/data/branches";
+import { jsonLd, branchLd, breadcrumbLd } from "@/lib/jsonld";
 import { photos } from "@/data/photos";
 import Photo from "@/components/ui/Photo";
 import GreekIcon, { GreekKey } from "@/components/ui/GreekIcon";
 import BranchCard from "@/components/brand/BranchCard";
 import GoldPrice from "@/components/brand/GoldPrice";
+import { getGold } from "@/lib/gold";
 import ContactCta from "@/components/brand/ContactCta";
 import LineLink from "@/components/i18n/LineLink";
+import FaqSection from "@/components/brand/FaqSection";
+import ArticleList from "@/components/brand/ArticleList";
+import { meltingFaq } from "@/data/service-faq";
 
 // Search intent: the shop (ร้านหลอมทองภูเก็ต, รับซื้อทองคำ, RICHY GOLD), a KAI RICHY branch.
 // /services/gold-melting covers the service details and steps; /we-buy covers buying in depth.
-const pageTitle = { absolute: "ร้านหลอมทอง รับซื้อทองคำ ภูเก็ต | RICHY GOLD by KAI RICHY" };
+// Search intent: gold melting at the Naka branch. "รับซื้อทอง ภูเก็ต" is targeted by /we-buy, so it is not in this title.
+const pageTitle = { absolute: "ร้านหลอมทอง ภูเก็ต ตลาดท้ายรถนาคา | RICHY GOLD by KAI RICHY" };
 const pageDescription =
-  "RICHY GOLD (ริชชี่โกลด์หลอมทอง) ร้านหลอมทองและรับซื้อทองคำในภูเก็ต อีกหนึ่งสาขาของ KAI RICHY ที่ตลาดท้ายรถนาคา รับหลอมทอง รับซื้อทองเก่า ทองชำรุด ตรวจเปอร์เซ็นต์ทองด้วย X-Ray โทร 082-974-4242";
+  "ร้านหลอมทอง ภูเก็ต RICHY GOLD (ริชชี่โกลด์ หลอมทอง) ตลาดท้ายรถนาคา สาขาของ KAI RICHY รับหลอมทอง วิเคราะห์และแปรรูปทอง ตรวจ X-Ray ไม่ทำลายชิ้นงาน โทร 082-974-4242";
+// Structured data keeps the description it had before this change (no Schema edits in this round).
+const schemaDescription =
+  "RICHY GOLD (ริชชี่โกลด์ หลอมทอง) ร้านหลอมทองและรับซื้อทองคำในภูเก็ต อีกหนึ่งสาขาของ KAI RICHY ที่ตลาดท้ายรถนาคา รับหลอมทอง รับซื้อทองเก่า ทองชำรุด ตรวจเปอร์เซ็นต์ทองด้วย X-Ray โทร 082-974-4242";
 
 export const metadata: Metadata = {
   title: pageTitle,
   description: pageDescription,
-  ...pageSocial("/richy-gold", { title: pageTitle, description: pageDescription }),
+  ...withLanguages("/richy-gold", pageSocial("/richy-gold", { title: pageTitle, description: pageDescription })),
 };
 
 /* Decorative line icons (24px grid, currentColor), matching GreekIcon's stroke style. */
@@ -57,13 +67,15 @@ function Head({ icon, label, th, en, green }: { icon: ReactNode; label: string; 
 const services = [
   { icon: "bar", th: "รับซื้อทองคำทุกประเภท", en: "Gold Buying",
     dth: "ทองคำแท้ ทองเก่า ทองโบราณ และทองชำรุด ให้ราคายุติธรรม อธิบายที่มาของราคาได้ชัดเจนทุกขั้นตอน",
-    den: "Genuine, vintage, antique and damaged gold, at fair prices with the basis of every price clearly explained." },
+    den: "Genuine, vintage, antique and damaged gold, at fair prices with the basis of every price clearly explained.",
+    href: "/we-buy", link: "รายละเอียดการรับซื้อทอง เพชร นาฬิกาหรู ในภูเก็ต" },
   { icon: "ring", th: "รับซื้อทองรูปพรรณ", en: "Gold Jewelry Buying",
     dth: "เครื่องประดับทองทุกรูปแบบ ทุกแหล่งที่มา ประเมินอย่างเที่ยงตรงตามน้ำหนักและความบริสุทธิ์ ราคาโปร่งใส",
     den: "Gold jewelry of every design and origin, valued precisely by weight and purity, at transparent prices." },
   { icon: "flame", th: "บริการหลอมทอง", en: "Gold Melting",
     dth: "บริการหลอมทองที่ชัดเจน ตรวจสอบได้ ให้บริการเฉพาะสาขา RICHY GOLD ตลาดท้ายรถนาคา",
-    den: "Clear, verifiable gold melting, offered exclusively at our RICHY GOLD branch, Naka Market." },
+    den: "Clear, verifiable gold melting, offered exclusively at our RICHY GOLD branch, Naka Market.",
+    href: "/services/gold-melting", link: "รายละเอียดบริการหลอมทองและคำถามที่พบบ่อย" },
   { icon: "refine", th: "วิเคราะห์และแปรรูปทอง", en: "Gold Refining",
     dth: "วิเคราะห์คุณภาพทองอย่างแม่นยำ และแปรรูปให้ตรงความต้องการ โปร่งใสทุกขั้นตอน",
     den: "Precise gold analysis and refining to your exact needs, transparent at every step." },
@@ -93,18 +105,26 @@ const reasons: { icon: ReactNode; th: string; en: string }[] = [
 
 const gallery = ["4329AD16", "84B55986", "D7C57040", "XRAY"] as const;
 
-export default function RichyGoldPage() {
+export default async function RichyGoldPage() {
+  // P1 gold price SSR: null on failure or timeout, then the client loads it as before.
+  const gold = await getGold();
   const naka = branches.filter((b) => b.services.goldMelting);
+  const ld = [
+    branchLd(getBranch("richy-gold-naka"), "/richy-gold", schemaDescription),
+    breadcrumbLd([{ name: "หน้าแรก", path: "/" }, { name: "RICHY GOLD หลอมทอง ภูเก็ต", path: "/richy-gold" }]),
+  ];
   return (
     <div className="air">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(ld)} />
       {/* Hero */}
       <section className="page-hero page-hero--split wb-hero">
         <div className="container">
           <div>
             <p className="label gold"><GreekIcon name="wreath" size={18} />RICHY GOLD · by KAI RICHY</p>
-            <h1>RICHY GOLD <span style={{ whiteSpace: "nowrap" }}>ร้านหลอมทอง</span>และรับซื้อ<span style={{ whiteSpace: "nowrap" }}>ทองคำในภูเก็ต</span></h1>
-            <p className="reading lead" style={{ fontStyle: "italic", marginTop: 0 }}>Gold Melting &amp; Gold Buying in Phuket</p>
-            <p className="reading lead">ริชชี่โกลด์หลอมทอง อีกหนึ่งสาขาของ KAI RICHY ในภูเก็ต ที่ตลาดท้ายรถนาคา ดูแลตั้งแต่การหลอมทอง การรับซื้อทองคำ การแปรรูป ไปจนถึงการตรวจสอบความบริสุทธิ์ ด้วยราคายุติธรรมและความโปร่งใสทุกขั้นตอน</p>
+            <h1>RICHY GOLD <span style={{ whiteSpace: "nowrap" }}>ร้านหลอมทอง</span> <span style={{ whiteSpace: "nowrap" }}>ตลาดท้ายรถนาคา ภูเก็ต</span></h1>
+            <p className="reading lead" style={{ fontStyle: "italic", marginTop: 0 }}>Gold Melting at Naka Market, Phuket</p>
+            <p className="reading lead">ริชชี่โกลด์ หลอมทอง อีกหนึ่งสาขาของ KAI RICHY ในภูเก็ต ที่ตลาดท้ายรถนาคา ดูแลตั้งแต่การหลอมทอง การรับซื้อทองคำ การแปรรูป ไปจนถึงการตรวจสอบความบริสุทธิ์ ด้วยราคายุติธรรมและความโปร่งใสทุกขั้นตอน</p>
+            <p className="reading lead">ต้องการขายทอง เพชร หรือนาฬิกา? ดูรายละเอียดที่หน้า <Link className="link-gold" href="/we-buy">รับซื้อทอง เพชร และนาฬิกาหรู ในภูเก็ต</Link></p>
             <p className="reading lead" style={{ fontStyle: "italic" }}>RICHY GOLD is a KAI RICHY branch at Naka Market in Phuket: gold melting, gold buying, refining and purity testing, with fair prices and full transparency at every step.</p>
             <div className="inquiry">
               <LineLink className="btn btn--primary">ประเมินราคาทอง · Gold Estimate</LineLink>
@@ -161,7 +181,7 @@ export default function RichyGoldPage() {
       {/* "How it works" section removed for now (no process photos yet). Re-add with buySteps from @/data/webuy when ready. */}
 
       {/* Live reference price (fetches /api/gold; nothing hard-coded) */}
-      <GoldPrice variant="home" />
+      <GoldPrice variant="home" initialData={gold.ok ? gold.data : null} />
 
       {/* Gallery: owner-approved photos only */}
       <section className="section section--white" id="gallery">
@@ -185,7 +205,20 @@ export default function RichyGoldPage() {
         </div>
       </section>
 
+      {/* 4 existing gold-melting FAQs (with FAQPage JSON-LD via FaqSection) */}
+      <FaqSection groups={meltingFaq} tone="white" />
+
+      {/* Natural internal links to the gold-melting guide & related gold article */}
+      <section className="section section--ivory svc-guides">
+        <div className="container">
+          <ArticleList slugs={["gold-melting-guide", "how-to-check-real-gold"]} heading="บทความที่เกี่ยวข้องกับการหลอมทอง" />
+        </div>
+      </section>
+
       <ContactCta />
     </div>
   );
 }
+
+// P1 gold price SSR (owner-approved 2026-12-20): regenerate so the reference price in the first HTML stays fresh.
+export const revalidate = 300;

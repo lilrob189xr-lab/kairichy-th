@@ -1,6 +1,9 @@
 /**
- * English SEO copy for the English pages (/en, /en/we-buy, /en/locations, /en/services/x-ray, /en/about).
- * DRAFT: awaiting owner approval before production. British English throughout.
+ * English SEO copy for the English pages (/en, /en/we-buy, /en/locations, /en/services/x-ray, /en/about, /en/contact,
+ * /en/products, /en/services, /en/services/gold-melting, /en/services/consignment, /en/richy-gold, /en/pawn-ticket).
+ * British English throughout. Each page's approval status is noted in its route file (src/app/en/.../page.tsx).
+ * Every English page is owner-approved: /en/about 2026-12-08; all others 2026-12-17 (/en, /en/we-buy, /en/locations,
+ * /en/services/x-ray and /en/contact after the review of 137 lines). New copy must be marked DRAFT until approved.
  *
  * Rules: only facts already on the site (branches.ts, services.ts, webuy.ts, the Thai pages). No prices, no price or
  * valuation guarantees, no new services. Thai text lives in the page components and is not changed by this file.
@@ -22,9 +25,9 @@ export interface PageSeo {
 
 export const homeEn = {
   seo: {
-    title: "KAI RICHY | Jewellery Store in Phuket – Gold & Diamonds",
+    title: "KAI RICHY | Premium Jewelry Store in Phuket – Gold & Diamonds",
     description:
-      "Discover fine jewellery, gold and diamonds at KAI RICHY, a jewellery store in Phuket with branches at Central Phuket Floresta and Naka Market.",
+      "KAI RICHY is a premium jewelry store in Phuket for gold and diamonds, with two branches: KAI RICHY at Central Phuket Floresta and RICHY GOLD at Naka Market.",
     ogImage: { src: "/images/branches/CEBE7D37.jpg", width: 1320, height: 982, alt: "KAI RICHY jewellery display counter at Central Phuket Floresta" },
     keywords: {
       primary: "jewellery store Phuket",
@@ -54,6 +57,10 @@ export const homeEn = {
   categoriesLink: "All Categories",
   selectedH2: "Selected Pieces",
   selectedCta: "View the Full Collection",
+  // Owner-approved 2026-12-17 (review H-13, H-28): English eyebrow labels, so they no longer repeat the H2 beneath them.
+  // The Thai home page keeps "Gold Price Reference" and "We Buy".
+  goldPriceLabel: "Thai Gold Market",
+  weBuyLabel: "Buying Service",
   weBuyBody:
     "Thinking of selling gold, diamonds, jewellery or a luxury watch? KAI RICHY buys a wide range of valuables in Phuket. Tell us about your piece on LINE, or ask at either branch.",
   weBuyCta: "Sell to KAI RICHY",
@@ -65,9 +72,9 @@ export const homeEn = {
 
 export const weBuyEn = {
   seo: {
-    title: "Sell Gold, Diamonds & Luxury Watches in Phuket | KAI RICHY",
+    title: "Jewelry Buying Services Phuket: Sell Diamonds & Gold | KAI RICHY",
     description:
-      "Sell gold, diamond jewellery and luxury watches such as Rolex in Phuket. KAI RICHY offers on-site valuation and X-Ray precious metal testing. Enquire on LINE.",
+      "Sell diamonds, gold, jewelry and luxury watches such as Rolex in Phuket. KAI RICHY offers on-site valuation and X-Ray precious metal testing. Enquire on LINE.",
     ogImage: { src: "/images/branches/4329AD16.jpg", width: 1477, height: 1108, alt: "Inside RICHY GOLD at Naka Market, Phuket" },
     keywords: {
       primary: "sell gold Phuket",
@@ -191,9 +198,9 @@ export const weBuyEn = {
 
 export const locationsEn = {
   seo: {
-    title: "Jewellery & Gold Shop Branches in Phuket | KAI RICHY",
+    title: "Diamond Shop & Jewelry Store in Phuket | KAI RICHY",
     description:
-      "Visit KAI RICHY at Central Phuket Floresta (3rd floor, opposite Boots) or RICHY GOLD at Naka Market. Addresses, opening hours, phone numbers and directions.",
+      "Two branches in Phuket: KAI RICHY at Central Phuket Floresta (3rd floor, opposite Boots) and RICHY GOLD at Naka Market. Addresses, hours, phones and directions.",
     ogImage: { src: "/images/about/brand-sign.jpg", width: 2048, height: 1365, alt: "Kai Richy Diamond logo sign at the KAI RICHY storefront" },
     keywords: {
       primary: "jewellery Central Phuket Floresta",
@@ -209,6 +216,21 @@ export const locationsEn = {
     { href: "/en/services/x-ray", label: "X-Ray precious metal testing" },
   ],
   jsonLdNames: { "kai-richy-floresta": "KAI RICHY – Central Phuket Floresta", "richy-gold-naka": "RICHY GOLD – Naka Market" } as Record<string, string>,
+};
+
+export const contactEn = {
+  seo: {
+    title: "Contact KAI RICHY | Jewellery & Gold Shop in Phuket",
+    description:
+      "Contact KAI RICHY at Central Phuket Floresta or RICHY GOLD at Naka Market in Phuket: LINE, telephone, Facebook and directions.",
+    // Same branded share image as the Thai contact page (no approved contact-specific photo).
+    // Owner-approved 2026-12-17 (review C-03): brand written "Kai Richy Diamond", as on the logo artwork and /en/locations.
+    ogImage: { src: "/images/brand/og-default.jpg", width: 1200, height: 630, alt: "Kai Richy Diamond logo on emerald green with the line The Art of Timeless Value" },
+    keywords: {
+      primary: "contact KAI RICHY Phuket",
+      secondary: ["jewellery shop Phuket contact", "RICHY GOLD Naka Market phone", "KAI RICHY LINE"],
+    },
+  } satisfies PageSeo,
 };
 
 export const xrayEn = {
@@ -250,7 +272,8 @@ export const xrayEn = {
         },
         {
           q: "Will X-Ray testing damage my piece?",
-          a: ["No. The inspection is non-destructive: there is no scratching, cutting or acid applied to the gold."],
+          a: ["No. The inspection is non-destructive: there is no scratching, cutting or chemical solutions applied to the gold."],
+          // Owner-approved 2026-12-17 (review X-16, owner decision C): "chemical solutions" follows the Thai "น้ำยา"; was "acid".
         },
         {
           q: "Can you test gold jewellery and other jewellery?",
@@ -280,4 +303,363 @@ export const aboutEn = {
   journeyLabel: "The growth of KAI RICHY",
   familyCaption:
     "From left: Khun Bee (pink), Khun Kai (green) and Khun Kan, the eldest daughter (floral dress) — two generations of the family who built and carry on KAI RICHY.",
+};
+
+// Shared by the pages below: the same branded share image as their Thai pages (no approved page-specific photo).
+const brandShareImage = {
+  src: "/images/brand/og-default.jpg", width: 1200, height: 630,
+  // 2026-12-17 (owner decision B): brand written "Kai Richy Diamond", as on the logo artwork; was "KAI RICHY Diamond".
+  alt: "Kai Richy Diamond logo on emerald green with the line The Art of Timeless Value",
+};
+
+/**
+ * /en/products (Collection). Approved by the owner 2026-12-17 (copy unchanged from the draft).
+ * Translates the Thai page's own title, description and lead (app/(th)/products/page.tsx). Product names are not
+ * translated here: cards show name_en from the database where the owner entered one, otherwise the Thai name.
+ */
+export const productsEn = {
+  seo: {
+    title: "Luxury Jewelry Collection in Phuket | KAI RICHY",
+    description:
+      "Browse the KAI RICHY luxury jewelry collection of diamonds, gold and more in Phuket. Enquire about any piece on LINE or call our branches.",
+    ogImage: brandShareImage,
+    keywords: {
+      primary: "jewellery collection Phuket",
+      secondary: ["gold jewellery Phuket", "diamond jewellery Phuket", "KAI RICHY collection"],
+    },
+  } satisfies PageSeo,
+  breadcrumb: "Collection",
+  h1: "Jewellery Collection",
+  lead: "Browse the KAI RICHY jewellery collection. For details on any piece, enquire on LINE or call a branch.",
+};
+
+/**
+ * /en/services (Our Services overview). Approved by the owner 2026-12-17 (copy unchanged from the draft).
+ * New English lines only: the SEO copy, the buying overview (translates the Thai lines in components/pages/ServicesPage.tsx,
+ * which summarise the owner-approved lists in services.ts) and two button labels. Everything else on the page is the
+ * English text already in services.ts. No prices, rates or valuation guarantees.
+ */
+export const servicesEn = {
+  seo: {
+    title: "Jewelry & Gold Services in Phuket | KAI RICHY",
+    description:
+      "KAI RICHY services in Phuket: buying and trade-ins, X-Ray gold testing, gold melting at RICHY GOLD, consignment, and jewelry care and repair.",
+    ogImage: brandShareImage,
+    keywords: {
+      primary: "jewellery services Phuket",
+      secondary: ["gold testing Phuket", "X-Ray gold testing Phuket", "gold melting Phuket", "jewellery repair Phuket", "consignment Phuket"],
+    },
+  } satisfies PageSeo,
+  enquireLine: "Enquire on LINE",
+  callBranch: "Call a branch",
+  buying: {
+    title: "Buying and Trade-ins: Gold, Diamonds & Luxury Watches",
+    intro: "Everything we buy, the brands we accept and the full details are on our We Buy page.",
+    summary: {
+      "diamond-fine-jewelry": "Genuine diamond jewellery, loose diamonds, old diamonds, coloured gemstones and other precious stones.",
+      "gold-precious-metals": "Gold jewellery, gold bars, old and damaged gold, as well as Nak (rose-gold alloy), silver and platinum.",
+      "luxury-watches": "High-end luxury watches such as Rolex, Patek Philippe and Audemars Piguet.",
+    } as Record<string, string>,
+    more: "See full details on buying and trade-ins for gold, diamonds and luxury watches in Phuket",
+  },
+};
+
+/**
+ * /en/services/gold-melting. Approved by the owner 2026-12-17 (review G-01 to G-19, copy unchanged).
+ * Translates the Thai page and meltingFaq (src/data/service-faq.ts): same facts, nothing added. Naka branch only.
+ */
+export const meltingEn = {
+  seo: {
+    title: "Gold Melting Service in Phuket | RICHY GOLD, Naka Market",
+    description:
+      "Gold melting in Phuket at RICHY GOLD, Naka Market: what gold melting is, which branch offers it and common questions. Call 082-974-4242 or ask on LINE.",
+    ogImage: brandShareImage, // same branded share image as the Thai page
+    keywords: { primary: "gold melting Phuket", secondary: ["gold melting service Phuket", "RICHY GOLD Naka Market", "melt old gold Phuket"] },
+  } satisfies PageSeo,
+  eyebrow: "Gold Melting",
+  h1: "Gold Melting in Phuket",
+  lead:
+    "Gold melting uses high heat to melt gold and recast it as a bar or nugget, combining old or damaged gold into a single piece and showing its true gold content. The service is available only at RICHY GOLD, Naka Market.",
+  ctaLine: "Enquire on LINE",
+  ctaCall: "Call the Branch",
+  aboutLabel: "About the Service",
+  aboutH2: "Available Only at RICHY GOLD, Naka Market",
+  aboutBody: [
+    "KAI RICHY offers gold melting, provided only at our RICHY GOLD branch at Naka Market, Phuket.",
+    "For details, ask us on LINE or call the branch.",
+  ],
+  ctaAll: "All Services",
+  branchLabel: "Branch",
+  branchH2: "Branch Offering Gold Melting",
+  faqH2: "Gold Melting: Frequently Asked Questions",
+  faq: [
+    {
+      items: [
+        {
+          q: "Where can I have gold melted in Phuket?",
+          a: [
+            `KAI RICHY's gold melting service is at the RICHY GOLD branch, Naka Market: ${nk.addressEn}`,
+            `${nk.hoursEn}. Tel. ${nk.phoneDisplay}`,
+          ],
+        },
+        {
+          q: "Can I have gold melted at the Central Phuket Floresta branch?",
+          a: ["No. Gold melting is available only at the Naka Market branch. The Central Phuket Floresta branch offers precious metal testing with an X-Ray machine."],
+        },
+        {
+          q: "Can I sell my gold to the shop after it is melted?",
+          a: ["RICHY GOLD buys gold. See the types of gold we buy on our We Buy page, and ask the branch directly about melting and selling."],
+          link: { href: "/we-buy#gold-precious-metals", label: "Gold & precious metals we buy" },
+        },
+        {
+          q: "How long does it take, and how much does it cost?",
+          a: ["It depends on the piece. Please ask the Naka Market branch before you travel, on LINE or by phone."],
+        },
+      ],
+    },
+  ] satisfies FaqGroup[],
+};
+
+/**
+ * /en/services/consignment. Approved by the owner 2026-12-17 (review N-01 to N-29). At the owner's request
+ * "or passport" was added wherever the original national ID card is named (foreign customers may use a passport).
+ * Translates src/data/consignment.ts (owner-confirmed terms 2026-12-08). Never add amounts, fee rates, sale times or any
+ * promise of a price or return, and never call it pawning.
+ * Watches: the owner confirmed on 2026-12-17 that luxury watches of other brands are accepted as well as Rolex, so the
+ * English page says "luxury watches" (no brand list). The box-and-papers requirement applies to every brand (owner, 2026-12-17). The Thai page and consignment.ts still say Rolex (not changed here).
+ */
+export const consignmentEn = {
+  seo: {
+    title: "Consign Gold, Diamonds & Luxury Watches in Phuket | KAI RICHY",
+    description:
+      "Consign gold, diamonds and luxury watches on a month-to-month contract, and be paid the agreed net amount once your item sells. At both KAI RICHY branches in Phuket.",
+    ogImage: brandShareImage, // same branded share image as the Thai page
+    keywords: { primary: "consignment Phuket", secondary: ["consign gold Phuket", "consign luxury watch Phuket", "sell diamonds on consignment Phuket"] },
+  } satisfies PageSeo,
+  h1: "Consign Gold, Diamonds & Luxury Watches",
+  lead:
+    "Leave your gold, diamonds or luxury watch with us to sell on your behalf, and be paid the agreed net amount once it sells. Available at both of our branches in Phuket.",
+  ctaLine: "Enquire on LINE",
+  call: "Call",
+  assetsH2: "Items We Accept for Consignment",
+  assetsIntro: "We accept three types of item for consignment. Every item is inspected and valued at the branch before we accept it.",
+  // Same order and rows as consignment.ts assets (gold, diamonds, watches).
+  assets: [
+    { title: "Gold", rows: [
+      { k: "Inspection", v: "Non-destructive X-Ray testing at the branch" },
+      { k: "Valuation", v: "Valued at the branch before consignment" },
+    ] },
+    { title: "Diamonds", rows: [
+      { k: "Inspection", v: "Inspected at the branch before consignment" },
+      { k: "Valuation", v: "Valued at the branch" },
+    ] },
+    { title: "Luxury Watches", rows: [
+      { k: "Requirement", v: "Complete set: box and papers" },
+      { k: "Assessment", v: "Based on the model and condition of the watch" },
+      { k: "Valuation", v: "Inspected and valued at the branch before consignment" },
+    ] },
+  ],
+  highlights: ["Valued at the branch", "Inspected before consignment", "Original national ID card or passport", "Month-to-month contract"],
+  notAccepted: "We do not accept designer handbags for consignment.",
+  stepsLink: "See how it works",
+  terms: {
+    title: "Contract Terms", // the eyebrow above already reads "Monthly Contract"
+    intro: "Consignment runs on a month-to-month contract. The net amount and the service fee are agreed before the contract is made.",
+    contractTitle: "Contract period",
+    contract: [
+      "Month-to-month contract, minimum one month",
+      "If the item has not sold when the contract ends, you can renew it month by month",
+    ],
+    paymentTitle: "Fees and payment",
+    payment: [
+      "A service fee at the agreed rate when the item sells, or an agreed monthly care fee",
+      "You are paid for the item once the shop has sold it, at the agreed net amount",
+    ],
+    documentsTitle: "Documents required",
+    documents: ["The consignor's original national ID card or passport"],
+  },
+  stepsH2: "How Consignment Works",
+  steps: [
+    { title: "Contact a branch", body: "Ask on LINE or call either branch, then bring your item and your original national ID card or passport to the shop." },
+    { title: "Inspection and valuation", body: "The shop inspects and values your item at the counter." },
+    { title: "Agree and sign", body: "Agree the net amount and the service fee, then sign a month-to-month contract (minimum one month)." },
+    { title: "We sell your item", body: "The shop offers your item for sale. If it has not sold when the contract ends, you can renew month by month." },
+    { title: "Paid once it sells", body: "You receive the agreed net amount once the shop has sold your item." },
+  ],
+  branchLabel: "Branches",
+  branchH2: "Available at Both Branches",
+  branchesLink: "Addresses, opening hours and maps for both branches",
+  noteLabel: "Terms of service:",
+  disclaimer:
+    "The shop inspects and values every item before accepting it for consignment. The net amount, service fee and terms are as agreed in each customer's contract.",
+};
+
+/**
+ * /en/richy-gold. Approved by the owner 2026-12-18 (review RG-01 to RG-46, decisions D1 to D5).
+ * Translates the Thai page (src/app/(th)/richy-gold/page.tsx): same facts, nothing added. Gold melting is Naka only.
+ * D1: consignment lists "luxury watches" (as /en/services/consignment); D2: "processing", not "refining".
+ */
+export const richyGoldEn = {
+  seo: {
+    title: "Gold Melting, Naka Market Phuket | RICHY GOLD by KAI RICHY",
+    description:
+      "RICHY GOLD at Naka Market, Phuket, a separate branch of the KAI RICHY business: gold melting, gold analysis and processing, X-Ray purity testing. Call 082-974-4242.",
+    ogImage: { src: "/images/branches/4329AD16.jpg", width: 1477, height: 1108, alt: "Inside RICHY GOLD at Naka Market, Phuket" },
+    keywords: { primary: "gold melting shop Phuket", secondary: ["RICHY GOLD Naka Market", "gold melting Phuket", "gold purity testing Phuket"] },
+  } satisfies PageSeo,
+  schemaDescription:
+    "RICHY GOLD is a gold melting and gold buying shop in Phuket, a branch of KAI RICHY at Naka Market. We melt gold, buy old and damaged gold, and test gold purity with X-Ray. Call 082-974-4242.",
+  crumbs: { home: "Home", page: "RICHY GOLD Gold Melting, Phuket" },
+  h1: "RICHY GOLD: Gold Melting at Naka Market, Phuket",
+  lead:
+    "RICHY GOLD is a KAI RICHY branch at Naka Market in Phuket. We look after everything from gold melting and gold buying to processing and purity testing, with fair prices and transparency at every step.",
+  sellLead: "Looking to sell gold, diamonds or a watch? See",
+  sellLink: "Sell Gold, Diamonds and Luxury Watches in Phuket",
+  ctaLine: "Get a Gold Estimate",
+  ctaContact: "Contact Us",
+  servicesH2: "RICHY GOLD Services",
+  services: [
+    { icon: "bar", title: "Buying Gold of All Kinds",
+      body: "Genuine, old, antique and damaged gold, bought at fair prices, with the basis of every price clearly explained at each step.",
+      href: "/we-buy", link: "Details on buying gold, diamonds and luxury watches in Phuket" },
+    { icon: "ring", title: "Buying Gold Jewellery",
+      body: "Gold jewellery of every style and from any source, valued accurately by weight and purity, at transparent prices." },
+    { icon: "flame", title: "Gold Melting",
+      body: "Clear, verifiable gold melting, offered only at our RICHY GOLD branch at Naka Market." },
+    { icon: "refine", title: "Gold Analysis and Processing",
+      body: "Accurate analysis of gold quality, and processing to suit your needs, transparent at every step." },
+    { icon: "scan", title: "Gold Purity Testing",
+      body: "Accurate gold purity testing with a non-destructive X-Ray machine, for complete peace of mind, at both branches." },
+    { icon: "diamond", title: "Buying, Selling and Exchanging Diamonds and Gold",
+      body: "We buy, sell and exchange genuine diamonds and gold at both branches." },
+    { icon: "shield", title: "Consignment",
+      body: "We sell gold, diamonds and luxury watches on consignment at both branches.",
+      href: "/services/consignment", link: "Consignment service details" },
+    { icon: "ticket", title: "Pawn Ticket Purchase and Redemption",
+      body: "We consider buying pawn tickets and can handle the redemption of valuables at both branches." },
+  ],
+  whyH2: "Why Choose RICHY GOLD",
+  reasons: [
+    "Fair prices, transparent at every step",
+    "Accurate testing with non-destructive X-Ray",
+    "Reference prices from the Gold Traders Association of Thailand, which you can verify",
+    "On-site valuation at the branch, with the result clearly explained",
+    "Two branches in Phuket, with service on LINE and by phone",
+  ],
+  galleryH2: "Photos from the Branch",
+  branchH2: "RICHY GOLD Melting Branch",
+  branchLead: "The branch for gold melting, at Naka Market",
+};
+
+/**
+ * /en/pawn-ticket. Approved by the owner 2026-12-18 (review PT-01 to PT-69, decisions D3 and D5).
+ * Translates src/data/pawn-ticket.ts: same facts and conditions, nothing added. Both branches.
+ * D3: documents list "national ID card or passport".
+ */
+export const pawnTicketEn = {
+  seo: {
+    title: "Pawn Ticket Purchase and Redemption in Phuket | KAI RICHY",
+    description:
+      "We consider buying pawn tickets and can redeem gold, diamonds, jewelry and valuables at both Phuket branches: KAI RICHY (Floresta) and RICHY GOLD (Naka Market).",
+    ogImage: { src: "/images/branches/D7C57040.jpg", width: 1477, height: 1108, alt: "Counter inside RICHY GOLD, Naka Market" },
+    keywords: { primary: "pawn ticket redemption Phuket", secondary: ["buy pawn tickets Phuket", "pawn ticket Phuket", "redeem pawned gold Phuket"] },
+  } satisfies PageSeo,
+  title: "Pawn Ticket Purchase and Redemption",
+  lead: "We consider buying pawn tickets and can handle the redemption of valuables, at both branches in Phuket.",
+  ctaLine: "Enquire on LINE",
+  callPrefix: "Call",
+  overview: {
+    title: "Service Overview",
+    intro:
+      "We consider buying pawn tickets and can handle the redemption of gold, diamonds, jewellery, luxury watches and other valuables from government pawnshops, private pawnshops and financial institutions, assessing each case by its details, documents, rights and the conditions of each pawnshop or institution.",
+    highlights: [
+      "We consider buying pawn tickets",
+      "We can handle redemption on your behalf",
+      "We check the documents and the status of the ticket",
+      "We value each item case by case",
+      "We explain the details and costs before you agree",
+    ],
+  },
+  purchase: {
+    title: "Considering the Purchase of Pawn Tickets",
+    note: "Both options are assessed case by case and must follow the requirements of each pawnbroker or institution.",
+    options: [
+      { title: "Option 1 · You bring the pawn ticket for us to consider",
+        body: "We check the ticket, the rights attached to it, the amount to be paid to redeem it and the related conditions before agreeing to buy." },
+      { title: "Option 2 · We assess the redemption amount and the value of the item before agreeing",
+        body: "We compare the redemption amount with the value of the pawned item before agreeing how the purchase will be made. Any transfer of rights and the redemption itself must follow the procedure required by law." },
+    ],
+  },
+  redemption: {
+    title: "Redemption on Your Behalf",
+    body: "We can handle the redemption on your behalf, subject to the following conditions.",
+    conditions: [
+      "You give us a power of attorney to act for you",
+      "Your ownership and legal rights have been verified",
+      "It follows the requirements of each pawnbroker or institution",
+      "It complies with the relevant laws and regulations",
+      "Costs and conditions are agreed before we proceed",
+    ],
+    noteTitle: "Please Note",
+    note:
+      "Some pawnbrokers, banks and financial institutions may not allow another person to redeem on your behalf. We check each institution's procedure before taking the matter on.",
+  },
+  assets: {
+    title: "Items, Institutions and Documents",
+    note: "Every item must be inspected and valued case by case. We cannot guarantee that every item will be accepted.",
+    typesTitle: "Types of Item",
+    types: ["Gold and gold jewellery", "Diamonds and jewellery", "Luxury watches", "Other valuables"],
+    institutionsTitle: "Tickets and Documents From",
+    institutions: [
+      "Government pawnshops: state-run pawnshops",
+      "Private pawnshops: we check each shop's tickets and conditions",
+      "Banks and financial institutions: some bank collateral documents or loan contracts are not pawn tickets and follow different legal procedures. We check the institution's actual procedure before taking the matter on.",
+    ],
+    documentsTitle: "Documents to Prepare",
+    documents: [
+      "The original pawn ticket, or related documents",
+      "Your national ID card or passport",
+      "Evidence of your rights to the ticket or the item",
+      "A power of attorney, if needed",
+    ],
+    maturityTitle: "Matured and Overdue Tickets",
+    maturity:
+      "We can check tickets that have not yet matured, tickets that have matured and tickets that are overdue, depending on the status of the item and each institution's conditions. We cannot guarantee that every ticket can be redeemed or traded. For an overdue ticket, the status of the item must always be checked with the pawnbroker first.",
+  },
+  stepsH2: "How the Service Works",
+  steps: [
+    { title: "Contact the Branch That Suits You", body: "Ask on LINE or call either branch, then bring the pawn ticket and documents to the shop." },
+    { title: "Check the Documents and Ticket Status", body: "We check the ticket, the rights attached to it and the status of the item against each institution's conditions." },
+    { title: "Assessment Case by Case", body: "We assess the redemption amount and the value of the item." },
+    { title: "Details Before You Agree", body: "We tell you the details and costs before you agree to use the service." },
+    { title: "Proceeding as Agreed", body: "We buy the ticket or handle the redemption following the procedure of the pawnbroker or institution." },
+  ],
+  branchH2: "Available at Both Branches",
+  locationsLink: "Addresses, opening hours and maps for both branches",
+  termsLabel: "Terms of service:",
+  disclaimer:
+    "The service depends on checking the documents, the rights attached to the ticket, the status of the item and the requirements of each pawnbroker or financial institution, as well as the relevant laws.",
+};
+
+/**
+ * /en/categories (owner-approved 2026-12-18, review rows CT-01 to CT-18, decisions D1 to D6).
+ * Category names come from src/data/categories.ts through ukSpelling (the same labels as the /en/products filter chips).
+ */
+export const categoriesEn = {
+  seo: {
+    title: "Product Categories | KAI RICHY",
+    description:
+      "Product categories at KAI RICHY: diamond jewellery, gold, silver, Nak jewellery, luxury watches and amulet frames.",
+    ogImage: { src: "/images/brand/og-default.jpg", width: 1200, height: 630, alt: "Kai Richy Diamond logo on emerald green with the line The Art of Timeless Value" },
+    keywords: { primary: "jewellery categories Phuket", secondary: ["diamond jewellery Phuket", "gold jewellery Phuket", "luxury watches Phuket"] },
+  } satisfies PageSeo,
+  breadcrumb: "Categories",
+  eyebrow: "Categories",
+  h1: "Categories",
+  items: (n: number) => `${n} ${n === 1 ? "item" : "items"}`,
+  comingSoon: "Coming soon",
+  /** Alt text of a category's cover photo when the product has no owner-confirmed English name. */
+  coverAlt: (categoryName: string) => `${categoryName}, product photograph from KAI RICHY`,
+  /** Alt text when the product has an owner-confirmed English name (same wording as the /en/products cards). */
+  coverAltNamed: (name: string) => `${name}, actual product photograph from KAI RICHY`,
 };

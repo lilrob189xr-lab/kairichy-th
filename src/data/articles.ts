@@ -7,6 +7,9 @@ export interface Article {
   slug: string;
   title: string;
   description: string;
+  /** Optional <title> / meta description when they differ from the visible H1 and lead (SEO length limits). The H1 stays `title`. */
+  metaTitle?: string;
+  metaDescription?: string;
   /** ISO date (YYYY-MM-DD) */
   published: string;
   intro: string;
@@ -18,6 +21,7 @@ export interface Article {
 export const articles: Article[] = [
   {
     slug: "how-to-check-real-gold",
+    metaTitle: "วิธีเช็คทองแท้ ทองปลอมเบื้องต้น และตรวจ X-Ray ภูเก็ต",
     title: "วิธีเช็คทองแท้ ทองปลอม เบื้องต้น และตรวจด้วยเครื่อง X-Ray ที่ภูเก็ต",
     description:
       "ดูทองแท้หรือทองปลอมเบื้องต้นจากตราประทับ น้ำหนัก และใบรับประกัน สิ่งที่ไม่ควรทำเอง และการตรวจสอบโลหะมีค่าด้วยเครื่อง X-Ray แบบไม่ทำลายชิ้นงานที่ KAI RICHY ภูเก็ต",
@@ -131,6 +135,8 @@ export const articles: Article[] = [
   },
   {
     slug: "sell-luxury-watch-phuket",
+    metaTitle: "ขายนาฬิกาหรูมือสองในภูเก็ต (Rolex, Patek, AP)",
+    metaDescription: "เตรียมขายนาฬิกาหรูมือสอง Rolex, Patek Philippe, Audemars Piguet และ TAG Heuer ในภูเก็ต: อุปกรณ์ที่ควรมี สิ่งที่ไม่ควรทำก่อนขาย และส่งรูปประเมินเบื้องต้นทาง LINE",
     title: "ขายนาฬิกาหรูมือสองในภูเก็ต (Rolex, Patek Philippe, AP) ต้องรู้อะไรบ้าง",
     description:
       "เตรียมขายนาฬิกาหรูมือสอง Rolex, Patek Philippe, Audemars Piguet และ TAG Heuer ในภูเก็ต: อุปกรณ์ที่ควรมี สิ่งที่ไม่ควรทำก่อนขาย และการส่งรูปประเมินราคาเบื้องต้นทาง LINE",
@@ -179,6 +185,7 @@ export const articles: Article[] = [
   },
   {
     slug: "gold-melting-guide",
+    metaTitle: "หลอมทองคืออะไร ทองแบบไหนควรหลอม ร้านหลอมทองภูเก็ต",
     title: "หลอมทองคืออะไร ทองแบบไหนควรหลอม และร้านหลอมทองในภูเก็ต",
     description:
       "ทำความรู้จักการหลอมทอง ทองเก่า เศษทอง และทองชำรุดแบบไหนที่นิยมนำไปหลอม สิ่งที่ควรรู้ก่อนหลอม และบริการหลอมทองที่ RICHY GOLD ตลาดท้ายรถนาคา ภูเก็ต",
@@ -210,7 +217,7 @@ export const articles: Article[] = [
       {
         h: "บริการหลอมทองของ KAI RICHY",
         p: [
-          "บริการหลอมทองมีเฉพาะที่สาขา RICHY GOLD (ริชชี่โกลด์หลอมทอง) ตลาดท้ายรถนาคา ภูเก็ต เปิดทุกวัน 09:00–19:30 น. สาขานี้มีบริการรับซื้อทองคำ และตรวจสอบโลหะมีค่าด้วยเครื่อง X-Ray ด้วย",
+          "บริการหลอมทองมีเฉพาะที่สาขา RICHY GOLD (ริชชี่โกลด์ หลอมทอง) ตลาดท้ายรถนาคา ภูเก็ต เปิดทุกวัน 09:00–19:30 น. สาขานี้มีบริการรับซื้อทองคำ และตรวจสอบโลหะมีค่าด้วยเครื่อง X-Ray ด้วย",
           "สอบถามรายละเอียด ระยะเวลา และค่าบริการก่อนเดินทางได้ทาง LINE หรือโทร 082-974-4242",
         ],
       },

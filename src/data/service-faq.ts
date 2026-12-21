@@ -41,7 +41,7 @@ export const meltingFaq: FaqGroup[] = [
         // "ร้านหลอมทองใกล้ฉัน", "หลอมทอง"
         q: "ร้านหลอมทองในภูเก็ตอยู่ที่ไหน",
         a: [
-          `บริการหลอมทองของ KAI RICHY อยู่ที่สาขา RICHY GOLD (ริชชี่โกลด์หลอมทอง) ตลาดท้ายรถนาคา: ${nk.address}`,
+          `บริการหลอมทองของ KAI RICHY อยู่ที่สาขา RICHY GOLD (ริชชี่โกลด์ หลอมทอง) ตลาดท้ายรถนาคา: ${nk.address}`,
           `เปิด${nk.hours} โทร ${nk.phoneDisplay}`,
         ],
       },
@@ -57,6 +57,162 @@ export const meltingFaq: FaqGroup[] = [
         q: "ใช้เวลานานไหม มีค่าบริการเท่าไร",
         a: ["ขึ้นอยู่กับชิ้นงาน กรุณาสอบถามกับสาขาตลาดท้ายรถนาคาก่อนเดินทาง ทาง LINE หรือโทรศัพท์"],
       },
+    ],
+  },
+];
+
+// /locations (Local SEO Quick Win, owner-approved 2026-12-20): answered only with facts the site already states
+// (branches.ts: location, hours, phones; LINE from contact.ts; gold melting at Naka only). No parking, fees or prices.
+export const locationsFaq: FaqGroup[] = [
+  {
+    items: [
+      {
+        q: "KAI RICHY มีสาขาในภูเก็ตที่ไหนบ้าง",
+        a: [
+          "สาขา 01 KAI RICHY: " + fl.locationNote + " ที่อยู่ " + fl.address,
+          "สาขา 02 " + nk.brandName + " (" + nk.nameTh + "): " + nk.address,
+        ],
+      },
+      {
+        q: "แต่ละสาขาเปิดกี่โมง",
+        a: [
+          "สาขาเซ็นทรัล ภูเก็ต ฟลอเรสต้า (" + fl.brandName + ") เปิด" + fl.hours,
+          "สาขาตลาดท้ายรถนาคา (" + nk.brandName + ") เปิด" + nk.hours,
+        ],
+      },
+      {
+        q: "หลอมทองได้ที่สาขาไหน",
+        a: [
+          "บริการหลอมทองมีเฉพาะสาขา " + nk.brandName + " ตลาดท้ายรถนาคา เปิด" + nk.hours + " โทร " + nk.phoneDisplay,
+          "สาขาเซ็นทรัล ภูเก็ต ฟลอเรสต้า (" + fl.brandName + ") มีบริการตรวจสอบโลหะมีค่าด้วยเครื่อง X-Ray",
+        ],
+      },
+      {
+        q: "ติดต่อสาขาทางโทรศัพท์หรือ LINE ได้อย่างไร",
+        a: [
+          "โทรสาขาเซ็นทรัล ภูเก็ต ฟลอเรสต้า (" + fl.brandName + ") " + fl.phoneDisplay + " หรือสาขาตลาดท้ายรถนาคา (" + nk.brandName + ") " + nk.phoneDisplay,
+          "หรือกดปุ่มสอบถามทาง LINE บนเว็บไซต์ เพื่อส่งรูปหรือรายละเอียดมาสอบถามได้",
+        ],
+      },
+    ],
+  },
+];
+
+// P1 Q&A (owner-approved 2026-12-20): homepage questions customers search for (Search Console, 2026-12-18:
+// "ร้านหลอมทองใกล้ฉัน", "ร้านทองในเซ็นทรัลภูเก็ต", "ร้านรับซื้อนาฬิกา ภูเก็ต"), answered only with facts the site already
+// states (branches.ts, webuy.ts watch brands). No fees, parking or prices.
+export const homeFaq: FaqGroup[] = [
+  {
+    items: [
+      {
+        q: "ร้านหลอมทองใกล้ฉันในภูเก็ตอยู่ที่ไหน",
+        a: [
+          "หลอมทองได้ที่สาขา RICHY GOLD (ริชชี่โกลด์ หลอมทอง) ตลาดท้ายรถนาคา ภูเก็ต ซึ่งเป็นสาขาเดียวที่มีบริการหลอมทอง ที่อยู่ " + nk.address +
+            " เปิด" + nk.hours + " โทร " + nk.phoneDisplay + " ส่วนสาขาเซ็นทรัล ภูเก็ต ฟลอเรสต้าไม่มีบริการหลอมทอง",
+        ],
+      },
+      {
+        q: "ร้านทองในเซ็นทรัลภูเก็ตอยู่ชั้นไหน",
+        a: [
+          "ร้านเพชรคุณไก่ริชชี่ (KAI RICHY) อยู่" + fl.locationNote + " เปิด" + fl.hours + " โทร " + fl.phoneDisplay +
+            " มีบริการตรวจสอบโลหะมีค่าด้วยเครื่อง X-Ray และรับซื้อทอง เพชร และนาฬิกา หากต้องการหลอมทอง ให้ไปที่สาขา RICHY GOLD ตลาดท้ายรถนาคา",
+        ],
+      },
+      {
+        q: "รับซื้อนาฬิกาในภูเก็ตที่ไหน",
+        a: [
+          "KAI RICHY รับซื้อนาฬิกาหรูได้ทั้งสองสาขาในภูเก็ต ได้แก่ สาขาเซ็นทรัล ภูเก็ต ฟลอเรสต้า ชั้น 3 (โทร " + fl.phoneDisplay +
+            ") และสาขา RICHY GOLD ตลาดท้ายรถนาคา (โทร " + nk.phoneDisplay +
+            ") แบรนด์ที่รับซื้อ ได้แก่ ROLEX, PATEK PHILIPPE, AUDEMARS PIGUET (AP) และ TAG HEUER ส่งรูปนาฬิกาทาง LINE เพื่อประเมินราคาเบื้องต้นได้",
+        ],
+      },
+      {
+        q: "สองสาขาของ KAI RICHY ต่างกันอย่างไร",
+        a: [
+          "สาขา 01 KAI RICHY อยู่ชั้น 3 เซ็นทรัล ภูเก็ต ฟลอเรสต้า เปิด" + fl.hours + " ส่วนสาขา 02 RICHY GOLD อยู่ที่ตลาดท้ายรถนาคา เปิด" + nk.hours +
+            " และเป็นสาขาเดียวที่มีบริการหลอมทอง ทั้งสองสาขามีบริการตรวจโลหะมีค่าด้วยเครื่อง X-Ray และรับซื้อทอง เพชร และนาฬิกา",
+        ],
+      },
+    ],
+  },
+];
+
+/** The two P1 questions added to /locations (Thai); answers shared with the homepage. */
+export const locationsFaqWithP1: FaqGroup[] = [
+  { items: [...locationsFaq[0].items, { q: "ร้านทองในเซ็นทรัลภูเก็ตอยู่ตรงไหน", a: homeFaq[0].items[1].a }, { q: "รับซื้อนาฬิกาได้ที่สาขาไหน", a: homeFaq[0].items[2].a }] },
+];
+
+// English versions of the P1 Q&A and of the /locations branch FAQ (owner-approved 2026-12-20, Thai and English).
+// Same facts as the Thai text, nothing added; English branch wording follows branches.ts (locationNoteEn, addressEn, hoursEn).
+export const homeFaqEn: FaqGroup[] = [
+  {
+    items: [
+      {
+        q: "Where can I find a gold melting shop near me in Phuket?",
+        a: [
+          "At the RICHY GOLD branch, Naka Market, Phuket, the only KAI RICHY branch that offers gold melting. Address: " + nk.addressEn +
+            ". " + nk.hoursEn + ". Tel. " + nk.phoneDisplay + ". The Central Phuket Floresta branch does not offer gold melting.",
+        ],
+      },
+      {
+        q: "Which floor is the gold shop in Central Phuket on?",
+        a: [
+          "KAI RICHY is on the " + fl.locationNoteEn!.replace(/^3rd Floor, /, "3rd floor of the ") + ". " + fl.hoursEn + ". Tel. " + fl.phoneDisplay +
+            ". The branch offers precious metal testing with an X-Ray machine and buys gold, diamonds and watches. For gold melting, visit the RICHY GOLD branch at Naka Market.",
+        ],
+      },
+      {
+        q: "Where can I sell a watch in Phuket?",
+        a: [
+          "KAI RICHY buys luxury watches at both branches in Phuket: Central Phuket Floresta, 3rd floor (tel. " + fl.phoneDisplay +
+            "), and RICHY GOLD, Naka Market (tel. " + nk.phoneDisplay +
+            "). The brands we buy are ROLEX, PATEK PHILIPPE, AUDEMARS PIGUET (AP) and TAG HEUER. Send photos of your watch on LINE for an initial estimate.",
+        ],
+      },
+      {
+        q: "What is the difference between the two KAI RICHY branches?",
+        a: [
+          "Branch 01, KAI RICHY, is on the 3rd floor of Central Phuket Floresta and is open daily 10:00–20:00. Branch 02, RICHY GOLD, is at Naka Market, is open daily 09:00–19:30, and is the only branch that offers gold melting. Both branches offer precious metal testing with an X-Ray machine and buy gold, diamonds and watches.",
+        ],
+      },
+    ],
+  },
+];
+
+/** /en/locations: English versions of the 4 existing Thai branch FAQs plus the 2 P1 questions. */
+export const locationsFaqEn: FaqGroup[] = [
+  {
+    items: [
+      {
+        q: "Where are the KAI RICHY branches in Phuket?",
+        a: [
+          "Branch 01, KAI RICHY: " + fl.locationNoteEn + ". Address: " + fl.addressEn,
+          "Branch 02, " + nk.brandName + " (Naka Market): " + nk.addressEn,
+        ],
+      },
+      {
+        q: "What are the opening hours of each branch?",
+        a: [
+          "Central Phuket Floresta branch (" + fl.brandName + "): " + fl.hoursEn + ".",
+          "Naka Market branch (" + nk.brandName + "): " + nk.hoursEn + ".",
+        ],
+      },
+      {
+        q: "Which branch offers gold melting?",
+        a: [
+          "Gold melting is available only at the " + nk.brandName + " branch, Naka Market. " + nk.hoursEn + ". Tel. " + nk.phoneDisplay + ".",
+          "The Central Phuket Floresta branch (" + fl.brandName + ") offers precious metal testing with an X-Ray machine.",
+        ],
+      },
+      {
+        q: "How can I contact a branch by phone or LINE?",
+        a: [
+          "Call the Central Phuket Floresta branch (" + fl.brandName + ") on " + fl.phoneDisplay + ", or the Naka Market branch (" + nk.brandName + ") on " + nk.phoneDisplay + ".",
+          "Or use the LINE enquiry button on this website to send photos or details.",
+        ],
+      },
+      { q: "Where is the gold shop in Central Phuket?", a: homeFaqEn[0].items[1].a },
+      { q: "Which branch buys watches?", a: homeFaqEn[0].items[2].a },
     ],
   },
 ];

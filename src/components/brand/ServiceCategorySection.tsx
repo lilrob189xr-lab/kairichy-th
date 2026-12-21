@@ -1,10 +1,17 @@
+import type { ReactNode } from "react";
 import type { ServiceCategory } from "@/data/services";
 import { T } from "@/components/i18n/LangProvider";
 import { ukSpelling } from "@/lib/uk";
 
 /** One owner-approved services category (same markup as the Services page). Used by the WE BUY page. */
 /** `enOverride`: page-specific English heading/intro (English pages only; the Thai text is unaffected). */
-export default function ServiceCategorySection({ c, dark, enOverride }: { c: ServiceCategory; dark: boolean; enOverride?: { title: string; intro?: string } }) {
+/** Optional layout hooks (WE BUY only; without them the markup is unchanged):
+ *  `twoCol`: lists whose items are all at most `maxChars` long in that language get the extra class `lux-ed-2col`;
+ *  `more`: an element appended at the end of the body column. */
+export default function ServiceCategorySection({ c, dark, enOverride, twoCol, more }: {
+  c: ServiceCategory; dark: boolean; enOverride?: { title: string; intro?: string };
+  twoCol?: { lang: "th" | "en"; maxChars: number }; more?: ReactNode;
+}) {
   return (
     <section id={c.id} className={`section svcx ${dark ? "section--dark svcx--dark" : "section--ivory svcx--light"}`} aria-labelledby={`${c.id}-h`}>
       <div className="container svcx__grid">
@@ -19,7 +26,7 @@ export default function ServiceCategorySection({ c, dark, enOverride }: { c: Ser
           {c.groups.map((g, gi) => (
             <div key={gi} className="svcx__group">
               {g.title && <h3 className="svcx__gtitle"><T th={g.title.th} en={g.title.en} /></h3>}
-              <ul className={g.variant === "brands" ? "svcx__brands" : "svcx__list"}>
+              <ul className={g.variant === "brands" ? "svcx__brands" : twoCol && g.items.every((it) => it[twoCol.lang].length <= twoCol.maxChars) ? "svcx__list lux-ed-2col" : "svcx__list"}>
                 {g.items.map((it, ii) => (
                   <li key={ii}>{g.variant === "brands" ? <span className="en">{it.th}</span> : <T th={it.th} en={it.en} />}</li>
                 ))}
@@ -32,6 +39,7 @@ export default function ServiceCategorySection({ c, dark, enOverride }: { c: Ser
               <p><T th={c.callout.body.th} en={c.callout.body.en} /></p>
             </aside>
           )}
+          {more}
         </div>
       </div>
     </section>

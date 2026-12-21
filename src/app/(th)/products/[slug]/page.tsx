@@ -1,18 +1,14 @@
 import type { Metadata } from "next";
-import { Fragment } from "react";
-import Image from "next/image";
-import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
-import InquiryActions from "@/components/catalog/InquiryActions";
-import ProductGallery from "@/components/catalog/ProductGallery";
-import ProductNav from "@/components/catalog/ProductNav";
-import { catalogConfig, categoryOf, getCategories, getProductBySlug, getRedirectSlug, getVisibleProducts, titleOf } from "@/lib/catalog";
-import { productTypes } from "@/data/productTypes";
+import ProductDetailPage from "@/components/pages/ProductDetailPage";
+import { getProductBySlug, getRedirectSlug, getVisibleProducts, titleOf } from "@/lib/catalog";
+import { englishProductOf } from "@/lib/en-product-page";
+import { withLanguages } from "@/lib/i18n-routes";
 import { defaultShareImage, pageSocial } from "@/lib/seo";
 import { metaDescription } from "@/lib/meta-description";
 import { shareDescriptions } from "@/lib/share-descriptions";
-import { siteUrl } from "@/lib/site";
-import { breadcrumbLd, jsonLd } from "@/lib/jsonld";
+import { productSeo } from "@/lib/product-seo";
+import "@/components/pages/product-detail.css";
 
 // Published products are built ahead; a product published later is built on its first visit.
 // An old slug (product renamed) redirects permanently; anything else is a 404.
@@ -32,10 +28,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     p.verification === "photo-needs-owner-confirmation" || !main
       ? defaultShareImage
       : { url: main.src, width: main.width, height: main.height, alt: main.alt };
-  const description = metaDescription(p.confirmed.description && p.description ? p.description : shareDescriptions[p.slug]);
+  // Owner-approved search title and description (WP-1B) when the product has one; otherwise the previous behaviour.
+  const seo = productSeo[p.slug]?.th;
+  const title = seo?.title ?? titleOf(p);
+  const description = seo?.description ?? metaDescription(p.confirmed.description && p.description ? p.description : shareDescriptions[p.slug]);
+  const social = pageSocial(`/products/${p.slug}`, { title, description, image: shareImage });
   return {
-    title: titleOf(p),
-    ...pageSocial(`/products/${p.slug}`, { title: titleOf(p), description, image: shareImage }),
+    title,
+    // Products with an English page (src/lib/en-products.ts) also link to it with hreflang; nothing else changes.
+    ...(englishProductOf(p) ? withLanguages(`/products/${p.slug}`, social) : social),
     ...(p.status === "draft" ? { robots: { index: false, follow: false } } : {}),
     ...(description ? { description } : {}),
   };
@@ -49,74 +50,5 @@ export default async function ProductPage({ params }: Props) {
     if (to) permanentRedirect(`/products/${to}`);
     notFound();
   }
-  const cat = categoryOf(p, await getCategories());
-  const isDraft = p.status === "draft";
-  const all = await getVisibleProducts();
-  const at = all.findIndex((x) => x.id === p.id);
-  const target = (x?: typeof p) => (x ? { slug: x.slug, title: titleOf(x) } : undefined);
-  const crumbs = breadcrumbLd([
-    { name: "หน้าแรก", path: "" },
-    { name: "สินค้าและเครื่องประดับ", path: "/products" },
-    ...(cat ? [{ name: cat.nameTh, path: `/products?category=${cat.slug}` }] : []),
-    { name: titleOf(p), path: `/products/${p.slug}` },
-  ]);
-
-  return (
-    <section className="section section--white" style={{ paddingTop: "var(--sp-7)" }}>
-      <div className="container">
-        {!isDraft && <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(crumbs)} />}
-        <nav className="crumbs" aria-label="เส้นทาง">
-          <Link href="/products">สินค้าและเครื่องประดับ</Link>
-          {cat && <> <span aria-hidden="true">/</span> <Link href={`/products?category=${cat.slug}`}>{cat.nameTh}</Link></>}
-        </nav>
-
-        <div className="pdetail">
-          <div className="pdetail__gallery">
-            <ProductGallery images={p.images} />
-          </div>
-
-          <div className="pdetail__info">
-            {cat && <p className="label gold"><span className="label-th">{cat.nameTh}</span> · <span className="en">{cat.nameEn}</span></p>}
-            <h1>{titleOf(p)}</h1>
-            {p.confirmed.name && p.nameEn && <p className="label en">{p.nameEn}</p>}
-
-            {p.confirmed.description && p.description && <p>{p.description}</p>}
-
-            {(p.confirmed.productCode && p.productCode) || (p.confirmed.price && p.price !== null) || (p.confirmed.attributes && p.attributes.length > 0) ? (
-              <dl className="specs">
-                {p.confirmed.productCode && p.productCode && (<Fragment><dt>รหัสสินค้า</dt><dd>{p.productCode}</dd></Fragment>)}
-                {p.confirmed.price && p.price !== null && (<Fragment><dt>ราคา</dt><dd>{p.price.toLocaleString("th-TH")} บาท</dd></Fragment>)}
-                {p.confirmed.attributes && p.attributes.map((a) => (<Fragment key={a.label}><dt>{a.label}</dt><dd>{a.value}</dd></Fragment>))}
-              </dl>
-            ) : null}
-
-            {!isDraft && (
-              <>
-                <hr className="rule-gold" />
-                {/* Owner-confirmed (2026-12-05): every piece is genuine; most are pre-owned. Condition per piece is asked on LINE. */}
-                <p className="pdetail__assure">สินค้าแท้ทุกชิ้น คัดสรรและตรวจสอบโดย KAI RICHY สินค้าส่วนใหญ่เป็นสินค้ามือสอง สอบถามสภาพของแต่ละชิ้นได้ทาง LINE</p>
-                <p>สนใจสินค้าชิ้นนี้ สอบถามรายละเอียดได้ที่สาขา</p>
-                <InquiryActions product={{ name: titleOf(p), url: `${siteUrl}/products/${p.slug}` }} />
-              </>
-            )}
-
-            {isDraft && catalogConfig.previewDrafts && (
-              <aside className="draft-note">
-                <strong>ข้อมูลภายใน (ไม่เผยแพร่)</strong>
-                <p>สถานะ: ฉบับร่าง รอเจ้าของร้านยืนยันชื่อ หมวดหมู่ และรายละเอียด</p>
-                <p>ไฟล์ภาพต้นทาง: {p.internal.sourceAssetIds.join(", ")}</p>
-                {p.internal.suggestedCategory && <p>หมวดที่เสนอ (ยังไม่ยืนยัน): {p.internal.suggestedCategory}</p>}
-                {p.internal.suggestedTypes && (
-                  <p>ประเภทที่เสนอ (ยังไม่ยืนยัน): {p.internal.suggestedTypes.map((t) => productTypes.find((x) => x.id === t)?.nameTh).join(", ")}</p>
-                )}
-                {p.internal.photoShowsMultipleItems && <p>ภาพนี้มีหลายชิ้น อาจต้องแยกเป็นหลายรายการ</p>}
-                {p.internal.note && <p>หมายเหตุ: {p.internal.note}</p>}
-              </aside>
-            )}
-          </div>
-        </div>
-        <ProductNav prev={target(all[at - 1])} next={target(all[at + 1])} backHref={cat ? `/products?category=${cat.slug}` : "/products"} />
-      </div>
-    </section>
-  );
+  return <ProductDetailPage p={p} lang="th" />;
 }

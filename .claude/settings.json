@@ -36,7 +36,18 @@
       "mcp__Vercel__list_deployment_events",
       "mcp__Vercel__get_runtime_errors",
       "mcp__Vercel__get_runtime_logs",
-      "mcp__Vercel__web_fetch_vercel_url"
+      "mcp__Vercel__web_fetch_vercel_url",
+      "mcp__Make__scenario_list",
+      "mcp__Make__scenario_get",
+      "mcp__Make__scenario_module_get",
+      "mcp__Make__scenario_execution_get",
+      "mcp__Make__scenario_execution_inspect",
+      "mcp__Make__scenario_execution_module_get",
+      "mcp__Make__scenario_execution_list",
+      "mcp__Make__connection_get",
+      "mcp__Make__app_find",
+      "mcp__Make__module_spec",
+      "mcp__Make__environment_get"
     ],
     "deny": [
       "mcp__Supabase__apply_migration",

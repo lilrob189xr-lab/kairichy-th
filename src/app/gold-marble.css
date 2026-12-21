@@ -8,7 +8,7 @@
   --marble-gold-base: #f6f1e4;
   --gold-hair: rgba(168, 135, 70, 0.5);
   /* Ivory marble: warm cloud noise + a few fine gold veins (inline SVG, drawn once). Kept faint for legibility. */
-  --marble-gold: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1400' height='1000' viewBox='0 0 1400 1000'><filter id='n' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='0.0022 0.0042' numOctaves='5' seed='21'/><feColorMatrix values='0 0 0 0 0.72 0 0 0 0 0.58 0 0 0 0 0.3 0 0 0 -2.4 1.08'/></filter><rect width='1400' height='1000' filter='url(%23n)' opacity='0.55'/><g fill='none' stroke-linecap='round'><path d='M-20 130C210 175 340 60 570 155S910 270 1140 150 1340 40 1430 95' stroke='%23a88746' stroke-opacity='0.3' stroke-width='1.2'/><path d='M110 1020C250 810 210 660 430 570S770 570 910 385 1190 135 1310 -20' stroke='%23a88746' stroke-opacity='0.24' stroke-width='1.5'/><path d='M-30 650C150 610 270 705 430 665' stroke='%23c7ad76' stroke-opacity='0.3' stroke-width='1'/><path d='M760 1010C850 900 1010 880 1120 800S1330 700 1430 740' stroke='%23c7ad76' stroke-opacity='0.26' stroke-width='1'/></g></svg>");
+  --marble-gold: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1400' height='1000' viewBox='0 0 1400 1000'><filter id='n' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='0.0022 0.0042' numOctaves='3' seed='21'/><feColorMatrix values='0 0 0 0 0.72 0 0 0 0 0.58 0 0 0 0 0.3 0 0 0 -2.4 1.08'/></filter><rect width='1400' height='1000' filter='url(%23n)' opacity='0.55'/><g fill='none' stroke-linecap='round'><path d='M-20 130C210 175 340 60 570 155S910 270 1140 150 1340 40 1430 95' stroke='%23a88746' stroke-opacity='0.3' stroke-width='1.2'/><path d='M110 1020C250 810 210 660 430 570S770 570 910 385 1190 135 1310 -20' stroke='%23a88746' stroke-opacity='0.24' stroke-width='1.5'/><path d='M-30 650C150 610 270 705 430 665' stroke='%23c7ad76' stroke-opacity='0.3' stroke-width='1'/><path d='M760 1010C850 900 1010 880 1120 800S1330 700 1430 740' stroke='%23c7ad76' stroke-opacity='0.26' stroke-width='1'/></g></svg>");
 }
 
 /* ---------- Gold marble on every light surface (replaces the paper grain) ---------- */
@@ -27,8 +27,8 @@
 
 /* ---------- Greek marks ---------- */
 .greek-icon { flex: none; display: inline-block; vertical-align: middle; }
-.label .greek-icon { color: var(--gold-600); margin-right: 10px; }
-.section--white .label .greek-icon, .section--green .label .greek-icon, .section--forest .label .greek-icon,
+.label .greek-icon { color: var(--gold-ink, #7A6128); margin-right: 10px; }   /* light surfaces (ivory, white): AA-contrast gold */
+.section--dark .label .greek-icon, .section--green .label .greek-icon, .section--forest .label .greek-icon,
 .air .page-hero .label .greek-icon, .hero .label .greek-icon, .lux-hero .label .greek-icon { color: var(--gold-400); }
 .label:has(.greek-icon)::before { display: none; }
 

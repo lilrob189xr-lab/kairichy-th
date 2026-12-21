@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { pageSocial } from "@/lib/seo";
+import { withLanguages } from "@/lib/i18n-routes";
 import ArticleList from "@/components/brand/ArticleList";
 import GreekIcon from "@/components/ui/GreekIcon";
 import { breadcrumbLd, jsonLd } from "@/lib/jsonld";
+import "../../articles.css";
 
 const pageTitle = "บทความและความรู้เรื่องทอง เพชร และนาฬิกา";
 const pageDescription =
@@ -11,13 +13,13 @@ const pageDescription =
 export const metadata: Metadata = {
   title: pageTitle,
   description: pageDescription,
-  ...pageSocial("/articles", { title: pageTitle, description: pageDescription }),
+  ...withLanguages("/articles", pageSocial("/articles", { title: pageTitle, description: pageDescription })),
 };
 
 export default function ArticlesPage() {
   const crumbs = breadcrumbLd([{ name: "หน้าแรก", path: "" }, { name: "บทความ", path: "/articles" }]);
   return (
-    <div className="air">
+    <div className="air lux-ed--art">
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(crumbs)} />
       <section className="page-hero">
         <div className="container">

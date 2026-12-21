@@ -1230,6 +1230,18 @@ html { scroll-padding-top: calc(var(--header-h) + env(safe-area-inset-top, 0px) 
 .lux-hero .btn--primary:hover { background: var(--gold-400); border-color: var(--gold-400); color: var(--green-900); }
 .lux-hero .btn--secondary { background: transparent; border-color: var(--gold-400); color: var(--ivory); }
 .lux-hero .btn--secondary:hover { background: var(--gold-400); border-color: var(--gold-400); color: var(--green-900); }
+.lux-hero__cta { display: grid; gap: 10px; width: 100%; max-width: 440px; margin-top: var(--sp-2); }
+.lux-hero__cta-line { width: 100%; min-height: 50px; justify-content: center; font-weight: 500; }
+.lux-hero__cta-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.lux-hero__cta-row .btn { width: 100%; min-height: 46px; padding-inline: 12px; justify-content: center; text-align: center; }
+.lux-hero__webuy { display: inline-flex; align-items: center; min-height: 36px; margin-top: 2px; font-size: 14.5px; line-height: 1.5; color: var(--gold-400); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(199, 173, 118, .55); }
+.lux-hero__webuy:hover { color: var(--ivory); text-decoration-color: var(--ivory); }
+@media (max-width: 767px) {
+  .lux-hero { padding-block: 24px 52px; }
+  .lux-hero__grid { gap: 32px; }
+  .lux-hero__text { gap: 14px; }
+  .lux-hero__lead { font-size: 15.5px; line-height: 1.75; }
+}
 
 /* Image stack (mobile): storefront, with the hands and the plant tucked over its lower corners */
 .lux-hero__art { position: relative; width: 100%; max-width: 440px; justify-self: center; padding: 0 0 56px; }
@@ -1583,3 +1595,14 @@ html { scroll-padding-top: calc(var(--header-h) + env(safe-area-inset-top, 0px) 
 .vgal__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .vgal__title { display: block; font-weight: 500; line-height: 1.5; }
 .vgal__dur { display: block; margin-top: 2px; font-size: 13px; color: var(--ink-55); }
+
+/* ---- Touch targets >= 44px (Dec 13 2026) ---- */
+.lang-toggle { min-height: 44px; min-width: 48px; }
+.chip { min-height: 44px; }
+.chips--sub .chip { min-height: 40px; }
+
+/* ---- Thai polish (Dec 14 2026): no letter-spacing on Thai labels; ivory instead of pure white ---- */
+html[lang="th"] :is(.footer-branch .label, .bcard__body .label, .svc-branch .label, footer dt, .svcx__gtitle, .faqx__count, .owner-story__byline, .photo__cap, .gp__u, .lux-hero__text h1, th) { letter-spacing: 0 !important; }
+.facts-bar, .bcard, .contact-card, .svcx--light .svcx__callout { background-color: var(--ivory) !important; }
+
+.footer-bottom .footer-privacy { margin-left: var(--sp-4); text-decoration: underline; text-underline-offset: 3px; }

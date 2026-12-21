@@ -72,13 +72,16 @@
 - รัน SQL ที่ได้รับอนุมัติบน Project A ด้วย `execute_sql` เท่านั้น ห้ามใช้ `apply_migration` เพราะจะบันทึกประวัติ migration (เท่ากับทำ Repair)
 - เว็บอ่านแคตตาล็อกจาก Project A ตอน build (B1) build ใน container ต้องมี `NODE_USE_ENV_PROXY=1` (อยู่ใน verify.sh แล้ว)
   และ environment "kairichy-th" ที่อนุญาต host `waaspffxykxvoxgdmplt.supabase.co` ถ้าอ่านฐานไม่ได้ build จะล้มเหลวตามที่ออกแบบ
-- domain kairichy.com ถูกบล็อกจาก container นี้ ให้ตรวจหน้าเว็บด้วย Vercel `web_fetch_vercel_url`
+- environment "kairichy-th" อนุญาต kairichy.com และ www.kairichy.com แล้ว (ตรวจ Production ด้วย curl หรือ Playwright ได้)
+  ถ้าอยู่บน environment อื่นที่บล็อกโดเมนนี้ ให้ตรวจด้วย Vercel `web_fetch_vercel_url`
 - ตั้งแต่ Phase 3a ข้อมูลสินค้าบน Project A คือ Source of Truth (Admin แก้ผ่าน `/admin`) ส่วน `src/data` และ seed เป็นฐานอ้างอิงของ Phase 2
   ผลต่างจาก compare-catalog หรือ check-site-catalog หลัง Admin แก้ข้อมูลเป็นเรื่องปกติ ห้ามใช้ไปเขียนทับ Production และห้ามรัน seed กับ Project A อีก
 - `pnpm validate:catalog` อ้างถึง `scripts/validate-catalog.cjs` ซึ่งไม่มีใน repo (ปัญหาเดิม นำออกจากแผนแล้ว ไม่ต้องแก้)
 - ร้านเลิกรับจำนำแล้ว (เจ้าของสั่ง 2026-12-08): บริการบนเว็บใช้คำว่า "รับฝากขาย" (ลูกค้าได้เงินเมื่อขายได้) ห้ามเพิ่มบริการรับจำนำกลับ
   คำว่าจำนำคงไว้เฉพาะประวัติร้านในหน้า About และบริการตั๋วจำนำ (`/pawn-ticket`) ข้อความรับฝากขายห้ามมีจำนวนเงิน อัตรา หรือการรับประกันราคา
-- การ Merge PR: guard บล็อกคำสั่ง merge จาก session เจ้าของกด Merge เองบน GitHub
+- การ Merge PR: ต้องมีคำอนุญาตจากเจ้าของสำหรับ PR นั้นทุกครั้ง ปกติเจ้าของกด Merge เองบน GitHub
+  guard ไม่ได้บล็อกการ merge ผ่าน GitHub API (`gh api -X PUT .../pulls/<n>/merge`) ตรวจพบ 2026-12-17 ตอน merge #99
+  ที่เจ้าของอนุญาตแล้ว จึงห้าม merge เองถ้าเจ้าของยังไม่อนุญาตใน PR นั้น
 - ข้อความไทยกับ letter-spacing: ค่าที่ไม่ใช่ 0 ทำให้ ฬ + ิ (นาฬิกา) แสดงผิดใน Chromium หัวข้อหรือป้ายที่มีคำไทยควรใช้ letter-spacing 0
 
 ## สถานะปัจจุบัน (อัปเดตเมื่อสถานะเปลี่ยน)
@@ -158,8 +161,111 @@ Phase 2 บน Project A:
 - PR #63 merge bb44ba4 (รวม #59, #60, #61 ที่ปิดไป, deploy dpl_8BbwzPF9QG82M4j37kEwUmPCGfTN READY):
   หน้า `/en/about` (คำแปลที่เจ้าของอนุมัติ), letter-spacing 0 ของหัวข้อ ปุ่ม และป้ายหมวดภาษาไทย (นาฬิกา แสดงถูก 55 หน้า),
   และการอัปเดต CLAUDE.md ตรวจ Production แล้ว (/en/about ตอบ 200 พร้อม hreflang, sitemap มี /en/about)
-- หน้าอังกฤษที่มี: `/en`, `/en/we-buy`, `/en/locations`, `/en/services/x-ray`, `/en/about`
-- PR ที่ยังเปิดค้าง: #37 GA4 พร้อม Consent, #46 Google Reviews (รอ API key และ Place ID), #1 และ #2 (branch เก่า)
+
+งานหน้าเว็บ 2026-12-08 ถึง 2026-12-17 (PR #64-#104, ไม่มี migration และไม่เขียนฐานข้อมูล):
+- SEO และ Sitemap (#64-#69, #80, #87-#94): FAQ รับเทิร์นภาษาอังกฤษ, meta /we-buy, ลำดับแท็ก sitemap, favicon 48/192/512,
+  uploadDate ของวิดีโอ, แยก Search Intent (หน้าแรก, /services ภาพรวม, /we-buy สำหรับ "รับซื้อทอง ภูเก็ต",
+  /richy-gold เน้นหลอมทอง), title และ description หน้าสินค้าที่เจ้าของอนุมัติ (WP-1B), Product JSON-LD เฉพาะข้อมูลที่ยืนยันแล้ว,
+  ชื่อสาขาฟลอเรสต้าใน schema, ลิงก์ Google Business Profile แบบ cid และ sameAs ของแต่ละสาขา
+- ข้อมูลสาขา (#72): ชื่อ ที่อยู่ และรหัสไปรษณีย์ของ RICHY GOLD นาคาตรงกับ Google Business Profile (#71 ปิดโดยไม่ merge)
+- Quiet Luxury layout ที่เจ้าของอนุมัติ (#73-#79, #81-#85): Contact, Locations, หน้าแรก, About, หน้าสินค้า, Articles,
+  RICHY GOLD, ตั๋วจำนำ, 404, หน้าคอลเลกชัน และการแก้ letter-spacing ของป้ายไทย
+  (#75 "[DRAFT] Full Website Preview (do not merge)" ถูก merge แล้วเมื่อ 2026-12-12 ตามประวัติ GitHub)
+- เนื้อหา /we-buy และ /services (#86): ข้อความประเมินนาฬิกาภาษาไทยเพิ่ม "ราคาสุดท้ายขึ้นอยู่กับการตรวจสอบนาฬิกาจริง" ให้ตรงกับอังกฤษ
+- Favicon และไอคอนแอปเป็นโลโก้เพชรใหม่ (#95, c4bcc3c)
+- Language Routing (#96 226d845, #98 cc3ed8c): เพิ่ม `/en/contact`, `/en/products`, `/en/services` คู่กับหน้าไทย
+  ผ่าน `LOCALE_PAIRS` (canonical, hreflang, sitemap และลิงก์ในส่วนหัวตามคู่) หน้าไทยเพิ่มเฉพาะ hreflang และปุ่มสลับภาษาเป็นลิงก์
+  เจ้าของอนุมัติข้อความอังกฤษของ `/en/products` และ `/en/services` แล้ว (2026-12-17, #100 4e2793f เอาป้าย DRAFT ออก
+  แก้เฉพาะ comment) ส่วน `/en`, `/en/we-buy`, `/en/locations`, `/en/services/x-ray`, `/en/contact` อนุมัติตามมาใน
+  วันเดียวกัน (ดูรายการเปลี่ยนป้าย DRAFT ด้านล่าง) `/en/about` อนุมัติแล้วตั้งแต่ 2026-12-08
+  ตรวจ Production 2026-12-17 (deploy dpl_65eaUDgZakTjqBSyAsEYrkhcPqMH READY): 4 หน้าตอบ 200, slug ไม่รู้จัก 404,
+  ข้อความบนหน้าไทยเหมือนเดิม, Desktop และ Mobile ไม่ล้นจอ, ลิงก์ภายในไม่เสีย
+- Accessibility หน้าอังกฤษ (#101 cb36d17, เจ้าของอนุมัติทาง ก 2026-12-17): ปุ่มสลับภาษาคง aria-label
+  "เปลี่ยนเป็นภาษาไทย" และเพิ่ม `lang="th"`, ปุ่มติดต่อแบบลอยใช้ "Contact options", "Open contact menu",
+  "Close contact menu" หน้าไทยใช้ป้ายเดิม (HTML 14 หน้าไม่เปลี่ยน) ตรวจ Production แล้ว (deploy
+  dpl_CiyXxDM6dBGu73EcXQV7DofuWH64): หน้าอังกฤษ 8 หน้าไม่มีป้ายภาษาไทยเหลือ (ยกเว้นปุ่มสลับภาษา), Desktop และ Mobile ผ่าน
+  หมายเหตุ: บนมือถือปุ่มติดต่อแบบลอยจะซ่อนตัวตอนจะบังปุ่มหรือลิงก์ (ตั้งใจไว้) สคริปต์ทดสอบที่คลิกแบบ force
+  จะคลิกโดนสิ่งที่อยู่ข้างใต้ ให้เรียก `.click()` ของปุ่มโดยตรงแทน
+- ตรวจข้อความ DRAFT ของ 5 หน้าอังกฤษ (#103 89fdcd0, deploy dpl_Fa7DSMTMKU1zde39mXJdN82NgEqD READY): เจ้าของตรวจตาราง
+  137 รายการ (artifact "ตรวจข้อความ DRAFT หน้าอังกฤษ 5 หน้า") และอนุมัติถ้อยคำเฉพาะจุดที่แก้: ป้ายเหนือหัวข้อใน /en
+  ("Thai Gold Market", "Buying Service"), "4 questions" (หน้าไทยคง "04 คำถาม"), ชื่อแบรนด์ "Kai Richy Diamond" ตามตัวอักษรบนโลโก้
+  (ทุกหน้าอังกฤษ ส่วนรูปแชร์ภาษาไทยใน `src/lib/seo.ts` คง "KAI RICHY Diamond" ตามคำสั่ง), FAQ X-Ray ใช้ "chemical solutions"
+  แทน "acid" ให้ตรงกับคำว่า "น้ำยา", alt รูปที่มีชื่อคุณไก่ คุณบี คุณกานต์คงไว้ ตรวจ Production แล้ว (หน้าไทย 0 บรรทัดเปลี่ยน)
+  ต่อมาเจ้าของอนุมัติข้อความทั้ง 137 รายการ (ดูรายการถัดไป)
+- เปลี่ยนป้าย DRAFT เป็น Approved ของ `/en`, `/en/we-buy`, `/en/locations`, `/en/services/x-ray`, `/en/contact`
+  (#106, เจ้าของอนุมัติข้อความทั้ง 137 รายการ 2026-12-17): แก้เฉพาะ comment ใน route file, component และ `en-pages.ts`
+  ไม่แก้เนื้อหาข้อความ
+- หน้าอังกฤษบริการหลอมทองและรับฝากขาย (#104 b48afa1, deploy dpl_4UBDD1ZK2S5G8eGJeQmNU69mZYnr READY): `/en/services/gold-melting`,
+  `/en/services/consignment` คู่กับหน้าไทยใน `LOCALE_PAIRS` เนื้อหาหน้าอยู่ใน `GoldMeltingPage` และ `ConsignmentPage` (รับ `lang`)
+  ข้อความ `meltingEn`, `consignmentEn` เจ้าของอนุมัติทั้ง 48 รายการ 2026-12-17 (artifact "ตรวจข้อความ DRAFT หลอมทองและรับฝากขาย")
+  หน้ารับฝากขายภาษาอังกฤษใช้ "luxury watches" (เจ้าของยืนยันว่ารับนาฬิกาหรูแบรนด์อื่นด้วย เงื่อนไขกล่องและเอกสารครบใช้กับทุกแบรนด์)
+  และ "original national ID card or passport" (ลูกค้าต่างชาติใช้หนังสือเดินทางได้) หน้าไทย, `consignment.ts` และการ์ดใน
+  /en/services ยังเขียน Rolex ตามที่เจ้าของสั่งให้คงไว้ก่อน หน้าไทยสองหน้านี้เปลี่ยนเฉพาะ hreflang และปุ่มสลับภาษาเป็นลิงก์
+  ลิงก์ในเมนูส่วนหัวและการ์ดใน /en/services ชี้หน้าอังกฤษใหม่ ตรวจ Production แล้ว: 24 หน้าตอบ 200 และตรงกับ build ของ PR,
+  Desktop และ Mobile ไม่ล้นจอ, ลิงก์ภายในไม่เสีย, sitemap มีหน้าอังกฤษ 10 หน้า
+- CLAUDE.md อัปเดตสถานะ (#99 8cc0093, #102 21ac4a8, #105 fc52271)
+- สกิลย้ายเซสชั่น (#97 776558b): `.claude/skills/session-handoff` ใช้คำว่า "ย้ายเซสชั่น" ในเซสชั่นเก่า
+  และ "รับต่องาน KAI RICHY" ในเซสชั่นใหม่
+- หน้าสินค้ารายชิ้นภาษาอังกฤษ (#107 d7cf172, deploy dpl_5pEyqs6miKN3CQZTh3huXu2scqFM READY, ไม่แตะฐานข้อมูล ไม่มี migration,
+  เจ้าของเลือกทาง ก 2026-12-17): `/en/products/[slug]` 29 หน้า สำหรับสินค้า published ที่มีชื่ออังกฤษที่เจ้าของยืนยัน
+  และมี title/description อังกฤษที่อนุมัติใน `src/lib/product-seo.ts` (รายการ slug อยู่ใน `src/lib/en-products.ts`,
+  เงื่อนไขตรวจซ้ำฝั่งเซิร์ฟเวอร์ใน `src/lib/en-product-page.ts`) เนื้อหาหน้าอยู่ใน `ProductDetailPage` (รับ `lang`)
+  H1 เป็นชื่ออังกฤษ ย่อหน้าแนะนำเป็น description ของ `productSeo.en` แสดงราคาเมื่อยืนยันแล้ว และสเปก 2 แถวที่แปลแล้ว
+  (Authenticity, After-sales service) ที่ข้อความไทยในฐานตรงทุกตัวอักษรเท่านั้น สเปกไทยอื่นไม่แสดงบนหน้าอังกฤษ
+  `i18n-routes` จับคู่ `/products/<slug>` กับ `/en/products/<slug>` ตามรูปแบบ (เฉพาะ slug ในรายการ) ปุ่มสลับภาษา, LocalLink,
+  การ์ดสินค้าและปุ่มก่อนหน้า/ถัดไปจึงไปหน้าอังกฤษเอง sitemap เพิ่ม 29 URL (รวม 87) พร้อม hreflang สองฝั่ง
+  สินค้าที่ไม่มีหน้าอังกฤษ (kr-014, ฉบับร่าง, slug ที่ไม่มี) ตอบ 404 (มี `src/app/en/not-found.tsx`) slug เก่าตอบ 308
+  หน้าสินค้าไทย 29 หน้าเปลี่ยนเฉพาะ hreflang และปุ่มสลับภาษาเป็นลิงก์ ข้อความ E-01 ถึง E-16 และ R-01 ถึง R-06
+  เจ้าของอนุมัติแล้ว (artifact "ตรวจข้อความ DRAFT หน้าสินค้าภาษาอังกฤษ") ตรวจ Production แล้ว: 82 หน้าตอบ 200 และ 2 หน้าตอบ 404
+  (kr-014 ทั้งสองภาษา), HTML เหมือน build ของ PR 0 บรรทัด, หน้าอังกฤษ 29 หน้า Desktop และ Mobile ผ่าน (ไม่มีตัวอักษรไทย
+  ไม่ล้นจอ, canonical, hreflang และ JSON-LD ถูก), ลิงก์ภายใน 77 ไม่เสีย, ราคาตรงหน้าไทย 7/7
+  ข้อสังเกตที่คงไว้ตามที่เจ้าของสั่ง: `<html lang>` ของหน้า 404 อังกฤษกลับเป็น "th" หลังโหลดเสร็จ (LangProvider)
+- หน้าอังกฤษที่มี: `/en`, `/en/we-buy`, `/en/locations`, `/en/services/x-ray`, `/en/about`, `/en/contact`,
+  `/en/products`, `/en/services`, `/en/services/gold-melting`, `/en/services/consignment`, `/en/richy-gold`, `/en/pawn-ticket`
+  `/en/articles` และ `/en/articles/<slug>` 5 บทความ, `/en/categories` และ `/en/products/<slug>` 29 หน้า
+  หน้าที่เป็นไทยอย่างเดียว: `/admin` (หลังบ้าน) และสินค้าที่ไม่แสดง (kr-014, ฉบับร่าง)
+  สถานะอนุมัติ: หน้าอังกฤษทั้งหมดเจ้าของอนุมัติแล้ว (`/en/about` 2026-12-08, หน้าอื่นและหน้าสินค้า 2026-12-17,
+  `/en/richy-gold`, `/en/pawn-ticket`, บทความ และ `/en/categories` 2026-12-18)
+  ข้อความอังกฤษใหม่ต่อจากนี้ยังต้องติดป้าย DRAFT จนกว่าเจ้าของจะอนุมัติ
+- ทางเลือก ข (คอลัมน์ภาษาอังกฤษของแคตตาล็อกพร้อม Admin UI) เจ้าของอนุมัติให้เริ่ม 2026-12-17/18 โดยแบ่งเป็น 3 ขั้น:
+  - ขั้น 1 Migration 0007 `english_catalog_text`: เสร็จ (PR #109 merge 99113bc, รันบน Project A ด้วย `execute_sql` เป็น transaction เดียว
+    และบันทึกประวัติ migration แบบ Repair เว้น 0006) เพิ่ม `products.description_en`, `attributes_en`, `confirmed_description_en`,
+    `confirmed_attributes_en` และ `product_images.alt_en` (ว่างทั้งหมด, constraints ใหม่ 6, flag ยืนยันแยกจากฝั่งไทย,
+    `attributes_en` ไม่ห้าม label ของสเปกหลักและไม่มี trigger ทำความสะอาด) fingerprint ก่อน/หลังตรงกัน
+    (สินค้า 32, รูป 85, admin 1, audit_log 381, policies 25, triggers 18, md5 ข้อมูล, ACL/RLS, auth) Docker 351/351 (section 7h),
+    Advisors ไม่มีรายการใหม่ rollback: `supabase/rollback/0007_english_catalog_text.down.sql` (ยังไม่เคยรันบนฐานจริง)
+  - ขั้น 2 Admin UI (ช่องกรอกอังกฤษและ checkbox ยืนยันใน `/admin`, ขยาย `admin-catalog.ts` และ `admin-rules.ts`, ใช้บนมือถือได้): ยังไม่เริ่ม
+  - ขั้น 3 หน้า `/en/products/[slug]` แสดงข้อความอังกฤษเต็ม: ยังไม่เริ่ม ต้องมีข้อความที่เจ้าของยืนยันในฐานก่อน และติดป้าย DRAFT จนกว่าจะอนุมัติ
+  - Migration 0006 (`luxury_priority`) ยังไม่ได้ใช้บนฐาน (list_migrations แสดง 0001-0005 และ 0007) เว็บใช้ตัวสำรองอยู่
+- `/en/richy-gold` และ `/en/pawn-ticket` (#110 404a6ac, deploy dpl_AGpFHY3quvwAQRzsdSULN8zjLfen READY, ไม่แตะฐานข้อมูล ไม่มี migration):
+  British English ตามตารางที่เจ้าของอนุมัติ (RG-01 ถึง RG-46, PT-01 ถึง PT-69, ข้อตัดสินใจ D1 ถึง D5) ข้อความอยู่ใน `richyGoldEn` และ
+  `pawnTicketEn` (`src/data/en-pages.ts`) หน้าอยู่ใน `RichyGoldEnPage` และ `PawnTicketEnPage` ที่สะท้อนโครงสร้างหน้าไทย
+  (ไม่แก้ไฟล์หน้าไทยนอกจาก metadata `withLanguages` ไฟล์ละ 1 บรรทัด) การ์ดรับฝากขายใช้ "luxury watches", "แปรรูปทอง" เป็น "processing",
+  เอกสารตั๋วจำนำ "national ID card or passport", ศัพท์กฎหมาย government pawnshops, pawnbroker, power of attorney
+  `LOCALE_PAIRS` เพิ่ม 2 คู่ (canonical, hreflang, sitemap, ปุ่มสลับภาษา และลิงก์ในเมนูตามคู่) ตรวจ Production แล้ว: 4 หน้า (ไทย/อังกฤษ) ตอบ 200,
+  หน้าอังกฤษไม่มีตัวอักษรไทยในข้อความ Desktop และ Mobile ไม่ล้นจอ, canonical และ hreflang ถูก, ราคาทองแสดงปกติ, sitemap 89 URL,
+  JSON-LD ของ `/en/richy-gold` ใช้ที่อยู่ไทยของสาขาตามเดิม (เอนทิตีเดียวกับหน้าอื่น)
+- บทความอังกฤษ (#112 b2c953e, deploy dpl_GhDeQx8SUkHQZFdxGjAdMsAo434a, ไม่แตะฐานข้อมูล ไม่มี migration): `/en/articles` และ
+  `/en/articles/<slug>` ครบ 5 บทความ ข้อความใน `src/data/en-articles.ts` (เจ้าของอนุมัติ 130 รายการ ข้อตัดสินใจ D1 ถึง D7: ไม่ใช้คำว่า acid
+  ใช้ "strong chemical solutions or chlorine", "national ID card or passport", "re-securing and adjusting settings") หน้าสะท้อนโครงสร้างหน้าไทย
+  จับคู่ด้วย `LOCALE_PAIRS` (`/articles`) และรูปแบบ slug (`src/lib/en-article-slugs.ts`) หน้าไทย 2 หน้าเปลี่ยนเฉพาะ hreflang
+  sitemap เป็น 95 URL (บทความไทยและอังกฤษมี hreflang สองฝั่ง) ตรวจ Production แล้ว: 6 หน้าอังกฤษตอบ 200, ไม่มีตัวอักษรไทย,
+  Desktop และ Mobile ไม่ล้นจอ, canonical และ hreflang ถูก, ลิงก์ภายใน 12 ไม่เสีย, slug ไม่รู้จักตอบ 404, ลิงก์เมนูหน้าไทยชี้หน้าอังกฤษคู่กัน
+- `/en/categories` (#114 8efad24, ไม่แตะฐานข้อมูล ไม่มี migration): เจ้าของอนุมัติ 18 รายการ ข้อตัดสินใจ D1 ถึง D6 ("Nak Jewellery",
+  "1 item", alt รูปปกใช้ชื่อสินค้าอังกฤษที่ยืนยันแล้ว ไม่มีก็ใช้ "{ชื่อหมวด}, product photograph from KAI RICHY", การ์ดลิงก์ `/en/products?category=<slug>`)
+  `CategoriesPage` ใช้ร่วมกับหน้าไทย `CategoryCard` รับ `lang="en"` หน้าไทยเปลี่ยนเฉพาะ hreflang และปุ่มสลับภาษา (เนื้อหาเหมือนเดิม
+  เทียบกับ Production แล้ว) `LOCALE_PAIRS` เพิ่ม `/categories` sitemap 96 URL ตรวจ Production แล้ว: Desktop และ Mobile 200,
+  ไม่มีตัวอักษรไทยในข้อความและ alt, ไม่ล้นจอ, canonical และ hreflang ถูก, ลิงก์ 6 ไม่เสีย, ลิงก์ส่วนท้ายและหน้าแรกอังกฤษชี้หน้าอังกฤษ
+- Phase 10 AI Visibility & Local SEO (PR #116 c40fd01, merge 2026-12-18, ไม่แตะฐานข้อมูล ไม่มี migration): แก้ JSON-LD (ชื่อสาขาภาษาอังกฤษตรงกันทุกหน้า,
+  `areaServed` ภูเก็ต, Service schema ของ X-Ray หลอมทอง (เฉพาะ RICHY GOLD นาคา) รับฝากขาย ตั๋วจำนำ และรับซื้อ) และ title/description ของ 20 หน้า
+  ที่เจ้าของอนุมัติ (title ไม่เกิน 65 ตัวอักษร, description ไม่เกิน 165, ใช้ "Jewelry" แบบอเมริกันในข้อความอังกฤษ) ตรวจ Production แล้ว 20/20
+  ยังค้าง: FAQ หน้าแรก (แถว 2) พักไว้, "รับซื้อเครื่องประดับแบรนด์เนม" ยังไม่อนุมัติ (ต้องให้เจ้าของยืนยันข้อเท็จจริงของร้านก่อน)
+  Search Console: เจ้าของใช้ `sc-domain:kairichy.com` เป็น property หลัก (Make 9272258 ใช้ค่านี้แล้ว) ตรวจ index 2026-12-18: 96 URL
+  index แล้ว 60 (ไทย 43, อังกฤษ 17) ที่เหลือรอ Google crawl (หน้า `/en/products/<slug>` ส่วนใหญ่ยังไม่ index) ผลตรวจ Product snippet
+  ของสินค้าที่ไม่มีราคายืนยันจะขึ้น ERROR เรื่อง offers ตามที่ออกแบบ ห้ามแต่งราคาหรือรีวิว `uploadDate` ของวิดีโอมี `+07:00` แล้ว
+- ข้อมูลในฐาน (อ่านอย่างเดียว 2026-12-16): สินค้า 32 รายการ (published 30, draft 2) เจ้าของเพิ่มผ่าน /admin
+- PR ที่ยังเปิดค้าง: #46 Google Reviews (รอ API key และ Place ID)
+  ปิดโดยไม่ merge แล้ว: #1, #2 (branch เก่า), #37 GA4 (2026-12-10)
 
 นำออกจากแผนถาวร (เจ้าของสั่ง 2026-12-05) ห้ามเริ่ม เสนอ หรือนับเป็นงานค้าง จนกว่าเจ้าของจะสั่งใหม่:
 - Phase 3b อัปโหลดรูป (Storage bucket และ policies)

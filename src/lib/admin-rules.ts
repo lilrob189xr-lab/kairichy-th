@@ -24,13 +24,21 @@ export const HIDDEN_REASON_TH: Record<HiddenReason, string> = {
 
 export const SLUG_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
-/** Every products column the Admin UI reads (all statuses, through RLS). */
-export const PRODUCT_COLUMNS = [
+const PRODUCT_BASE_COLUMNS = [
   "id", "slug", "status", "sort_order", "name", "name_en", "category_id", "product_type", "description",
   "product_code", "price", "attributes", "material", "gold_weight", "diamond_weight", "ring_size", "verification",
   "confirmed_name", "confirmed_category", "confirmed_product_type", "confirmed_description",
   "confirmed_product_code", "confirmed_price", "confirmed_attributes", "created_at", "updated_at",
-].join(",");
+];
+
+/** Collection priority columns (migration 0006). They may not exist in the database yet. */
+export const PRIORITY_COLUMNS = ["luxury_brand", "featured_rank"] as const;
+
+/** Every products column the Admin UI reads (all statuses, through RLS). */
+export const PRODUCT_COLUMNS = [...PRODUCT_BASE_COLUMNS, ...PRIORITY_COLUMNS].join(",");
+
+/** The same without the priority columns: used while the database does not have them (migration 0006 not applied). */
+export const PRODUCT_COLUMNS_BASE = PRODUCT_BASE_COLUMNS.join(",");
 
 export const IMAGE_COLUMNS = [
   "id", "product_id", "asset_id", "role", "sort_order", "is_public", "hidden_reason", "src", "width", "height",
@@ -47,6 +55,8 @@ export interface ProductRow {
   confirmed_name: boolean; confirmed_category: boolean; confirmed_product_type: boolean;
   confirmed_description: boolean; confirmed_product_code: boolean; confirmed_price: boolean;
   confirmed_attributes: boolean;
+  /** Migration 0006: absent from the row while the database does not have the columns. */
+  luxury_brand?: boolean; featured_rank?: number | null;
   created_at: string; updated_at: string;
 }
 
@@ -74,6 +84,8 @@ export interface ProductForm {
   confirmed_name: boolean; confirmed_category: boolean; confirmed_product_type: boolean;
   confirmed_description: boolean; confirmed_product_code: boolean; confirmed_price: boolean;
   confirmed_attributes: boolean;
+  /** Collection priority: Luxury Brand group, and the order inside its tier ("" = not ranked). */
+  luxury_brand: boolean; featured_rank: string;
 }
 
 /** The editable columns (never id, status, sort_order or timestamps: those have their own actions). */
@@ -81,7 +93,7 @@ export const EDITABLE = [
   "slug", "name", "name_en", "category_id", "product_type", "description", "product_code", "price",
   "verification", "material", "gold_weight", "diamond_weight", "ring_size", "attributes",
   "confirmed_name", "confirmed_category", "confirmed_product_type", "confirmed_description",
-  "confirmed_product_code", "confirmed_price", "confirmed_attributes",
+  "confirmed_product_code", "confirmed_price", "confirmed_attributes", "luxury_brand", "featured_rank",
 ] as const;
 export type Editable = (typeof EDITABLE)[number];
 export type ProductValues = Pick<ProductRow, Editable>;
@@ -99,6 +111,7 @@ export function rowToForm(r: ProductRow): ProductForm {
     confirmed_product_type: r.confirmed_product_type, confirmed_description: r.confirmed_description,
     confirmed_product_code: r.confirmed_product_code, confirmed_price: r.confirmed_price,
     confirmed_attributes: r.confirmed_attributes,
+    luxury_brand: r.luxury_brand ?? false, featured_rank: r.featured_rank == null ? "" : String(r.featured_rank),
   };
 }
 
@@ -107,6 +120,7 @@ export const emptyForm = (): ProductForm => ({
   price: "", verification: "", material: "", gold_weight: "", diamond_weight: "", ring_size: "", attributes: [],
   confirmed_name: false, confirmed_category: false, confirmed_product_type: false, confirmed_description: false,
   confirmed_product_code: false, confirmed_price: false, confirmed_attributes: false,
+  luxury_brand: false, featured_rank: "",
 });
 
 /** Field -> Thai message. "_form" is for problems that are not about one field. */
@@ -157,6 +171,13 @@ export function formToValues(f: ProductForm, categories: Pick<CategoryRow, "id">
     if (!f.confirmed_price) e.confirmed_price = "มีราคาแล้ว ต้องติ๊กยืนยันราคา";
   }
 
+  let featured_rank: number | null = null;
+  const rankText = f.featured_rank.trim();
+  if (rankText !== "") {
+    if (!/^\d{1,5}$/.test(rankText) || Number(rankText) < 1) e.featured_rank = "ลำดับสินค้าแนะนำต้องเป็นจำนวนเต็มตั้งแต่ 1 ขึ้นไป (เลขน้อยแสดงก่อน)";
+    else featured_rank = Number(rankText);
+  }
+
   let specs: CleanSpecs | null = null;
   try {
     specs = normalizeSpecs({
@@ -186,6 +207,7 @@ export function formToValues(f: ProductForm, categories: Pick<CategoryRow, "id">
       confirmed_product_type: f.confirmed_product_type, confirmed_description: f.confirmed_description,
       confirmed_product_code: f.confirmed_product_code, confirmed_price: f.confirmed_price,
       confirmed_attributes: f.confirmed_attributes,
+      luxury_brand: f.luxury_brand, featured_rank,
     },
   };
 }
@@ -196,7 +218,11 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 export function diffPatch(row: ProductRow, v: ProductValues): Partial<ProductValues> {
   const patch: Partial<ProductValues> = {};
   for (const k of EDITABLE) {
-    const before = k === "price" && row.price !== null ? Number(row.price) : row[k];
+    // A row read without the priority columns (migration 0006 not applied) counts as "not set".
+    const before = k === "price" && row.price !== null ? Number(row.price)
+      : k === "luxury_brand" ? row.luxury_brand ?? false
+      : k === "featured_rank" ? row.featured_rank ?? null
+      : row[k];
     if (!same(before, v[k])) (patch as Record<string, unknown>)[k] = v[k];
   }
   return patch;
@@ -275,6 +301,7 @@ const CONSTRAINT_TH: Record<string, string> = {
   products_product_code_confirmed: "มีรหัสสินค้าแล้ว ต้องติ๊กยืนยันรหัส",
   products_price_confirmed: "มีราคาแล้ว ต้องติ๊กยืนยันราคา",
   products_price_check: "ราคาต้องไม่ติดลบ",
+  products_featured_rank_check: "ลำดับสินค้าแนะนำต้องเป็นจำนวนเต็มตั้งแต่ 1 ขึ้นไป",
   products_attributes_confirmed: "มีสเปกแล้ว ต้องติ๊กยืนยันสเปก",
   products_details_confirmed: "มีสเปกแล้ว ต้องติ๊กยืนยันสเปก",
   products_unverified_photo_has_no_code: "สินค้าที่รูปยังไม่ได้ยืนยัน ต้องไม่มีรหัสสินค้า",
@@ -298,6 +325,12 @@ export function specMessage(c: string): string {
     case "products_attributes_duplicate_label": return "ชื่อสเปกซ้ำกัน";
     default: return "สเปกไม่ถูกต้อง";
   }
+}
+
+/** The database refused because the priority columns do not exist (migration 0006 not applied). */
+export function isMissingPriorityColumn(err: DbError): boolean {
+  const text = `${err.message ?? ""} ${err.details ?? ""}`;
+  return /luxury_brand|featured_rank/.test(text) && (err.code === "42703" || err.code === "PGRST204" || /does not exist|schema cache/.test(text));
 }
 
 export interface DbError { code?: string; message?: string; details?: string | null; hint?: string | null }

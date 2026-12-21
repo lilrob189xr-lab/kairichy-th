@@ -1,0 +1,207 @@
+/* =====================================================================
+   KAI RICHY: WE BUY layout (approved Design Preview, step 5): /we-buy and /en/we-buy
+   Every rule is scoped to .air.lux-ed--wb (WeBuyPage wrapper). Ported from preview-webuy/css/lux-ed-webuy.css
+   plus the parts of the preview base layer the page uses. Copy, links, FAQ data, JSON-LD and SEO unchanged.
+   Existing colour tokens only. Thai letter-spacing 0.
+   ===================================================================== */
+.air.lux-ed--wb {
+  --lux-ed-section: 88px;
+  --lux-ed-grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='g' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .40  0 0 0 0 .32  0 0 0 0 .18  0 0 0 .9 -.2'/></filter><rect width='240' height='240' filter='url(%23g)' opacity='.16'/></svg>");
+  --lux-ed-key-light: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='14' viewBox='0 0 28 14'><path d='M0 13.5H28M3.5 13.5V0.5H22.5V10H9.5V4.5H16.5V7.5' fill='none' stroke='%23c7ad76' stroke-opacity='.8' stroke-width='1' stroke-linejoin='miter'/></svg>");
+  --lux-ed-arrow: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'><path d='M4.5 12h15M14.5 7l5 5-5 5'/></svg>");
+  background-color: var(--ivory); color: var(--ink);
+  background-image: var(--lux-ed-grain), radial-gradient(120% 70% at 50% 0%, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 70%);
+  background-size: 240px 240px, 100% 100%;
+}
+@media (min-width: 1024px) { .air.lux-ed--wb { --lux-ed-section: 136px; } }
+.air.lux-ed--wb p { font-size: 16.5px; line-height: 1.8; }
+@media (min-width: 1024px) { .air.lux-ed--wb p { font-size: 17px; } }
+.air.lux-ed--wb :is(h1, h2, h3) { letter-spacing: 0; }
+.air.lux-ed--wb .btn { min-height: 52px; padding-inline: 24px; font-size: 16px; letter-spacing: 0; }
+@media (min-width: 1024px) { .air.lux-ed--wb .btn { min-height: 50px; } }
+.air.lux-ed--wb .lux-ed-link { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; color: var(--green-900); border-bottom: 1px solid var(--gold-600); font-size: 16px; text-decoration: none; }
+.air.lux-ed--wb .lux-ed-wb-arrow { display: inline-block; flex: none; width: 1em; height: 1em; font-size: 18px; color: var(--gold-600); background: currentColor;
+  -webkit-mask: var(--lux-ed-arrow) center / contain no-repeat; mask: var(--lux-ed-arrow) center / contain no-repeat; transition: transform .3s ease; }
+.air.lux-ed--wb .lux-ed-link:hover .lux-ed-wb-arrow { transform: translateX(3px); }
+@media (prefers-reduced-motion: reduce) { .air.lux-ed--wb .lux-ed-wb-arrow { transition: none; } }
+
+/* [shared look] surfaces + hero base */
+/* ---------- Surfaces: same light/dark rhythm as production, new textures ---------- */
+.air.lux-ed--wb .section--ivory, .air.lux-ed--wb .section--white {
+  background-color: var(--ivory); background-image: var(--lux-ed-grain); background-size: 240px 240px;
+}
+.air.lux-ed--wb .section--white { background-color: var(--ivory); }
+.air.lux-ed--wb .page-hero, .air.lux-ed--wb .section--dark, .air.lux-ed--wb .section--forest, .air.lux-ed--wb .section--green {
+  position: relative; isolation: isolate; background-color: var(--green-900);
+  background-image: radial-gradient(110% 80% at 88% 0%, rgba(23, 69, 54, .95) 0%, rgba(16, 47, 38, .6) 42%, rgba(11, 36, 29, 0) 75%);
+}
+.air.lux-ed--wb .page-hero::before, .air.lux-ed--wb .section--forest::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background-image: repeating-linear-gradient(90deg, rgba(199, 173, 118, .07) 0 1px, transparent 1px 25%);
+}
+.air.lux-ed--wb .section { padding-block: var(--lux-ed-section); }
+.air.lux-ed--wb .page-hero { padding-block: 36px 56px; border-bottom: 0; }
+.air.lux-ed--wb .page-hero + * , .air.lux-ed--wb .page-hero + .greek-key { margin-top: 0; }
+.air.lux-ed--wb .page-hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 30px; background: var(--lux-ed-key-light) repeat-x left center / 28px 14px; border-top: 1px solid rgba(199, 173, 118, .28); }
+.air.lux-ed--wb .page-hero { padding-bottom: 86px; }
+.air.lux-ed--wb .wb-hero + .greek-key { display: none; } /* the hero now carries the meander band itself */
+
+/* ---------- Page hero (all service pages) ---------- */
+.air.lux-ed--wb .page-hero .label { font-size: 12.5px; letter-spacing: .2em; color: var(--gold-400); }
+.air.lux-ed--wb .page-hero h1 { font-weight: 400; font-size: clamp(30px, 8.4vw, 54px); line-height: 1.25; margin: 10px 0 16px; text-wrap: balance; }
+.air.lux-ed--wb .page-hero .lead { color: rgba(245, 241, 232, .86); font-size: 16.5px; line-height: 1.8; max-width: 36em; }
+.air.lux-ed--wb .page-hero .btn--primary { background: var(--gold-400); border-color: var(--gold-400); color: var(--green-900); }
+.air.lux-ed--wb .page-hero .btn--secondary { color: var(--ivory); border-color: rgba(199, 173, 118, .7); background: transparent; }
+@media (min-width: 1024px) {
+  .air.lux-ed--wb .page-hero { padding-block: 88px 136px; }
+    }
+/* [shared look] index of categories (same classes as the approved /services index) */
+/* ---------- /services: service index in the hero (existing titles, anchor links) ---------- */
+.air.lux-ed--wb .lux-ed-svcindex { margin-top: 32px; border-top: 1px solid rgba(199, 173, 118, .35); }
+.air.lux-ed--wb .lux-ed-svcindex ol { list-style: none; margin: 0; padding: 0; }
+.air.lux-ed--wb .lux-ed-svcindex ol a {
+  display: grid; grid-template-columns: 40px minmax(0, 1fr) 20px; grid-template-rows: auto auto; column-gap: 12px; align-items: center;
+  min-height: 72px; padding: 14px 0; border-bottom: 1px solid rgba(199, 173, 118, .22); color: var(--ivory); text-decoration: none;
+}
+.air.lux-ed--wb .lux-ed-svcindex__no { grid-row: 1 / span 2; font: 400 24px/1 var(--font-display); color: var(--gold-400); }
+.air.lux-ed--wb .lux-ed-svcindex__th { font-size: 17px; line-height: 1.5; }
+.air.lux-ed--wb .lux-ed-svcindex__en { grid-column: 2; font-size: 12.5px; letter-spacing: .14em; text-transform: uppercase; color: rgba(245, 241, 232, .55); }
+.air.lux-ed--wb .lux-ed-svcindex ol .lux-ed-wb-arrow { grid-column: 3; grid-row: 1 / span 2; font-size: 18px; color: var(--gold-400); transform: rotate(90deg); }
+.air.lux-ed--wb .lux-ed-svcindex__label { margin: 24px 0 10px !important; font-size: 13px !important; color: var(--gold-400) !important; letter-spacing: 0; }
+.air.lux-ed--wb .lux-ed-svcindex ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.air.lux-ed--wb .lux-ed-svcindex ul a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid rgba(199, 173, 118, .45); color: var(--ivory); font-size: 15px; text-decoration: none; }
+.air.lux-ed--wb .lux-ed-svcindex a:focus-visible { outline: 2px solid var(--gold-400); outline-offset: 2px; }
+@media (min-width: 1024px) {
+  .air.lux-ed--wb .lux-ed-svcindex { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); column-gap: 64px; margin-top: 56px; }
+  .air.lux-ed--wb .lux-ed-svcindex ol { display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; }
+  .air.lux-ed--wb .lux-ed-svcindex ol { grid-row: 1 / span 2; }
+  .air.lux-ed--wb .lux-ed-svcindex__label { grid-column: 2; grid-row: 1; margin-top: 18px !important; }
+  .air.lux-ed--wb .lux-ed-svcindex ul { grid-column: 2; grid-row: 2; align-self: start; }
+}
+
+/* [shared look] buying categories (ServiceCategorySection markup unchanged) */
+.air.lux-ed--wb [id] { scroll-margin-top: calc(var(--header-h, 72px) + 12px); }
+
+/* ---------- /services: buying categories ---------- */
+.air.lux-ed--wb .svcx { padding-block: var(--lux-ed-section); }
+.air.lux-ed--wb .svcx__no { font-size: 64px; font-weight: 300; }
+.air.lux-ed--wb .svcx__title { font-size: clamp(27px, 7.2vw, 42px); }
+.air.lux-ed--wb .svcx__intro { font-size: 16.5px; }
+.air.lux-ed--wb .svcx__gtitle { font-size: 14px; letter-spacing: 0; margin-top: 8px; }
+.air.lux-ed--wb .svcx__list.lux-ed-2col { display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; }
+.air.lux-ed--wb .svcx__list li { font-size: 16px; }
+.air.lux-ed--wb .svcx__brands { grid-template-columns: 1fr 1fr; }
+.air.lux-ed--wb .svcx__brands li { font-size: 18px; padding: 18px 14px; display: flex; align-items: center; }
+.air.lux-ed--wb .svcx__brands li:nth-child(odd) { border-right: 1px solid var(--line-light); }
+.air.lux-ed--wb .svcx__brands li:nth-last-child(-n+2) { border-bottom: 0; }
+.air.lux-ed--wb .svcx--light .svcx__callout { background: var(--ivory); }
+.air.lux-ed--wb .lux-ed-svc-more { margin: 32px 0 0; }
+.air.lux-ed--wb .svcx--dark .lux-ed-link { color: var(--ivory); border-bottom-color: var(--gold-400); }
+.air.lux-ed--wb .svcx--dark .lux-ed-link .lux-ed-wb-arrow { color: var(--gold-400); }
+@media (min-width: 1024px) {
+  .air.lux-ed--wb .svcx__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 96px; align-items: start; }
+  .air.lux-ed--wb .svcx__head { position: sticky; top: calc(var(--header-h, 72px) + 32px); }
+  .air.lux-ed--wb .svcx__no { font-size: 96px; }
+  .air.lux-ed--wb .svcx__list { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; }
+  .air.lux-ed--wb .svcx__brands { grid-template-columns: repeat(4, 1fr); }
+  .air.lux-ed--wb .svcx__brands li { border-bottom: 0; border-right: 1px solid var(--line-light); min-height: 110px; }
+  .air.lux-ed--wb .svcx__brands li:last-child { border-right: 0; }
+  .air.lux-ed--wb .lux-ed-svc-more { grid-column: 2; margin-top: 8px; }
+}
+/* [shared look] contact block */
+/* ---------- Contact block (ServicesContact): stacked full-width buttons on phones ---------- */
+.air.lux-ed--wb .cta { text-align: left; padding-block: 88px; }
+.air.lux-ed--wb .cta__inner { display: grid; gap: 4px; justify-items: start; }
+.air.lux-ed--wb .cta h2 { font-weight: 400; font-size: clamp(27px, 7.2vw, 42px); line-height: 1.35; margin: 6px 0 12px; }
+.air.lux-ed--wb .cta .reading { margin-inline: 0; color: rgba(245, 241, 232, .86); font-size: 16.5px; line-height: 1.8; }
+.air.lux-ed--wb .cta .inquiry { display: grid; grid-template-columns: 1fr; gap: 10px; width: 100%; margin-top: 24px; justify-content: stretch; }
+.air.lux-ed--wb .cta .btn { min-height: 56px; font-size: 16px; }
+.air.lux-ed--wb .cta .inquiry > :first-child { background: var(--gold-400); border-color: var(--gold-400); color: var(--green-900); }
+@media (min-width: 1024px) {
+  .air.lux-ed--wb .cta__inner { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); column-gap: 96px; align-items: end; }
+  .air.lux-ed--wb .cta__inner > :not(.inquiry) { grid-column: 1; }
+  .air.lux-ed--wb .cta .inquiry { grid-column: 2; grid-row: 1 / span 3; margin: 0; }
+}
+.air.lux-ed--wb .cta .label, .air.lux-ed--wb .cta h2, .air.lux-ed--wb .cta .reading { text-align: left; justify-content: flex-start; }
+/* [shared look] FAQ + related articles */
+/* ---------- FAQ on paper (details/summary unchanged) ---------- */
+.air.lux-ed--wb .faqx { --fx-ink: var(--ink); --fx-soft: rgba(36, 36, 31, .76); --fx-gold: var(--gold-ink); --fx-line: rgba(168, 135, 70, .3); --fx-card: rgba(255, 255, 255, .55); --fx-open: var(--white); }
+.air.lux-ed--wb .faqx .shead h2 { font-weight: 400; font-size: clamp(27px, 7.2vw, 42px); color: var(--green-900); }
+.air.lux-ed--wb .faqx__help { background: var(--green-900); border-color: var(--gold-400); max-width: none; }
+.air.lux-ed--wb .faqx__help::before { border-color: rgba(199, 173, 118, .3); }
+.air.lux-ed--wb .faqx__help-title { color: var(--ivory) !important; }
+.air.lux-ed--wb .faqx__help-text { color: rgba(245, 241, 232, .82) !important; font-size: 15.5px !important; }
+.air.lux-ed--wb .faqx__help .btn--primary { background: var(--gold-400) !important; border-color: var(--gold-400) !important; color: var(--green-900) !important; }
+.air.lux-ed--wb .faqx__help .btn--secondary { color: var(--ivory) !important; border-color: rgba(199, 173, 118, .7) !important; background: transparent !important; }
+.air.lux-ed--wb .faqx__help-actions .btn { min-height: 48px; }
+.air.lux-ed--wb .faqx__q { color: var(--green-900); }
+.air.lux-ed--wb .faqx__a p { font-size: 16px; line-height: 1.8; color: var(--ink-70); }
+@media (min-width: 1024px) { .air.lux-ed--wb .faq-layout { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); column-gap: 96px; align-items: start; } .air.lux-ed--wb .faq-aside { position: sticky; top: calc(var(--header-h, 72px) + 32px); } }
+
+/* ---------- Related guides on paper ---------- */
+.air.lux-ed--wb .svc-guides { padding-top: 0; }
+.air.lux-ed--wb .alist { margin-top: 0; padding-top: 48px; border-top: 1px solid var(--line-light); }
+.air.lux-ed--wb .alist__h { font-weight: 400; font-size: 24px; color: var(--green-900); }
+.air.lux-ed--wb .alist__item a { border: 0; border-top: 1px solid var(--gold-400); padding: 20px 0 8px; }
+.air.lux-ed--wb .alist__title { color: var(--green-900); font-size: 18px; }
+.air.lux-ed--wb .alist__desc { color: var(--ink-70); font-size: 15px; }
+.air.lux-ed--wb .alist__more { color: var(--gold-600); min-height: 44px; display: inline-flex; align-items: center; }
+@media (min-width: 1024px) { .air.lux-ed--wb .alist__grid { grid-template-columns: 1fr 1fr; gap: 48px; } }
+
+/* =====================================================================
+   WE BUY specific
+   ===================================================================== */
+/* Hero: big WE BUY display, H1 in gold, buttons, buying index, pawn-ticket card, decorative image */
+.air.lux-ed--wb .wb-hero { padding-block: 28px 92px; }
+@media (max-height: 600px) and (max-width: 400px) { /* short phones (iPhone SE): keep both buttons above the dock */
+  .air.lux-ed--wb .wb-hero { padding-top: 20px; }
+  .air.lux-ed--wb .wb-hero .label { margin-bottom: 8px; }
+  .air.lux-ed--wb .wb-hero .wb-hero__display { font-size: 38px; margin-bottom: 8px; }
+  .air.lux-ed--wb .wb-hero h1.wb-hero__h1 { font-size: 21px; margin-bottom: 10px; }
+  .air.lux-ed--wb .wb-hero .lead { font-size: 15px; line-height: 1.65; }
+  .air.lux-ed--wb .wb-hero .inquiry { margin-top: 16px; }
+}
+.air.lux-ed--wb .wb-hero .container { gap: 40px; align-items: start; }
+.air.lux-ed--wb .wb-hero .label { margin-bottom: 14px; }
+.air.lux-ed--wb .wb-hero .wb-hero__display { font-size: clamp(44px, 14vw, 96px); line-height: .95; letter-spacing: .1em; margin: 0 0 14px; color: var(--ivory); font-weight: 300; }
+.air.lux-ed--wb .wb-hero h1.wb-hero__h1 { font-size: clamp(23px, 6.4vw, 34px); line-height: 1.45; margin: 0 0 16px; color: var(--gold-400); font-weight: 400; text-wrap: balance; }
+.air.lux-ed--wb .wb-hero .lead { color: rgba(245, 241, 232, .86); font-size: 16.5px; line-height: 1.8; max-width: 34em; }
+.air.lux-ed--wb .wb-hero .inquiry { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 24px; max-width: 440px; }
+.air.lux-ed--wb .wb-hero .inquiry .btn { padding-inline: 8px; white-space: nowrap; }
+.air.lux-ed--wb .wb-hero .inquiry .btn--primary { background: var(--gold-400); border-color: var(--gold-400); color: var(--green-900); }
+.air.lux-ed--wb .wb-hero .inquiry .btn--secondary { color: var(--ivory); border-color: rgba(199, 173, 118, .7); background: transparent; }
+.air.lux-ed--wb .lux-ed-svcindex { margin-top: 28px; }
+/* PawnTicketCard (dark tone = its production default); only frame and tap size here */
+.air.lux-ed--wb .wb-hero [class*="PawnTicketCard_card"] { position: relative; max-width: 440px; margin-top: 28px; padding: 22px 20px 14px; border-radius: 0; background: rgba(11, 36, 29, .55); }
+.air.lux-ed--wb .wb-hero [class*="PawnTicketCard_card"]::before { content: ""; position: absolute; inset: 4px; border: 1px solid rgba(199, 173, 118, .22); pointer-events: none; }
+.air.lux-ed--wb .wb-hero [class*="PawnTicketCard_branch"] { font-size: 13px; letter-spacing: 0; } /* Thai text: letter-spacing 0 */
+.air.lux-ed--wb .wb-hero [class*="PawnTicketCard_title"] { font-size: 21px; }
+.air.lux-ed--wb .wb-hero [class*="PawnTicketCard_body"] { font-size: 15.5px; }
+.air.lux-ed--wb .wb-hero [class*="PawnTicketCard_cta"] { display: inline-flex; align-items: center; min-height: 44px; margin-top: 2px; }
+/* Decorative image (AI mood photo, alt says decorative): native 450 x 475, never wider than the file */
+.air.lux-ed--wb .wb-hero__media { width: 74%; max-width: 360px; justify-self: end; padding-right: 0; }
+.air.lux-ed--wb .wb-hero__media::before { inset: 12px 12px -12px -12px; border-color: rgba(199, 173, 118, .55); }
+@media (max-width: 359px) { .air.lux-ed--wb .wb-hero .inquiry { grid-template-columns: 1fr; } }
+@media (min-width: 1024px) {
+  .air.lux-ed--wb .wb-hero { padding-block: 88px 140px; }
+  .air.lux-ed--wb .wb-hero .container { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: 96px; align-items: center; }
+  .air.lux-ed--wb .wb-hero .inquiry { display: flex; }
+  .air.lux-ed--wb .wb-hero .inquiry .btn { padding-inline: 28px; }
+  .air.lux-ed--wb .lux-ed-svcindex { display: block; margin-top: 44px; }
+  .air.lux-ed--wb .lux-ed-svcindex ol { display: block; max-width: 560px; } /* one row per category: titles never wrap to 3 lines */
+  .air.lux-ed--wb .wb-hero__media { width: 100%; max-width: 450px; justify-self: end; }
+}
+
+/* How we buy: numbered steps as an editorial ledger */
+.air.lux-ed--wb .steps { gap: 0; margin-top: 32px; border-top: 1px solid var(--gold-400); }
+.air.lux-ed--wb .step { display: grid; grid-template-columns: 64px minmax(0, 1fr); column-gap: 14px; padding: 24px 0; border-top: 0; border-bottom: 1px solid var(--line-light); }
+.air.lux-ed--wb .step__no { grid-row: 1 / span 2; margin: 0; font: 300 46px/1 var(--font-display); color: var(--gold-600); }
+.air.lux-ed--wb .step h3 { margin: 4px 0 8px; font-size: 21px; font-weight: 500; line-height: 1.45; color: var(--green-900); }
+.air.lux-ed--wb .step p { font-size: 16px; line-height: 1.8; }
+.air.lux-ed--wb .shead h2 { font-weight: 400; font-size: clamp(27px, 7.2vw, 42px); color: var(--green-900); }
+@media (min-width: 1024px) {
+  .air.lux-ed--wb .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 48px; border-top: 0; margin-top: 48px; }
+  .air.lux-ed--wb .step { display: block; padding: 28px 0 0; border-top: 1px solid var(--gold-400); border-bottom: 0; }
+  .air.lux-ed--wb .step__no { display: block; font-size: 72px; margin-bottom: 18px; }
+}
+.air.lux-ed--wb .lux-ed-svc-more .lux-ed-link { min-height: 44px; display: inline-flex; align-items: center; }

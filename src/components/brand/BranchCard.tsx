@@ -8,14 +8,15 @@ import Photo from "@/components/ui/Photo";
 import { T, useLang } from "@/components/i18n/LangProvider";
 import Icon from "@/components/ui/Icon";
 
-export default function BranchCard({ branch, cover, detailLink = true }: { branch: Branch; cover?: PhotoData; detailLink?: boolean }) {
+/** `nativeRatio` (home page): the photo keeps its own proportions instead of the 4:3 crop. Default output is unchanged. */
+export default function BranchCard({ branch, cover, detailLink = true, nativeRatio = false }: { branch: Branch; cover?: PhotoData; detailLink?: boolean; nativeRatio?: boolean }) {
   const { lang } = useLang();
   const photo = cover ?? photosOf(branch.id)[0];
   return (
     <article className="bcard">
       <div className="bcard__media">
         {photo ? (
-          <Photo photo={photo} ratio="4 / 3" sizes="(min-width:1024px) 45vw, 100vw" />
+          <Photo photo={photo} ratio={nativeRatio ? `${photo.width} / ${photo.height}` : "4 / 3"} sizes="(min-width:1024px) 45vw, 100vw" />
         ) : (
           <div className="photo__frame placeholder placeholder--green" style={{ aspectRatio: "4 / 3" }} />
         )}
@@ -23,8 +24,10 @@ export default function BranchCard({ branch, cover, detailLink = true }: { branc
       <div className="bcard__body">
         <p className="label gold"><T th={`สาขา ${branch.number}`} en={`Branch ${branch.number}`} /></p>
         <h3>{branch.brandName}</h3>
-        <p className="bcard__name"><T th={branch.nameTh} en={branch.nameEn ?? branch.nameTh} /></p>
+        {/* Thai: the name on the branch's Google Business Profile first, as on /locations, so the page and the listing read alike. */}
+        <p className="bcard__name">{lang === "th" && branch.gbpName && <>{branch.gbpName}<br /></>}<T th={branch.nameTh} en={branch.nameEn ?? branch.nameTh} /></p>
         <dl className="facts">
+          <dt><T th="ที่อยู่" en="Address" /></dt><dd><T th={branch.address} en={branch.addressEn ?? branch.address} /></dd>
           <dt><T th="เวลาเปิดทำการ" en="Opening hours" /></dt><dd><T th={branch.hours} en={branch.hoursEn} /><OpenStatus openMin={branch.openMin} closeMin={branch.closeMin} /></dd>
           <dt><T th="โทรศัพท์" en="Telephone" /></dt><dd><a href={branch.phoneHref}>{branch.phoneDisplay}</a></dd>
         </dl>

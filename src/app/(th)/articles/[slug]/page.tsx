@@ -3,11 +3,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { articles, getArticle } from "@/data/articles";
 import { pageSocial } from "@/lib/seo";
+import { withLanguages } from "@/lib/i18n-routes";
 import { siteName, siteUrl } from "@/lib/site";
 import { brand } from "@/data/brand";
 import { breadcrumbLd, jsonLd } from "@/lib/jsonld";
 import ArticleList from "@/components/brand/ArticleList";
 import LineLink from "@/components/i18n/LineLink";
+import "../../../articles.css";
 
 // Guides are written in src/data/articles.ts; every page is built ahead and unknown slugs are a 404.
 export const dynamicParams = false;
@@ -18,10 +20,12 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const a = getArticle((await params).slug);
   if (!a) return {};
+  const title = a.metaTitle ?? a.title;
+  const description = a.metaDescription ?? a.description;
   return {
-    title: a.title,
-    description: a.description,
-    ...pageSocial(`/articles/${a.slug}`, { title: a.title, description: a.description }),
+    title,
+    description,
+    ...withLanguages(`/articles/${a.slug}`, pageSocial(`/articles/${a.slug}`, { title, description })),
   };
 }
 
@@ -54,7 +58,7 @@ export default async function ArticlePage({ params }: Props) {
   const others = articles.filter((x) => x.slug !== a.slug).slice(0, 3).map((x) => x.slug);
 
   return (
-    <div className="air">
+    <div className="air lux-ed--art">
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(ld)} />
       <section className="page-hero">
         <div className="container">
