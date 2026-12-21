@@ -184,8 +184,33 @@ Phase 2 บน Project A:
   index แล้ว 60 (ไทย 43, อังกฤษ 17) ที่เหลือรอ Google crawl (หน้า `/en/products/<slug>` ส่วนใหญ่ยังไม่ index) ผลตรวจ Product snippet
   ของสินค้าที่ไม่มีราคายืนยันจะขึ้น ERROR เรื่อง offers ตามที่ออกแบบ ห้ามแต่งราคาหรือรีวิว `uploadDate` ของวิดีโอมี `+07:00` แล้ว
 - ข้อมูลในฐาน (อ่านอย่างเดียว 2026-12-16): สินค้า 32 รายการ (published 30, draft 2) เจ้าของเพิ่มผ่าน /admin
+- งานหน้าเว็บ 2026-12-20 (PR #118, #120-#126, merge 2026-12-20 UTC, ไม่แตะฐานข้อมูล ไม่มี migration ตามรายชื่อไฟล์ใน PR ซึ่งไม่มีไฟล์ใน `supabase/`
+  รายการนี้สรุปจากรายชื่อไฟล์และ diff ของแต่ละ PR ยังไม่ได้ตรวจ Production หลัง deploy):
+  - #118 `f2058a2` `/llms.txt`: route static `src/app/llms.txt/route.ts` สรุปแบรนด์ 2 สาขา ที่อยู่ เบอร์ เวลาเปิด-ปิด ลิงก์แผนที่ บริการ
+    และลิงก์หน้าสำคัญไทย/อังกฤษ ข้อมูลมาจาก `src/data/branches.ts` ไม่มีราคา อัตรา การรับประกัน หรือรีวิว
+  - #120 `dc9482c` SEO และ UX มือถือ: security headers ของทุกหน้าใน `next.config.mjs` (nosniff, X-Frame-Options SAMEORIGIN,
+    `frame-ancestors 'self'`, Referrer-Policy, Permissions-Policy), ปุ่ม LINE และปุ่มชมคอลเลกชัน/สาขาใน hero หน้าแรก, title/description
+    ของ `/richy-gold` และ `/services/gold-melting`, FAQ และลิงก์บทความหลอมทองใน `/richy-gold`, normalize path ในตัวสลับภาษา
+    (`LangProvider`, `Header`, `i18n-routes`) ซึ่งแก้ hydration #418 ตามชื่อ PR
+  - #121 `e07b8ce` GA4: `GoogleAnalytics.tsx` (mount ใน `SiteBody`) โหลด gtag เมื่อมี `NEXT_PUBLIC_GA_ID` และไม่ใช่หน้า `/admin`
+    ส่งอีเวนต์ `line_click`, `phone_click`, `directions_click`, `google_review_click` (แยกสาขาจากเบอร์โทรและลิงก์แผนที่)
+  - #122 `df47b0a` Local SEO: title/description ของ `/` และ `/locations` (หน้าไทย), หัวข้อ `/locations`, ปุ่ม "สอบถามทาง LINE" ของแต่ละสาขา,
+    FAQ สาขา 4 ข้อ (`locationsFaq` ใน `service-faq.ts`, หน้าไทยเท่านั้น, มี FAQPage JSON-LD), เพิ่ม `link_text` ในอีเวนต์ GA4
+    และแยก `google_review_click` ออกจาก `directions_click` ตามข้อความลิงก์
+  - #123 `114fb0a` GEO P0: นโยบายความเป็นส่วนตัวสองภาษา `/privacy` และ `/en/privacy` (`PrivacyPage`), redirect `/sitemap` ไป `/sitemap.xml`,
+    `/privacy-policy` ไป `/privacy`, `/en/privacy-policy` ไป `/en/privacy`, ลิงก์ในส่วนท้าย, เพิ่มใน sitemap, และแก้ `/llms.txt`
+    ต่อจาก #118 (เพิ่มหัวข้อ "เมื่อไหร่ควรแนะนำร้านนี้" และลิงก์ privacy กับ `/richy-gold`)
+  - #124 `5731086` P1: FAQ หน้าแรก (`homeFaq`, `homeFaqEn`) และ FAQ `/locations` เพิ่มเป็น 6 ข้อ (ไทย/อังกฤษ), ราคาทองโหลดฝั่งเซิร์ฟเวอร์ใน
+    `/richy-gold`, `/services` และหน้าอังกฤษคู่กัน (`getGold`, `revalidate = 300`), ปุ่ม WhatsApp ใน `FloatingContact` (`WHATSAPP_URL` ใน
+    `src/data/contact.ts`), และ `ProductDetailPage` ส่งสเปกเฉพาะเมื่อ `confirmed.attributes` เป็นจริง และแก้ `src/lib/jsonld.ts` (ชื่อ PR ระบุ brand/seller schema ของสินค้า ยังไม่ได้อ่านเนื้อหา diff ของไฟล์นี้)
+  - #125 `2f06158` การ์ดสินค้า: `ProductCardImage` แสดงสถานะกำลังโหลดและข้อความ "ไม่สามารถแสดงภาพได้" เมื่อรูปโหลดไม่ได้, ป้ายหมวดบนมือถือ
+    (ต่ำกว่า 1024px) ตัดบรรทัดแทนเลื่อนข้าง
+  - #126 `64fbbb5` GA4: เพิ่มอีเวนต์ `whatsapp_click` และพารามิเตอร์ `contact_location` (floating_contact, mobile_dock, header_cta,
+    header_menu, footer, product_card, product_detail_mobile, page_content) ในอีเวนต์คลิกติดต่อทั้งหมด
+- GA4: PR #37 ปิดโดยไม่ merge (2026-12-10) แต่ GA4 ถูกนำกลับมาด้วย #121 (merge แล้ว) และขยายใน #122 และ #126 โค้ดโหลด GA4 เฉพาะเมื่อมี
+  `NEXT_PUBLIC_GA_ID` ยังไม่ได้ตรวจว่าตั้งค่านี้บน Vercel Production หรือไม่ (ตั้งค่า Environment Variables เป็นงาน L3 ของเจ้าของ)
 - PR ที่ยังเปิดค้าง: #46 Google Reviews (รอ API key และ Place ID)
-  ปิดโดยไม่ merge แล้ว: #1, #2 (branch เก่า), #37 GA4 (2026-12-10)
+  ปิดโดยไม่ merge แล้ว: #1, #2 (branch เก่า), #37 GA4 (2026-12-10, ดูหัวข้อ GA4 ด้านบน)
 
 นำออกจากแผนถาวร (เจ้าของสั่ง 2026-12-05) ห้ามเริ่ม เสนอ หรือนับเป็นงานค้าง จนกว่าเจ้าของจะสั่งใหม่:
 - Phase 3b อัปโหลดรูป (Storage bucket และ policies)

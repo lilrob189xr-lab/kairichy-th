@@ -47,7 +47,8 @@ Workflow:
 2. เขียนหรือเปลี่ยน Supabase Project A (`waaspffxykxvoxgdmplt`): INSERT/UPDATE/DELETE, Seed, Migration,
    Auth, RLS, Policy, Grants/Revoke, Role และ schema `auth`
 3. Vercel Production: Environment Variables, โดเมน, ค่าใช้จ่าย, alias, Promote/Rollback, firewall, สิทธิ์เข้าถึง
-4. Make Production Scenario `9295265` (บอท Messenger)
+4. Make Production Scenario `9295265` (บอท Messenger), `9171015` และ `9272258` ห้ามแตะ แก้ ปิด/เปิด หรือรันโดยไม่ได้รับอนุมัติจากเจ้าของเป็นรายครั้ง
+   (ตรวจอ่านอย่างเดียวได้ และ `9272258` แก้ค่าได้เฉพาะตามคำสั่งของเจ้าของ)
 5. ลบ, เปลี่ยนชื่อ หรือแทนที่รูปใน `public/images/`
 6. เปิดเผย Secret, Token, Key หรือรหัสผ่านในรายงาน, แชท, PR หรือ Git
 7. สิ่งที่ guard ห้าม (deny) ยังห้ามเสมอ: โปรเจกต์ Supabase อื่น, `apply_migration`, push ไป `main`,
