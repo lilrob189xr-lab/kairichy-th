@@ -1,6 +1,9 @@
 {
-  "mode": "broad",
+  "mode": "off",
+  "previousMode": "broad",
   "granted": "2026-12-04",
   "grantedBy": "owner (in chat: approve everything, do not ask for each command)",
-  "summary": "Claude may run every tool call without asking, except the hard stops listed in .claude/hooks/guard.mjs (standingApproval): deleting data or tables on Production, Auth/RLS/grant changes, deleting or renaming product photos, and Vercel domain, billing, environment-variable, alias, promote/rollback or firewall changes. Calls the guard denies stay denied. Set mode to \"off\" (or delete this file) to go back to asking at every approval gate."
+  "revoked": "2026-12-20",
+  "revokedBy": "owner tbird, via AI Business Team v2.0 (CL-PHASE1-GOV)",
+  "summary": "The standing \"broad\" approval is revoked under AI Business Team v2.0. Only mode \"broad\" activates the standing approval in .claude/hooks/guard.mjs (loadStandingApproval); with mode \"off\" the guard asks the owner at every approval gate again. Production merges, writes to Supabase Project A and other Level 3 actions therefore need the owner's approval for each case. Do not set mode back to \"broad\" without the owner's explicit approval."
 }
