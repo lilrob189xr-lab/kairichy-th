@@ -18,8 +18,9 @@ export interface ArticleEn {
 
 export const articlesEnIndex = {
   seo: {
+    // DRAFT description (SEO fix phase 1): waiting for owner approval.
     title: "Guides to Gold, Diamonds and Watches | KAI RICHY",
-    description: "Guides from KAI RICHY in Phuket: how to check real gold, what to prepare when selling gold and diamonds, selling pre-owned luxury watches, gold melting, and jewellery care.",
+    description: "Guides from KAI RICHY Phuket: how to check real gold, selling gold and diamonds, selling pre-owned luxury watches, gold melting and jewellery care.",
   },
   label: "Guides",
   h1: "Guides and Knowledge",

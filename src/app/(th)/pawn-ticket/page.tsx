@@ -18,7 +18,7 @@ import BranchServiceCard from "@/components/brand/BranchServiceCard";
 // part of the site. Copy is owner-approved (src/data/pawn-ticket.ts). No structured data: no rating, price or offer.
 const pageTitle = { absolute: "รับซื้อและไถ่ถอนตั๋วจำนำ ภูเก็ต | KAI RICHY และ RICHY GOLD" };
 const pageDescription =
-  "รับพิจารณาซื้อตั๋วจำนำและรับดำเนินการไถ่ถอนทองคำ เพชร เครื่องประดับ และทรัพย์สินมีค่า ทั้งสองสาขาในภูเก็ต: KAI RICHY เซ็นทรัล ภูเก็ต ฟลอเรสต้า และ RICHY GOLD ตลาดท้ายรถนาคา";
+  "รับพิจารณาซื้อตั๋วจำนำและรับดำเนินการไถ่ถอนทองคำ เพชร เครื่องประดับ และของมีค่า ที่ภูเก็ต 2 สาขา: KAI RICHY เซ็นทรัล ภูเก็ต ฟลอเรสต้า และ RICHY GOLD ตลาดท้ายรถนาคา";
 
 export const metadata: Metadata = {
   title: pageTitle,
