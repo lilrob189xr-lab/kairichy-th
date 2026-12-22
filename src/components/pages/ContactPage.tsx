@@ -89,7 +89,7 @@ export default function ContactPage({ lang }: { lang: Lang }) {
         </div>
       </section>
 
-      <section className="section section--green lux-ed-ct-linep">
+      <section className="section section--green lux-ed-ct-linep lux-ed-ct-tone">
         <div className="container line-panel">
           <div>
             <SectionHead label="LINE" title={en ? "Contact us on LINE" : "ติดต่อทาง LINE"} onGreen>
