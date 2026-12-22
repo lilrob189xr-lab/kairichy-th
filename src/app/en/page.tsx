@@ -7,7 +7,14 @@ import { enMetadata } from "@/lib/en-metadata";
 // Catalog pages are rebuilt from the database at most every 5 minutes (ISR), like the Thai home page.
 export const revalidate = 300;
 
-export const metadata: Metadata = enMetadata("/", homeEn.seo);
+// CTR update (owner-approved 2026-12-23): new <title> and meta description only.
+// Open Graph and Twitter keep the previous strings from homeEn.seo.
+export const metadata: Metadata = {
+  ...enMetadata("/", homeEn.seo),
+  title: { absolute: "Gold & Diamond Shop in Phuket, Central Floresta | KAI RICHY" },
+  description:
+    "Gold and diamond shop at Central Phuket Floresta, 3rd floor, open daily 10:00–20:00, and RICHY GOLD gold buying and melting at Naka Market. KAI RICHY",
+};
 
 export default function Page() {
   return <HomePage lang="en" />;
