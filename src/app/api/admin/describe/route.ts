@@ -24,15 +24,15 @@ const deps: Deps = {
     return !error && !!data && data.length > 0;
   },
   async generate(system, prompt) {
-    const { text } = await generateText({
+    const { text, finishReason } = await generateText({
       model: MODEL,
       instructions: system,
       prompt,
-      maxOutputTokens: 600,
+      maxOutputTokens: 1500, // Thai takes several tokens per word; the draft itself is capped at 600 characters.
       maxRetries: 1,
       abortSignal: AbortSignal.timeout(30_000),
     });
-    return text;
+    return { text, finishReason };
   },
 };
 

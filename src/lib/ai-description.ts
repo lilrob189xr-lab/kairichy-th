@@ -70,13 +70,32 @@ export function buildPrompt(i: DraftInput): { system: string; prompt: string } {
   };
 }
 
+const arabic = (s: string) =>
+  s.replace(/[๐-๙]/g, (d) => String(d.charCodeAt(0) - 0x0e50)).replace(/(\d),(?=\d{3})/g, "$1");
+
 const numbers = (s: string) =>
-  (s.replace(/[๐-๙]/g, (d) => String(d.charCodeAt(0) - 0x0e50))
-    .replace(/(\d),(?=\d{3})/g, "$1")
+  (arabic(s)
     .match(/\d+(\.\d+)?/g) ?? []).map(Number);
 
-// "บาท" is also the gold weight unit, so prices are caught by "ราคา" and by the number check.
-const BANNED = [/ราคา/, /รับประกัน/, /การันตี/, /หลอมต่อหน้า/, /acid/i, /จำนำ/];
+// Matched after normalize(), so spaces, zero-width characters or a decomposed ำ do not get a word through.
+const BANNED = [/ราคา/, /ประกัน/, /การันตี/, /ต่อหน้า/, /acid/i, /แอซิด|แอสิด/, /จำนำ/, /บาทละ|฿/];
+
+const clean = (s: string) =>
+  s.replace(/[\u200B-\u200D\u2060\uFEFF]/g, "").replace(/\u0E4D([\u0E48-\u0E4B]?)\u0E32/g, "$1\u0E33");
+const normalize = (s: string) => clean(s).replace(/\s+/g, "");
+
+// "บาท" is also the gold weight unit: "N บาท" is allowed only when the gold weight says so.
+const bahtAmounts = (s: string) =>
+  [...normalize(arabic(s)).matchAll(/(\d+(?:\.\d+)?)บาท/g)].map((m) => Number(m[1]));
+
+// "แท้" must repeat a claim from the data: the same words just before it, and not "ไม่แท้".
+function unsupportedGenuine(draft: string, source: string): boolean {
+  for (let at = draft.indexOf("แท้"); at >= 0; at = draft.indexOf("แท้", at + 1)) {
+    const claim = draft.slice(at - 3, at + 3);
+    if (at < 3 || claim.startsWith("ไม่") || !source.includes(claim)) return true;
+  }
+  return false;
+}
 
 /** [] = the draft may be shown. */
 export function draftProblems(draft: string, i: DraftInput): string[] {
@@ -87,7 +106,10 @@ export function draftProblems(draft: string, i: DraftInput): string[] {
   const source = lines(i).join("\n");
   const known = new Set(numbers(source));
   if (numbers(text).some((n) => !known.has(n))) problems.push("มีตัวเลขที่ไม่อยู่ในข้อมูล");
-  if (BANNED.some((re) => re.test(text))) problems.push("มีคำต้องห้าม");
-  if (text.includes("แท้") && !source.includes("แท้")) problems.push("ยืนยันความแท้โดยไม่มีข้อมูล");
+  const flat = normalize(text);
+  if (BANNED.some((re) => re.test(flat))) problems.push("มีคำต้องห้าม");
+  const weights = new Set(bahtAmounts(i.gold_weight));
+  if (bahtAmounts(text).some((n) => !weights.has(n))) problems.push("มีจำนวนเงินบาท");
+  if (unsupportedGenuine(flat, normalize(source))) problems.push("ยืนยันความแท้โดยไม่มีข้อมูล");
   return problems;
 }
