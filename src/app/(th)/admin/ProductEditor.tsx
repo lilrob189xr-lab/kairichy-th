@@ -8,6 +8,7 @@ import {
   type CategoryRow, type FormErrors, type ImageRow, type ProductForm, type ProductRow,
 } from "@/lib/admin-rules";
 import { SPEC_LIMITS } from "@/lib/spec-rules";
+import AiDescriptionDraft from "./AiDescriptionDraft";
 import History from "./History";
 import ImageManager from "./ImageManager";
 import { box, errText, errorBox, field } from "./ui";
@@ -199,6 +200,19 @@ export default function ProductEditor({ sb, userId, row, categories, products, i
             </label>
             {flag("confirmed_product_type", "เจ้าของยืนยันประเภทแล้ว")}
             {text("description", "คำอธิบาย", { multiline: true })}
+            <AiDescriptionDraft
+              key={base?.id ?? "new"}
+              sb={sb}
+              input={{
+                name: form.name,
+                category: categories.find((c) => c.id === form.category_id)?.name_th ?? "",
+                product_type: TYPE_TH[form.product_type] ?? "",
+                material: form.material, gold_weight: form.gold_weight, diamond_weight: form.diamond_weight,
+                ring_size: form.ring_size, attributes: form.attributes,
+              }}
+              current={form.description}
+              onUse={(d) => setForm((f) => ({ ...f, description: d, confirmed_description: false }))}
+            />
             {flag("confirmed_description", "เจ้าของยืนยันคำอธิบายแล้ว")}
           </div>
           <div>
