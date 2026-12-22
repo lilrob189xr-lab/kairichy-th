@@ -31,7 +31,7 @@ const problems = [];
 let checks = 0;
 const check = (ok, msg) => { checks++; if (!ok) problems.push(msg); };
 
-const [R] = load(["ai-description"]);
+const [R, H] = load(["ai-description", "ai-describe-handler"]);
 
 const empty = { name: "", category: "", product_type: "", material: "", gold_weight: "", diamond_weight: "", ring_size: "", attributes: [] };
 const base = { ...empty, name: "แหวนเพชร", product_type: "แหวน", material: "ทอง 18K", gold_weight: "1 บาท" };
@@ -66,6 +66,31 @@ fails("เรารับประกันให้", { ...base, name: "ให�
 const p = R.buildPrompt(base);
 check(p.prompt.includes("ทอง 18K") && p.prompt.includes("1 บาท"), "prompt carries the details");
 check(!p.prompt.includes("ไซซ์"), "empty fields are left out of the prompt");
+
+// request handler
+let calls = 0;
+const deps = (over = {}) => ({
+  isAdmin: async () => true,
+  generate: async () => { calls++; return "  แหวนทอง 18K  "; },
+  ...over,
+});
+const run = async (auth, body, over, status, msg) => {
+  calls = 0;
+  const r = await H.handleDescribe(auth, body, deps(over));
+  check(r.status === status, `${msg}: status ${r.status}, want ${status}`);
+  return r;
+};
+for (const auth of [null, "", "Basic x", "Bearer "]) { await run(auth, base, {}, 401, `auth ${auth}`); check(calls === 0, "no model call without token"); }
+await run("Bearer t", base, { isAdmin: async () => false }, 403, "not admin"); check(calls === 0, "no model call for non-admin");
+await run("Bearer t", base, { isAdmin: async () => { throw new Error("x"); } }, 403, "admin check error"); check(calls === 0, "no model call on check error");
+await run("Bearer t", "x", {}, 400, "bad body"); check(calls === 0, "no model call on bad body");
+await run("Bearer t", empty, {}, 400, "not enough data"); check(calls === 0, "no model call without data");
+await run("Bearer t", base, { generate: async () => { throw new Error("boom secret"); } }, 502, "model error")
+  .then((r) => check(!JSON.stringify(r.json).includes("boom"), "provider error text is not returned"));
+await run("Bearer t", base, { generate: async () => "" }, 422, "empty draft");
+await run("Bearer t", base, { generate: async () => "รับประกันราคา" }, 422, "refused draft");
+const ok = await run("Bearer t", base, {}, 200, "ok");
+check(ok.json.draft === "แหวนทอง 18K" && calls === 1, "trimmed draft from one call");
 
 if (problems.length) {
   console.error(`FAIL ai description: ${problems.length} of ${checks} checks`);
