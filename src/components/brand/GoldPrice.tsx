@@ -18,9 +18,9 @@ type State = { status: "loading" } | { status: "ok"; data: GoldPrices } | { stat
  *  null/absent: starts in the loading state and the client fetches /api/gold, as before. */
 export default function GoldPrice({ variant, label = "Gold Price Reference", initialData = null }: { variant: "home" | "services"; label?: string; initialData?: GoldPrices | null }) {
   const [state, setState] = useState<State>(initialData ? { status: "ok", data: initialData } : { status: "loading" });
-  // English readers: the English We Buy page has the same gold-buying section (the services page is Thai-only).
+  // English readers: the English We Buy page has the same gold-buying section (/services only links to it).
   const { lang } = useLang();
-  const buyingHref = lang === "en" ? "/en/we-buy#gold-precious-metals" : "/services#gold-precious-metals";
+  const buyingHref = lang === "en" ? "/en/we-buy#gold-precious-metals" : "/we-buy#gold-precious-metals";
 
   useEffect(() => {
     let alive = true;
