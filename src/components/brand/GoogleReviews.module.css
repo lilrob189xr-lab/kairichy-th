@@ -1,0 +1,260 @@
+/* Google Reviews: Quiet Luxury styling using KAI RICHY palette (Ivory #F5F1E8, Ink #24241F, Champagne Gold #C7AD76, Deep Emerald #0B241D). */
+.section {
+  border-top: 1px solid rgba(199, 173, 118, 0.45);
+  border-bottom: 1px solid rgba(199, 173, 118, 0.45);
+}
+
+.branch {
+  margin-top: var(--sp-6);
+}
+
+.branch + .branch {
+  margin-top: var(--sp-8);
+}
+
+/* Reserved minimum height keeps idle -> loading -> empty/fallback transitions stable with zero CLS. */
+.branchReserved {
+  min-height: 156px;
+}
+
+.branchInlineReserved {
+  min-height: 84px;
+}
+
+.branchHead {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-4);
+  padding-bottom: var(--sp-3);
+  margin-bottom: var(--sp-5);
+  border-bottom: 1px solid rgba(199, 173, 118, 0.45);
+}
+
+.branchNo {
+  font-family: var(--font-display);
+  font-size: 2.25rem;
+  line-height: 1;
+  color: #C7AD76;
+  font-weight: 300;
+}
+
+.branchBrand {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  letter-spacing: 0.14em;
+  color: #0B241D;
+}
+
+.branchName {
+  display: block;
+  font-family: var(--font-thai);
+  font-size: 0.9rem;
+  color: var(--ink-70);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--sp-5);
+}
+
+@media (min-width: 768px) {
+  .grid {
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  }
+}
+
+.card {
+  position: relative;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-6) var(--sp-5) var(--sp-5);
+  background: var(--white);
+  border: 1px solid rgba(199, 173, 118, 0.5);
+  border-radius: var(--radius-sm);
+}
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.stars {
+  color: #C7AD76;
+  letter-spacing: 0.14em;
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+.starsEmpty {
+  color: rgba(199, 173, 118, 0.4);
+}
+
+.quote {
+  margin: 0;
+  font-family: var(--font-thai);
+  font-size: 0.98rem;
+  line-height: 1.8;
+  color: #24241F;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 6;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.more {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.85rem;
+  color: #0B241D;
+  text-decoration: underline;
+  text-decoration-color: #C7AD76;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.author {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-top: auto;
+  padding-top: var(--sp-3);
+  border-top: 1px solid rgba(199, 173, 118, 0.35);
+}
+
+.avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: none;
+}
+
+.meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.name {
+  font-weight: 500;
+  color: #0B241D;
+  text-decoration: none;
+}
+
+a.name:hover {
+  text-decoration: underline;
+}
+
+.date {
+  font-size: 0.8rem;
+  color: var(--ink-55);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-4);
+  margin: 0;
+  font-size: 0.78rem;
+}
+
+.links a {
+  color: var(--ink-55);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-top: var(--sp-5);
+  padding-top: var(--sp-3);
+  border-top: 1px solid rgba(199, 173, 118, 0.3);
+}
+
+.footCompact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.all {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #0B241D;
+  font-weight: 500;
+  font-size: 0.92rem;
+  text-decoration: underline;
+  text-decoration-color: #C7AD76;
+  text-underline-offset: 4px;
+}
+
+/* Google Maps text attribution per Places API policy:
+   Roboto or sans-serif, weight 400, 12-16px, #5E5E5E (>=4.5:1 contrast on #F5F1E8 Ivory), no wrapping, no translation. */
+.attribution {
+  font-family: Roboto, Arial, sans-serif;
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 1.2;
+  color: #5E5E5E;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.fallback {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.statusSlot {
+  min-height: 24px;
+  display: flex;
+  align-items: center;
+}
+
+.loadingText {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--ink-55);
+  padding-left: var(--sp-3);
+  border-left: 2px solid #C7AD76;
+}
+
+.note {
+  margin-top: var(--sp-6);
+  font-size: 0.8rem;
+  color: var(--ink-55);
+  max-width: 72ch;
+}
+
+.inline {
+  margin-top: var(--sp-7);
+  padding-top: var(--sp-6);
+  border-top: 1px solid rgba(199, 173, 118, 0.45);
+}
+
+.inline .branch {
+  margin-top: var(--sp-3);
+}

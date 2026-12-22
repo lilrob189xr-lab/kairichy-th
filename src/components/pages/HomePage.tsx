@@ -10,6 +10,7 @@ import SectionHead from "@/components/ui/SectionHead";
 import Photo from "@/components/ui/Photo";
 import CategoryTile from "@/components/brand/CategoryTile";
 import BranchCard from "@/components/brand/BranchCard";
+import { HomeReviews } from "@/components/brand/GoogleReviews";
 import FactsBar from "@/components/brand/FactsBar";
 import GoldPrice from "@/components/brand/GoldPrice";
 import FaqSection from "@/components/brand/FaqSection";
@@ -205,6 +206,9 @@ export default async function HomePage({ lang }: { lang: Lang }) {
 
       {/* P1 Q&A (owner-approved 2026-12-20): 4 questions with FAQPage JSON-LD, built from confirmed branch facts. */}
       {lang === "en" ? <FaqSection groups={homeFaqEn} tone="white" lang="en" /> : <FaqSection groups={homeFaq} tone="white" />}
+
+      {/* 9. Google reviews per branch (client-loaded near viewport via /api/reviews, no-store) */}
+      <HomeReviews />
 
     </div>
   );
