@@ -165,7 +165,7 @@ export default function LocationsPage({ lang }: { lang: Lang }) {
       {/* Thai only: 4 branch FAQs with FAQPage JSON-LD, built from confirmed branch facts (no parking, fees or prices). */}
       {/* Branch FAQs with FAQPage JSON-LD, built from confirmed branch facts (no parking, fees or prices).
           Thai: 4 existing + 2 P1 questions. English: the same 6 questions (P1, owner-approved 2026-12-20). */}
-      {en ? <FaqSection groups={locationsFaqEn} tone="white" lang="en" /> : <FaqSection groups={locationsFaqWithP1} tone="white" />}
+      {en ? <FaqSection groups={locationsFaqEn} title="Frequently Asked Questions" tone="white" lang="en" /> : <FaqSection groups={locationsFaqWithP1} tone="white" />}
 
       <ContactCta />
     </div>

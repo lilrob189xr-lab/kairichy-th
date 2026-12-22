@@ -204,7 +204,7 @@ export default async function HomePage({ lang }: { lang: Lang }) {
       </section>
 
       {/* P1 Q&A (owner-approved 2026-12-20): 4 questions with FAQPage JSON-LD, built from confirmed branch facts. */}
-      {lang === "en" ? <FaqSection groups={homeFaqEn} tone="white" lang="en" /> : <FaqSection groups={homeFaq} tone="white" />}
+      {lang === "en" ? <FaqSection groups={homeFaqEn} title="Frequently Asked Questions" tone="white" lang="en" /> : <FaqSection groups={homeFaq} tone="white" />}
 
     </div>
   );
