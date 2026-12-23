@@ -12,7 +12,8 @@
   margin-top: var(--sp-8);
 }
 
-/* Reserved minimum height keeps idle -> loading -> empty/fallback transitions stable with zero CLS. */
+/* Reserved minimum height keeps idle -> loading transitions stable with low CLS.
+   Removed once the fallback is shown, so no blank reserved space remains. */
 .branchReserved {
   min-height: 156px;
 }
@@ -257,4 +258,40 @@ a.name:hover {
 
 .inline .branch {
   margin-top: var(--sp-3);
+}
+
+/* Branch rating summary: average stars + "4.8 จาก 5 · 120 รีวิวบน Google" / "4.8 out of 5 · 120 reviews on Google". */
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+  margin: 0 0 var(--sp-5);
+}
+
+.avgStars {
+  position: relative;
+  display: inline-block;
+  font-size: 1.05rem;
+  white-space: nowrap;
+}
+
+.avgStarsBase {
+  color: rgba(199, 173, 118, 0.45);
+}
+
+.avgStarsFill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: hidden;
+  color: #C7AD76;
+  white-space: nowrap;
+}
+
+.summaryText {
+  font-family: var(--font-thai);
+  font-size: 0.92rem;
+  letter-spacing: 0.02em;
+  color: var(--ink-70);
 }

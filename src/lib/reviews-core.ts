@@ -16,6 +16,10 @@ export interface BranchReviewsData {
   ok: true;
   placeName: string | null;
   placeUri: string | null;
+  /** Place average rating (1-5) as returned by Google; null when Google does not return it. */
+  rating: number | null;
+  /** Total number of ratings/reviews on Google; null when Google does not return it. */
+  userRatingCount: number | null;
   reviews: PublicReview[];
 }
 
@@ -43,6 +47,8 @@ export interface RawPlace {
   googleMapsUri?: string;
   nationalPhoneNumber?: string;
   internationalPhoneNumber?: string;
+  rating?: number;
+  userRatingCount?: number;
   reviews?: RawReview[];
 }
 
@@ -84,3 +90,28 @@ export const phoneMatches = (place: RawPlace, branchPhoneHref: string) => {
   const want = phoneKey(branchPhoneHref);
   return want.length === 9 && [place.nationalPhoneNumber, place.internationalPhoneNumber].some((p) => phoneKey(p) === want);
 };
+
+/**
+ * Place-level rating summary (average rating and total review count) exactly as Google returns it.
+ * Each value is null unless Google returns a valid number, so the summary is only shown when available.
+ */
+export function pickSummary(place: RawPlace): { rating: number | null; userRatingCount: number | null } {
+  const rating =
+    typeof place.rating === "number" && Number.isFinite(place.rating) && place.rating >= 1 && place.rating <= 5
+      ? place.rating
+      : null;
+  const userRatingCount =
+    typeof place.userRatingCount === "number" && Number.isInteger(place.userRatingCount) && place.userRatingCount > 0
+      ? place.userRatingCount
+      : null;
+  return { rating, userRatingCount };
+}
+
+/** Quiet summary copy, e.g. TH "4.8 จาก 5 · 120 รีวิวบน Google", EN "4.8 out of 5 · 120 reviews on Google". */
+export function formatSummary(rating: number, userRatingCount: number, lang: "th" | "en"): string {
+  const avg = rating.toFixed(1);
+  const count = userRatingCount.toLocaleString("en-US");
+  return lang === "en"
+    ? `${avg} out of 5 · ${count} ${userRatingCount === 1 ? "review" : "reviews"} on Google`
+    : `${avg} จาก 5 · ${count} รีวิวบน Google`;
+}

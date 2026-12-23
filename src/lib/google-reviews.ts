@@ -2,13 +2,13 @@
 // Never import this file from any client component.
 import { branches, type BranchId } from "@/data/branches";
 import { reviewPlaceEnv, reviewPlaceIds } from "@/data/review-places";
-import { MIN_REVIEWS, phoneMatches, pickReviews, type BranchReviewsData, type RawPlace } from "@/lib/reviews-core";
+import { MIN_REVIEWS, phoneMatches, pickReviews, pickSummary, type BranchReviewsData, type RawPlace } from "@/lib/reviews-core";
 
 // Google Reviews via Places API (New), Place Details.
 // - API key is read strictly from process.env.GOOGLE_PLACES_API_KEY (never NEXT_PUBLIC_).
 // - Field mask requests only the fields used (Place Details Enterprise + Atmosphere SKU).
 // - Per Google Maps Platform terms, Places review content is NEVER cached or stored in any database or memory cache.
-const FIELDS = "displayName,googleMapsUri,nationalPhoneNumber,internationalPhoneNumber,reviews";
+const FIELDS = "displayName,googleMapsUri,nationalPhoneNumber,internationalPhoneNumber,rating,userRatingCount,reviews";
 const TIMEOUT_MS = 6000;
 
 export type ReviewsResult =
@@ -64,6 +64,7 @@ export async function getBranchReviews(id: BranchId, lang: "th" | "en"): Promise
       ok: true,
       placeName: place.displayName?.text ?? null,
       placeUri: place.googleMapsUri ?? branch.mapsUrl,
+      ...pickSummary(place),
       reviews,
     };
   } catch (e) {

@@ -40,4 +40,24 @@ console.log("OK");
     );
     assert.match(out, /OK/);
   });
+  it("returns the rating summary only when Google returns valid values, with quiet TH/EN copy", () => {
+    const out = execSync(
+      `npx --yes tsx -e '
+import assert from "node:assert/strict";
+import { pickSummary, formatSummary } from "./src/lib/reviews-core.ts";
+
+assert.deepEqual(pickSummary({ rating: 4.8, userRatingCount: 120 }), { rating: 4.8, userRatingCount: 120 });
+assert.deepEqual(pickSummary({}), { rating: null, userRatingCount: null });
+assert.deepEqual(pickSummary({ rating: 0, userRatingCount: -3 }), { rating: null, userRatingCount: null });
+assert.deepEqual(pickSummary({ rating: 5 }), { rating: 5, userRatingCount: null });
+assert.equal(formatSummary(4.8, 120, "th"), "4.8 จาก 5 · 120 รีวิวบน Google");
+assert.equal(formatSummary(4.8, 120, "en"), "4.8 out of 5 · 120 reviews on Google");
+assert.equal(formatSummary(5, 1, "en"), "5.0 out of 5 · 1 review on Google");
+assert.equal(formatSummary(4.75, 1234, "en"), "4.8 out of 5 · 1,234 reviews on Google");
+console.log("OK");
+'`,
+      { encoding: "utf8" }
+    );
+    assert.match(out, /OK/);
+  });
 });

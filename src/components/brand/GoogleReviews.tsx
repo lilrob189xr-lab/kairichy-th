@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { branches, type Branch, type BranchId } from "@/data/branches";
 import { T, useLang, type Lang } from "@/components/i18n/LangProvider";
-import type { BranchReviewsData, PublicReview } from "@/lib/reviews-core";
+import { formatSummary, type BranchReviewsData, type PublicReview } from "@/lib/reviews-core";
 import s from "./GoogleReviews.module.css";
 
 // Genuine Google reviews per branch, fetched through server-side /api/reviews (no-store)
@@ -11,7 +11,9 @@ import s from "./GoogleReviews.module.css";
 // - Shows up to 5 reviews per branch as returned by Google (all ratings 1-5, never filtered to 5 stars).
 // - Original review text is shown untranslated and unedited.
 // - On error, empty response, or missing key: hides review cards while keeping the branch link to Google Maps.
-// - Reserves vertical height to minimize Cumulative Layout Shift (CLS).
+// - Shows the branch rating summary (average stars, average to 1 decimal, total review count) only when Google returns both values.
+// - Reserves vertical height while idle/loading to minimize Cumulative Layout Shift (CLS);
+//   once the fallback (error / empty / no key) is shown, the reserved height collapses to the content.
 
 type FetchState = { status: "idle" | "loading" | "done"; data: BranchReviewsData | null };
 
@@ -88,6 +90,36 @@ function Stars({ rating, lang }: { rating: number; lang: Lang }) {
       <span aria-hidden="true">{filled}</span>
       {empty && <span className={s.starsEmpty} aria-hidden="true">{empty}</span>}
     </span>
+  );
+}
+
+/** Average rating as 5 gold stars with a partial fill for fractional averages (e.g. 4.8). */
+function AverageStars({ rating, lang }: { rating: number; lang: Lang }) {
+  const pct = Math.max(0, Math.min(100, (rating / 5) * 100));
+  return (
+    <span
+      className={`${s.stars} ${s.avgStars}`}
+      role="img"
+      aria-label={
+        lang === "en"
+          ? "Average rating " + rating.toFixed(1) + " out of 5 stars"
+          : "คะแนนเฉลี่ย " + rating.toFixed(1) + " จาก 5 ดาว"
+      }
+    >
+      <span className={s.avgStarsBase} aria-hidden="true">☆☆☆☆☆</span>
+      <span className={s.avgStarsFill} style={{ width: `${pct}%` }} aria-hidden="true">★★★★★</span>
+    </span>
+  );
+}
+
+function RatingSummary({ data, lang }: { data: BranchReviewsData; lang: Lang }) {
+  const { rating, userRatingCount } = data;
+  if (typeof rating !== "number" || typeof userRatingCount !== "number") return null;
+  return (
+    <p className={s.summary}>
+      <AverageStars rating={rating} lang={lang} />
+      <span className={s.summaryText}>{formatSummary(rating, userRatingCount, lang)}</span>
+    </p>
   );
 }
 
@@ -181,10 +213,12 @@ function BranchReviewBlock({
   const status = state?.status ?? "idle";
   const data = state?.data ?? null;
   const mapsHref = data?.placeUri ?? branch.mapsUrl;
+  const isFallback = status === "done" && !data;
+  const reserved = showBranchHeader ? s.branchReserved : s.branchInlineReserved;
 
   return (
     <div
-      className={`${s.branch} ${showBranchHeader ? s.branchReserved : s.branchInlineReserved}`}
+      className={`${s.branch} ${isFallback ? "" : reserved}`}
       aria-label={lang === "en" ? `Google reviews: ${branch.nameEn ?? branch.brandName}` : `รีวิวจาก Google: ${branch.nameTh}`}
       role="group"
     >
@@ -202,6 +236,7 @@ function BranchReviewBlock({
 
       {data ? (
         <>
+          <RatingSummary data={data} lang={lang} />
           <div className={s.grid}>
             {data.reviews.map((r, i) => (
               <ReviewCard key={`${r.author.name}-${r.publishTime ?? i}`} r={r} lang={lang} />
@@ -219,13 +254,15 @@ function BranchReviewBlock({
         </>
       ) : (
         <div className={s.fallback}>
-          <div className={s.statusSlot} aria-live="polite">
-            {status === "loading" && (
-              <p className={s.loadingText}>
-                {lang === "en" ? "Loading Google reviews" : "กำลังโหลดรีวิวจาก Google"}
-              </p>
-            )}
-          </div>
+          {!isFallback && (
+            <div className={s.statusSlot} aria-live="polite">
+              {status === "loading" && (
+                <p className={s.loadingText}>
+                  {lang === "en" ? "Loading Google reviews" : "กำลังโหลดรีวิวจาก Google"}
+                </p>
+              )}
+            </div>
+          )}
           <footer className={s.footCompact}>
             <a className={s.all} href={mapsHref} target="_blank" rel="noopener noreferrer">
               {lang === "en" ? "Read customer reviews on Google" : "อ่านรีวิวลูกค้าบน Google"}{" "}
