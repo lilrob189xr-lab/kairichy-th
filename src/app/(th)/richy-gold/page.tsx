@@ -23,7 +23,7 @@ import { meltingFaq } from "@/data/service-faq";
 // CTR update for preview (owner chose the recommended draft 2026-12-23, preview only, not approved for production).
 // Only <title> and meta description change. og/twitter are built from pageTitle/pageDescription by pageSocial, so the
 // share text follows the new strings automatically. schemaDescription below is unchanged.
-const pageTitle = { absolute: "ร้านหลอมทองภูเก็ต รับซื้อทอง ตลาดท้ายรถนาคา | RICHY GOLD" };
+const pageTitle = { absolute: "ร้านหลอมทองภูเก็ต หลอมทองภูเก็ต ตลาดท้ายรถนาคา | RICHY GOLD" };
 const pageDescription =
   "ร้านหลอมทองภูเก็ต RICHY GOLD ตลาดท้ายรถนาคา รับซื้อทองคำ ตรวจเปอร์เซ็นต์ทองด้วย X-Ray เปิดทุกวัน 09:00–19:30 ประเมินราคาทาง LINE โทร 082-974-4242";
 // Structured data keeps the description it had before this change (no Schema edits in this round).
