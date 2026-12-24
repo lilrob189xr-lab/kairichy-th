@@ -13,6 +13,8 @@ export interface EnglishProductContent {
   specs?: { label: string; value: string }[];
   /** Optional single related English product slug (owner-approved pairs only, max 1 link per page). */
   relatedSlug?: string;
+  /** Link text shown on this page's related link when it must differ from the destination's English name (owner request 2026-12-24). */
+  relatedLabel?: string;
 }
 
 export const enProductContent: Record<string, EnglishProductContent> = {
@@ -174,7 +176,8 @@ export const enProductContent: Record<string, EnglishProductContent> = {
         "value": "Jubilee box and GIA certificate"
       }
     ],
-    "relatedSlug": "gold-solitaire-pave-ring"
+    "relatedSlug": "gold-solitaire-pave-ring",
+    "relatedLabel": "Jubilee Solitaire Diamond Ring with Pavé Shoulders"
   },
   "piaget-multi-row-diamond-ring": {
     "description": "A wide Piaget diamond band in 18K gold, with several rows of round diamonds pavé-set across the top of the ring. The inside of the wide band is polished, for comfortable wear.",

@@ -296,11 +296,10 @@ async function EnglishBody({ p, en }: { p: Product; en: EnglishProduct }) {
         </div>
         {relatedProduct && relatedEn && (
           <div className="pdetail-extras">
-            <section className="pdetail-related" aria-labelledby="pdetail-related-heading">
-              <p className="label gold">Related Piece</p>
-              <h2 id="pdetail-related-heading">Similar piece in the collection</h2>
+            {/* Owner request 2026-12-24: no visible headings above the related link; at most 1 link, only the 2 approved pairs. */}
+            <section className="pdetail-related" aria-label="Related piece">
               <Link className="pdetail-related__card" href={`/en/products/${relatedProduct.slug}`}>
-                <span className="pdetail-related__title">{relatedEn.name}</span>
+                <span className="pdetail-related__title">{content?.relatedLabel ?? relatedEn.name}</span>
                 <span className="pdetail-related__cta">View piece details →</span>
               </Link>
             </section>
