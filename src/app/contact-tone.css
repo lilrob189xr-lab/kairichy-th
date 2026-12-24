@@ -49,3 +49,12 @@
 @media (min-width: 1024px) {
   .lux-ed--contact .lux-ed-ct-linep.lux-ed-ct-tone .line-panel { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Desktop: centre the LINE heading, text and buttons now that the QR is hidden,
+   so the empty space is not left on one side only. Mobile keeps its left-aligned layout. */
+@media (min-width: 1024px) {
+  .lux-ed--contact .lux-ed-ct-linep.lux-ed-ct-tone .line-panel > div { text-align: center; }
+  .lux-ed--contact .lux-ed-ct-linep.lux-ed-ct-tone .line-panel .label { justify-content: center; }
+  .lux-ed--contact .lux-ed-ct-linep.lux-ed-ct-tone .line-panel .shead__text p { margin-inline: auto; }
+  .lux-ed--contact .lux-ed-ct-linep.lux-ed-ct-tone .line-panel .stack-btns { margin-inline: auto; }
+}
