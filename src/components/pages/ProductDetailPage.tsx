@@ -300,7 +300,6 @@ async function EnglishBody({ p, en }: { p: Product; en: EnglishProduct }) {
             <section className="pdetail-related" aria-label="Related piece">
               <Link className="pdetail-related__card" href={`/en/products/${relatedProduct.slug}`}>
                 <span className="pdetail-related__title">{content?.relatedLabel ?? relatedEn.name}</span>
-                <span className="pdetail-related__cta">View piece details →</span>
               </Link>
             </section>
           </div>
