@@ -21,9 +21,10 @@ import { meltingFaq } from "@/data/service-faq";
 // /services/gold-melting covers the service details and steps; /we-buy covers buying in depth.
 // Search intent: gold melting at the Naka branch. "รับซื้อทอง ภูเก็ต" is targeted by /we-buy, so it is not in this title.
 // CTR update for preview (owner chose the recommended draft 2026-12-23, preview only, not approved for production).
+// 2026-12-24 09:27: owner chose "B", the non-repeated Thai title (preview only, not approved for production).
 // Only <title> and meta description change. og/twitter are built from pageTitle/pageDescription by pageSocial, so the
 // share text follows the new strings automatically. schemaDescription below is unchanged.
-const pageTitle = { absolute: "ร้านหลอมทองภูเก็ต หลอมทองภูเก็ต ตลาดท้ายรถนาคา | RICHY GOLD" };
+const pageTitle = { absolute: "ร้านหลอมทองภูเก็ต ตลาดท้ายรถนาคา | RICHY GOLD" };
 const pageDescription =
   "ร้านหลอมทองภูเก็ต RICHY GOLD ตลาดท้ายรถนาคา รับซื้อทองคำ ตรวจเปอร์เซ็นต์ทองด้วย X-Ray เปิดทุกวัน 09:00–19:30 ประเมินราคาทาง LINE โทร 082-974-4242";
 // Structured data keeps the description it had before this change (no Schema edits in this round).
