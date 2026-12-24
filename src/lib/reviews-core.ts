@@ -2,6 +2,8 @@
 
 /** Review as the browser receives it: only what is displayed, unchanged from Google. */
 export interface PublicReview {
+  /** Stable identifier from Google Places API (New) `review.name`, or fallback to `reviewUri`. */
+  id: string | null;
   rating: number;
   text: string;
   languageCode: string | null;
@@ -32,6 +34,7 @@ export const phoneKey = (s: string | null | undefined) => (s ?? "").replace(/\D/
 type LocalizedText = { text?: string; languageCode?: string } | undefined;
 
 export interface RawReview {
+  name?: string;
   rating?: number;
   text?: LocalizedText;
   originalText?: LocalizedText;
@@ -66,7 +69,10 @@ export function pickReviews(place: RawPlace): PublicReview[] {
     const t = r.originalText?.text?.trim() ? r.originalText : r.text;
     const name = r.authorAttribution?.displayName?.trim();
     if (!t?.text?.trim() || !name) continue;
+    const reviewUri = httpsOrNull(r.googleMapsUri);
+    const id = r.name?.trim() || reviewUri;
     out.push({
+      id,
       rating: Math.round(r.rating),
       text: t.text,
       languageCode: t.languageCode ?? null,
@@ -77,12 +83,46 @@ export function pickReviews(place: RawPlace): PublicReview[] {
         uri: httpsOrNull(r.authorAttribution?.uri),
         photoUri: httpsOrNull(r.authorAttribution?.photoUri),
       },
-      reviewUri: httpsOrNull(r.googleMapsUri),
+      reviewUri,
       flagUri: httpsOrNull(r.flagContentUri),
     });
     if (out.length === MAX_REVIEWS) break;
   }
   return out;
+}
+
+/**
+ * Deterministic Homepage review selection operating strictly on live reviews returned by Google.
+ *
+ * - Never filters by star rating, never edits text, never fabricates reviews.
+ * - When `approvedIds` contains owner-approved Google review identifiers (`review.id` or `review.reviewUri`),
+ *   returns matching live reviews in the owner's approved order.
+ * - When `approvedIds` is empty (or none of the approved IDs appear in Google's current response),
+ *   falls back to the live reviews Google returned (up to MAX_REVIEWS) in Google's order.
+ */
+export function selectHomepageReviews(
+  reviews: readonly PublicReview[],
+  approvedIds: readonly string[],
+): { reviews: PublicReview[]; isCuratedSubset: boolean } {
+  const cleanedIds = approvedIds.map((id) => id.trim()).filter(Boolean);
+  if (cleanedIds.length === 0) {
+    return { reviews: [...reviews], isCuratedSubset: false };
+  }
+
+  const picked: PublicReview[] = [];
+  const seen = new Set<PublicReview>();
+  for (const targetId of cleanedIds) {
+    const match = reviews.find((r) => !seen.has(r) && (r.id === targetId || r.reviewUri === targetId));
+    if (match) {
+      seen.add(match);
+      picked.push(match);
+    }
+  }
+
+  if (picked.length === 0) {
+    return { reviews: [...reviews], isCuratedSubset: false };
+  }
+  return { reviews: picked, isCuratedSubset: true };
 }
 
 /** True when the place's phone number is the branch's own number (guards against a wrong Place ID). */
