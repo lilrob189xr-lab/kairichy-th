@@ -20,9 +20,9 @@ export default function ContactCta({ art, className }: { art?: React.ReactNode; 
       </div>
     </div>
   );
-  if (!art) return <section className="section section--green cta">{inner}</section>;
+  if (!art) return <section className="section section--green cta lux-ed-ct-tone">{inner}</section>;
   return (
-    <section className={`section section--green cta ${className ?? ""}`.trim()}>
+    <section className={`section section--green cta lux-ed-ct-tone ${className ?? ""}`.trim()}>
       <div className="container lux-ed-pr-close__grid">{art}{inner}</div>
     </section>
   );
