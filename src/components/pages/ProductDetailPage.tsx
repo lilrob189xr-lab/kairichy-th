@@ -9,6 +9,7 @@ import { branches } from "@/data/branches";
 import { ukSpelling } from "@/lib/uk";
 import { catalogConfig, categoryOf, getCategories, getVisibleProducts, titleOf } from "@/lib/catalog";
 import { englishProductOf, type EnglishProduct } from "@/lib/en-product-page";
+import { enProductContent } from "@/lib/en-product-content";
 import { productTypes } from "@/data/productTypes";
 import type { Product } from "@/data/products";
 import { siteUrl } from "@/lib/site";
@@ -215,7 +216,11 @@ async function EnglishBody({ p, en }: { p: Product; en: EnglishProduct }) {
   const at = all.findIndex((x) => x.id === p.id);
   const target = (x?: Product) => (x ? { slug: x.slug, title: englishProductOf(x)!.name } : undefined);
   const price = p.confirmed.price && p.price !== null ? p.price : null;
-  const specs = enSpecsOf(p);
+  const content = enProductContent[p.slug];
+  const description = content?.description ?? en.seo.description;
+  const specs = [...(content?.specs ?? []), ...enSpecsOf(p)];
+  const relatedProduct = content?.relatedSlug ? all.find((x) => x.slug === content.relatedSlug) : undefined;
+  const relatedEn = relatedProduct ? englishProductOf(relatedProduct) : null;
   const crumbs = breadcrumbLd([
     { name: "Home", path: "/en" },
     { name: "Collection", path: "/en/products" },
@@ -228,7 +233,7 @@ async function EnglishBody({ p, en }: { p: Product; en: EnglishProduct }) {
     slug: p.slug,
     path,
     title: en.name,
-    description: en.seo.description,
+    description,
     imagePaths: p.verification === "photo-needs-owner-confirmation" ? [] : p.images.map((im) => im.src),
     attributes: p.confirmed.attributes ? p.attributes : [],
     price,
@@ -271,8 +276,8 @@ async function EnglishBody({ p, en }: { p: Product; en: EnglishProduct }) {
             </div>
 
             <div className="pdetail__body">
-              {/* Owner-approved English description (product-seo.ts, WP-1B), used as the intro (approved 2026-12-17). */}
-              <p>{en.seo.description}</p>
+              {/* On-page English Product Description (en-product-content.ts, approved 2026-12-24), falling back to en.seo.description. */}
+              <p>{description}</p>
 
               {price !== null || specs.length > 0 ? (
                 <dl className="specs">
@@ -289,6 +294,17 @@ async function EnglishBody({ p, en }: { p: Product; en: EnglishProduct }) {
             </div>
           </div>
         </div>
+        {relatedProduct && relatedEn && (
+          <div className="pdetail-extras">
+            {/* Owner request 2026-12-24: no visible headings above the related link; at most 1 link, only the 2 approved pairs. */}
+            <section className="pdetail-related" aria-label="Related piece">
+              <Link className="pdetail-related__card" href={`/en/products/${relatedProduct.slug}`}>
+                <span className="pdetail-related__title">{content?.relatedLabel ?? relatedEn.name}</span>
+                <span className="pdetail-related__cta">View piece details →</span>
+              </Link>
+            </section>
+          </div>
+        )}
         <ProductNav lang="en" prev={target(all[at - 1])} next={target(all[at + 1])} backHref={cat ? `/en/products?category=${cat.slug}` : "/en/products"} />
       </div>
     </section>
