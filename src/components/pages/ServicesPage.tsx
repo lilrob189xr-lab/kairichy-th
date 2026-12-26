@@ -10,6 +10,8 @@ import { T } from "@/components/i18n/LangProvider";
 import GreekIcon from "@/components/ui/GreekIcon";
 import Icon from "@/components/ui/Icon";
 import LineLink from "@/components/i18n/LineLink";
+import FaqSection from "@/components/brand/FaqSection";
+import { servicesFaq } from "@/data/service-faq";
 import { servicesEn } from "@/data/en-pages";
 import { isThaiOnlyHref, localizeHref } from "@/lib/i18n-routes";
 import { ukSpelling } from "@/lib/uk";
@@ -177,6 +179,8 @@ export default async function ServicesPage({ lang }: { lang: Lang }) {
           </div>
         </div>
       </section>
+
+      {en ? <FaqSection groups={servicesEn.faq} title={servicesEn.faqH2} tone="white" lang="en" /> : <FaqSection groups={servicesFaq} tone="white" />}
 
       <ServicesContact />
     </div>

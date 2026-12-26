@@ -92,6 +92,7 @@ export const faqGroups: FaqGroup[] = [
         // ID card: confirmed by the shop 2026-12-26. Selling only; pawn tickets and consignment list their own documents.
         a: [
           "การขายสินค้าให้ร้านใช้บัตรประชาชนเพียงใบเดียว",
+          "หากไม่มีบัตรประชาชน กรุณาสอบถามสาขาก่อนเดินทางว่าต้องเตรียมอะไรบ้าง",
           "ส่วนวิธีรับชำระเงินและระยะเวลาดำเนินการ กรุณาสอบถามกับสาขาที่คุณสะดวกใช้บริการ ผ่าน LINE หรือโทรศัพท์",
         ],
       },
