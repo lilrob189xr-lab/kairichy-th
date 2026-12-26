@@ -35,6 +35,8 @@ export const photos: Record<string, Photo> = {
   "MOOD-BOUTIQUE": { id: "MOOD-BOUTIQUE", src: "/images/mood/mood-boutique.jpg", alt: "ภาพประกอบบรรยากาศบูติกเครื่องประดับ (ภาพตกแต่ง ไม่ใช่ภาพร้านจริง)", width: 818, height: 475 },
   "MOOD-PACKAGING": { id: "MOOD-PACKAGING", src: "/images/mood/mood-packaging.jpg", alt: "ภาพประกอบ: กล่องสีเขียวและกำไลเพชรบนหินอ่อน (ภาพตกแต่ง)", width: 729, height: 386 },
   "XRAY": { id: "IMG_3621", src: "/images/services/xray-machine.jpg", alt: "เครื่องตรวจสอบโลหะมีค่าด้วย X-Ray ของ KAI RICHY พร้อมคอมพิวเตอร์แสดงผล", altEn: "X-Ray precious metal testing machine and display at KAI RICHY", width: 1108, height: 1477 },
+  // Consignment card on Services: shop photo IMG_6955 supplied 2026-12-27. Only light, colour and sharpness adjusted; the watches are unaltered. DRAFT: English alt text awaiting owner approval.
+  "CONSIGNMENT": { id: "IMG_6955", src: "/images/services/consignment-watches.jpg", alt: "นาฬิกา Rolex 4 เรือนบนกล่องสีเขียว พร้อมถุง KAI RICHY DIAMOND", altEn: "Four Rolex watches on a green box with a KAI RICHY DIAMOND bag", width: 960, height: 960 },
   "KR-STORE": { id: "KR-STORE_01_main", src: "/images/catalog/KR-STORE/KR-STORE_01_main-gallery.jpg", alt: "ทีมงานหน้าร้าน KAI RICHY", width: 600, height: 800 },
 };
 

@@ -8,7 +8,6 @@ import GoldPrice from "@/components/brand/GoldPrice";
 import { getGold } from "@/lib/gold";
 import { T } from "@/components/i18n/LangProvider";
 import GreekIcon from "@/components/ui/GreekIcon";
-import Icon from "@/components/ui/Icon";
 import LineLink from "@/components/i18n/LineLink";
 import FaqSection from "@/components/brand/FaqSection";
 import { servicesFaq } from "@/data/service-faq";
@@ -160,8 +159,8 @@ export default async function ServicesPage({ lang }: { lang: Lang }) {
                   </div>
                 )}
                 {s.id === "consignment" && (
-                  <div className="svcx-extra__media cn-extra-media" aria-hidden="true">
-                    <Icon name="goldbar" size={40} /><Icon name="diamond" size={40} /><Icon name="watch" size={40} />
+                  <div className="svcx-extra__media">
+                    <Photo photo={photos["CONSIGNMENT"]} ratio={`${photos["CONSIGNMENT"].width} / ${photos["CONSIGNMENT"].height}`} sizes="(min-width:1024px) 24vw, 90vw" />
                   </div>
                 )}
                 {s.id === "pawn-ticket" && (
