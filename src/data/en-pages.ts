@@ -294,7 +294,7 @@ export const xrayEn = {
           ],
         },
         {
-          // DRAFT: English awaiting owner approval (facts confirmed by the shop 2026-12-26).
+          // Facts confirmed by the shop and English approved 2026-12-26.
           q: "How is the fee worked out if I bring more than 3 items?",
           a: [
             "You pay only from the 4th item, at 100 THB per item. The first 3 items are free per customer per visit.",
@@ -370,7 +370,7 @@ export const servicesEn = {
   } satisfies PageSeo,
   enquireLine: "Enquire on LINE",
   callBranch: "Call a branch",
-  // DRAFT: English awaiting owner approval (facts confirmed by the shop 2026-12-26).
+  // Facts confirmed by the shop and English approved 2026-12-26.
   faqH2: "Our Services: Frequently Asked Questions",
   faq: [
     {
@@ -463,7 +463,7 @@ export const meltingEn = {
           ],
         },
         {
-          // DRAFT: English awaiting owner approval (facts confirmed by the shop 2026-12-26).
+          // Facts confirmed by the shop and English approved 2026-12-26.
           q: "Is the melting fee based on the weight before or after melting?",
           a: [
             "It is based on the weight of the gold before melting, at 200–250 THB per 1 baht-weight.",
