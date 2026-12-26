@@ -293,6 +293,14 @@ export const xrayEn = {
             "Please ask the branch you would like to visit about a convenient time, on LINE or by phone.",
           ],
         },
+        {
+          // DRAFT: English awaiting owner approval (facts confirmed by the shop 2026-12-26).
+          q: "How is the fee worked out if I bring more than 3 items?",
+          a: [
+            "You pay only from the 4th item, at 100 THB per item. The first 3 items are free per customer per visit.",
+            "Example: for 5 items in one visit, 3 are free and 2 are charged, 200 THB in total.",
+          ],
+        },
       ],
     },
   ] satisfies FaqGroup[],
@@ -362,6 +370,29 @@ export const servicesEn = {
   } satisfies PageSeo,
   enquireLine: "Enquire on LINE",
   callBranch: "Call a branch",
+  // DRAFT: English awaiting owner approval (facts confirmed by the shop 2026-12-26).
+  faqH2: "Our Services: Frequently Asked Questions",
+  faq: [
+    {
+      items: [
+        {
+          q: "Which branch repairs jewellery?",
+          a: [
+            "Both branches repair jewellery. Bring your piece to a branch and we will assess the cost.",
+            `Central Phuket Floresta branch (${fl.brandName}): ${fl.hoursEn}. Tel. ${fl.phoneDisplay}`,
+            `Naka Market branch (${nk.brandName}): ${nk.hoursEn}. Tel. ${nk.phoneDisplay}`,
+          ],
+        },
+        {
+          q: "Which branch offers jewellery design and ring resizing?",
+          a: [
+            `Jewellery design and ring resizing are available only at the Naka Market branch (${nk.brandName}). ${nk.hoursEn}. Tel. ${nk.phoneDisplay}`,
+            "The Central Phuket Floresta branch repairs jewellery but does not offer design or ring resizing.",
+          ],
+        },
+      ],
+    },
+  ] satisfies FaqGroup[],
   buying: {
     title: "Buying and Trade-ins: Gold, Diamonds & Luxury Watches",
     intro: "Everything we buy, the brands we accept and the full details are on our We Buy page.",
@@ -429,6 +460,15 @@ export const meltingEn = {
           a: [
             "Gold melting costs 200–250 THB per 1 baht-weight of gold, based on the weight before melting.",
             "The time depends on the piece. Please ask the Naka Market branch before you travel, on LINE or by phone.",
+          ],
+        },
+        {
+          // DRAFT: English awaiting owner approval (facts confirmed by the shop 2026-12-26).
+          q: "Is the melting fee based on the weight before or after melting?",
+          a: [
+            "It is based on the weight of the gold before melting, at 200–250 THB per 1 baht-weight.",
+            "Example: for gold weighing 2 baht before melting, the fee is 400–500 THB.",
+            `The service is available only at the Naka Market branch (${nk.brandName}). For the rate for your piece, call ${nk.phoneDisplay}.`,
           ],
         },
       ],
