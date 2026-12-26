@@ -2,7 +2,8 @@ import type { FaqGroup } from "@/components/brand/FaqSection";
 import { getBranch } from "./branches";
 
 // Questions customers actually search for (Search Console, 2026-12-05), answered only with facts the site
-// already states (branches.ts, services.ts). Anything not confirmed (fees, time, gemstone testing) is sent to the branch.
+// already states (branches.ts, services.ts). X-Ray and melting fees confirmed by the shop
+// 2026-12-26. Anything not confirmed (time, gemstone testing) is sent to the branch.
 const fl = getBranch("kai-richy-floresta");
 const nk = getBranch("richy-gold-naka");
 
@@ -28,7 +29,10 @@ export const xrayFaq: FaqGroup[] = [
       },
       {
         q: "มีค่าบริการไหม ต้องนัดล่วงหน้าหรือไม่",
-        a: ["กรุณาสอบถามค่าบริการและเวลาที่สะดวกกับสาขาที่ต้องการใช้บริการ ทาง LINE หรือโทรศัพท์"],
+        a: [
+          "ตรวจเปอร์เซ็นต์ทองด้วยเครื่อง X-Ray ฟรี 3 ชิ้นแรกต่อลูกค้าต่อครั้ง ชิ้นที่ 4 เป็นต้นไป 100 บาทต่อชิ้น",
+          "กรุณาสอบถามเวลาที่สะดวกกับสาขาที่ต้องการใช้บริการ ทาง LINE หรือโทรศัพท์",
+        ],
       },
     ],
   },
@@ -55,7 +59,10 @@ export const meltingFaq: FaqGroup[] = [
       },
       {
         q: "ใช้เวลานานไหม มีค่าบริการเท่าไร",
-        a: ["ขึ้นอยู่กับชิ้นงาน กรุณาสอบถามกับสาขาตลาดท้ายรถนาคาก่อนเดินทาง ทาง LINE หรือโทรศัพท์"],
+        a: [
+          "ค่าบริการหลอมทอง 200–250 บาทต่อทองหนัก 1 บาท คิดจากน้ำหนักก่อนหลอม",
+          "ระยะเวลาขึ้นอยู่กับชิ้นงาน กรุณาสอบถามกับสาขาตลาดท้ายรถนาคาก่อนเดินทาง ทาง LINE หรือโทรศัพท์",
+        ],
       },
     ],
   },
