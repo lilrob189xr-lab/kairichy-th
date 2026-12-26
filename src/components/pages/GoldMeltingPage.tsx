@@ -45,6 +45,7 @@ export default function GoldMeltingPage({ lang }: { lang: Lang }) {
             <span className="eyebrow-rule" />
             <div className="ab-prose">
               <p><T th="ร้านมีบริการหลอมทอง โดยให้บริการเฉพาะที่สาขา RICHY GOLD (ริชชี่โกลด์ หลอมทอง สาขาตลาดท้ายรถนาคา ภูเก็ต) เท่านั้น" en={meltingEn.aboutBody[0]} /></p>
+              <p><T th="ค่าบริการหลอมทอง 200–250 บาทต่อทองหนัก 1 บาท คิดจากน้ำหนักก่อนหลอม" en={meltingEn.aboutBody[2]} /></p>
               <p><T th="สอบถามรายละเอียดการใช้บริการได้ทาง LINE หรือโทรหาสาขา" en={meltingEn.aboutBody[1]} /></p>
             </div>
             <div className="inquiry" style={{ marginTop: "var(--sp-5)" }}>

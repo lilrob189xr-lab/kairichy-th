@@ -5,8 +5,8 @@
  * Every English page is owner-approved: /en/about 2026-12-08; all others 2026-12-17 (/en, /en/we-buy, /en/locations,
  * /en/services/x-ray and /en/contact after the review of 137 lines). New copy must be marked DRAFT until approved.
  *
- * Rules: only facts already on the site (branches.ts, services.ts, webuy.ts, the Thai pages). No prices, no price or
- * valuation guarantees, no new services. Thai text lives in the page components and is not changed by this file.
+ * Rules: only facts already on the site (branches.ts, services.ts, webuy.ts, the Thai pages). No buying prices, no price
+ * or valuation guarantees, no new services; service fees only as confirmed by the shop (X-Ray and melting, 2026-12-26). Thai text lives in the page components and is not changed by this file.
  * FAQ answers translate the Thai FAQ in webuy.ts / service-faq.ts (same facts, nothing added).
  */
 
@@ -155,7 +155,11 @@ export const weBuyEn = {
         { q: "Do you show buying prices online?", a: ["No. Every piece is different, so buying prices are not shown on this website. Please contact a branch about the piece you would like to sell."] },
         {
           q: "What documents do I need, how am I paid, and how long does it take?",
-          a: ["For accurate information about your piece, please ask the branch you plan to visit about documents, payment methods and processing time, on LINE or by phone."],
+          // ID card confirmed by the shop and English approved 2026-12-26; passports not confirmed for selling.
+          a: [
+            "To sell to the shop you need only your Thai national ID card. If you do not have one, please ask the branch what to bring.",
+            "For payment methods and processing time, please ask the branch you plan to visit, on LINE or by phone.",
+          ],
         },
       ],
     },
@@ -252,6 +256,8 @@ export const xrayEn = {
   aboutBody: [
     "KAI RICHY offers precious metal testing with an X-Ray machine. The inspection is non-destructive, so your piece is tested without being damaged.",
     "The service is available at our boutique in Central Phuket Floresta (KAI RICHY) and at RICHY GOLD, Naka Market. For details, ask us on LINE or call either branch.",
+    // Fees confirmed by the shop and English approved 2026-12-26.
+    "X-Ray gold purity testing is free for the first 3 items per customer per visit, then 100 THB per item from the 4th item.",
   ],
   ctaLine: "Enquire on LINE",
   ctaWeBuy: "Sell Gold & Diamonds",
@@ -281,7 +287,11 @@ export const xrayEn = {
         },
         {
           q: "Is there a fee, and do I need an appointment?",
-          a: ["Please ask the branch you would like to visit about fees and a convenient time, on LINE or by phone."],
+          // Fees confirmed by the shop and English approved 2026-12-26.
+          a: [
+            "X-Ray gold purity testing is free for the first 3 items per customer per visit, then 100 THB per item from the 4th item.",
+            "Please ask the branch you would like to visit about a convenient time, on LINE or by phone.",
+          ],
         },
       ],
     },
@@ -387,6 +397,8 @@ export const meltingEn = {
   aboutBody: [
     "KAI RICHY offers gold melting, provided only at our RICHY GOLD branch at Naka Market, Phuket.",
     "For details, ask us on LINE or call the branch.",
+    // Fees confirmed by the shop and English approved 2026-12-26.
+    "Gold melting costs 200–250 THB per 1 baht-weight of gold, based on the weight before melting.",
   ],
   ctaAll: "All Services",
   branchLabel: "Branch",
@@ -413,7 +425,11 @@ export const meltingEn = {
         },
         {
           q: "How long does it take, and how much does it cost?",
-          a: ["It depends on the piece. Please ask the Naka Market branch before you travel, on LINE or by phone."],
+          // Fees confirmed by the shop and English approved 2026-12-26.
+          a: [
+            "Gold melting costs 200–250 THB per 1 baht-weight of gold, based on the weight before melting.",
+            "The time depends on the piece. Please ask the Naka Market branch before you travel, on LINE or by phone.",
+          ],
         },
       ],
     },
