@@ -2,8 +2,9 @@ import type { FaqGroup } from "@/components/brand/FaqSection";
 import { getBranch } from "./branches";
 
 // Questions customers actually search for (Search Console, 2026-12-05), answered only with facts the site
-// already states (branches.ts, services.ts). X-Ray and melting fees confirmed by the shop
-// 2026-12-26. Anything not confirmed (time, gemstone testing) is sent to the branch.
+// already states (branches.ts, services.ts). X-Ray fees confirmed by the shop
+// 2026-12-26. The melting fee is not shown (2026-12-27); melting times supplied 2026-12-27.
+// Anything not confirmed (gemstone testing) is sent to the branch.
 const fl = getBranch("kai-richy-floresta");
 const nk = getBranch("richy-gold-naka");
 
@@ -68,17 +69,9 @@ export const meltingFaq: FaqGroup[] = [
       {
         q: "ใช้เวลานานไหม มีค่าบริการเท่าไร",
         a: [
-          "ค่าบริการหลอมทอง 200–250 บาทต่อทองหนัก 1 บาท คิดจากน้ำหนักก่อนหลอม",
-          "ระยะเวลาขึ้นอยู่กับชิ้นงาน กรุณาสอบถามกับสาขาตลาดท้ายรถนาคาก่อนเดินทาง ทาง LINE หรือโทรศัพท์",
-        ],
-      },
-      {
-        // The example only applies the confirmed fee (200–250 THB per baht-weight, weight before melting).
-        q: "ค่าหลอมทองคิดจากน้ำหนักก่อนหรือหลังหลอม",
-        a: [
-          "คิดจากน้ำหนักทองก่อนหลอม ในอัตรา 200–250 บาทต่อทองหนัก 1 บาท",
-          "ตัวอย่าง: ทองหนัก 2 บาทก่อนหลอม ค่าบริการ 400–500 บาท",
-          `ให้บริการเฉพาะสาขาตลาดท้ายรถนาคา (${nk.brandName}) สอบถามอัตราสำหรับชิ้นงานของคุณได้ที่ ${nk.phoneDisplay}`,
+          "ทองรูปพรรณทั่วไปหรือจำนวนไม่มาก ใช้เวลาประมาณ 10–20 นาที",
+          "หากมีหลายชิ้น ปริมาณเยอะ หรือต้องคัดแยก/สกัดเพิ่ม อาจใช้เวลาตั้งแต่ 30 นาทีถึงหลายชั่วโมง",
+          `ค่าบริการขึ้นอยู่กับชิ้นงาน สอบถามได้ที่ ${nk.phoneDisplay}`,
         ],
       },
     ],
