@@ -428,8 +428,6 @@ export const meltingEn = {
   aboutBody: [
     "KAI RICHY offers gold melting, provided only at our RICHY GOLD branch at Naka Market, Phuket.",
     "For details, ask us on LINE or call the branch.",
-    // Fees confirmed by the shop and English approved 2026-12-26.
-    "Gold melting costs 200–250 THB per 1 baht-weight of gold, based on the weight before melting.",
   ],
   ctaAll: "All Services",
   branchLabel: "Branch",
@@ -456,19 +454,11 @@ export const meltingEn = {
         },
         {
           q: "How long does it take, and how much does it cost?",
-          // Fees confirmed by the shop and English approved 2026-12-26.
+          // DRAFT 2026-12-27: English not yet approved by the owner. Same facts as meltingFaq (no fee shown).
           a: [
-            "Gold melting costs 200–250 THB per 1 baht-weight of gold, based on the weight before melting.",
-            "The time depends on the piece. Please ask the Naka Market branch before you travel, on LINE or by phone.",
-          ],
-        },
-        {
-          // Facts confirmed by the shop and English approved 2026-12-26.
-          q: "Is the melting fee based on the weight before or after melting?",
-          a: [
-            "It is based on the weight of the gold before melting, at 200–250 THB per 1 baht-weight.",
-            "Example: for gold weighing 2 baht before melting, the fee is 400–500 THB.",
-            `The service is available only at the Naka Market branch (${nk.brandName}). For the rate for your piece, call ${nk.phoneDisplay}.`,
+            "General gold jewellery or small quantities take about 10–20 minutes.",
+            "Several pieces, larger quantities, or gold that needs extra sorting or refining may take from 30 minutes to several hours.",
+            `The fee depends on the piece. Please call ${nk.phoneDisplay} to ask.`,
           ],
         },
       ],
