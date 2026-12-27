@@ -1,12 +1,15 @@
 "use client";
 
 import Script from "next/script";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 
 // GA4 Measurement ID. When it is not set, this component renders nothing
 // and adds no listeners, so the site behaves exactly as before.
 const gaId = process.env.NEXT_PUBLIC_GA_ID;
+
+// Only the live site reports to GA4, so visits to Vercel previews and *.vercel.app stay out of the reports.
+const liveHosts = ["www.kairichy.com", "kairichy.com"];
 
 declare global {
   interface Window {
@@ -49,7 +52,10 @@ export default function GoogleAnalytics() {
   const pathname = usePathname() ?? "";
   // /admin has a strict Content-Security-Policy that blocks Google scripts, so GA4 stays off there.
   const isAdmin = pathname === "/admin" || pathname.startsWith("/admin/");
-  const enabled = Boolean(gaId) && !isAdmin;
+  // The host is known only in the browser, so GA4 starts after mount.
+  const [isLiveHost, setIsLiveHost] = useState(false);
+  useEffect(() => setIsLiveHost(liveHosts.includes(window.location.hostname)), []);
+  const enabled = Boolean(gaId) && isLiveHost && !isAdmin;
 
   useEffect(() => {
     if (!enabled) return;
