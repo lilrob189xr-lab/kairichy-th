@@ -6,7 +6,8 @@ import { categoryPages, categoryPageSlugs, isCategoryPageSlug } from "@/lib/cate
 import { enMetadata } from "@/lib/en-metadata";
 import "../../../catalog.css";
 
-// DRAFT: the English copy in src/lib/category-pages.ts is waiting for owner approval.
+// The English copy in src/lib/category-pages.ts was approved by the owner 2026-12-27.
+// Only the categories listed there have a page; any other slug is a 404.
 export const dynamicParams = false;
 // Same data and refresh as /categories/<slug>: rebuilt from the database at most every 5 minutes (ISR).
 export const revalidate = 300;

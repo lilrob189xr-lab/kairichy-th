@@ -31,7 +31,7 @@ export const categoryPages: Record<CategoryPageSlug, CategoryPageCopy> = {
       h1: "เครื่องประดับทองใน\u2060ภูเก็ต",
       lead: "แหวน สร้อยคอ ต่างหู และเครื่องประดับทองคำ คัดสรรและตรวจสอบโดย KAI RICHY สินค้าส่วนใหญ่เป็นสินค้ามือสอง สอบถามสภาพของแต่ละชิ้นได้ทาง LINE",
     },
-    // DRAFT (English copy): waiting for owner approval.
+    // English copy approved by the owner 2026-12-27.
     en: {
       seo: {
         title: "Gold Jewellery in Phuket: Rings, Necklaces | KAI RICHY",
@@ -57,7 +57,7 @@ export const categoryPages: Record<CategoryPageSlug, CategoryPageCopy> = {
       h1: "เครื่องประดับเพชรใน\u2060ภูเก็ต",
       lead: "แหวนเพชร ต่างหู สร้อยคอ และกำไล คัดสรรและตรวจสอบโดย KAI RICHY สินค้าส่วนใหญ่เป็นสินค้ามือสอง สอบถามสภาพของแต่ละชิ้นได้ทาง LINE",
     },
-    // DRAFT (English copy): waiting for owner approval.
+    // English copy approved by the owner 2026-12-27.
     en: {
       seo: {
         title: "Diamond Jewellery in Phuket: Rings, Earrings | KAI RICHY",
