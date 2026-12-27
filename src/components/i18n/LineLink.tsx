@@ -28,18 +28,18 @@ const productMessage = (lang: Lang, p: LineProduct) =>
 
 /** LINE link. The LINE URL cannot pre-fill a message, so tapping copies a short message to paste in the chat. */
 export default function LineLink({
-  className, children, tabIndex, product,
-}: { className?: string; children: ReactNode; tabIndex?: number; product?: LineProduct }) {
+  className, children, tabIndex, product, message, gaEvent,
+}: { className?: string; children: ReactNode; tabIndex?: number; product?: LineProduct; message?: string; gaEvent?: string }) {
   const { lang, notify } = useLang();
   const onClick = () => {
-    const text = product ? productMessage(lang, product) : GREETING[lang];
+    const text = message ?? (product ? productMessage(lang, product) : GREETING[lang]);
     const done = product ? COPIED_PRODUCT[lang] : COPIED[lang];
     try {
       navigator.clipboard?.writeText(text).then(() => notify(done), () => {});
     } catch {}
   };
   return (
-    <a className={className} href={contact.line.url} target="_blank" rel="noopener noreferrer" tabIndex={tabIndex} onClick={onClick}>
+    <a className={className} href={contact.line.url} target="_blank" rel="noopener noreferrer" tabIndex={tabIndex} onClick={onClick} data-ga-event={gaEvent}>
       {children}
     </a>
   );

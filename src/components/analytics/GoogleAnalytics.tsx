@@ -66,6 +66,10 @@ export default function GoogleAnalytics() {
       const link_text = (anchor.textContent ?? "").trim().replace(/\s+/g, " ").slice(0, 100);
       const contact_location = getContactLocation(anchor);
 
+      // Homepage hero links name an extra event, sent alongside the channel event below. No customer data.
+      const heroEvent = anchor.getAttribute("data-ga-event");
+      if (heroEvent) window.gtag?.("event", heroEvent, { link_url, page_path, contact_location: "home_hero" });
+
       if (href.includes("line.me")) {
         window.gtag?.("event", "line_click", {
           link_url,
