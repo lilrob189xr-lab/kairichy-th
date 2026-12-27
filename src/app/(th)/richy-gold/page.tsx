@@ -22,11 +22,12 @@ import { meltingFaq } from "@/data/service-faq";
 // Search intent: gold melting at the Naka branch. "รับซื้อทอง ภูเก็ต" is targeted by /we-buy, so it is not in this title.
 // CTR update for preview (owner chose the recommended draft 2026-12-23, preview only, not approved for production).
 // 2026-12-24 09:27: owner chose "B", the non-repeated Thai title (preview only, not approved for production).
+// 2026-12-27: draft with the shop-confirmed fees (see src/data/service-faq.ts), preview only until the owner merges.
 // Only <title> and meta description change. og/twitter are built from pageTitle/pageDescription by pageSocial, so the
 // share text follows the new strings automatically. schemaDescription below is unchanged.
-const pageTitle = { absolute: "ร้านหลอมทองภูเก็ต ตลาดท้ายรถนาคา | RICHY GOLD" };
+const pageTitle = { absolute: "หลอมทองภูเก็ต 200–250 บาท/ทอง 1 บาท | RICHY GOLD" };
 const pageDescription =
-  "ร้านหลอมทองภูเก็ต RICHY GOLD ตลาดท้ายรถนาคา รับซื้อทองคำ ตรวจเปอร์เซ็นต์ทองด้วย X-Ray เปิดทุกวัน 09:00–19:30 ประเมินราคาทาง LINE โทร 082-974-4242";
+  "ร้านหลอมทอง ตลาดนาคา ภูเก็ต ตรวจ X-Ray ฟรี 3 ชิ้นแรก เปิดทุกวัน 09:00–19:30 โทร 082-974-4242";
 // Structured data keeps the description it had before this change (no Schema edits in this round).
 const schemaDescription =
   "RICHY GOLD (ริชชี่โกลด์ หลอมทอง) ร้านหลอมทองและรับซื้อทองคำในภูเก็ต อีกหนึ่งสาขาของ KAI RICHY ที่ตลาดท้ายรถนาคา รับหลอมทอง รับซื้อทองเก่า ทองชำรุด ตรวจเปอร์เซ็นต์ทองด้วย X-Ray โทร 082-974-4242";
@@ -126,13 +127,13 @@ export default async function RichyGoldPage() {
           <div>
             <p className="label gold"><GreekIcon name="wreath" size={18} />RICHY GOLD · by KAI RICHY</p>
             <h1>RICHY GOLD <span style={{ whiteSpace: "nowrap" }}>ร้านหลอมทอง</span> <span style={{ whiteSpace: "nowrap" }}>ตลาดท้ายรถนาคา ภูเก็ต</span></h1>
-            <p className="reading lead" style={{ fontStyle: "italic", marginTop: 0 }}>Gold Melting at Naka Market, Phuket</p>
+            <p className="reading lead"><strong>ค่าบริการหลอมทอง 200–250 บาทต่อทองหนัก 1 บาท</strong> คิดจากน้ำหนักก่อนหลอม</p>
+            <p className="reading lead"><strong>ตรวจเปอร์เซ็นต์ทองด้วยเครื่อง X-Ray ฟรี 3 ชิ้นแรก</strong> ต่อลูกค้าต่อครั้ง ชิ้นที่ 4 เป็นต้นไป 100 บาทต่อชิ้น</p>
             <p className="reading lead">ริชชี่โกลด์ หลอมทอง อีกหนึ่งสาขาของ KAI RICHY ในภูเก็ต ที่ตลาดท้ายรถนาคา ดูแลตั้งแต่การหลอมทอง การรับซื้อทองคำ การแปรรูป ไปจนถึงการตรวจสอบความบริสุทธิ์ ด้วยราคายุติธรรมและความโปร่งใสทุกขั้นตอน</p>
             <p className="reading lead">ต้องการขายทอง เพชร หรือนาฬิกา? ดูรายละเอียดที่หน้า <Link className="link-gold" href="/we-buy">รับซื้อทอง เพชร และนาฬิกาหรู ในภูเก็ต</Link></p>
-            <p className="reading lead" style={{ fontStyle: "italic" }}>RICHY GOLD is a KAI RICHY branch at Naka Market in Phuket: gold melting, gold buying, refining and purity testing, with fair prices and full transparency at every step.</p>
             <div className="inquiry">
-              <LineLink className="btn btn--primary">ประเมินราคาทอง · Gold Estimate</LineLink>
-              <Link className="btn btn--secondary" href="/contact">ติดต่อเรา · Contact Us</Link>
+              <LineLink className="btn btn--primary">ประเมินราคาทอง</LineLink>
+              <Link className="btn btn--secondary" href="/contact">ติดต่อเรา</Link>
             </div>
           </div>
           <div className="page-hero__media frame-offset wb-hero__media">
