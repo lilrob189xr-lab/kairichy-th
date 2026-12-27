@@ -20,9 +20,15 @@ import { meltingFaq } from "@/data/service-faq";
 // Search intent: the shop (ร้านหลอมทองภูเก็ต, รับซื้อทองคำ, RICHY GOLD), a KAI RICHY branch.
 // /services/gold-melting covers the service details and steps; /we-buy covers buying in depth.
 // Search intent: gold melting at the Naka branch. "รับซื้อทอง ภูเก็ต" is targeted by /we-buy, so it is not in this title.
-const pageTitle = { absolute: "ร้านหลอมทอง ภูเก็ต ตลาดท้ายรถนาคา | RICHY GOLD by KAI RICHY" };
+// CTR update for preview (owner chose the recommended draft 2026-12-23, preview only, not approved for production).
+// 2026-12-24 09:27: owner chose "B", the non-repeated Thai title (preview only, not approved for production).
+// 2026-12-27: the melting fee is no longer shown (requested the same day, replaces #145); the title leads with the
+// melting time instead. Preview only until the owner merges.
+// og/twitter are built from pageTitle/pageDescription by pageSocial, so the share text follows the new strings
+// automatically. schemaDescription below is unchanged.
+const pageTitle = { absolute: "ร้านหลอมทองภูเก็ต ตลาดนาคา งานทั่วไป 10–20 นาที | RICHY GOLD" };
 const pageDescription =
-  "ร้านหลอมทอง ภูเก็ต RICHY GOLD (ริชชี่โกลด์ หลอมทอง) ตลาดท้ายรถนาคา สาขาของ KAI RICHY รับหลอมทอง วิเคราะห์และแปรรูปทอง ตรวจ X-Ray ไม่ทำลายชิ้นงาน โทร 082-974-4242";
+  "หลอมทองที่ตลาดท้ายรถนาคา ภูเก็ต มีเตาหลอมในร้าน ตรวจ X-Ray (XRF) ฟรี 3 ชิ้นแรก รับซื้อทองเก่า เปิดทุกวัน 09:00–19:30 โทร 082-974-4242";
 // Structured data keeps the description it had before this change (no Schema edits in this round).
 const schemaDescription =
   "RICHY GOLD (ริชชี่โกลด์ หลอมทอง) ร้านหลอมทองและรับซื้อทองคำในภูเก็ต อีกหนึ่งสาขาของ KAI RICHY ที่ตลาดท้ายรถนาคา รับหลอมทอง รับซื้อทองเก่า ทองชำรุด ตรวจเปอร์เซ็นต์ทองด้วย X-Ray โทร 082-974-4242";
@@ -103,14 +109,26 @@ const reasons: { icon: ReactNode; th: string; en: string }[] = [
   { icon: <Icon name="pin" size={26} />, th: "สองสาขาในภูเก็ต ดูแลทาง LINE และโทรศัพท์", en: "Two Phuket branches, with personal service on LINE and by phone" },
 ];
 
+// Melting steps supplied 2026-12-27. Weighing is in front of the customer; never claim that the melting itself is.
+const meltingSteps = [
+  { title: "ตรวจและแยกประเภทชิ้นงาน", body: "ดูว่าเป็นทองรูปพรรณ ทองเก่า ทองชำรุด หรือเศษทอง" },
+  { title: "ชั่งน้ำหนักต่อหน้าลูกค้า", body: "เห็นน้ำหนักก่อนหลอมพร้อมกัน" },
+  { title: "แยกวัสดุที่ไม่ใช่ทอง", body: "เช่น พลอยหรือชิ้นส่วนอื่น และคืนให้ลูกค้า" },
+  { title: "ตรวจเปอร์เซ็นต์ทอง", body: "ด้วยเครื่อง X-Ray (XRF) แบบไม่ทำลายชิ้นงาน ฟรี 3 ชิ้นแรก" },
+  { title: "แจ้งทางเลือกและค่าใช้จ่าย", body: "ลูกค้าตัดสินใจก่อน แล้วจึงเริ่มหลอม น้ำหนักหลังหลอมอาจต่างจากก่อนหลอม ทางร้านจะอธิบายให้ทราบก่อนเริ่มงาน" },
+  { title: "หลอมด้วยเตาในร้าน", body: "งานทั่วไปประมาณ 10–20 นาที หากมีหลายชิ้นหรือต้องคัดแยกเพิ่มอาจนานกว่านั้น" },
+  { title: "ชั่งและตรวจอีกครั้งหลังหลอม", body: "แจ้งน้ำหนักและเปอร์เซ็นต์ทองให้ทราบ" },
+];
+
 const gallery = ["4329AD16", "84B55986", "D7C57040", "XRAY"] as const;
 
 export default async function RichyGoldPage() {
   // P1 gold price SSR: null on failure or timeout, then the client loads it as before.
   const gold = await getGold();
   const naka = branches.filter((b) => b.services.goldMelting);
+  const nk = getBranch("richy-gold-naka");
   const ld = [
-    branchLd(getBranch("richy-gold-naka"), "/richy-gold", schemaDescription),
+    branchLd(nk,"/richy-gold", schemaDescription),
     breadcrumbLd([{ name: "หน้าแรก", path: "/" }, { name: "RICHY GOLD หลอมทอง ภูเก็ต", path: "/richy-gold" }]),
   ];
   return (
@@ -121,14 +139,14 @@ export default async function RichyGoldPage() {
         <div className="container">
           <div>
             <p className="label gold"><GreekIcon name="wreath" size={18} />RICHY GOLD · by KAI RICHY</p>
-            <h1>RICHY GOLD <span style={{ whiteSpace: "nowrap" }}>ร้านหลอมทอง</span> <span style={{ whiteSpace: "nowrap" }}>ตลาดท้ายรถนาคา ภูเก็ต</span></h1>
-            <p className="reading lead" style={{ fontStyle: "italic", marginTop: 0 }}>Gold Melting at Naka Market, Phuket</p>
+            <h1><span style={{ whiteSpace: "nowrap" }}>ร้านหลอมทองภูเก็ต</span> <span style={{ whiteSpace: "nowrap" }}>RICHY GOLD</span> <span style={{ whiteSpace: "nowrap" }}>ตลาดท้ายรถนาคา</span></h1>
+            <p className="reading lead"><strong>มีเตาหลอมและเครื่อง X-Ray (XRF) ในร้าน งานทั่วไปใช้เวลาประมาณ 10–20 นาที</strong> สอบถามค่าบริการตามชิ้นงานได้ทาง LINE หรือโทร {nk.phoneDisplay}</p>
+            <p className="reading lead"><strong>ตรวจเปอร์เซ็นต์ทองด้วยเครื่อง X-Ray ฟรี 3 ชิ้นแรก</strong> ต่อลูกค้าต่อครั้ง ชิ้นที่ 4 เป็นต้นไป 100 บาทต่อชิ้น</p>
             <p className="reading lead">ริชชี่โกลด์ หลอมทอง อีกหนึ่งสาขาของ KAI RICHY ในภูเก็ต ที่ตลาดท้ายรถนาคา ดูแลตั้งแต่การหลอมทอง การรับซื้อทองคำ การแปรรูป ไปจนถึงการตรวจสอบความบริสุทธิ์ ด้วยราคายุติธรรมและความโปร่งใสทุกขั้นตอน</p>
             <p className="reading lead">ต้องการขายทอง เพชร หรือนาฬิกา? ดูรายละเอียดที่หน้า <Link className="link-gold" href="/we-buy">รับซื้อทอง เพชร และนาฬิกาหรู ในภูเก็ต</Link></p>
-            <p className="reading lead" style={{ fontStyle: "italic" }}>RICHY GOLD is a KAI RICHY branch at Naka Market in Phuket: gold melting, gold buying, refining and purity testing, with fair prices and full transparency at every step.</p>
             <div className="inquiry">
-              <LineLink className="btn btn--primary">ประเมินราคาทอง · Gold Estimate</LineLink>
-              <Link className="btn btn--secondary" href="/contact">ติดต่อเรา · Contact Us</Link>
+              <LineLink className="btn btn--primary">ประเมินราคาทอง</LineLink>
+              <a className="btn btn--secondary" href={nk.phoneHref}>โทร {nk.phoneDisplay}</a>
             </div>
           </div>
           <div className="page-hero__media frame-offset wb-hero__media">
@@ -178,7 +196,29 @@ export default async function RichyGoldPage() {
         </div>
       </section>
 
-      {/* "How it works" section removed for now (no process photos yet). Re-add with buySteps from @/data/webuy when ready. */}
+      {/* Melting steps (WE BUY markup) */}
+      <section className="section section--white" id="melting-steps">
+        <div className="container">
+          <header className="shead">
+            <p className="label shead__label"><Icon name="flame" size={18} />How It Works</p>
+            <h2>ขั้นตอนหลอมทองที่ RICHY GOLD</h2>
+            <p className="reading lead">ชั่งน้ำหนักต่อหน้า แจ้งค่าใช้จ่ายก่อนหลอมทุกครั้ง</p>
+          </header>
+          <ol className="steps">
+            {meltingSteps.map((s, i) => (
+              <li key={s.title} className="step">
+                <span className="step__no en">{String(i + 1).padStart(2, "0")}</span>
+                <h3>{s.title}</h3>
+                <p>{s.body}</p>
+              </li>
+            ))}
+          </ol>
+          <div className="inquiry" style={{ marginTop: "var(--sp-6)" }}>
+            <LineLink className="btn btn--primary">ถามทาง LINE</LineLink>
+            <a className="btn btn--secondary" href={nk.phoneHref}>โทร {nk.phoneDisplay}</a>
+          </div>
+        </div>
+      </section>
 
       {/* Live reference price (fetches /api/gold; nothing hard-coded) */}
       <GoldPrice variant="home" initialData={gold.ok ? gold.data : null} />

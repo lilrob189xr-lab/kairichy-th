@@ -10,6 +10,7 @@ import SectionHead from "@/components/ui/SectionHead";
 import Photo from "@/components/ui/Photo";
 import CategoryTile from "@/components/brand/CategoryTile";
 import BranchCard from "@/components/brand/BranchCard";
+import { HomeReviews } from "@/components/brand/GoogleReviews";
 import FactsBar from "@/components/brand/FactsBar";
 import GoldPrice from "@/components/brand/GoldPrice";
 import FaqSection from "@/components/brand/FaqSection";
@@ -17,6 +18,8 @@ import { homeFaq, homeFaqEn } from "@/data/service-faq";
 import { getGold } from "@/lib/gold";
 import { T } from "@/components/i18n/LangProvider";
 import LineLink from "@/components/i18n/LineLink";
+import SellMessage from "@/components/brand/SellMessage";
+import { SELL_MESSAGE } from "@/lib/sell-message";
 import ProductCard from "@/components/catalog/ProductCard";
 import GreekIcon, { GreekKey } from "@/components/ui/GreekIcon";
 import { jsonLd, organizationLd, ownerVideoLd, branchLd } from "@/lib/jsonld";
@@ -57,19 +60,37 @@ export default async function HomePage({ lang }: { lang: Lang }) {
           <div className="lux-hero__text">
             <p className="lux-hero__label en">{brand.tagline}</p>
             <h1><T th="ร้าน&#8288;ทองและร้าน&#8288;เพชรใน&#8288;ภูเก็ต" en={homeEn.h1} /></h1>
-            <p className="lux-hero__lead"><T th="KAI RICHY (ไก่ ริชชี่) ร้านทองและร้านเพชรที่เซ็นทรัล ภูเก็ต ฟลอเรสต้า พร้อม RICHY GOLD ร้านหลอมทองที่ตลาดท้ายรถนาคา" en={homeEn.lead} /></p>
-            <div className="lux-hero__cta">
-              <LineLink className="btn btn--primary lux-hero__cta-line">
-                <T th="สอบถาม / ประเมินราคาทาง LINE" en="Enquire / Get a Valuation on LINE" />
-              </LineLink>
-              <div className="lux-hero__cta-row">
-                <Link className="btn btn--secondary" href="/products"><T th="ชมคอลเลกชัน" en={homeEn.ctaCollection} /></Link>
-                <Link className="btn btn--secondary" href="/locations"><T th="สาขาในภูเก็ต" en={homeEn.ctaBranches} /></Link>
-              </div>
-              <Link className="lux-hero__webuy" href="/we-buy">
-                <T th="ต้องการขายทอง เพชร หรือนาฬิกาหรู? ดูบริการรับซื้อ (WE BUY) →" en="Looking to sell gold, diamonds, or luxury watches? See We Buy →" />
-              </Link>
-            </div>
+            {lang === "en" ? (
+              <>
+                <p className="lux-hero__lead">{homeEn.lead}</p>
+                <div className="lux-hero__cta">
+                  <LineLink className="btn btn--primary lux-hero__cta-line" gaEvent="homepage_line_sell_click">Enquire / Get a Valuation on LINE</LineLink>
+                  <div className="lux-hero__cta-row">
+                    <Link className="btn btn--secondary" href="/products" data-ga-event="homepage_product_click">{homeEn.ctaCollection}</Link>
+                    <Link className="btn btn--secondary" href="/locations" data-ga-event="homepage_location_click">{homeEn.ctaBranches}</Link>
+                  </div>
+                  <Link className="lux-hero__webuy" href="/we-buy" data-ga-event="homepage_we_buy_click">Looking to sell gold, diamonds, or luxury watches? See We Buy →</Link>
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="lux-hero__lead">รับซื้อและขายทอง เพชร นาฬิกาหรู ที่เซ็นทรัล ภูเก็ต ฟลอเรสต้า ชั้น 3 และร้านหลอมทอง RICHY GOLD ตลาดท้ายรถนาคา</p>
+                <div className="lux-hero__cta">
+                  <LineLink className="btn btn--primary lux-hero__cta-line" message={SELL_MESSAGE} gaEvent="homepage_line_sell_click">
+                    <span><span className="lux-hero__nowrap">ขายทอง เพชร นาฬิกา:</span> <span className="lux-hero__nowrap">ส่งรูปประเมินทาง LINE</span></span>
+                  </LineLink>
+                  <SellMessage />
+                  <div className="lux-hero__cta-row">
+                    <Link className="btn btn--secondary" href="/products" data-ga-event="homepage_product_click">ชมสินค้า</Link>
+                    <Link className="btn btn--secondary" href="/locations" data-ga-event="homepage_location_click">สาขาและแผนที่</Link>
+                  </div>
+                  <p className="lux-hero__note">
+                    ประเมินเบื้องต้นจากรูป ราคาจริงขึ้นอยู่กับน้ำหนัก เปอร์เซ็นต์ทอง และผลตรวจที่ร้าน{" "}
+                    <Link className="lux-hero__webuy" href="/we-buy" data-ga-event="homepage_we_buy_click">ดูขั้นตอนการรับซื้อ</Link>
+                  </p>
+                </div>
+              </>
+            )}
           </div>
           <div className="lux-hero__art">
             <div className="lux-hero__store">
@@ -205,6 +226,9 @@ export default async function HomePage({ lang }: { lang: Lang }) {
 
       {/* P1 Q&A (owner-approved 2026-12-20): 4 questions with FAQPage JSON-LD, built from confirmed branch facts. */}
       {lang === "en" ? <FaqSection groups={homeFaqEn} title="Frequently Asked Questions" tone="white" lang="en" /> : <FaqSection groups={homeFaq} tone="white" />}
+
+      {/* 9. Google reviews per branch (client-loaded near viewport via /api/reviews, no-store) */}
+      <HomeReviews />
 
     </div>
   );

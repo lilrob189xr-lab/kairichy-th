@@ -6,7 +6,7 @@ import LineLink from "@/components/i18n/LineLink";
 /** Services-page contact block: owner-approved CONTACT US copy + the existing verified LINE and branch phone links. */
 export default function ServicesContact() {
   return (
-    <section className="section section--green cta" aria-labelledby="svc-contact-h">
+    <section className="section section--green cta lux-ed-ct-tone" aria-labelledby="svc-contact-h">
       <div className="container cta__inner">
         <p className="label" style={{ color: "var(--gold-400)" }}>{servicesContact.label}</p>
         <h2 id="svc-contact-h"><T th={servicesContact.title.th} en={servicesContact.title.en} /></h2>

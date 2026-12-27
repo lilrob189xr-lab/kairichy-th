@@ -46,6 +46,8 @@ async function entries(): Promise<Entry[]> {
     "",
     "/products",
     "/categories",
+    "/categories/gold",
+    "/categories/diamond",
     "/services",
     "/services/x-ray",
     "/services/gold-melting",

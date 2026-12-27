@@ -2,7 +2,9 @@ import type { FaqGroup } from "@/components/brand/FaqSection";
 import { getBranch } from "./branches";
 
 // Questions customers actually search for (Search Console, 2026-12-05), answered only with facts the site
-// already states (branches.ts, services.ts). Anything not confirmed (fees, time, gemstone testing) is sent to the branch.
+// already states (branches.ts, services.ts). X-Ray fees confirmed by the shop
+// 2026-12-26. The melting fee is not shown (2026-12-27); melting times supplied 2026-12-27.
+// Anything not confirmed (gemstone testing) is sent to the branch.
 const fl = getBranch("kai-richy-floresta");
 const nk = getBranch("richy-gold-naka");
 
@@ -28,7 +30,18 @@ export const xrayFaq: FaqGroup[] = [
       },
       {
         q: "มีค่าบริการไหม ต้องนัดล่วงหน้าหรือไม่",
-        a: ["กรุณาสอบถามค่าบริการและเวลาที่สะดวกกับสาขาที่ต้องการใช้บริการ ทาง LINE หรือโทรศัพท์"],
+        a: [
+          "ตรวจเปอร์เซ็นต์ทองด้วยเครื่อง X-Ray ฟรี 3 ชิ้นแรกต่อลูกค้าต่อครั้ง ชิ้นที่ 4 เป็นต้นไป 100 บาทต่อชิ้น",
+          "กรุณาสอบถามเวลาที่สะดวกกับสาขาที่ต้องการใช้บริการ ทาง LINE หรือโทรศัพท์",
+        ],
+      },
+      {
+        // The example only applies the confirmed fee (3 free, then 100 THB each).
+        q: "นำทองมาตรวจเกิน 3 ชิ้น คิดค่าบริการอย่างไร",
+        a: [
+          "คิดเฉพาะชิ้นที่ 4 เป็นต้นไป ชิ้นละ 100 บาท ส่วน 3 ชิ้นแรกฟรีต่อลูกค้าต่อครั้ง",
+          "ตัวอย่าง: นำมาตรวจ 5 ชิ้นในครั้งเดียว ฟรี 3 ชิ้น และคิดค่าบริการ 2 ชิ้น รวม 200 บาท",
+        ],
       },
     ],
   },
@@ -55,7 +68,34 @@ export const meltingFaq: FaqGroup[] = [
       },
       {
         q: "ใช้เวลานานไหม มีค่าบริการเท่าไร",
-        a: ["ขึ้นอยู่กับชิ้นงาน กรุณาสอบถามกับสาขาตลาดท้ายรถนาคาก่อนเดินทาง ทาง LINE หรือโทรศัพท์"],
+        a: [
+          "ทองรูปพรรณทั่วไปหรือจำนวนไม่มาก ใช้เวลาประมาณ 10–20 นาที",
+          "หากมีหลายชิ้น ปริมาณเยอะ หรือต้องคัดแยก/สกัดเพิ่ม อาจใช้เวลาตั้งแต่ 30 นาทีถึงหลายชั่วโมง",
+          `ค่าบริการขึ้นอยู่กับชิ้นงาน สอบถามได้ที่ ${nk.phoneDisplay}`,
+        ],
+      },
+    ],
+  },
+];
+
+// /services: which branch offers repair, design and ring resizing (confirmed by the shop 2026-12-26).
+export const servicesFaq: FaqGroup[] = [
+  {
+    items: [
+      {
+        q: "ซ่อมเครื่องประดับได้ที่สาขาไหน",
+        a: [
+          "รับซ่อมเครื่องประดับทั้งสองสาขา นำชิ้นงานมาให้ร้านประเมินค่าใช้จ่ายได้ที่สาขา",
+          `สาขาเซ็นทรัล ภูเก็ต ฟลอเรสต้า (${fl.brandName}): เปิด${fl.hours} โทร ${fl.phoneDisplay}`,
+          `สาขาตลาดท้ายรถนาคา (${nk.brandName}): เปิด${nk.hours} โทร ${nk.phoneDisplay}`,
+        ],
+      },
+      {
+        q: "ออกแบบเครื่องประดับและปรับขนาดแหวนได้ที่สาขาไหน",
+        a: [
+          `บริการออกแบบเครื่องประดับและปรับขนาดแหวนมีเฉพาะสาขาตลาดท้ายรถนาคา (${nk.brandName}) เปิด${nk.hours} โทร ${nk.phoneDisplay}`,
+          "สาขาเซ็นทรัล ภูเก็ต ฟลอเรสต้ามีบริการซ่อมเครื่องประดับ แต่ไม่มีบริการออกแบบและปรับขนาดแหวน",
+        ],
       },
     ],
   },

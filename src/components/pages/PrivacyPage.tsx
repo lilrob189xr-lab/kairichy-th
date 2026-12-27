@@ -113,6 +113,10 @@ const sections: Section[] = [
         en: "The branch and contact pages may show maps from Google Maps, which may use cookies under Google's policies.",
       },
       {
+        th: "เว็บไซต์อาจแสดงรีวิวของลูกค้าจาก Google Business Profile ของแต่ละสาขา โดยดึงข้อมูลจาก Google Places API ของ Google เมื่อแสดงรีวิว เบราว์เซอร์ของคุณอาจโหลดรูปโปรไฟล์ของผู้รีวิวจากเซิร์ฟเวอร์ของ Google ซึ่งอาจทำให้ Google ได้รับข้อมูลทางเทคนิค เช่น หมายเลข IP ตามนโยบายความเป็นส่วนตัวของ Google (https://policies.google.com/privacy) เราไม่ได้นำข้อมูลรีวิวไปเก็บไว้ในฐานข้อมูลของเว็บไซต์",
+        en: "The website may display customer reviews from each branch's Google Business Profile, retrieved through Google's Places API. When reviews are shown, your browser may load reviewers' profile photos from Google's servers, which may allow Google to receive technical data such as your IP address, in accordance with the Google Privacy Policy (https://policies.google.com/privacy). We do not store review data in the website's database.",
+      },
+      {
         th: "คุณสามารถลบหรือบล็อกคุกกี้ได้จากการตั้งค่าเบราว์เซอร์ ซึ่งอาจทำให้บางส่วนของเว็บไซต์ทำงานได้ไม่เต็มที่",
         en: "You can delete or block cookies in your browser settings, which may stop some parts of the website from working fully.",
       },

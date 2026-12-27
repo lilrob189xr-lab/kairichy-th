@@ -17,6 +17,7 @@ export const LOCALE_PAIRS: { th: string; en: string }[] = [
   { th: "/about", en: "/en/about" },
   { th: "/contact", en: "/en/contact" },
   { th: "/privacy", en: "/en/privacy" },
+  { th: "/terms", en: "/en/terms" },
   { th: "/products", en: "/en/products" },
   { th: "/services", en: "/en/services" },
   { th: "/services/gold-melting", en: "/en/services/gold-melting" },
@@ -25,6 +26,8 @@ export const LOCALE_PAIRS: { th: string; en: string }[] = [
   { th: "/pawn-ticket", en: "/en/pawn-ticket" },
   { th: "/articles", en: "/en/articles" },
   { th: "/categories", en: "/en/categories" },
+  { th: "/categories/gold", en: "/en/categories/gold" },
+  { th: "/categories/diamond", en: "/en/categories/diamond" },
 ];
 
 /**

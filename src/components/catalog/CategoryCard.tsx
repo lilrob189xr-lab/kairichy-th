@@ -4,18 +4,19 @@ import type { Category } from "@/data/categories";
 import type { ProductImage } from "@/data/products";
 import DiamondMark from "./DiamondMark";
 import { T } from "@/components/i18n/LangProvider";
+import { categoryPath } from "@/lib/category-pages";
 import { ukSpelling } from "@/lib/uk";
 import { categoriesEn } from "@/data/en-pages";
 
 /**
  * `index` (optional): shows a small 01, 02… number before the name (categories page layout). Default output unchanged.
- * `lang="en"` (/en/categories): English labels only, the link goes to /en/products, and `coverAlt` is the English alt of the photo.
+ * `lang="en"` (/en/categories): English labels only, the link goes to the English category page or filtered collection, and `coverAlt` is the English alt of the photo.
  * Without `lang` the Thai page output is exactly as before.
  */
 export default function CategoryCard({ category, count, cover, index, lang, coverAlt }: { category: Category; count: number; cover: ProductImage | null; index?: number; lang?: "en"; coverAlt?: string }) {
   if (lang === "en") {
     const name = ukSpelling(category.nameEn);
-    const href = `/en/products?category=${category.slug}`;
+    const href = `/en${categoryPath(category.slug)}`;
     const text = count > 0 ? categoriesEn.items(count) : categoriesEn.comingSoon;
     if (!cover) {
       return (
@@ -40,7 +41,7 @@ export default function CategoryCard({ category, count, cover, index, lang, cove
   }
   if (!cover) {
     return (
-      <Link href={`/products?category=${category.slug}`} className="tile">
+      <Link href={categoryPath(category.slug)} className="tile">
         <span className="tile__th">{category.nameTh}</span>
         <span className="tile__en en">{category.nameEn}</span>
         <span className="ccard__count">{count > 0 ? <T th={`${count} รายการ`} en={`${count} items`} /> : <T th="กำลังจัดเตรียมสินค้า" en="Coming soon" />}</span>
@@ -48,7 +49,7 @@ export default function CategoryCard({ category, count, cover, index, lang, cove
     );
   }
   return (
-    <Link href={`/products?category=${category.slug}`} className="ccard">
+    <Link href={categoryPath(category.slug)} className="ccard">
       <span className="ccard__media">
         {cover ? (
           <Image src={cover.src} alt={cover.alt} fill sizes="(min-width:1024px) 33vw, 50vw" style={{ objectFit: "cover" }} />

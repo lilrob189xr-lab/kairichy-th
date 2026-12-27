@@ -5,8 +5,8 @@
  * Every English page is owner-approved: /en/about 2026-12-08; all others 2026-12-17 (/en, /en/we-buy, /en/locations,
  * /en/services/x-ray and /en/contact after the review of 137 lines). New copy must be marked DRAFT until approved.
  *
- * Rules: only facts already on the site (branches.ts, services.ts, webuy.ts, the Thai pages). No prices, no price or
- * valuation guarantees, no new services. Thai text lives in the page components and is not changed by this file.
+ * Rules: only facts already on the site (branches.ts, services.ts, webuy.ts, the Thai pages). No buying prices, no price
+ * or valuation guarantees, no new services; service fees only as confirmed by the shop (X-Ray and melting, 2026-12-26). Thai text lives in the page components and is not changed by this file.
  * FAQ answers translate the Thai FAQ in webuy.ts / service-faq.ts (same facts, nothing added).
  */
 
@@ -155,7 +155,11 @@ export const weBuyEn = {
         { q: "Do you show buying prices online?", a: ["No. Every piece is different, so buying prices are not shown on this website. Please contact a branch about the piece you would like to sell."] },
         {
           q: "What documents do I need, how am I paid, and how long does it take?",
-          a: ["For accurate information about your piece, please ask the branch you plan to visit about documents, payment methods and processing time, on LINE or by phone."],
+          // ID card confirmed by the shop and English approved 2026-12-26; passports not confirmed for selling.
+          a: [
+            "To sell to the shop you need only your Thai national ID card. If you do not have one, please ask the branch what to bring.",
+            "For payment methods and processing time, please ask the branch you plan to visit, on LINE or by phone.",
+          ],
         },
       ],
     },
@@ -252,6 +256,8 @@ export const xrayEn = {
   aboutBody: [
     "KAI RICHY offers precious metal testing with an X-Ray machine. The inspection is non-destructive, so your piece is tested without being damaged.",
     "The service is available at our boutique in Central Phuket Floresta (KAI RICHY) and at RICHY GOLD, Naka Market. For details, ask us on LINE or call either branch.",
+    // Fees confirmed by the shop and English approved 2026-12-26.
+    "X-Ray gold purity testing is free for the first 3 items per customer per visit, then 100 THB per item from the 4th item.",
   ],
   ctaLine: "Enquire on LINE",
   ctaWeBuy: "Sell Gold & Diamonds",
@@ -281,7 +287,19 @@ export const xrayEn = {
         },
         {
           q: "Is there a fee, and do I need an appointment?",
-          a: ["Please ask the branch you would like to visit about fees and a convenient time, on LINE or by phone."],
+          // Fees confirmed by the shop and English approved 2026-12-26.
+          a: [
+            "X-Ray gold purity testing is free for the first 3 items per customer per visit, then 100 THB per item from the 4th item.",
+            "Please ask the branch you would like to visit about a convenient time, on LINE or by phone.",
+          ],
+        },
+        {
+          // Facts confirmed by the shop and English approved 2026-12-26.
+          q: "How is the fee worked out if I bring more than 3 items?",
+          a: [
+            "You pay only from the 4th item, at 100 THB per item. The first 3 items are free per customer per visit.",
+            "Example: for 5 items in one visit, 3 are free and 2 are charged, 200 THB in total.",
+          ],
         },
       ],
     },
@@ -352,6 +370,29 @@ export const servicesEn = {
   } satisfies PageSeo,
   enquireLine: "Enquire on LINE",
   callBranch: "Call a branch",
+  // Facts confirmed by the shop and English approved 2026-12-26.
+  faqH2: "Our Services: Frequently Asked Questions",
+  faq: [
+    {
+      items: [
+        {
+          q: "Which branch repairs jewellery?",
+          a: [
+            "Both branches repair jewellery. Bring your piece to a branch and we will assess the cost.",
+            `Central Phuket Floresta branch (${fl.brandName}): ${fl.hoursEn}. Tel. ${fl.phoneDisplay}`,
+            `Naka Market branch (${nk.brandName}): ${nk.hoursEn}. Tel. ${nk.phoneDisplay}`,
+          ],
+        },
+        {
+          q: "Which branch offers jewellery design and ring resizing?",
+          a: [
+            `Jewellery design and ring resizing are available only at the Naka Market branch (${nk.brandName}). ${nk.hoursEn}. Tel. ${nk.phoneDisplay}`,
+            "The Central Phuket Floresta branch repairs jewellery but does not offer design or ring resizing.",
+          ],
+        },
+      ],
+    },
+  ] satisfies FaqGroup[],
   buying: {
     title: "Buying and Trade-ins: Gold, Diamonds & Luxury Watches",
     intro: "Everything we buy, the brands we accept and the full details are on our We Buy page.",
@@ -413,7 +454,12 @@ export const meltingEn = {
         },
         {
           q: "How long does it take, and how much does it cost?",
-          a: ["It depends on the piece. Please ask the Naka Market branch before you travel, on LINE or by phone."],
+          // DRAFT 2026-12-27: English not yet approved by the owner. Same facts as meltingFaq (no fee shown).
+          a: [
+            "General gold jewellery or small quantities take about 10–20 minutes.",
+            "Several pieces, larger quantities, or gold that needs extra sorting or refining may take from 30 minutes to several hours.",
+            `The fee depends on the piece. Please call ${nk.phoneDisplay} to ask.`,
+          ],
         },
       ],
     },

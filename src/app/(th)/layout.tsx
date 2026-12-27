@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "../fonts.css";
 import "../globals.css";
 import "../gold-marble.css";
+import "../contact-tone.css";
 import SiteBody from "@/components/layout/SiteBody";
 import { siteUrl, googleSiteVerification } from "@/lib/site";
 import { siteIcons, defaultSocial } from "@/lib/seo";

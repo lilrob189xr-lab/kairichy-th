@@ -43,6 +43,7 @@ export default function XRayPage({ lang }: { lang: Lang }) {
             <span className="eyebrow-rule" />
             <div className="ab-prose">
               <p><T th="KAI RICHY มีบริการตรวจสอบโลหะมีค่าด้วยเครื่อง X-Ray ลูกค้าสามารถใช้บริการได้ที่สาขาเซ็นทรัล ภูเก็ต ฟลอเรสต้า (KAI RICHY) และสาขาตลาดท้ายรถนาคา (RICHY GOLD)" en={xrayEn.aboutBody[0]} /></p>
+              <p><T th="ตรวจเปอร์เซ็นต์ทองด้วยเครื่อง X-Ray ฟรี 3 ชิ้นแรกต่อลูกค้าต่อครั้ง ชิ้นที่ 4 เป็นต้นไป 100 บาทต่อชิ้น" en={xrayEn.aboutBody[2]} /></p>
               <p><T th="สอบถามรายละเอียดการใช้บริการได้ทาง LINE หรือโทรหาสาขา" en={xrayEn.aboutBody[1]} /></p>
             </div>
             <div className="inquiry" style={{ marginTop: "var(--sp-5)" }}>

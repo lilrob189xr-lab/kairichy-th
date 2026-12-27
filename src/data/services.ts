@@ -131,7 +131,9 @@ export const serviceCategories: ServiceCategory[] = [
         { th: "ฝังไร้หนาม", en: "Prong-free setting" },
       ] },
       { title: { th: "บริการเพิ่มเติม", en: "Additional services" }, items: [
-        { th: "ซ่อมแซมเครื่องประดับ", en: "Jewellery repair" },
+        // Branches confirmed by the shop and English approved 2026-12-26.
+        { th: "ซ่อมแซมเครื่องประดับ (ทั้งสองสาขา)", en: "Jewellery repair (both branches)" },
+        { th: "ออกแบบเครื่องประดับและปรับขนาดแหวน (เฉพาะสาขาตลาดท้ายรถนาคา)", en: "Jewellery design and ring resizing (Naka Market branch only)" },
         { th: "ย้ำและปรับแต่งตัวเรือน", en: "Reinforcing and adjusting mountings" },
         { th: "ฝังเพชรและพลอย", en: "Setting diamonds and gemstones" },
         { th: "จัดหาเพชรใหม่ตามความต้องการ", en: "Sourcing new diamonds to your needs" },

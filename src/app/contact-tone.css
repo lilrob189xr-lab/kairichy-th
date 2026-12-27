@@ -1,0 +1,60 @@
+/* ---------- Contact tone: LINE panel (/contact) + contact CTA bands -> ivory ----------
+   Owner direction (23 Dec 2026): the green LINE panel and the green "Product & Service Enquiries"
+   band should not look cut off against the ivory page; hide the LINE QR code.
+   Scoped to the added class .lux-ed-ct-tone only, so every other .section--green stays as is.
+   The QR markup and image file are kept; the QR is only hidden with CSS. */
+
+:is(body, .air) .section.section--green.lux-ed-ct-tone {
+  background-color: var(--ivory);
+  background-image: none;
+  color: var(--ink);
+  border-top: 1px solid rgba(199, 173, 118, .55);
+  border-bottom: 1px solid rgba(199, 173, 118, .55);
+}
+
+/* Headings and body text: ink */
+:is(body, .air) .section.section--green.lux-ed-ct-tone :is(h1, h2, h3),
+:is(body, .air) .section.section--green.lux-ed-ct-tone .cta h2,
+:is(body, .air) .section.section--green.lux-ed-ct-tone .reading,
+:is(body, .air) .section.section--green.lux-ed-ct-tone .cta .reading,
+:is(body, .air) .section.section--green.lux-ed-ct-tone .shead__text {
+  color: var(--ink);
+}
+
+/* Small labels: the gold already used for labels on ivory surfaces (Champagne #C7AD76 is ~1.9:1 on ivory) */
+:is(body, .air) .section.section--green.lux-ed-ct-tone :is(.label, .shead__label),
+:is(body, .air) .section.section--green.lux-ed-ct-tone .label .greek-icon {
+  color: var(--gold-ink, #7A6128) !important;
+}
+:is(body, .air) .section.section--green.lux-ed-ct-tone .label::before {
+  background: var(--gold-600);
+}
+
+/* Buttons: thin Deep Emerald outline; hover fills Deep Emerald */
+:is(body, .air) .section.section--green.lux-ed-ct-tone .btn.btn--on-green,
+:is(body, .air) .section.section--green.lux-ed-ct-tone .cta .inquiry > :first-child {
+  background: transparent;
+  border-color: var(--green-900);
+  color: var(--green-900);
+}
+:is(body, .air) .section.section--green.lux-ed-ct-tone .btn.btn--on-green:hover,
+:is(body, .air) .section.section--green.lux-ed-ct-tone .cta .inquiry > :first-child:hover {
+  background: var(--green-900);
+  border-color: var(--green-900);
+  color: var(--ivory);
+}
+
+/* LINE QR code: hidden visually, kept in the markup and the codebase */
+.lux-ed--contact .lux-ed-ct-linep.lux-ed-ct-tone .qr { display: none; }
+@media (min-width: 1024px) {
+  .lux-ed--contact .lux-ed-ct-linep.lux-ed-ct-tone .line-panel { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Desktop: centre the LINE heading, text and buttons now that the QR is hidden,
+   so the empty space is not left on one side only. Mobile keeps its left-aligned layout. */
+@media (min-width: 1024px) {
+  .lux-ed--contact .lux-ed-ct-linep.lux-ed-ct-tone .line-panel > div { text-align: center; }
+  .lux-ed--contact .lux-ed-ct-linep.lux-ed-ct-tone .line-panel .label { justify-content: center; }
+  .lux-ed--contact .lux-ed-ct-linep.lux-ed-ct-tone .line-panel .shead__text p { margin-inline: auto; }
+  .lux-ed--contact .lux-ed-ct-linep.lux-ed-ct-tone .line-panel .stack-btns { margin-inline: auto; }
+}

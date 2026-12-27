@@ -89,11 +89,11 @@ export default function ContactPage({ lang }: { lang: Lang }) {
         </div>
       </section>
 
-      <section className="section section--green lux-ed-ct-linep">
+      <section className="section section--green lux-ed-ct-linep lux-ed-ct-tone">
         <div className="container line-panel">
           <div>
             <SectionHead label="LINE" title={en ? "Contact us on LINE" : "ติดต่อทาง LINE"} onGreen>
-              <p><T th="สแกน QR Code หรือกดปุ่มเพื่อเพิ่มเพื่อนและสอบถามสินค้า" en="Scan the QR code, or tap the button to add us on LINE and enquire about any piece." /></p>
+              <p><T th="กดปุ่มเพื่อเพิ่มเพื่อนและสอบถามสินค้า" en="Tap the button to add us on LINE and enquire about any piece." /></p>
             </SectionHead>
             <div className="stack-btns">
               <LineLink className="btn btn--on-green"><T th="เปิด LINE" en="Open LINE" /></LineLink>
