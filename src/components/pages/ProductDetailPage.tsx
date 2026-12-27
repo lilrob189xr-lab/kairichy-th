@@ -6,6 +6,7 @@ import ProductNav from "@/components/catalog/ProductNav";
 import { T } from "@/components/i18n/LangProvider";
 import LineLink from "@/components/i18n/LineLink";
 import { branches } from "@/data/branches";
+import { categoryPath } from "@/lib/category-pages";
 import { ukSpelling } from "@/lib/uk";
 import { catalogConfig, categoryOf, getCategories, getVisibleProducts, titleOf } from "@/lib/catalog";
 import { englishProductOf, type EnglishProduct } from "@/lib/en-product-page";
@@ -74,7 +75,7 @@ export default async function ProductDetailPage({ p, lang, en }: { p: Product; l
   const crumbs = breadcrumbLd([
     { name: "หน้าแรก", path: "" },
     { name: "สินค้าและเครื่องประดับ", path: "/products" },
-    ...(cat ? [{ name: cat.nameTh, path: `/products?category=${cat.slug}` }] : []),
+    ...(cat ? [{ name: cat.nameTh, path: categoryPath(cat.slug) }] : []),
     { name: titleOf(p), path: `/products/${p.slug}` },
   ]);
 
@@ -96,7 +97,7 @@ export default async function ProductDetailPage({ p, lang, en }: { p: Product; l
         {!isDraft && product && <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(product)} />}
         <nav className="crumbs" aria-label="เส้นทาง">
           <Link href="/products"><T th="สินค้าและเครื่องประดับ" en="Collection" /></Link>
-          {cat && <> <span aria-hidden="true">/</span> <Link href={`/products?category=${cat.slug}`}><T th={cat.nameTh} en={ukSpelling(cat.nameEn)} /></Link></>}
+          {cat && <> <span aria-hidden="true">/</span> <Link href={categoryPath(cat.slug)}><T th={cat.nameTh} en={ukSpelling(cat.nameEn)} /></Link></>}
         </nav>
 
         <div className="pdetail">
@@ -224,7 +225,7 @@ async function EnglishBody({ p, en }: { p: Product; en: EnglishProduct }) {
   const crumbs = breadcrumbLd([
     { name: "Home", path: "/en" },
     { name: "Collection", path: "/en/products" },
-    ...(cat && catName ? [{ name: catName, path: `/en/products?category=${cat.slug}` }] : []),
+    ...(cat && catName ? [{ name: catName, path: `/en${categoryPath(cat.slug)}` }] : []),
     { name: en.name, path },
   ]);
   // Same rules as the Thai page: only what this page shows. Brand is read only from the owner-confirmed brand spec
@@ -247,7 +248,7 @@ async function EnglishBody({ p, en }: { p: Product; en: EnglishProduct }) {
         {/* aria-label "Breadcrumb": approved by the owner 2026-12-17 (E-10) */}
         <nav className="crumbs" aria-label="Breadcrumb">
           <Link href="/en/products">Collection</Link>
-          {cat && catName && <> <span aria-hidden="true">/</span> <Link href={`/en/products?category=${cat.slug}`}>{catName}</Link></>}
+          {cat && catName && <> <span aria-hidden="true">/</span> <Link href={`/en${categoryPath(cat.slug)}`}>{catName}</Link></>}
         </nav>
 
         <div className="pdetail">

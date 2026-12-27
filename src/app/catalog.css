@@ -189,3 +189,8 @@
   .lux-ed--categories .ccard__media { width: 100%; }
   .lux-ed--categories .ccard__body { order: -1; padding: 0 0 18px; align-items: start; }
 }
+
+/* Category pages (/categories/gold, /categories/diamond): related links under the grid */
+.lux-ed-cat-links { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 40px; padding-top: 20px; border-top: 1px solid rgba(168, 135, 70, .3); }
+.lux-ed-cat-links a { display: inline-flex; align-items: center; min-height: 44px; letter-spacing: 0; }
+.lux-ed--products .catalog-status h2.catalog-count { font-family: inherit; font-weight: 400; line-height: 1.6; }

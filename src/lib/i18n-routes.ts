@@ -26,6 +26,8 @@ export const LOCALE_PAIRS: { th: string; en: string }[] = [
   { th: "/pawn-ticket", en: "/en/pawn-ticket" },
   { th: "/articles", en: "/en/articles" },
   { th: "/categories", en: "/en/categories" },
+  { th: "/categories/gold", en: "/en/categories/gold" },
+  { th: "/categories/diamond", en: "/en/categories/diamond" },
 ];
 
 /**
