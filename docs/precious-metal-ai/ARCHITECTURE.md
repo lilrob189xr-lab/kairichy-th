@@ -1,6 +1,6 @@
 # สถาปัตยกรรม: KAI RICHY Precious AI
 
-สถานะ: **ทดสอบออฟไลน์แล้ว สร้างใน Make เป็น TEST แบบปิดใช้งาน ยังไม่เคยรัน** (2026-12-28)
+สถานะ: **ทดสอบออฟไลน์แล้ว ใน Make TEST เป็นโค้ดรุ่นก่อนและปิดใช้งาน โค้ดรุ่นนี้ยังไม่ได้ติดตั้ง** (2026-12-28)
 
 ระบบรับรูปโลหะมีค่าจาก Facebook Messenger อ่านตราประทับด้วย Vision AI คำนวณราคารับซื้อเบื้องต้นด้วยสูตรคงที่ แล้วส่งให้พนักงานหรือลูกค้าตามโหมด
 
@@ -15,8 +15,11 @@
 ## แยกจากระบบเดิม
 Webhook, Scenario, Data Store, บอท Telegram และ Connection ของ Page เป็นของใหม่ทั้งหมด ไม่อ่านและไม่เขียน `kairichy_conv_state` หรือ Scenario `[LIVE]`
 
-## สองโหมด สลับด้วยค่าเดียว
-Data Store `kairichy_precious_config` คีย์ `precious_ai` ฟิลด์ `mode` อ่านใหม่ทุกครั้งที่ประเมิน จึงสลับได้โดยไม่แก้ Scenario
+## ล็อกความปลอดภัย (2026-12-28)
+`build.mjs` กำหนด `PURITY_STATUS = "UNCONFIRMED"` และ `AUTO_APPRAISAL_MODE = false` ตอนนี้ทุกโหมดจึงไม่มีราคาและไม่มีปุ่มอนุมัติ พนักงานได้รายงานที่ระบุ `NOT_READY` และ `BLOCKED` ตารางด้านล่างคือพฤติกรรมเมื่อความบริสุทธิ์ยืนยันแล้ว ซึ่งยังไม่มีขั้นตอนนั้น
+
+## สองโหมด
+Data Store `kairichy_precious_config` คีย์ `precious_ai` ฟิลด์ `mode` อ่านใหม่ทุกครั้งที่ประเมิน แต่ค่า `AUTO_APPRAISAL_MODE` ไม่มีผลจนกว่าจะแก้ล็อกในโค้ดด้วย
 
 | `mode` | ลูกค้าเห็น | พนักงานเห็น |
 |---|---|---|
@@ -31,7 +34,7 @@ Data Store `kairichy_precious_config` คีย์ `precious_ai` ฟิลด์
 | ไฟล์ใน `automation/precious-metal-ai/` | หน้าที่ |
 |---|---|
 | `build.mjs` → `scenario.json` | ตัวสร้าง และข้อมูลนำเข้า `scenario_create` ของ Make (ไม่ใช่ blueprint ที่ import ในหน้าเว็บได้) |
-| `vision-prompt.v1.txt`, `vision-schema.json` | คำสั่งและรูปแบบคำตอบของ AI |
+| `vision-prompt.v2.txt`, `vision-schema.json` | คำสั่งและรูปแบบคำตอบของ AI |
 | `data-structures.json` | โครงสร้าง Data Store 4 ชุด |
 | `pricing.mjs` | แปลงหน่วยราคา และสูตรอ้างอิง |
 | `install.mjs` | แทนค่า `__...__` จากไฟล์ติดตั้งที่เก็บนอก Git |

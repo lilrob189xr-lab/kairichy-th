@@ -4,9 +4,15 @@
 //   node build.mjs --check  fail if scenario.json is out of date
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
+import { FRACTION } from "./pricing.mjs";
 
 const here = (f) => new URL(f, import.meta.url);
-export const PROMPT_VERSION = "v1";
+export const PROMPT_VERSION = "v2";
+// ---- safety locks. Both are written into module 6 and read by every price gate below.
+// No module can change them: a photo, a stamp or the customer's word never confirms purity,
+// and the "mode" field in the config store cannot switch automatic prices on by itself.
+export const PURITY_STATUS = "UNCONFIRMED";
+export const AUTO_APPRAISAL_MODE = false;
 export const MODELS = ["anthropic/claude-haiku-5.5", "anthropic/claude-sonnet-5.6"]; // second = fallback at OpenRouter
 const GRAPH = "https://graph.facebook.com/__GRAPH_VERSION__";
 const MAX_PRICE_AGE_SEC = 86400;
@@ -15,11 +21,40 @@ const HUMAN_PAUSE_SEC = 1800; // bot stays quiet after staff reply
 const PENDING_SEC = 7200; // staff approval window; gold questions stay quiet meanwhile
 const MAX_PER_DAY = 5; // new appraisals per customer per 24 h
 
-const prompt = readFileSync(here("vision-prompt.v1.txt"), "utf8").trim();
+const prompt = readFileSync(here("vision-prompt.v2.txt"), "utf8").trim();
 const schema = JSON.parse(readFileSync(here("vision-schema.json"), "utf8"));
 
 const NOW = `parseNumber(formatDate(now; "X"))`;
 const secs = (d) => `parseNumber(formatDate(${d}; "X"))`;
+
+// ---- one set of price rules, used twice: when the item is valued and again when staff press approve
+const priceRules = (P, metal, grade) => {
+  const num = (f) => zero(`${P}.${f}`);
+  const age = `(${NOW} - ${secs(`ifempty(${P}.updated_at; addDays(now; -999))`)})`;
+  const [fraction, pure, buy] = [num("purity_fraction"), num("pure_price_per_gram"), num("buy_price_per_gram")];
+  const isMock = `contains(upper(${empty(`${P}.price_source`)}); "MOCK")`;
+  const stale = `(${age} > ${MAX_PRICE_AGE_SEC}) | (${age} < -300)`;
+  const absurd = `(${fraction} <= 0) | (${fraction} > 1) | (${pure} <= 0) | (${buy} <= 0) | (${buy} > (${fraction} * ${pure}))`;
+  const fractionOf = `switch(${grade}; ${Object.entries(FRACTION).map(([g, f]) => `"${g}"; ${f}`).join("; ")}; 0)`;
+  return {
+    num, isMock, stale, absurd,
+    problems: [
+      [`${empty(`${P}.metal_type`)} = ""`, "ไม่มีราคาสำหรับโลหะและความบริสุทธิ์นี้"],
+      [`(${P}.metal_type != ${metal}) | (${empty(`${P}.purity_grade`)} != ${grade})`, "ข้อมูลในตารางราคาไม่ตรงกับโลหะหรือเกรดนี้"],
+      [`ifempty(${P}.active; false) != true`, "ราคานี้ถูกปิดใช้งาน"],
+      [`${empty(`${P}.currency`)} != "THB"`, "สกุลเงินของราคาไม่ใช่บาท"],
+      [`${empty(`${P}.price_source`)} = ""`, "ราคาไม่มีแหล่งที่มา"],
+      [isMock, "ราคาเป็นข้อมูลทดสอบ (MOCK) ห้ามใช้เสนอราคา"],
+      [`${empty(`${P}.approved_by`)} = ""`, "ราคานี้ร้านยังไม่อนุมัติ"],
+      [stale, "ราคาไม่เป็นปัจจุบัน (เกิน 24 ชั่วโมง หรือเป็นเวลาอนาคต)"],
+      [absurd, "ข้อมูลราคาผิดปกติ"],
+      [`${fraction} != ${fractionOf}`, "ค่าความบริสุทธิ์ในตารางราคาไม่ตรงกับเกรด"],
+    ],
+    // everything the offer was based on, as text: any later edit of the price record changes it
+    record: ["metal_type", "purity_grade", "purity_fraction", "pure_price_per_gram", "buy_price_per_gram", "currency", "price_source", "approved_by"].map((f) => `{{${P}.${f}}}`).join("|") + `|${e(secs(`ifempty(${P}.updated_at; addDays(now; -999))`))}`,
+  };
+};
+const firstProblem = (list) => list.reduceRight((rest, [c, text]) => `if(${c}; "${text}"; ${rest})`, `""`);
 const empty = (p) => `ifempty(${p}; "")`;
 const zero = (p) => `ifempty(${p}; 0)`;
 const e = (x) => `{{${x}}}`;
@@ -156,7 +191,7 @@ const customer = (at, text, to = SENDER) => {
   staff({ id: a, label: "แจ้งพนักงาน: ส่งลูกค้าไม่สำเร็จ", parent: { moduleId: at.id, kind: "errorHandler" } }, `[PRECIOUS AI] ส่งข้อความถึงลูกค้าไม่สำเร็จ กรุณาตอบเองใน Messenger\nPSID: ${e(to)}`);
   add({ id: nextId(), module: "builtin:Ignore", follows: a });
 };
-const STATE_FIELDS = ["photo_url", "photo_url_2", "photo_url_3", "photo_mid", "attempts", "weight_grams", "declared_metal", "declared_grade", "v_object", "v_metal", "v_stamp", "v_condition", "v_confidence", "v_flags", "expires_ts", "human_until_ts", "day_ts", "day_count", "created_at"]; // offer_* fields live only until the item is closed
+const STATE_FIELDS = ["photo_url", "photo_url_2", "photo_url_3", "photo_mid", "attempts", "weight_grams", "declared_metal", "declared_grade", "v_object", "v_metal", "v_stamp", "v_condition", "v_confidence", "v_metal_confidence", "v_flags", "expires_ts", "human_until_ts", "day_ts", "day_count", "created_at"]; // offer_* fields live only until the item is closed
 const QUOTA_FIELDS = ["day_ts", "day_count"];
 const saveState = (at, over, keep = QUOTA_FIELDS, who = SENDER, from = 3) => {
   putRecord(at, "STATE", e(who), { record_key: e(who), page_id: e(PAGE), status: `{{${from}.status}}`, last_mid: e(MID), ...Object.fromEntries(keep.map((f) => [f, `{{${from}.${f}}}`])), expires_ts: 0, created_at: "{{now}}", ...over });
@@ -204,7 +239,7 @@ saveState({ id: 11, label: "พนักงานตอบเอง → บอ�
 
 const PLEASE_CHECK = "ขอบคุณค่ะ ทีมงานกำลังตรวจสอบข้อมูล และจะตอบกลับในแชตนี้นะคะ ราคาที่แน่นอนต้องตรวจชิ้นงานจริงที่สาขาค่ะ";
 const handover = (id, at, why, over = {}, weight = `if(6.weight > 0; 6.weight; "ไม่มี")`) => {
-  staff({ id, label: "ส่งต่อพนักงาน", ...at }, `[PRECIOUS AI] ส่งต่อพนักงาน\nเหตุผล: ${why}\nPSID: ${e(SENDER)}\nน้ำหนักที่แจ้ง: ${e(weight)}`);
+  staff({ id, label: "ส่งต่อพนักงาน", ...at }, `[PRECIOUS AI] ส่งต่อพนักงาน\nเหตุผล: ${why}\nPSID: ${e(SENDER)}\nน้ำหนักที่แจ้ง: ${e(weight)}\nความพร้อมในการเสนอราคา: NOT_READY\nการส่งราคาให้ลูกค้า: BLOCKED`);
   customer({ id: id + 1, label: "แจ้งลูกค้าว่าส่งต่อ", follows: id }, PLEASE_CHECK);
   saveState({ id: id + 2, label: "ปิดรายการ: ส่งต่อ", follows: id + 1 }, { status: "handover", expires_ts: e(`${NOW} + ${PENDING_SEC}`), ...over });
 };
@@ -243,7 +278,7 @@ setVars({ id: 6, label: "ตรวจน้ำหนัก / ข้อมูล�
   wants_human: e(`if(${HUMAN_WORDS.map((w) => `contains(4.compact; "${w}")`).join(" | ")}; "true"; "false")`),
   doubt: e(`if(${DOUBT_WORDS.map((w) => `contains(4.compact; "${w}")`).join(" | ")}; "true"; "false")`),
   open: e(`if(${zero("3.expires_ts")} > ${NOW}; "true"; "false")`),
-  img_mid: IMG_MID,
+  img_mid: IMG_MID, purity_status: PURITY_STATUS, auto_enabled: String(AUTO_APPRAISAL_MODE),
 });
 add({ id: 7, module: "builtin:BasicRouter", label: "ขั้นตอนถัดไป", follows: 6 });
 
@@ -272,106 +307,122 @@ const pipeline = (base, at, v, weight) => {
   const CONFLICT = `((${dMetal} != "") & (${dMetal} != ${METAL})) | ((${dGrade} != "") & (${dGrade} != ${GRADE}))`;
   getRecord({ id: P, label: "ราคาโลหะ (metal:grade)", ...at }, "PRICING", `${e(METAL)}:${e(GRADE)}`);
   nextId(); // id of a handler that no longer exists
-  const num = (f) => zero(`${P}.${f}`);
-  const age = `(${NOW} - ${secs(`ifempty(${P}.updated_at; addDays(now; -999))`)})`;
+  const { num, isMock, stale, absurd, problems, record } = priceRules(P, METAL, GRADE);
   const has = (code) => `contains(${v.flags}; "${code}")`;
+  const weightOk = `(${zero(weight)} > 0) & (${zero(weight)} < 2000)`;
+  const confirmed = `6.purity_status = "CONFIRMED"`;
+  // The first true line blocks the price. An empty result is the only way to an offer.
   const REASONS = [
+    [`(${weightOk}) = false`, "น้ำหนักไม่ครบหรือไม่ถูกต้อง"],
     [`${empty(v.condition)} = "blurry"`, "ภาพไม่ชัด"],
     [has("multiple_items"), "มีหลายชิ้นในภาพ"],
     [CONFLICT, "ข้อมูลที่ลูกค้าแจ้งไม่ตรงกับตราประทับ"],
     [`6.doubt = "true"`, "ลูกค้าแจ้งว่ามีงานชุบ อัญมณี หรืออาจไม่แท้"],
     [`${METAL} = "unknown"`, "ไม่ทราบชนิดโลหะ"],
     [`${GRADE} = "none"`, "ไม่ทราบความบริสุทธิ์"],
-    [`(${SOURCE} = "stamp") & (ifempty(${v.confidence}; "low") = "low")`, "ความมั่นใจของการอ่านภาพต่ำ"],
+    [`(${SOURCE} = "stamp") & ((ifempty(${v.confidence}; "low") = "low") | (ifempty(${v.metalConfidence}; "low") = "low"))`, "ความมั่นใจของการอ่านภาพต่ำ"],
     [has("possible_plating"), "อาจเป็นงานชุบ"],
     [has("non_metal_parts"), "มีหินหรือส่วนที่ไม่ใช่โลหะ ต้องใช้น้ำหนักโลหะสุทธิ"],
-    [`${empty(`${P}.metal_type`)} = ""`, "ไม่มีราคาสำหรับโลหะและความบริสุทธิ์นี้"],
-    [`ifempty(${P}.active; false) = false`, "ราคานี้ถูกปิดใช้งาน"],
-    [`${empty(`${P}.currency`)} != "THB"`, "สกุลเงินของราคาไม่ใช่บาท"],
-    [`${empty(`${P}.price_source`)} = ""`, "ราคาไม่มีแหล่งที่มา"],
-    [`${empty(`${P}.approved_by`)} = ""`, "ราคานี้ร้านยังไม่อนุมัติ"],
-    [`(${age} > ${MAX_PRICE_AGE_SEC}) | (${age} < -300)`, "ราคาไม่เป็นปัจจุบัน (เกิน 24 ชั่วโมง)"],
-    [`(${num("purity_fraction")} <= 0) | (${num("purity_fraction")} > 1) | (${num("pure_price_per_gram")} <= 0) | (${num("buy_price_per_gram")} <= 0) | (${num("buy_price_per_gram")} > (${num("purity_fraction")} * ${num("pure_price_per_gram")}))`, "ข้อมูลราคาผิดปกติ"],
+    ...problems,
+    [`(${confirmed}) = false`, "ยังไม่ยืนยันความบริสุทธิ์ (UNCONFIRMED) รอพนักงานตรวจสอบ"],
   ];
+  const metalTh = (x) => `switch(${x}; "gold"; "ทอง"; "silver"; "เงิน"; "platinum"; "แพลทินัม"; "white_gold"; "ทองขาว (White Gold)"; "ไม่ทราบ")`;
+  const gradeTh = `switch(${GRADE}; "9999"; "99.99%"; "999"; "99.9%"; "990"; "99%"; "965"; "96.5%"; "916"; "22K (916)"; "750"; "18K (750)"; "585"; "14K (585)"; "375"; "9K (375)"; "none"; "ไม่ทราบ"; ${GRADE})`;
+  const money = (x) => `formatNumber(${x}; 2; "."; ",")`;
+  const METAL_VALUE = `round(${zero(weight)} * ${num("purity_fraction")} * ${num("pure_price_per_gram")} * 100) / 100`;
+  const ESTIMATE = `round(${zero(weight)} * ${num("buy_price_per_gram")} * 100) / 100`;
+  const QUOTE = `ประเมินเบื้องต้นจากรูปและน้ำหนักที่แจ้งค่ะ
+ชนิด: ${e(metalTh(METAL))} ${e(gradeTh)}
+ความบริสุทธิ์: ${e(`if(${confirmed}; "พนักงานตรวจสอบแล้ว"; "ยังไม่ยืนยัน")`)}
+น้ำหนัก: ${e(weight)} กรัม
+ราคารับซื้อเบื้องต้น: ${e(`if(${confirmed}; ${money(ESTIMATE)}; "NOT_AVAILABLE")`)} บาท
+
+ราคานี้ยังไม่ใช่ใบเสนอราคาค่ะ ราคาจริงขึ้นกับผลตรวจชิ้นงานที่สาขา`;
   const OFFER = `substring(md5(${MID}); 0; 12)`;
   setVars({ id: K, label: "คำนวณมูลค่า (สูตรคงที่ ไม่ใช้ AI)", follows: P }, {
-    reason: e(REASONS.reduceRight((rest, [c, text]) => `if(${c}; "${text}"; ${rest})`, `""`)),
+    reason: e(firstProblem(REASONS)),
     metal: e(METAL), grade: e(GRADE), source: e(SOURCE),
     offer_id: e(OFFER), // ties the approve button to this result
     button: `[{"text":"อนุมัติ ส่งราคานี้ให้ลูกค้า","callback_data":"ok:${e(SENDER)}:${e(OFFER)}"}]`,
-    metal_value: e(`round(${weight} * ${num("purity_fraction")} * ${num("pure_price_per_gram")} * 100) / 100`),
-    estimate: e(`round(${weight} * ${num("buy_price_per_gram")} * 100) / 100`),
+    metal_value: e(`if(${confirmed}; ${METAL_VALUE}; ignore)`), estimate: e(`if(${confirmed}; ${ESTIMATE}; ignore)`),
+    price_record: record, quote: jsonText(QUOTE), // ready for the JSON request; used only when reason is empty
   });
   const AUTO = "AUTO_APPRAISAL_MODE";
   // Automatic price: every condition must hold. Anything else goes to staff.
-  const autoRule = [is(`${K}.reason`, ""), is(empty(`${C}.mode`), AUTO), is(`${K}.source`, "stamp"), is(empty(v.confidence), "high"), cond(e(zero(`${C}.auto_max_estimate_thb`)), "number:greaterorequal", `{{${K}.estimate}}`)];
-  const staffRule = [[not(`${K}.reason`, "")], [not(empty(`${C}.mode`), AUTO)], [not(`${K}.source`, "stamp")], [not(empty(v.confidence), "high")], [cond(`{{${K}.estimate}}`, "number:greater", e(zero(`${C}.auto_max_estimate_thb`)))]];
-  const isAuto = `(${K}.reason = "") & (${empty(`${C}.mode`)} = "${AUTO}") & (${K}.source = "stamp") & (${empty(v.confidence)} = "high") & (${K}.estimate <= ${zero(`${C}.auto_max_estimate_thb`)})`;
+  const autoRule = [is(`${K}.reason`, ""), is("6.purity_status", "CONFIRMED"), is("6.auto_enabled", "true"), is(empty(`${C}.mode`), AUTO), is(`${K}.source`, "stamp"), is(empty(v.confidence), "high"), is(empty(v.metalConfidence), "high"), cond(e(zero(`${C}.auto_max_estimate_thb`)), "number:greaterorequal", `{{${K}.estimate}}`)];
+  const staffRule = [[not(`${K}.reason`, "")], [not("6.purity_status", "CONFIRMED")], [not("6.auto_enabled", "true")], [not(empty(`${C}.mode`), AUTO)], [not(`${K}.source`, "stamp")], [not(empty(v.confidence), "high")], [not(empty(v.metalConfidence), "high")], [cond(`{{${K}.estimate}}`, "number:greater", e(zero(`${C}.auto_max_estimate_thb`)))]];
+  const isAuto = `(${K}.reason = "") & (${confirmed}) & (6.auto_enabled = "true") & (${empty(`${C}.mode`)} = "${AUTO}") & (${K}.source = "stamp") & (${empty(v.confidence)} = "high") & (${empty(v.metalConfidence)} = "high") & (${K}.estimate <= ${zero(`${C}.auto_max_estimate_thb`)})`;
+  const MODE = `if(6.auto_enabled = "true"; ifempty(${C}.mode; "PILOT_MODE"); "PILOT_MODE")`; // the mode in effect
   const ok = (x) => e(`if(${K}.reason = ""; ${x}; ignore)`);
   const H = base + 4, D = base + 5;
   putRecord({ id: H, label: "บันทึกประวัติ (ก่อนส่ง)", follows: K }, "HISTORY", `${e(SENDER)}:{{3.photo_mid}}`, {
     valuation_id: `${e(SENDER)}:{{3.photo_mid}}`, page_id: e(PAGE), psid: e(SENDER),
     metal_type: `{{${K}.metal}}`, purity_grade: `{{${K}.grade}}`, visible_stamp: e(`substring(${empty(v.stamp)}; 0; 40)`), purity_source: `{{${K}.source}}`,
-    weight_grams: e(weight), purity_verified: false, purity_status: "UNCONFIRMED",
+    weight_grams: e(zero(weight)), purity_verified: e(confirmed), purity_status: "{{6.purity_status}}",
     market_price: ok(`${P}.pure_price_per_gram`), metal_value: ok(`${K}.metal_value`), estimated_value: ok(`${K}.estimate`),
     price_source: ok(`${P}.price_source`), price_updated_at: ok(`${P}.updated_at`),
     confidence: e(empty(v.confidence)), image_reference: "{{3.photo_mid}}",
     valuation_status: e(`if(${K}.reason = ""; "preliminary"; "insufficient_data")`), status_reason: `{{${K}.reason}}`,
-    mode: e(`ifempty(${C}.mode; "PILOT_MODE")`), delivery: e(`if(${isAuto}; "auto"; "staff_review")`),
+    mode: e(MODE), delivery: e(`if(${isAuto}; "auto"; "staff_review")`),
     prompt_version: PROMPT_VERSION, created_at: "{{now}}",
   });
   handler(H, "Resume");
   add({ id: D, module: "builtin:BasicRouter", label: "PILOT หรือ AUTO", follows: H });
 
-  const metalTh = `switch(${K}.metal; "gold"; "ทอง"; "silver"; "เงิน"; "platinum"; "แพลทินัม"; "white_gold"; "ทองขาว (White Gold)"; "ไม่ทราบ")`;
-  const gradeTh = `switch(${K}.grade; "9999"; "99.99%"; "999"; "99.9%"; "990"; "99%"; "965"; "96.5%"; "916"; "22K (916)"; "750"; "18K (750)"; "585"; "14K (585)"; "375"; "9K (375)"; "none"; "ไม่ทราบ"; ${K}.grade)`;
-  const sourceTh = `switch(${K}.source; "stamp"; "ตราประทับในภาพ"; "customer"; "ลูกค้าแจ้ง"; "ไม่มีข้อมูล")`;
-  const money = (x) => `formatNumber(${x}; 2; "."; ",")`;
-  const QUOTE = `${e(`if(contains(${P}.price_source; "MOCK"); "[ทดสอบ ไม่ใช่ราคาจริง] "; "")`)}ประเมินเบื้องต้นจากรูปและน้ำหนักที่แจ้งค่ะ
-ชนิด: ${e(metalTh)} ${e(gradeTh)}
-ความบริสุทธิ์: UNCONFIRMED (ยังไม่ยืนยันความบริสุทธิ์ อ้างอิงจาก${e(sourceTh)})
-น้ำหนัก: ${e(weight)} กรัม
-ราคารับซื้อเบื้องต้น: ${e(money(`${K}.estimate`))} บาท
-
-ราคานี้ยังไม่ใช่ใบเสนอราคาค่ะ ราคาจริงขึ้นกับผลตรวจชิ้นงานที่สาขา`;
-
   // -- staff review (PILOT_MODE, and every uncertain case in AUTO)
-  const shown = (x) => e(`if(${K}.reason = ""; ${money(x)}; "ไม่แสดง")`);
-  staff({ id: base + 7, label: "ส่งรายงานให้พนักงานตรวจ", ...route(D, 0, "พนักงานตรวจก่อน", staffRule) }, `KAI RICHY
-PRECIOUS METAL AI
-${e(`if(contains(${P}.price_source; "MOCK"); "** ราคาทดสอบ ไม่ใช่ราคาจริง **"; "")`)}
-โหมด: ${e(`ifempty(${C}.mode; "PILOT_MODE")`)} (ลูกค้ายังไม่เห็นราคา)
-
+  const ready = (yes, no) => e(`if(${K}.reason = ""; ${yes}; ${no})`);
+  const NONE = `"ไม่มีข้อมูล"`;
+  const level = (x) => `switch(${empty(x)}; "high"; "สูง"; "medium"; "ปานกลาง"; "low"; "ต่ำ"; ${NONE})`;
+  // "high" is shown only with evidence: a clear photo, and for the metal a stamp the table knows
+  const imageLevel = `if((${empty(v.confidence)} = "high") & (${empty(v.condition)} != "clear"); "ปานกลาง"; ${level(v.confidence)})`;
+  const metalLevel = `if(${metalSeen} = ""; ${NONE}; if((${empty(v.metalConfidence)} = "high") & (${gradeSeen} = ""); "ต่ำ"; ${level(v.metalConfidence)}))`;
+  const noPrice = `(${empty(`${P}.metal_type`)} = "") | (ifempty(${P}.active; false) = false) | (${empty(`${P}.currency`)} != "THB") | (${empty(`${P}.price_source`)} = "") | (${absurd}) | ((${empty(`${P}.approved_by`)} = "") & ((${isMock}) = false))`;
+  const MOCK_TAG = e(`if(${isMock}; " [MOCK ข้อมูลทดสอบ ไม่ใช่ราคาจริง]"; "")`);
+  const oneLine = (x) => `replace(${x}; newline; " ")`; // text read from a photo must not be able to add report lines
+  const BAR = "=".repeat(32);
+  // Wording and order fixed by the owner (2026-12-28). A price for the item appears only when reason is empty.
+  staff({ id: base + 7, label: "ส่งรายงานให้พนักงานตรวจ", ...route(D, 0, "พนักงานตรวจก่อน", staffRule) }, `KAI RICHY PRECIOUS METAL AI
+${BAR}
+[สถานะระบบ]
+โหมด: ${e(MODE)}
+ประเภทข้อความ: ${e(`if(${isMock}; "รายงานทดสอบ"; "รายงานตรวจสอบภายใน")`)}
 PSID: ${e(SENDER)}
-ข้อความล่าสุด (ใช้ค้นแชต): ${e(`substring(${TEXT}; 0; 60)`)}
-
-ประเภทเครื่องประดับ: ${e(`substring(ifempty(${v.object}; "ไม่ระบุ"); 0; 60)`)}
-ประเภทโลหะ: ${e(metalTh)}
-น้ำหนัก: ${e(weight)} กรัม (ลูกค้าแจ้ง)
-ตราประทับ: ${e(`substring(ifempty(${v.stamp}; "ไม่พบ"); 0; 40)`)}
-ความบริสุทธิ์: ${e(gradeTh)}
-สถานะการยืนยัน: UNCONFIRMED ยังไม่ยืนยัน (ที่มา: ${e(sourceTh)})
-ราคาตลาด (บาท/กรัม เนื้อบริสุทธิ์): ${shown(`${P}.pure_price_per_gram`)}
-มูลค่าเนื้อโลหะ (บาท): ${shown(`${K}.metal_value`)}
-ส่วนต่างรับซื้อ (บาท): ${shown(`${K}.metal_value - ${K}.estimate`)}
-ราคาประเมินเบื้องต้น (บาท): ${shown(`${K}.estimate`)}
-ระดับความมั่นใจ: ${e(`switch(ifempty(${v.confidence}; "low"); "high"; "สูง"; "medium"; "ปานกลาง"; "ต่ำ")`)}
-${e(`if(${K}.reason = ""; "แหล่งราคา: "; "สถานะ: Insufficient Data - ")`)}${e(`if(${K}.reason = ""; ${P}.price_source; ${K}.reason)`)}
-
-${e(`if(${K}.reason = ""; "กดปุ่มด้านล่างเพื่อส่งราคานี้ให้ลูกค้า (ภายใน 2 ชั่วโมง) หรือตอบเองในกล่องข้อความเพจ"; "ไม่มีราคาให้อนุมัติ กรุณาตอบเองในกล่องข้อความเพจ")`)}
-
-หมายเหตุ:
-ผลประเมินจากภาพและข้อมูลเบื้องต้น ไม่ใช่การรับรองโลหะหรือใบเสนอราคารับซื้ออย่างเป็นทางการ`,
+[ข้อมูลจากภาพและข้อความ]
+ประเภทเครื่องประดับ: ${e(`substring(${oneLine(`ifempty(${v.object}; "ไม่ระบุ")`)}; 0; 60)`)}
+ประเภทโลหะที่คาดการณ์: ${e(metalTh(`${K}.metal`))}
+น้ำหนัก: ${e(`if(${weightOk}; ${weight}; ${NONE})`)}${e(`if(${weightOk}; " กรัม"; "")`)}
+ตราประทับที่อ่านได้: ${e(`substring(${oneLine(`ifempty(${v.stamp}; "อ่านไม่พบ")`)}; 0; 40)`)}
+[ผลการตรวจสอบความบริสุทธิ์]
+ความบริสุทธิ์: {{6.purity_status}}
+สถานะ: ${e(`if(${confirmed}; "พนักงานตรวจสอบแล้ว"; "รอพนักงานตรวจสอบ")`)}
+หมายเหตุ: ตราประทับที่อ่านได้ไม่ใช่หลักฐานยืนยันความบริสุทธิ์
+[ความมั่นใจ]
+ความมั่นใจในการอ่านภาพ: ${e(imageLevel)}
+ความมั่นใจในการจำแนกโลหะ: ${e(metalLevel)}
+ความพร้อมในการเสนอราคา: ${ready(`"READY"`, `"NOT_READY"`)}
+[ข้อมูลราคา]
+แหล่งราคา: ${e(`ifempty(${P}.price_source; ${NONE})`)}${MOCK_TAG}
+เวลาที่อ้างอิง: ${e(`if(${empty(`${P}.updated_at`)} = ""; ${NONE}; formatDate(${P}.updated_at; "DD/MM/YYYY HH:mm"; "Asia/Bangkok"))`)}
+ราคาอ้างอิง: ${e(`if(${noPrice}; ${NONE}; if(${stale}; "ไม่มีข้อมูล (ราคาหมดอายุ)"; ${money(num("pure_price_per_gram"))}))`)}${e(`if((${noPrice}) | (${stale}); ""; " บาท/กรัม (เนื้อโลหะบริสุทธิ์ 100%)")`)}${MOCK_TAG}
+ราคาเสนอซื้อจริง: ${ready(money(`${K}.estimate`), `"NOT_AVAILABLE"`)}${ready(`" บาท"`, `""`)}
+[การดำเนินการ]
+สถานะ: ${ready(`"WAITING_FOR_STAFF_APPROVAL"`, `"WAITING_FOR_HUMAN_REVIEW"`)}
+การส่งราคาให้ลูกค้า: BLOCKED${ready(`" จนกว่าพนักงานจะกดอนุมัติ (ภายใน 2 ชั่วโมง)"`, `""`)}
+[หมายเหตุ]
+ข้อมูลนี้เป็นการวิเคราะห์เบื้องต้น ไม่ใช่การรับรองความบริสุทธิ์
+ต้องผ่านการตรวจสอบและอนุมัติจากพนักงานก่อนเสนอราคา
+${BAR}`,
     { replyMarkupAssembleType: "reply_markup_enter", replyMarkup: `{"inline_keyboard":[${e(`if(${K}.reason = ""; ${K}.button; "")`)}]}` });
   customer({ id: base + 8, label: "แจ้งลูกค้าว่ากำลังตรวจ (ไม่มีราคา)", follows: base + 7 }, PLEASE_CHECK);
   saveState({ id: base + 9, label: "ปิดรายการ: รอพนักงาน", follows: base + 8 }, {
     status: e(`if(${K}.reason = ""; "awaiting_approval"; "staff_review")`), expires_ts: e(`${NOW} + ${PENDING_SEC}`), photo_mid: "{{3.photo_mid}}",
     offer_id: ok(`${K}.offer_id`), offer_metal: ok(`${K}.metal`), offer_grade: ok(`${K}.grade`), offer_price: ok(`${P}.buy_price_per_gram`),
-    offer_text: jsonText(QUOTE), // stored ready for the JSON request: exactly what the customer will get
+    offer_price_record: ok(`${K}.price_record`), offer_text: ok(`${K}.quote`), // exactly what the customer will get; nothing is stored for a blocked item
+    purity_status: "{{6.purity_status}}",
   });
 
   // -- automatic reply (AUTO_APPRAISAL_MODE)
-  customer({ id: base + 10, label: "ส่งผลประเมินเบื้องต้นให้ลูกค้า", ...route(D, 1, "AUTO: ผ่านทุกเงื่อนไข", [autoRule]) }, QUOTE);
+  customer({ id: base + 10, label: "ส่งผลประเมินเบื้องต้นให้ลูกค้า", ...route(D, 1, "AUTO: ผ่านทุกเงื่อนไข", [autoRule]) }, `{{${K}.quote}}`);
   saveState({ id: base + 11, label: "ปิดรายการ: ตอบอัตโนมัติ", follows: base + 10 }, { status: "done" });
 };
 
@@ -387,14 +438,14 @@ const needInfo = `if((${empty("32.visual_condition")} != "blurry") & (((${stampG
 customer({ id: 34, label: "ถามชนิดและความบริสุทธิ์", ...route(33, 0, "ยังไม่ทราบชนิดหรือความบริสุทธิ์", [[is(needInfo, "true")]]) }, "ยังอ่านตราประทับจากรูปไม่ได้ค่ะ รบกวนแจ้งชนิดโลหะและตราประทับหรือเปอร์เซ็นต์นะคะ เช่น ทอง 18K หรือ เงินแท้ 925\nถ้าไม่ทราบ พิมพ์ว่า ไม่ทราบ ได้เลยค่ะ");
 saveState({ id: 35, label: "เก็บผลวิเคราะห์ ไม่เรียก AI ซ้ำ", follows: 34 }, {
   status: "waiting_purity", weight_grams: "{{6.weight}}", declared_metal: "{{6.d_metal}}", declared_grade: "{{6.d_grade}}",
-  v_object: e(`substring(${empty("32.object_type")}; 0; 60)`), v_metal: "{{32.metal_type}}", v_stamp: e(`substring(${empty("32.visible_stamp")}; 0; 40)`), v_condition: "{{32.visual_condition}}", v_confidence: "{{32.confidence}}",
+  v_object: e(`substring(${empty("32.object_type")}; 0; 60)`), v_metal: "{{32.metal_type}}", v_stamp: e(`substring(${empty("32.visible_stamp")}; 0; 40)`), v_condition: "{{32.visual_condition}}", v_confidence: "{{32.confidence}}", v_metal_confidence: "{{32.metal_confidence}}",
   v_flags: e(`join(32.uncertainties; ",")`), expires_ts: e(`${NOW} + ${SESSION_SEC}`),
 }, STATE_FIELDS);
 pipeline(40, route(33, 1, "ข้อมูลพอ", [[is(needInfo, "false")]]),
-  { object: "32.object_type", metal: "32.metal_type", stamp: "32.visible_stamp", condition: "32.visual_condition", confidence: "32.confidence", flags: `join(32.uncertainties; ",")` }, "6.weight");
+  { object: "32.object_type", metal: "32.metal_type", stamp: "32.visible_stamp", condition: "32.visual_condition", confidence: "32.confidence", metalConfidence: "32.metal_confidence", flags: `join(32.uncertainties; ",")` }, "6.weight");
 // customer answered metal/purity: reuse the saved analysis
 pipeline(60, route(7, 4, "ตอบชนิด/ความบริสุทธิ์แล้ว", [waiting("waiting_purity")]),
-  { object: "3.v_object", metal: "3.v_metal", stamp: "3.v_stamp", condition: "3.v_condition", confidence: "3.v_confidence", flags: empty("3.v_flags") }, "3.weight_grams");
+  { object: "3.v_object", metal: "3.v_metal", stamp: "3.v_stamp", condition: "3.v_condition", confidence: "3.v_confidence", metalConfidence: "3.v_metal_confidence", flags: empty("3.v_flags") }, "3.weight_grams");
 
 // ==== 5. questions about selling gold (only when no item is open or waiting for staff)
 useIds([268, 272, 273], () => customer({ id: 264, label: "ตอบคำถามรับซื้อทอง (ข้อความคงที่)", ...route(5, 5, "คำถามรับซื้อทอง", [[...fromCustomer, is(image(1), ""), not(TEXT, ""), not(status, "waiting_weight"), not(status, "waiting_purity"), cond(e(zero("3.expires_ts")), "number:less", e(NOW)), is(ASKED, "true")]]) }, e(ANSWER)));
@@ -405,16 +456,25 @@ const DATA = empty(`${EVENT}.callback_query.data`);
 const WHO = `get(split(${DATA}; ":"); 2)`;
 useIds([270], () => getRecord({ id: ITEM, label: "อ่านรายการที่รออนุมัติ", ...route(2, 2, "ปุ่มอนุมัติจากกลุ่มพนักงาน", [[...GENUINE.telegram, is(empty(`${EVENT}.callback_query.message.chat.id`), "__STAFF_CHAT_ID__"), is(`first(split(${DATA}; ":"))`, "ok")]]) }, "STATE", e(WHO)));
 useIds([275], () => getRecord({ id: PRICE, label: "ตรวจราคาอีกครั้งก่อนส่ง", follows: ITEM }, "PRICING", `{{${ITEM}.offer_metal}}:{{${ITEM}.offer_grade}}`));
-const priceAge = `(${NOW} - ${secs(`ifempty(${PRICE}.updated_at; addDays(now; -999))`)})`;
-const REFUSED = `if((${empty(`${ITEM}.status`)} != "awaiting_approval") | (${empty(`${ITEM}.offer_id`)} != get(split(${DATA}; ":"); 3)); "รายการนี้ปิดแล้วหรือมีรายการใหม่แทน"; if(${zero(`${ITEM}.expires_ts`)} < ${NOW}; "เกินเวลาอนุมัติ 2 ชั่วโมง"; if((ifempty(${PRICE}.active; false) = false) | (${empty(`${PRICE}.approved_by`)} = "") | (${priceAge} > ${MAX_PRICE_AGE_SEC}) | (${zero(`${PRICE}.buy_price_per_gram`)} != ${zero(`${ITEM}.offer_price`)}); "ราคาหมดอายุหรือถูกเปลี่ยนแล้ว"; "")))`;
+// every price rule again on the record as it is now; the first true line refuses
+const NOW_PRICE = priceRules(PRICE, empty(`${ITEM}.offer_metal`), empty(`${ITEM}.offer_grade`));
+const REFUSED = firstProblem([
+  [`(${empty(`${ITEM}.status`)} != "awaiting_approval") | (${empty(`${ITEM}.offer_id`)} != get(split(${DATA}; ":"); 3))`, "รายการนี้ปิดแล้วหรือมีรายการใหม่แทน"],
+  [`${zero(`${ITEM}.expires_ts`)} < ${NOW}`, "เกินเวลาอนุมัติ 2 ชั่วโมง"],
+  [`${empty(`${ITEM}.purity_status`)} != "CONFIRMED"`, "ยังไม่ยืนยันความบริสุทธิ์ (UNCONFIRMED)"],
+  ...NOW_PRICE.problems,
+  [`${NOW_PRICE.num("buy_price_per_gram")} != ${zero(`${ITEM}.offer_price`)}`, "ราคารับซื้อถูกแก้หลังออกรายงาน"],
+]);
+// a price that is still valid but was edited after the report is refused too
+const SAME_RECORD = [NOW_PRICE.record, `{{${ITEM}.offer_price_record}}`];
 add({ id: 274, module: "builtin:BasicRouter", label: "อนุมัติได้ไหม", follows: PRICE });
 // closed before sending: a second press can never send the price twice
-useIds([279], () => saveState({ id: 276, label: "ปิดรายการก่อนส่ง (กันส่งซ้ำ)", ...route(274, 0, "อนุมัติได้", [[is(REFUSED, "")]]) }, { status: "done", page_id: `{{${ITEM}.page_id}}`, last_mid: `{{${ITEM}.last_mid}}` }, QUOTA_FIELDS, WHO, ITEM));
+useIds([279], () => saveState({ id: 276, label: "ปิดรายการก่อนส่ง (กันส่งซ้ำ)", ...route(274, 0, "อนุมัติได้", [[is(REFUSED, ""), cond(SAME_RECORD[0], "text:equal", SAME_RECORD[1])]]) }, { status: "done", page_id: `{{${ITEM}.page_id}}`, last_mid: `{{${ITEM}.last_mid}}` }, QUOTA_FIELDS, WHO, ITEM));
 useIds([282, 285, 286], () => customer({ id: 278, label: "ส่งราคาที่พนักงานอนุมัติ", follows: 276 }, `{{${ITEM}.offer_text}}`, WHO));
 add({ id: 281, module: "datastore:UpdateRecord", label: "บันทึกผู้อนุมัติ", follows: 278, config: { parameters: { datastore: "__DS_HISTORY__" }, mapper: { key: `${e(WHO)}:{{${ITEM}.photo_mid}}`, upsert: false, data: { delivery: "staff_approved", approved_by: `{{${EVENT}.callback_query.from.id}}`, approved_at: "{{now}}" } } } });
 useIds([284], () => handler(281, "Resume"));
 useIds([287], () => staff({ id: 283, label: "ยืนยันว่าส่งแล้ว", follows: 281 }, `[PRECIOUS AI] ส่งราคาให้ลูกค้าแล้ว\nPSID: ${e(WHO)}`));
-useIds([280], () => staff({ id: 277, label: "แจ้งว่าอนุมัติไม่ได้", ...route(274, 1, "อนุมัติไม่ได้", [[not(REFUSED, "")]]) }, `[PRECIOUS AI] ไม่ได้ส่งราคา: ${e(REFUSED)}\nPSID: ${e(WHO)}\nกรุณาตอบเองในกล่องข้อความเพจ`));
+useIds([280], () => staff({ id: 277, label: "แจ้งว่าอนุมัติไม่ได้", ...route(274, 1, "อนุมัติไม่ได้", [[not(REFUSED, "")], [cond(SAME_RECORD[0], "text:notequal", SAME_RECORD[1])]]) }, `[PRECIOUS AI] ไม่ได้ส่งราคา: ${e(`ifempty(${REFUSED}; "ข้อมูลราคาถูกแก้หลังออกรายงาน")`)}\nPSID: ${e(WHO)}\nกรุณาตอบเองในกล่องข้อความเพจ`));
 
 export const scenario = {
   teamId: "__TEAM_ID__",

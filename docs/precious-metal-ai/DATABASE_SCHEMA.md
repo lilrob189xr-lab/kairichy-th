@@ -12,7 +12,7 @@
 ชื่อในสภาพแวดล้อม TEST ขึ้นต้นด้วย `TEST_precious_` ถ้าเพิ่มข้อมูลผ่าน API ของ Make ระบบจะสุ่มคีย์ให้ ให้ใส่คีย์นั้นใน `configKey` และ `priceKeys` ของ `install.mjs`
 
 ## สถานะสนทนา
-`waiting_weight` → `waiting_purity` (ถ้าจำเป็น) → `awaiting_approval` (มีราคา รอพนักงานกดปุ่ม ภายใน 2 ชั่วโมง) หรือ `staff_review` (ไม่มีราคา) → `done`
+`waiting_weight` → `waiting_purity` (ถ้าจำเป็น) → `awaiting_approval` (ความบริสุทธิ์ยืนยันแล้วและมีราคา ตอนนี้ยังไม่เกิดขึ้น รอพนักงานกดปุ่ม ภายใน 2 ชั่วโมง) หรือ `staff_review` (ไม่มีราคา) → `done`
 สถานะอื่น: `expired`, `handover`, `human` (พนักงานกำลังคุย)
 
 ## ตัวอย่างค่าตั้งต้น
@@ -26,6 +26,8 @@
 - ต้องมี `approved_by` (ชื่อผู้อนุมัติราคาของร้าน), `price_source`, `currency` = `THB`, `active` = true และ `updated_at` ไม่เกิน 24 ชั่วโมง ไม่เช่นนั้นระบบไม่แสดงราคา
 
 ## ประวัติ
+สถานะสนทนาเพิ่มฟิลด์ `v_metal_confidence`, `purity_status` และ `offer_price_record` (ข้อมูลราคาที่ใช้ออกรายงาน ใช้เทียบตอนกดอนุมัติ) Data Store ใน TEST ยังไม่มีสามฟิลด์นี้
+
 `purity_status` เป็น `UNCONFIRMED` เสมอ ส่วน `approved_by` และ `approved_at` บันทึกเมื่อพนักงานกดอนุมัติและส่งสำเร็จ
 
 ยังไม่มีการกำหนดวันลบข้อมูล ต้องตัดสินใจก่อนเปิดใช้ (ดู `SECURITY_REVIEW.md`)

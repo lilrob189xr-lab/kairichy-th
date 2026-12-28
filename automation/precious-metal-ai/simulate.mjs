@@ -68,7 +68,9 @@ const FN = {
   round: (a) => Math.round(num(a)),
   parseNumber: (a) => { const n = Number(str(a)); if (blank(a) || Number.isNaN(n)) throw new Error("parseNumber failed"); return n; },
   formatNumber: (n, d, dec, th) => { const [x, y] = num(n).toFixed(d).split("."); return x.replace(/\B(?=(\d{3})+$)/g, th) + (y ? dec + y : ""); },
-  formatDate: (d, f) => { if (f !== "X") throw new Error("format not simulated"); return String(Math.floor(new Date(d).getTime() / 1000)); },
+  formatDate: (d, f, tz) => {
+    if (f === "DD/MM/YYYY HH:mm" && tz === "Asia/Bangkok") { const [, y, m, day, t] = /^(\d+)-(\d+)-(\d+)T(\d+:\d+)/.exec(new Date(new Date(d).getTime() + 7 * 36e5).toISOString()); return `${day}/${m}/${y} ${t}`; }
+    if (f !== "X") throw new Error("format not simulated"); return String(Math.floor(new Date(d).getTime() / 1000)); },
   addDays: (d, n) => new Date(new Date(d).getTime() + n * 864e5),
   get: (o, path) => str(path).split(".").reduce((x, p) => (blank(x) ? undefined : Array.isArray(x) ? x[Number(p) - 1] : x[p]), o),
 };
