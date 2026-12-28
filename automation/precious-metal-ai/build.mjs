@@ -105,7 +105,7 @@ const vision = (() => {
 const IMG_MID = `"} },{"type":"image_url","image_url":{"url":"`;
 
 // ---- purity comes from the stamp through this fixed table, never from the AI's opinion
-const STAMP = {
+export const STAMP = {
   9999: ["9999"], 999: ["999", "AG999", "24K999"], 990: ["990"], 965: ["965", "G965"],
   916: ["916", "22K", "K22", "22KT"], 750: ["750", "18K", "K18", "18KT", "AU750"],
   585: ["585", "14K", "K14", "14KT", "AU585"], 375: ["375", "9K", "K9", "9KT"],
