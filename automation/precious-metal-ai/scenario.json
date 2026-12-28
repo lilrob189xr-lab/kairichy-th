@@ -16,11 +16,119 @@
     },
     {
       "version": 1,
+      "config": {
+        "parameters": {
+          "datastore": "__DS_CONFIG__"
+        },
+        "mapper": {
+          "key": "precious_ai",
+          "returnWrapped": false
+        }
+      },
+      "module": "datastore:GetRecord",
+      "id": 263,
+      "label": "Config: โหมด เพดานราคา และกุญแจตรวจลายเซ็น",
+      "follows": 1,
+      "filter": {
+        "name": "ไม่ใช่ echo ของบอทเอง",
+        "conditions": [
+          [
+            {
+              "a": "{{if(contains(ifempty(1.value; \"\"); \"is_echo\") & contains(ifempty(1.value; \"\"); \"app_id\") & (contains(ifempty(1.value; \"\"); \"__PAGE_INBOX_APP_ID__\") = false); \"true\"; \"false\")}}",
+              "o": "text:equal",
+              "b": "false"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "version": 1,
+      "config": {
+        "mapper": {}
+      },
+      "id": 267,
+      "module": "builtin:Resume",
+      "parent": {
+        "moduleId": 263,
+        "kind": "errorHandler"
+      }
+    },
+    {
+      "version": 1,
+      "config": {
+        "mapper": {
+          "json": "{{ifempty(1.value; \"{}\")}}"
+        }
+      },
+      "id": 266,
+      "module": "json:ParseJSON",
+      "label": "ลายเซ็นถูกต้อง → อ่านข้อความ",
+      "follows": 263,
+      "filter": {
+        "name": "ลายเซ็น Meta / กุญแจ Telegram / ยืนยัน Webhook",
+        "conditions": [
+          [
+            {
+              "a": "{{length(ifempty(263.meta_app_secret; \"\"))}}",
+              "o": "number:greater",
+              "b": "31"
+            },
+            {
+              "a": "{{ifempty(first(map(1.__IMTHEADERS__; \"value\"; \"name\"; \"x-hub-signature-256\")); \"\")}}",
+              "o": "text:equal",
+              "b": "sha256={{sha256(1.value; \"hex\"; 263.meta_app_secret)}}"
+            }
+          ],
+          [
+            {
+              "a": "{{length(ifempty(263.telegram_webhook_secret; \"\"))}}",
+              "o": "number:greater",
+              "b": "31"
+            },
+            {
+              "a": "{{ifempty(first(map(1.__IMTHEADERS__; \"value\"; \"name\"; \"x-telegram-bot-api-secret-token\")); \"\")}}",
+              "o": "text:equal",
+              "b": "{{263.telegram_webhook_secret}}"
+            }
+          ],
+          [
+            {
+              "a": "{{ifempty(1.value; \"\")}}",
+              "o": "text:equal",
+              "b": ""
+            },
+            {
+              "a": "{{ifempty(1.`hub.challenge`; \"\")}}",
+              "o": "text:notequal",
+              "b": ""
+            },
+            {
+              "a": "{{ifempty(1.`hub.verify_token`; \"\")}}",
+              "o": "text:equal",
+              "b": "__VERIFY_TOKEN__"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "version": 1,
+      "config": {},
+      "id": 271,
+      "module": "builtin:Ignore",
+      "parent": {
+        "moduleId": 266,
+        "kind": "errorHandler"
+      }
+    },
+    {
+      "version": 1,
       "config": {},
       "id": 2,
       "module": "builtin:BasicRouter",
       "label": "ทางเข้า",
-      "follows": 1
+      "follows": 266
     },
     {
       "version": 1,
@@ -49,6 +157,11 @@
         "conditions": [
           [
             {
+              "a": "{{ifempty(1.value; \"\")}}",
+              "o": "text:equal",
+              "b": ""
+            },
+            {
               "a": "{{ifempty(1.`hub.challenge`; \"\")}}",
               "o": "text:notequal",
               "b": ""
@@ -69,7 +182,7 @@
           "datastore": "__DS_STATE__"
         },
         "mapper": {
-          "key": "{{if(if(ifempty(get(1.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(1.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\"))}}",
+          "key": "{{if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\"))}}",
           "returnWrapped": false
         }
       },
@@ -86,88 +199,88 @@
         "conditions": [
           [
             {
-              "a": "{{ifempty(get(1.entry; \"1.id\"); \"\")}}",
+              "a": "{{ifempty(get(266.entry; \"1.id\"); \"\")}}",
               "o": "text:equal",
               "b": "__PAGE_ID__"
             },
             {
-              "a": "{{if(ifempty(get(1.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\")}}",
+              "a": "{{if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\")}}",
               "o": "text:equal",
               "b": "false"
             },
             {
-              "a": "{{if(if(ifempty(get(1.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(1.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\"))}}",
+              "a": "{{if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\"))}}",
               "o": "text:notequal",
               "b": ""
             },
             {
-              "a": "{{if((ifempty(get(1.entry; \"1.messaging.1.message.attachments.1.type\"); \"\") = \"image\") & (ifempty(get(1.entry; \"1.messaging.1.message.attachments.1.payload.sticker_id\"); \"\") = \"\"); ifempty(get(1.entry; \"1.messaging.1.message.attachments.1.payload.url\"); \"\"); \"\")}}",
+              "a": "{{if((ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.type\"); \"\") = \"image\") & (ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.payload.sticker_id\"); \"\") = \"\"); ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.payload.url\"); \"\"); \"\")}}",
               "o": "text:notequal",
               "b": ""
             }
           ],
           [
             {
-              "a": "{{ifempty(get(1.entry; \"1.id\"); \"\")}}",
+              "a": "{{ifempty(get(266.entry; \"1.id\"); \"\")}}",
               "o": "text:equal",
               "b": "__PAGE_ID__"
             },
             {
-              "a": "{{if(ifempty(get(1.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\")}}",
+              "a": "{{if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\")}}",
               "o": "text:equal",
               "b": "false"
             },
             {
-              "a": "{{if(if(ifempty(get(1.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(1.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\"))}}",
+              "a": "{{if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\"))}}",
               "o": "text:notequal",
               "b": ""
             },
             {
-              "a": "{{ifempty(get(1.entry; \"1.messaging.1.message.text\"); \"\")}}",
+              "a": "{{ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")}}",
               "o": "text:notequal",
               "b": ""
             }
           ],
           [
             {
-              "a": "{{ifempty(get(1.entry; \"1.id\"); \"\")}}",
+              "a": "{{ifempty(get(266.entry; \"1.id\"); \"\")}}",
               "o": "text:equal",
               "b": "__PAGE_ID__"
             },
             {
-              "a": "{{if(ifempty(get(1.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\")}}",
+              "a": "{{if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\")}}",
               "o": "text:equal",
               "b": "true"
             },
             {
-              "a": "{{if(if(ifempty(get(1.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(1.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\"))}}",
+              "a": "{{if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\"))}}",
               "o": "text:notequal",
               "b": ""
             },
             {
-              "a": "{{ifempty(get(1.entry; \"1.messaging.1.message.app_id\"); \"\")}}",
+              "a": "{{ifempty(get(266.entry; \"1.messaging.1.message.app_id\"); \"\")}}",
               "o": "text:equal",
               "b": ""
             }
           ],
           [
             {
-              "a": "{{ifempty(get(1.entry; \"1.id\"); \"\")}}",
+              "a": "{{ifempty(get(266.entry; \"1.id\"); \"\")}}",
               "o": "text:equal",
               "b": "__PAGE_ID__"
             },
             {
-              "a": "{{if(ifempty(get(1.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\")}}",
+              "a": "{{if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\")}}",
               "o": "text:equal",
               "b": "true"
             },
             {
-              "a": "{{if(if(ifempty(get(1.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(1.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\"))}}",
+              "a": "{{if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\"))}}",
               "o": "text:notequal",
               "b": ""
             },
             {
-              "a": "{{ifempty(get(1.entry; \"1.messaging.1.message.app_id\"); \"\")}}",
+              "a": "{{ifempty(get(266.entry; \"1.messaging.1.message.app_id\"); \"\")}}",
               "o": "text:equal",
               "b": "__PAGE_INBOX_APP_ID__"
             }
@@ -202,13 +315,13 @@
           "datastore": "__DS_STATE__"
         },
         "mapper": {
-          "key": "{{if(if(ifempty(get(1.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(1.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\"))}}",
+          "key": "{{if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\"))}}",
           "overwrite": true,
           "data": {
-            "record_key": "{{if(if(ifempty(get(1.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(1.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\"))}}",
-            "page_id": "{{ifempty(get(1.entry; \"1.id\"); \"\")}}",
+            "record_key": "{{if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\"))}}",
+            "page_id": "{{ifempty(get(266.entry; \"1.id\"); \"\")}}",
             "status": "human",
-            "last_mid": "{{ifempty(get(1.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+            "last_mid": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
             "day_ts": "{{3.day_ts}}",
             "day_count": "{{3.day_count}}",
             "expires_ts": 0,
@@ -230,7 +343,7 @@
         "conditions": [
           [
             {
-              "a": "{{if(ifempty(get(1.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\")}}",
+              "a": "{{if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\")}}",
               "o": "text:equal",
               "b": "true"
             }
@@ -266,7 +379,7 @@
           "method": "post",
           "contentType": "json",
           "inputMethod": "jsonString",
-          "jsonStringBodyContent": "{\"recipient\":{\"id\":\"{{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}\"},\"messaging_type\":\"RESPONSE\",\"message\":{\"text\":\"ได้รับรูปแล้วค่ะ รบกวนแจ้งน้ำหนักเป็นกรัม และถ้าทราบ แจ้งชนิดโลหะกับตราประทับหรือเปอร์เซ็นต์ด้วยนะคะ\\nเช่น 5.25 กรัม ทอง 18K\\n\\nถ้าไม่ทราบน้ำหนัก พิมพ์ว่า ไม่ทราบ ได้เลยค่ะ\"} }"
+          "jsonStringBodyContent": "{\"recipient\":{\"id\":\"{{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}\"},\"messaging_type\":\"RESPONSE\",\"message\":{\"text\":\"ได้รับรูปแล้วค่ะ รบกวนแจ้งน้ำหนักเป็นกรัม และถ้าทราบ แจ้งชนิดโลหะกับตราประทับหรือเปอร์เซ็นต์ด้วยนะคะ\\nเช่น 5.25 กรัม ทอง 18K\\n\\nถ้าไม่ทราบน้ำหนัก พิมพ์ว่า ไม่ทราบ ได้เลยค่ะ\"} }"
         }
       },
       "module": "http:MakeRequest",
@@ -282,12 +395,12 @@
         "conditions": [
           [
             {
-              "a": "{{if(ifempty(get(1.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\")}}",
+              "a": "{{if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\")}}",
               "o": "text:equal",
               "b": "false"
             },
             {
-              "a": "{{ifempty(get(1.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+              "a": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
               "o": "text:notequal",
               "b": "{{ifempty(3.last_mid; \"-\")}}"
             },
@@ -297,7 +410,7 @@
               "b": "{{parseNumber(formatDate(now; \"X\"))}}"
             },
             {
-              "a": "{{if((ifempty(get(1.entry; \"1.messaging.1.message.attachments.1.type\"); \"\") = \"image\") & (ifempty(get(1.entry; \"1.messaging.1.message.attachments.1.payload.sticker_id\"); \"\") = \"\"); ifempty(get(1.entry; \"1.messaging.1.message.attachments.1.payload.url\"); \"\"); \"\")}}",
+              "a": "{{if((ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.type\"); \"\") = \"image\") & (ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.payload.sticker_id\"); \"\") = \"\"); ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.payload.url\"); \"\"); \"\")}}",
               "o": "text:notequal",
               "b": ""
             },
@@ -323,7 +436,7 @@
         },
         "mapper": {
           "chatId": "__STAFF_CHAT_ID__",
-          "text": "[PRECIOUS AI] ส่งข้อความถึงลูกค้าไม่สำเร็จ กรุณาตอบเองใน Messenger\nPSID: {{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}",
+          "text": "[PRECIOUS AI] ส่งข้อความถึงลูกค้าไม่สำเร็จ กรุณาตอบเองใน Messenger\nPSID: {{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}",
           "parseMode": "",
           "disableWebPagePreview": true
         }
@@ -362,21 +475,21 @@
           "datastore": "__DS_STATE__"
         },
         "mapper": {
-          "key": "{{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}",
+          "key": "{{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}",
           "overwrite": true,
           "data": {
-            "record_key": "{{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}",
-            "page_id": "{{ifempty(get(1.entry; \"1.id\"); \"\")}}",
+            "record_key": "{{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}",
+            "page_id": "{{ifempty(get(266.entry; \"1.id\"); \"\")}}",
             "status": "waiting_weight",
-            "last_mid": "{{ifempty(get(1.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+            "last_mid": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
             "day_ts": "{{if((parseNumber(formatDate(now; \"X\")) - ifempty(3.day_ts; 0)) > 86400; parseNumber(formatDate(now; \"X\")); ifempty(3.day_ts; 0))}}",
             "day_count": "{{if((parseNumber(formatDate(now; \"X\")) - ifempty(3.day_ts; 0)) > 86400; 1; ifempty(3.day_count; 0) + 1)}}",
             "expires_ts": "{{parseNumber(formatDate(now; \"X\")) + 1800}}",
             "created_at": "{{now}}",
-            "photo_url": "{{if((ifempty(get(1.entry; \"1.messaging.1.message.attachments.1.type\"); \"\") = \"image\") & (ifempty(get(1.entry; \"1.messaging.1.message.attachments.1.payload.sticker_id\"); \"\") = \"\"); ifempty(get(1.entry; \"1.messaging.1.message.attachments.1.payload.url\"); \"\"); \"\")}}",
-            "photo_url_2": "{{if((ifempty(get(1.entry; \"1.messaging.1.message.attachments.2.type\"); \"\") = \"image\") & (ifempty(get(1.entry; \"1.messaging.1.message.attachments.2.payload.sticker_id\"); \"\") = \"\"); ifempty(get(1.entry; \"1.messaging.1.message.attachments.2.payload.url\"); \"\"); \"\")}}",
-            "photo_url_3": "{{if((ifempty(get(1.entry; \"1.messaging.1.message.attachments.3.type\"); \"\") = \"image\") & (ifempty(get(1.entry; \"1.messaging.1.message.attachments.3.payload.sticker_id\"); \"\") = \"\"); ifempty(get(1.entry; \"1.messaging.1.message.attachments.3.payload.url\"); \"\"); \"\")}}",
-            "photo_mid": "{{ifempty(get(1.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+            "photo_url": "{{if((ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.type\"); \"\") = \"image\") & (ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.payload.sticker_id\"); \"\") = \"\"); ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.payload.url\"); \"\"); \"\")}}",
+            "photo_url_2": "{{if((ifempty(get(266.entry; \"1.messaging.1.message.attachments.2.type\"); \"\") = \"image\") & (ifempty(get(266.entry; \"1.messaging.1.message.attachments.2.payload.sticker_id\"); \"\") = \"\"); ifempty(get(266.entry; \"1.messaging.1.message.attachments.2.payload.url\"); \"\"); \"\")}}",
+            "photo_url_3": "{{if((ifempty(get(266.entry; \"1.messaging.1.message.attachments.3.type\"); \"\") = \"image\") & (ifempty(get(266.entry; \"1.messaging.1.message.attachments.3.payload.sticker_id\"); \"\") = \"\"); ifempty(get(266.entry; \"1.messaging.1.message.attachments.3.payload.url\"); \"\"); \"\")}}",
+            "photo_mid": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
             "attempts": 0
           }
         }
@@ -403,16 +516,16 @@
           "datastore": "__DS_STATE__"
         },
         "mapper": {
-          "key": "{{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}",
+          "key": "{{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}",
           "overwrite": true,
           "data": {
-            "record_key": "{{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}",
-            "page_id": "{{ifempty(get(1.entry; \"1.id\"); \"\")}}",
+            "record_key": "{{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}",
+            "page_id": "{{ifempty(get(266.entry; \"1.id\"); \"\")}}",
             "status": "{{3.status}}",
-            "last_mid": "{{ifempty(get(1.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+            "last_mid": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
             "photo_url": "{{3.photo_url}}",
-            "photo_url_2": "{{if(ifempty(3.photo_url_2; \"\") = \"\"; if((ifempty(get(1.entry; \"1.messaging.1.message.attachments.1.type\"); \"\") = \"image\") & (ifempty(get(1.entry; \"1.messaging.1.message.attachments.1.payload.sticker_id\"); \"\") = \"\"); ifempty(get(1.entry; \"1.messaging.1.message.attachments.1.payload.url\"); \"\"); \"\"); 3.photo_url_2)}}",
-            "photo_url_3": "{{if(ifempty(3.photo_url_2; \"\") = \"\"; \"\"; if((ifempty(get(1.entry; \"1.messaging.1.message.attachments.1.type\"); \"\") = \"image\") & (ifempty(get(1.entry; \"1.messaging.1.message.attachments.1.payload.sticker_id\"); \"\") = \"\"); ifempty(get(1.entry; \"1.messaging.1.message.attachments.1.payload.url\"); \"\"); \"\"))}}",
+            "photo_url_2": "{{if(ifempty(3.photo_url_2; \"\") = \"\"; if((ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.type\"); \"\") = \"image\") & (ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.payload.sticker_id\"); \"\") = \"\"); ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.payload.url\"); \"\"); \"\"); 3.photo_url_2)}}",
+            "photo_url_3": "{{if(ifempty(3.photo_url_2; \"\") = \"\"; \"\"; if((ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.type\"); \"\") = \"image\") & (ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.payload.sticker_id\"); \"\") = \"\"); ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.payload.url\"); \"\"); \"\"))}}",
             "photo_mid": "{{3.photo_mid}}",
             "attempts": "{{3.attempts}}",
             "weight_grams": "{{3.weight_grams}}",
@@ -445,12 +558,12 @@
         "conditions": [
           [
             {
-              "a": "{{if(ifempty(get(1.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\")}}",
+              "a": "{{if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\")}}",
               "o": "text:equal",
               "b": "false"
             },
             {
-              "a": "{{ifempty(get(1.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+              "a": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
               "o": "text:notequal",
               "b": "{{ifempty(3.last_mid; \"-\")}}"
             },
@@ -460,7 +573,7 @@
               "b": "{{parseNumber(formatDate(now; \"X\"))}}"
             },
             {
-              "a": "{{if((ifempty(get(1.entry; \"1.messaging.1.message.attachments.1.type\"); \"\") = \"image\") & (ifempty(get(1.entry; \"1.messaging.1.message.attachments.1.payload.sticker_id\"); \"\") = \"\"); ifempty(get(1.entry; \"1.messaging.1.message.attachments.1.payload.url\"); \"\"); \"\")}}",
+              "a": "{{if((ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.type\"); \"\") = \"image\") & (ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.payload.sticker_id\"); \"\") = \"\"); ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.payload.url\"); \"\"); \"\")}}",
               "o": "text:notequal",
               "b": ""
             },
@@ -496,7 +609,7 @@
         },
         "mapper": {
           "chatId": "__STAFF_CHAT_ID__",
-          "text": "[PRECIOUS AI] ส่งต่อพนักงาน\nเหตุผล: ลูกค้าส่งรูปเกิน 5 รายการใน 24 ชั่วโมง\nPSID: {{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}\nน้ำหนักที่แจ้ง: {{\"ไม่มี\"}}",
+          "text": "[PRECIOUS AI] ส่งต่อพนักงาน\nเหตุผล: ลูกค้าส่งรูปเกิน 5 รายการใน 24 ชั่วโมง\nPSID: {{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}\nน้ำหนักที่แจ้ง: {{\"ไม่มี\"}}",
           "parseMode": "",
           "disableWebPagePreview": true
         }
@@ -514,12 +627,12 @@
         "conditions": [
           [
             {
-              "a": "{{if(ifempty(get(1.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\")}}",
+              "a": "{{if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\")}}",
               "o": "text:equal",
               "b": "false"
             },
             {
-              "a": "{{ifempty(get(1.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+              "a": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
               "o": "text:notequal",
               "b": "{{ifempty(3.last_mid; \"-\")}}"
             },
@@ -529,7 +642,7 @@
               "b": "{{parseNumber(formatDate(now; \"X\"))}}"
             },
             {
-              "a": "{{if((ifempty(get(1.entry; \"1.messaging.1.message.attachments.1.type\"); \"\") = \"image\") & (ifempty(get(1.entry; \"1.messaging.1.message.attachments.1.payload.sticker_id\"); \"\") = \"\"); ifempty(get(1.entry; \"1.messaging.1.message.attachments.1.payload.url\"); \"\"); \"\")}}",
+              "a": "{{if((ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.type\"); \"\") = \"image\") & (ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.payload.sticker_id\"); \"\") = \"\"); ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.payload.url\"); \"\"); \"\")}}",
               "o": "text:notequal",
               "b": ""
             },
@@ -577,7 +690,7 @@
           "method": "post",
           "contentType": "json",
           "inputMethod": "jsonString",
-          "jsonStringBodyContent": "{\"recipient\":{\"id\":\"{{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}\"},\"messaging_type\":\"RESPONSE\",\"message\":{\"text\":\"ขอบคุณค่ะ ทีมงานกำลังตรวจสอบข้อมูล และจะตอบกลับในแชตนี้นะคะ ราคาที่แน่นอนต้องตรวจชิ้นงานจริงที่สาขาค่ะ\"} }"
+          "jsonStringBodyContent": "{\"recipient\":{\"id\":\"{{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}\"},\"messaging_type\":\"RESPONSE\",\"message\":{\"text\":\"ขอบคุณค่ะ ทีมงานกำลังตรวจสอบข้อมูล และจะตอบกลับในแชตนี้นะคะ ราคาที่แน่นอนต้องตรวจชิ้นงานจริงที่สาขาค่ะ\"} }"
         }
       },
       "module": "http:MakeRequest",
@@ -593,7 +706,7 @@
         },
         "mapper": {
           "chatId": "__STAFF_CHAT_ID__",
-          "text": "[PRECIOUS AI] ส่งข้อความถึงลูกค้าไม่สำเร็จ กรุณาตอบเองใน Messenger\nPSID: {{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}",
+          "text": "[PRECIOUS AI] ส่งข้อความถึงลูกค้าไม่สำเร็จ กรุณาตอบเองใน Messenger\nPSID: {{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}",
           "parseMode": "",
           "disableWebPagePreview": true
         }
@@ -632,16 +745,16 @@
           "datastore": "__DS_STATE__"
         },
         "mapper": {
-          "key": "{{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}",
+          "key": "{{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}",
           "overwrite": true,
           "data": {
-            "record_key": "{{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}",
-            "page_id": "{{ifempty(get(1.entry; \"1.id\"); \"\")}}",
+            "record_key": "{{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}",
+            "page_id": "{{ifempty(get(266.entry; \"1.id\"); \"\")}}",
             "status": "handover",
-            "last_mid": "{{ifempty(get(1.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+            "last_mid": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
             "day_ts": "{{3.day_ts}}",
             "day_count": 6,
-            "expires_ts": 0,
+            "expires_ts": "{{parseNumber(formatDate(now; \"X\")) + 7200}}",
             "created_at": "{{now}}"
           }
         }
@@ -668,19 +781,19 @@
           "variables": [
             {
               "name": "w",
-              "value": "{{if(contains(replace(replace(replace(replace(lower(trim(ifempty(get(1.entry; \"1.messaging.1.message.text\"); \"\"))) + \"#\"; \"grams\"; \"กรัม\"); \"gram\"; \"กรัม\"); \"g#\"; \"กรัม\"); \"#\"; \"\"); \"กรัม\"); last(split(trim(replace(replace(replace(first(split(replace(replace(replace(replace(lower(trim(ifempty(get(1.entry; \"1.messaging.1.message.text\"); \"\"))) + \"#\"; \"grams\"; \"กรัม\"); \"gram\"; \"กรัม\"); \"g#\"; \"กรัม\"); \"#\"; \"\"); \"กรัม\")); \"น้ำหนัก\"; \"\"); \"หนัก\"; \"\"); \"ประมาณ\"; \"\")); \" \")); trim(replace(replace(replace(replace(replace(replace(replace(lower(trim(ifempty(get(1.entry; \"1.messaging.1.message.text\"); \"\"))) + \"#\"; \"grams\"; \"กรัม\"); \"gram\"; \"กรัม\"); \"g#\"; \"กรัม\"); \"#\"; \"\"); \"น้ำหนัก\"; \"\"); \"หนัก\"; \"\"); \"ประมาณ\"; \"\")))}}"
+              "value": "{{if(contains(replace(replace(replace(replace(lower(trim(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\"))) + \"#\"; \"grams\"; \"กรัม\"); \"gram\"; \"กรัม\"); \"g#\"; \"กรัม\"); \"#\"; \"\"); \"กรัม\"); last(split(trim(replace(replace(replace(first(split(replace(replace(replace(replace(lower(trim(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\"))) + \"#\"; \"grams\"; \"กรัม\"); \"gram\"; \"กรัม\"); \"g#\"; \"กรัม\"); \"#\"; \"\"); \"กรัม\")); \"น้ำหนัก\"; \"\"); \"หนัก\"; \"\"); \"ประมาณ\"; \"\")); \" \")); trim(replace(replace(replace(replace(replace(replace(replace(lower(trim(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\"))) + \"#\"; \"grams\"; \"กรัม\"); \"gram\"; \"กรัม\"); \"g#\"; \"กรัม\"); \"#\"; \"\"); \"น้ำหนัก\"; \"\"); \"หนัก\"; \"\"); \"ประมาณ\"; \"\")))}}"
             },
             {
               "name": "has_unit",
-              "value": "{{if(contains(replace(replace(replace(replace(lower(trim(ifempty(get(1.entry; \"1.messaging.1.message.text\"); \"\"))) + \"#\"; \"grams\"; \"กรัม\"); \"gram\"; \"กรัม\"); \"g#\"; \"กรัม\"); \"#\"; \"\"); \"กรัม\"); \"true\"; \"false\")}}"
+              "value": "{{if(contains(replace(replace(replace(replace(lower(trim(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\"))) + \"#\"; \"grams\"; \"กรัม\"); \"gram\"; \"กรัม\"); \"g#\"; \"กรัม\"); \"#\"; \"\"); \"กรัม\"); \"true\"; \"false\")}}"
             },
             {
               "name": "compact",
-              "value": "{{replace(replace(replace(replace(replace(lower(trim(ifempty(get(1.entry; \"1.messaging.1.message.text\"); \"\"))) + \"#\"; \"grams\"; \"กรัม\"); \"gram\"; \"กรัม\"); \"g#\"; \"กรัม\"); \"#\"; \"\"); \" \"; \"\")}}"
+              "value": "{{replace(replace(replace(replace(replace(lower(trim(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\"))) + \"#\"; \"grams\"; \"กรัม\"); \"gram\"; \"กรัม\"); \"g#\"; \"กรัม\"); \"#\"; \"\"); \" \"; \"\")}}"
             },
             {
               "name": "said",
-              "value": "{{replace(replace(if(ifempty(3.status; \"\") = \"waiting_purity\"; replace(replace(replace(replace(lower(trim(ifempty(get(1.entry; \"1.messaging.1.message.text\"); \"\"))) + \"#\"; \"grams\"; \"กรัม\"); \"gram\"; \"กรัม\"); \"g#\"; \"กรัม\"); \"#\"; \"\"); if(contains(replace(replace(replace(replace(lower(trim(ifempty(get(1.entry; \"1.messaging.1.message.text\"); \"\"))) + \"#\"; \"grams\"; \"กรัม\"); \"gram\"; \"กรัม\"); \"g#\"; \"กรัม\"); \"#\"; \"\"); \"กรัม\"); replace(trim(first(split(replace(replace(replace(replace(lower(trim(ifempty(get(1.entry; \"1.messaging.1.message.text\"); \"\"))) + \"#\"; \"grams\"; \"กรัม\"); \"gram\"; \"กรัม\"); \"g#\"; \"กรัม\"); \"#\"; \"\"); \"กรัม\"))); last(split(trim(first(split(replace(replace(replace(replace(lower(trim(ifempty(get(1.entry; \"1.messaging.1.message.text\"); \"\"))) + \"#\"; \"grams\"; \"กรัม\"); \"gram\"; \"กรัม\"); \"g#\"; \"กรัม\"); \"#\"; \"\"); \"กรัม\"))); \" \")); \"\") + last(split(replace(replace(replace(replace(lower(trim(ifempty(get(1.entry; \"1.messaging.1.message.text\"); \"\"))) + \"#\"; \"grams\"; \"กรัม\"); \"gram\"; \"กรัม\"); \"g#\"; \"กรัม\"); \"#\"; \"\"); \"กรัม\")); \"\")); \" \"; \"\"); \".\"; \"\")}}"
+              "value": "{{replace(replace(if(ifempty(3.status; \"\") = \"waiting_purity\"; replace(replace(replace(replace(lower(trim(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\"))) + \"#\"; \"grams\"; \"กรัม\"); \"gram\"; \"กรัม\"); \"g#\"; \"กรัม\"); \"#\"; \"\"); if(contains(replace(replace(replace(replace(lower(trim(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\"))) + \"#\"; \"grams\"; \"กรัม\"); \"gram\"; \"กรัม\"); \"g#\"; \"กรัม\"); \"#\"; \"\"); \"กรัม\"); replace(trim(first(split(replace(replace(replace(replace(lower(trim(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\"))) + \"#\"; \"grams\"; \"กรัม\"); \"gram\"; \"กรัม\"); \"g#\"; \"กรัม\"); \"#\"; \"\"); \"กรัม\"))); last(split(trim(first(split(replace(replace(replace(replace(lower(trim(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\"))) + \"#\"; \"grams\"; \"กรัม\"); \"gram\"; \"กรัม\"); \"g#\"; \"กรัม\"); \"#\"; \"\"); \"กรัม\"))); \" \")); \"\") + last(split(replace(replace(replace(replace(lower(trim(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\"))) + \"#\"; \"grams\"; \"กรัม\"); \"gram\"; \"กรัม\"); \"g#\"; \"กรัม\"); \"#\"; \"\"); \"กรัม\")); \"\")); \" \"; \"\"); \".\"; \"\")}}"
             }
           ]
         }
@@ -698,12 +811,12 @@
         "conditions": [
           [
             {
-              "a": "{{if(ifempty(get(1.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\")}}",
+              "a": "{{if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\")}}",
               "o": "text:equal",
               "b": "false"
             },
             {
-              "a": "{{ifempty(get(1.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+              "a": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
               "o": "text:notequal",
               "b": "{{ifempty(3.last_mid; \"-\")}}"
             },
@@ -713,12 +826,12 @@
               "b": "{{parseNumber(formatDate(now; \"X\"))}}"
             },
             {
-              "a": "{{if((ifempty(get(1.entry; \"1.messaging.1.message.attachments.1.type\"); \"\") = \"image\") & (ifempty(get(1.entry; \"1.messaging.1.message.attachments.1.payload.sticker_id\"); \"\") = \"\"); ifempty(get(1.entry; \"1.messaging.1.message.attachments.1.payload.url\"); \"\"); \"\")}}",
+              "a": "{{if((ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.type\"); \"\") = \"image\") & (ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.payload.sticker_id\"); \"\") = \"\"); ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.payload.url\"); \"\"); \"\")}}",
               "o": "text:equal",
               "b": ""
             },
             {
-              "a": "{{ifempty(get(1.entry; \"1.messaging.1.message.text\"); \"\")}}",
+              "a": "{{ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")}}",
               "o": "text:notequal",
               "b": ""
             },
@@ -730,12 +843,12 @@
           ],
           [
             {
-              "a": "{{if(ifempty(get(1.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\")}}",
+              "a": "{{if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\")}}",
               "o": "text:equal",
               "b": "false"
             },
             {
-              "a": "{{ifempty(get(1.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+              "a": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
               "o": "text:notequal",
               "b": "{{ifempty(3.last_mid; \"-\")}}"
             },
@@ -745,12 +858,12 @@
               "b": "{{parseNumber(formatDate(now; \"X\"))}}"
             },
             {
-              "a": "{{if((ifempty(get(1.entry; \"1.messaging.1.message.attachments.1.type\"); \"\") = \"image\") & (ifempty(get(1.entry; \"1.messaging.1.message.attachments.1.payload.sticker_id\"); \"\") = \"\"); ifempty(get(1.entry; \"1.messaging.1.message.attachments.1.payload.url\"); \"\"); \"\")}}",
+              "a": "{{if((ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.type\"); \"\") = \"image\") & (ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.payload.sticker_id\"); \"\") = \"\"); ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.payload.url\"); \"\"); \"\")}}",
               "o": "text:equal",
               "b": ""
             },
             {
-              "a": "{{ifempty(get(1.entry; \"1.messaging.1.message.text\"); \"\")}}",
+              "a": "{{ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")}}",
               "o": "text:notequal",
               "b": ""
             },
@@ -770,7 +883,7 @@
           "variables": [
             {
               "name": "weight",
-              "value": "{{parseNumber(if((length(split(replace(replace(replace(replace(lower(trim(ifempty(get(1.entry; \"1.messaging.1.message.text\"); \"\"))) + \"#\"; \"grams\"; \"กรัม\"); \"gram\"; \"กรัม\"); \"g#\"; \"กรัม\"); \"#\"; \"\"); \"กรัม\")) < 3) & (((replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(ifempty(4.w; \"\"); \"0\"; \"\"); \"1\"; \"\"); \"2\"; \"\"); \"3\"; \"\"); \"4\"; \"\"); \"5\"; \"\"); \"6\"; \"\"); \"7\"; \"\"); \"8\"; \"\"); \"9\"; \"\") = \"\") | (replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(ifempty(4.w; \"\"); \"0\"; \"\"); \"1\"; \"\"); \"2\"; \"\"); \"3\"; \"\"); \"4\"; \"\"); \"5\"; \"\"); \"6\"; \"\"); \"7\"; \"\"); \"8\"; \"\"); \"9\"; \"\") = \".\")) & (length(ifempty(4.w; \"\")) > 0) & (length(ifempty(4.w; \"\")) < 9) & (ifempty(4.w; \"\") != \".\")) & (((4.has_unit = \"false\") & ((ifempty(4.w; \"\") = \"9999\") | (ifempty(4.w; \"\") = \"99.99\") | (ifempty(4.w; \"\") = \"999\") | (ifempty(4.w; \"\") = \"99.9\") | (ifempty(4.w; \"\") = \"990\") | (ifempty(4.w; \"\") = \"99\") | (ifempty(4.w; \"\") = \"965\") | (ifempty(4.w; \"\") = \"96.5\") | (ifempty(4.w; \"\") = \"950\") | (ifempty(4.w; \"\") = \"925\") | (ifempty(4.w; \"\") = \"92.5\") | (ifempty(4.w; \"\") = \"916\") | (ifempty(4.w; \"\") = \"91.6\") | (ifempty(4.w; \"\") = \"900\") | (ifempty(4.w; \"\") = \"750\") | (ifempty(4.w; \"\") = \"585\") | (ifempty(4.w; \"\") = \"375\"))) = false); 4.w; \"0\"); \".\")}}"
+              "value": "{{parseNumber(if((length(split(replace(replace(replace(replace(lower(trim(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\"))) + \"#\"; \"grams\"; \"กรัม\"); \"gram\"; \"กรัม\"); \"g#\"; \"กรัม\"); \"#\"; \"\"); \"กรัม\")) < 3) & (((replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(ifempty(4.w; \"\"); \"0\"; \"\"); \"1\"; \"\"); \"2\"; \"\"); \"3\"; \"\"); \"4\"; \"\"); \"5\"; \"\"); \"6\"; \"\"); \"7\"; \"\"); \"8\"; \"\"); \"9\"; \"\") = \"\") | (replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(ifempty(4.w; \"\"); \"0\"; \"\"); \"1\"; \"\"); \"2\"; \"\"); \"3\"; \"\"); \"4\"; \"\"); \"5\"; \"\"); \"6\"; \"\"); \"7\"; \"\"); \"8\"; \"\"); \"9\"; \"\") = \".\")) & (length(ifempty(4.w; \"\")) > 0) & (length(ifempty(4.w; \"\")) < 9) & (ifempty(4.w; \"\") != \".\")) & (((4.has_unit = \"false\") & ((ifempty(4.w; \"\") = \"9999\") | (ifempty(4.w; \"\") = \"99.99\") | (ifempty(4.w; \"\") = \"999\") | (ifempty(4.w; \"\") = \"99.9\") | (ifempty(4.w; \"\") = \"990\") | (ifempty(4.w; \"\") = \"99\") | (ifempty(4.w; \"\") = \"965\") | (ifempty(4.w; \"\") = \"96.5\") | (ifempty(4.w; \"\") = \"950\") | (ifempty(4.w; \"\") = \"925\") | (ifempty(4.w; \"\") = \"92.5\") | (ifempty(4.w; \"\") = \"916\") | (ifempty(4.w; \"\") = \"91.6\") | (ifempty(4.w; \"\") = \"900\") | (ifempty(4.w; \"\") = \"750\") | (ifempty(4.w; \"\") = \"585\") | (ifempty(4.w; \"\") = \"375\"))) = false); 4.w; \"0\"); \".\")}}"
             },
             {
               "name": "d_metal",
@@ -830,7 +943,7 @@
           "method": "post",
           "contentType": "json",
           "inputMethod": "jsonString",
-          "jsonStringBodyContent": "{\"recipient\":{\"id\":\"{{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}\"},\"messaging_type\":\"RESPONSE\",\"message\":{\"text\":\"รายการนี้หมดเวลาแล้วค่ะ รบกวนส่งรูปอีกครั้งนะคะ\"} }"
+          "jsonStringBodyContent": "{\"recipient\":{\"id\":\"{{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}\"},\"messaging_type\":\"RESPONSE\",\"message\":{\"text\":\"รายการนี้หมดเวลาแล้วค่ะ รบกวนส่งรูปอีกครั้งนะคะ\"} }"
         }
       },
       "module": "http:MakeRequest",
@@ -862,7 +975,7 @@
         },
         "mapper": {
           "chatId": "__STAFF_CHAT_ID__",
-          "text": "[PRECIOUS AI] ส่งข้อความถึงลูกค้าไม่สำเร็จ กรุณาตอบเองใน Messenger\nPSID: {{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}",
+          "text": "[PRECIOUS AI] ส่งข้อความถึงลูกค้าไม่สำเร็จ กรุณาตอบเองใน Messenger\nPSID: {{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}",
           "parseMode": "",
           "disableWebPagePreview": true
         }
@@ -901,13 +1014,13 @@
           "datastore": "__DS_STATE__"
         },
         "mapper": {
-          "key": "{{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}",
+          "key": "{{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}",
           "overwrite": true,
           "data": {
-            "record_key": "{{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}",
-            "page_id": "{{ifempty(get(1.entry; \"1.id\"); \"\")}}",
+            "record_key": "{{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}",
+            "page_id": "{{ifempty(get(266.entry; \"1.id\"); \"\")}}",
             "status": "expired",
-            "last_mid": "{{ifempty(get(1.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+            "last_mid": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
             "day_ts": "{{3.day_ts}}",
             "day_count": "{{3.day_count}}",
             "expires_ts": 0,
@@ -948,7 +1061,7 @@
           "method": "post",
           "contentType": "json",
           "inputMethod": "jsonString",
-          "jsonStringBodyContent": "{\"recipient\":{\"id\":\"{{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}\"},\"messaging_type\":\"RESPONSE\",\"message\":{\"text\":\"ขออภัยค่ะ รบกวนแจ้งน้ำหนักเป็นตัวเลขพร้อมหน่วยกรัมนะคะ เช่น 5.25 กรัม\\nถ้าไม่ทราบน้ำหนัก พิมพ์ว่า ไม่ทราบ ได้เลยค่ะ\"} }"
+          "jsonStringBodyContent": "{\"recipient\":{\"id\":\"{{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}\"},\"messaging_type\":\"RESPONSE\",\"message\":{\"text\":\"ขออภัยค่ะ รบกวนแจ้งน้ำหนักเป็นตัวเลขพร้อมหน่วยกรัมนะคะ เช่น 5.25 กรัม\\nถ้าไม่ทราบน้ำหนัก พิมพ์ว่า ไม่ทราบ ได้เลยค่ะ\"} }"
         }
       },
       "module": "http:MakeRequest",
@@ -1027,7 +1140,7 @@
         },
         "mapper": {
           "chatId": "__STAFF_CHAT_ID__",
-          "text": "[PRECIOUS AI] ส่งข้อความถึงลูกค้าไม่สำเร็จ กรุณาตอบเองใน Messenger\nPSID: {{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}",
+          "text": "[PRECIOUS AI] ส่งข้อความถึงลูกค้าไม่สำเร็จ กรุณาตอบเองใน Messenger\nPSID: {{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}",
           "parseMode": "",
           "disableWebPagePreview": true
         }
@@ -1066,13 +1179,13 @@
           "datastore": "__DS_STATE__"
         },
         "mapper": {
-          "key": "{{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}",
+          "key": "{{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}",
           "overwrite": true,
           "data": {
-            "record_key": "{{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}",
-            "page_id": "{{ifempty(get(1.entry; \"1.id\"); \"\")}}",
+            "record_key": "{{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}",
+            "page_id": "{{ifempty(get(266.entry; \"1.id\"); \"\")}}",
             "status": "{{3.status}}",
-            "last_mid": "{{ifempty(get(1.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+            "last_mid": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
             "photo_url": "{{3.photo_url}}",
             "photo_url_2": "{{3.photo_url_2}}",
             "photo_url_3": "{{3.photo_url_3}}",
@@ -1118,7 +1231,7 @@
         },
         "mapper": {
           "chatId": "__STAFF_CHAT_ID__",
-          "text": "[PRECIOUS AI] ส่งต่อพนักงาน\nเหตุผล: ลูกค้าไม่ทราบน้ำหนัก ขอคุยกับพนักงาน หรือพิมพ์น้ำหนักไม่ถูกต้อง 2 ครั้ง\nPSID: {{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}\nน้ำหนักที่แจ้ง: {{if(6.weight > 0; 6.weight; \"ไม่มี\")}}",
+          "text": "[PRECIOUS AI] ส่งต่อพนักงาน\nเหตุผล: ลูกค้าไม่ทราบน้ำหนัก ขอคุยกับพนักงาน หรือพิมพ์น้ำหนักไม่ถูกต้อง 2 ครั้ง\nPSID: {{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}\nน้ำหนักที่แจ้ง: {{if(6.weight > 0; 6.weight; \"ไม่มี\")}}",
           "parseMode": "",
           "disableWebPagePreview": true
         }
@@ -1238,7 +1351,7 @@
           "method": "post",
           "contentType": "json",
           "inputMethod": "jsonString",
-          "jsonStringBodyContent": "{\"recipient\":{\"id\":\"{{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}\"},\"messaging_type\":\"RESPONSE\",\"message\":{\"text\":\"ขอบคุณค่ะ ทีมงานกำลังตรวจสอบข้อมูล และจะตอบกลับในแชตนี้นะคะ ราคาที่แน่นอนต้องตรวจชิ้นงานจริงที่สาขาค่ะ\"} }"
+          "jsonStringBodyContent": "{\"recipient\":{\"id\":\"{{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}\"},\"messaging_type\":\"RESPONSE\",\"message\":{\"text\":\"ขอบคุณค่ะ ทีมงานกำลังตรวจสอบข้อมูล และจะตอบกลับในแชตนี้นะคะ ราคาที่แน่นอนต้องตรวจชิ้นงานจริงที่สาขาค่ะ\"} }"
         }
       },
       "module": "http:MakeRequest",
@@ -1254,7 +1367,7 @@
         },
         "mapper": {
           "chatId": "__STAFF_CHAT_ID__",
-          "text": "[PRECIOUS AI] ส่งข้อความถึงลูกค้าไม่สำเร็จ กรุณาตอบเองใน Messenger\nPSID: {{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}",
+          "text": "[PRECIOUS AI] ส่งข้อความถึงลูกค้าไม่สำเร็จ กรุณาตอบเองใน Messenger\nPSID: {{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}",
           "parseMode": "",
           "disableWebPagePreview": true
         }
@@ -1293,16 +1406,16 @@
           "datastore": "__DS_STATE__"
         },
         "mapper": {
-          "key": "{{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}",
+          "key": "{{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}",
           "overwrite": true,
           "data": {
-            "record_key": "{{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}",
-            "page_id": "{{ifempty(get(1.entry; \"1.id\"); \"\")}}",
+            "record_key": "{{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}",
+            "page_id": "{{ifempty(get(266.entry; \"1.id\"); \"\")}}",
             "status": "handover",
-            "last_mid": "{{ifempty(get(1.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+            "last_mid": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
             "day_ts": "{{3.day_ts}}",
             "day_count": "{{3.day_count}}",
-            "expires_ts": 0,
+            "expires_ts": "{{parseNumber(formatDate(now; \"X\")) + 7200}}",
             "created_at": "{{now}}"
           }
         }
@@ -1402,7 +1515,7 @@
         },
         "mapper": {
           "chatId": "__STAFF_CHAT_ID__",
-          "text": "[PRECIOUS AI] ส่งต่อพนักงาน\nเหตุผล: วิเคราะห์ภาพไม่สำเร็จ\nPSID: {{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}\nน้ำหนักที่แจ้ง: {{if(6.weight > 0; 6.weight; \"ไม่มี\")}}",
+          "text": "[PRECIOUS AI] ส่งต่อพนักงาน\nเหตุผล: วิเคราะห์ภาพไม่สำเร็จ\nPSID: {{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}\nน้ำหนักที่แจ้ง: {{if(6.weight > 0; 6.weight; \"ไม่มี\")}}",
           "parseMode": "",
           "disableWebPagePreview": true
         }
@@ -1445,7 +1558,7 @@
           "method": "post",
           "contentType": "json",
           "inputMethod": "jsonString",
-          "jsonStringBodyContent": "{\"recipient\":{\"id\":\"{{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}\"},\"messaging_type\":\"RESPONSE\",\"message\":{\"text\":\"ขอบคุณค่ะ ทีมงานกำลังตรวจสอบข้อมูล และจะตอบกลับในแชตนี้นะคะ ราคาที่แน่นอนต้องตรวจชิ้นงานจริงที่สาขาค่ะ\"} }"
+          "jsonStringBodyContent": "{\"recipient\":{\"id\":\"{{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}\"},\"messaging_type\":\"RESPONSE\",\"message\":{\"text\":\"ขอบคุณค่ะ ทีมงานกำลังตรวจสอบข้อมูล และจะตอบกลับในแชตนี้นะคะ ราคาที่แน่นอนต้องตรวจชิ้นงานจริงที่สาขาค่ะ\"} }"
         }
       },
       "module": "http:MakeRequest",
@@ -1461,7 +1574,7 @@
         },
         "mapper": {
           "chatId": "__STAFF_CHAT_ID__",
-          "text": "[PRECIOUS AI] ส่งข้อความถึงลูกค้าไม่สำเร็จ กรุณาตอบเองใน Messenger\nPSID: {{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}",
+          "text": "[PRECIOUS AI] ส่งข้อความถึงลูกค้าไม่สำเร็จ กรุณาตอบเองใน Messenger\nPSID: {{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}",
           "parseMode": "",
           "disableWebPagePreview": true
         }
@@ -1500,16 +1613,16 @@
           "datastore": "__DS_STATE__"
         },
         "mapper": {
-          "key": "{{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}",
+          "key": "{{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}",
           "overwrite": true,
           "data": {
-            "record_key": "{{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}",
-            "page_id": "{{ifempty(get(1.entry; \"1.id\"); \"\")}}",
+            "record_key": "{{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}",
+            "page_id": "{{ifempty(get(266.entry; \"1.id\"); \"\")}}",
             "status": "handover",
-            "last_mid": "{{ifempty(get(1.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+            "last_mid": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
             "day_ts": "{{3.day_ts}}",
             "day_count": "{{3.day_count}}",
-            "expires_ts": 0,
+            "expires_ts": "{{parseNumber(formatDate(now; \"X\")) + 7200}}",
             "created_at": "{{now}}"
           }
         }
@@ -1556,7 +1669,7 @@
         },
         "mapper": {
           "chatId": "__STAFF_CHAT_ID__",
-          "text": "[PRECIOUS AI] ส่งต่อพนักงาน\nเหตุผล: วิเคราะห์ภาพไม่สำเร็จ\nPSID: {{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}\nน้ำหนักที่แจ้ง: {{if(6.weight > 0; 6.weight; \"ไม่มี\")}}",
+          "text": "[PRECIOUS AI] ส่งต่อพนักงาน\nเหตุผล: วิเคราะห์ภาพไม่สำเร็จ\nPSID: {{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}\nน้ำหนักที่แจ้ง: {{if(6.weight > 0; 6.weight; \"ไม่มี\")}}",
           "parseMode": "",
           "disableWebPagePreview": true
         }
@@ -1599,7 +1712,7 @@
           "method": "post",
           "contentType": "json",
           "inputMethod": "jsonString",
-          "jsonStringBodyContent": "{\"recipient\":{\"id\":\"{{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}\"},\"messaging_type\":\"RESPONSE\",\"message\":{\"text\":\"ขอบคุณค่ะ ทีมงานกำลังตรวจสอบข้อมูล และจะตอบกลับในแชตนี้นะคะ ราคาที่แน่นอนต้องตรวจชิ้นงานจริงที่สาขาค่ะ\"} }"
+          "jsonStringBodyContent": "{\"recipient\":{\"id\":\"{{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}\"},\"messaging_type\":\"RESPONSE\",\"message\":{\"text\":\"ขอบคุณค่ะ ทีมงานกำลังตรวจสอบข้อมูล และจะตอบกลับในแชตนี้นะคะ ราคาที่แน่นอนต้องตรวจชิ้นงานจริงที่สาขาค่ะ\"} }"
         }
       },
       "module": "http:MakeRequest",
@@ -1615,7 +1728,7 @@
         },
         "mapper": {
           "chatId": "__STAFF_CHAT_ID__",
-          "text": "[PRECIOUS AI] ส่งข้อความถึงลูกค้าไม่สำเร็จ กรุณาตอบเองใน Messenger\nPSID: {{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}",
+          "text": "[PRECIOUS AI] ส่งข้อความถึงลูกค้าไม่สำเร็จ กรุณาตอบเองใน Messenger\nPSID: {{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}",
           "parseMode": "",
           "disableWebPagePreview": true
         }
@@ -1654,16 +1767,16 @@
           "datastore": "__DS_STATE__"
         },
         "mapper": {
-          "key": "{{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}",
+          "key": "{{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}",
           "overwrite": true,
           "data": {
-            "record_key": "{{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}",
-            "page_id": "{{ifempty(get(1.entry; \"1.id\"); \"\")}}",
+            "record_key": "{{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}",
+            "page_id": "{{ifempty(get(266.entry; \"1.id\"); \"\")}}",
             "status": "handover",
-            "last_mid": "{{ifempty(get(1.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+            "last_mid": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
             "day_ts": "{{3.day_ts}}",
             "day_count": "{{3.day_count}}",
-            "expires_ts": 0,
+            "expires_ts": "{{parseNumber(formatDate(now; \"X\")) + 7200}}",
             "created_at": "{{now}}"
           }
         }
@@ -1716,7 +1829,7 @@
           "method": "post",
           "contentType": "json",
           "inputMethod": "jsonString",
-          "jsonStringBodyContent": "{\"recipient\":{\"id\":\"{{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}\"},\"messaging_type\":\"RESPONSE\",\"message\":{\"text\":\"ยังอ่านตราประทับจากรูปไม่ได้ค่ะ รบกวนแจ้งชนิดโลหะและตราประทับหรือเปอร์เซ็นต์นะคะ เช่น ทอง 18K หรือ เงินแท้ 925\\nถ้าไม่ทราบ พิมพ์ว่า ไม่ทราบ ได้เลยค่ะ\"} }"
+          "jsonStringBodyContent": "{\"recipient\":{\"id\":\"{{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}\"},\"messaging_type\":\"RESPONSE\",\"message\":{\"text\":\"ยังอ่านตราประทับจากรูปไม่ได้ค่ะ รบกวนแจ้งชนิดโลหะและตราประทับหรือเปอร์เซ็นต์นะคะ เช่น ทอง 18K หรือ เงินแท้ 925\\nถ้าไม่ทราบ พิมพ์ว่า ไม่ทราบ ได้เลยค่ะ\"} }"
         }
       },
       "module": "http:MakeRequest",
@@ -1732,7 +1845,7 @@
         "conditions": [
           [
             {
-              "a": "{{if((ifempty(32.visual_condition; \"\") != \"blurry\") & (((switch(upper(replace(replace(replace(trim(ifempty(32.visible_stamp; \"\")); \" \"; \"\"); \".\"; \"\"); \"%\"; \"\")); \"375\"; \"375\"; \"9K\"; \"375\"; \"K9\"; \"375\"; \"9KT\"; \"375\"; \"585\"; \"585\"; \"14K\"; \"585\"; \"K14\"; \"585\"; \"14KT\"; \"585\"; \"AU585\"; \"585\"; \"750\"; \"750\"; \"18K\"; \"750\"; \"K18\"; \"750\"; \"18KT\"; \"750\"; \"AU750\"; \"750\"; \"PT900\"; \"900\"; \"900PT\"; \"900\"; \"PLAT900\"; \"900\"; \"916\"; \"916\"; \"22K\"; \"916\"; \"K22\"; \"916\"; \"22KT\"; \"916\"; \"925\"; \"925\"; \"S925\"; \"925\"; \"AG925\"; \"925\"; \"STERLING\"; \"925\"; \"PT950\"; \"950\"; \"950PT\"; \"950\"; \"PLAT950\"; \"950\"; \"965\"; \"965\"; \"G965\"; \"965\"; \"990\"; \"990\"; \"999\"; \"999\"; \"AG999\"; \"999\"; \"24K999\"; \"999\"; \"9999\"; \"9999\"; \"none\") = \"none\") & (ifempty(6.d_grade; \"\") = \"\")) | ((ifempty(32.metal_type; \"unknown\") = \"unknown\") & (ifempty(6.d_metal; \"\") = \"\"))); \"true\"; \"false\")}}",
+              "a": "{{if((ifempty(32.visual_condition; \"\") != \"blurry\") & (((switch(upper(replace(replace(replace(trim(ifempty(32.visible_stamp; \"\")); \" \"; \"\"); \".\"; \"\"); \"%\"; \"\")); \"375\"; \"375\"; \"9K\"; \"375\"; \"K9\"; \"375\"; \"9KT\"; \"375\"; \"585\"; \"585\"; \"14K\"; \"585\"; \"K14\"; \"585\"; \"14KT\"; \"585\"; \"AU585\"; \"585\"; \"750\"; \"750\"; \"18K\"; \"750\"; \"K18\"; \"750\"; \"18KT\"; \"750\"; \"AU750\"; \"750\"; \"PT900\"; \"900\"; \"900PT\"; \"900\"; \"PLAT900\"; \"900\"; \"916\"; \"916\"; \"22K\"; \"916\"; \"K22\"; \"916\"; \"22KT\"; \"916\"; \"925\"; \"925\"; \"S925\"; \"925\"; \"AG925\"; \"925\"; \"STERLING\"; \"925\"; \"PT950\"; \"950\"; \"950PT\"; \"950\"; \"PLAT950\"; \"950\"; \"965\"; \"965\"; \"G965\"; \"965\"; \"990\"; \"990\"; \"999\"; \"999\"; \"AG999\"; \"999\"; \"24K999\"; \"999\"; \"9999\"; \"9999\"; \"\") = \"\") & (ifempty(6.d_grade; \"\") = \"\")) | ((ifempty(32.metal_type; \"unknown\") = \"unknown\") & (ifempty(6.d_metal; \"\") = \"\"))); \"true\"; \"false\")}}",
               "o": "text:equal",
               "b": "true"
             }
@@ -1748,7 +1861,7 @@
         },
         "mapper": {
           "chatId": "__STAFF_CHAT_ID__",
-          "text": "[PRECIOUS AI] ส่งข้อความถึงลูกค้าไม่สำเร็จ กรุณาตอบเองใน Messenger\nPSID: {{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}",
+          "text": "[PRECIOUS AI] ส่งข้อความถึงลูกค้าไม่สำเร็จ กรุณาตอบเองใน Messenger\nPSID: {{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}",
           "parseMode": "",
           "disableWebPagePreview": true
         }
@@ -1787,13 +1900,13 @@
           "datastore": "__DS_STATE__"
         },
         "mapper": {
-          "key": "{{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}",
+          "key": "{{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}",
           "overwrite": true,
           "data": {
-            "record_key": "{{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}",
-            "page_id": "{{ifempty(get(1.entry; \"1.id\"); \"\")}}",
+            "record_key": "{{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}",
+            "page_id": "{{ifempty(get(266.entry; \"1.id\"); \"\")}}",
             "status": "waiting_purity",
-            "last_mid": "{{ifempty(get(1.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+            "last_mid": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
             "photo_url": "{{3.photo_url}}",
             "photo_url_2": "{{3.photo_url_2}}",
             "photo_url_3": "{{3.photo_url_3}}",
@@ -1834,34 +1947,17 @@
     {
       "version": 1,
       "config": {
+        "parameters": {
+          "datastore": "__DS_PRICING__"
+        },
         "mapper": {
-          "variables": [
-            {
-              "name": "s_grade",
-              "value": "{{switch(upper(replace(replace(replace(trim(ifempty(32.visible_stamp; \"\")); \" \"; \"\"); \".\"; \"\"); \"%\"; \"\")); \"375\"; \"375\"; \"9K\"; \"375\"; \"K9\"; \"375\"; \"9KT\"; \"375\"; \"585\"; \"585\"; \"14K\"; \"585\"; \"K14\"; \"585\"; \"14KT\"; \"585\"; \"AU585\"; \"585\"; \"750\"; \"750\"; \"18K\"; \"750\"; \"K18\"; \"750\"; \"18KT\"; \"750\"; \"AU750\"; \"750\"; \"PT900\"; \"900\"; \"900PT\"; \"900\"; \"PLAT900\"; \"900\"; \"916\"; \"916\"; \"22K\"; \"916\"; \"K22\"; \"916\"; \"22KT\"; \"916\"; \"925\"; \"925\"; \"S925\"; \"925\"; \"AG925\"; \"925\"; \"STERLING\"; \"925\"; \"PT950\"; \"950\"; \"950PT\"; \"950\"; \"PLAT950\"; \"950\"; \"965\"; \"965\"; \"G965\"; \"965\"; \"990\"; \"990\"; \"999\"; \"999\"; \"AG999\"; \"999\"; \"24K999\"; \"999\"; \"9999\"; \"9999\"; \"none\")}}"
-            },
-            {
-              "name": "s_metal",
-              "value": "{{ifempty(32.metal_type; \"unknown\")}}"
-            },
-            {
-              "name": "d_metal",
-              "value": "{{ifempty(6.d_metal; ifempty(3.declared_metal; \"\"))}}"
-            },
-            {
-              "name": "d_grade",
-              "value": "{{ifempty(6.d_grade; ifempty(3.declared_grade; \"\"))}}"
-            },
-            {
-              "name": "grams",
-              "value": "{{6.weight}}"
-            }
-          ]
+          "key": "{{ifempty(if(ifempty(32.metal_type; \"unknown\") = \"unknown\"; \"\"; 32.metal_type); ifempty(ifempty(6.d_metal; ifempty(3.declared_metal; \"\")); \"unknown\"))}}:{{ifempty(switch(upper(replace(replace(replace(trim(ifempty(32.visible_stamp; \"\")); \" \"; \"\"); \".\"; \"\"); \"%\"; \"\")); \"375\"; \"375\"; \"9K\"; \"375\"; \"K9\"; \"375\"; \"9KT\"; \"375\"; \"585\"; \"585\"; \"14K\"; \"585\"; \"K14\"; \"585\"; \"14KT\"; \"585\"; \"AU585\"; \"585\"; \"750\"; \"750\"; \"18K\"; \"750\"; \"K18\"; \"750\"; \"18KT\"; \"750\"; \"AU750\"; \"750\"; \"PT900\"; \"900\"; \"900PT\"; \"900\"; \"PLAT900\"; \"900\"; \"916\"; \"916\"; \"22K\"; \"916\"; \"K22\"; \"916\"; \"22KT\"; \"916\"; \"925\"; \"925\"; \"S925\"; \"925\"; \"AG925\"; \"925\"; \"STERLING\"; \"925\"; \"PT950\"; \"950\"; \"950PT\"; \"950\"; \"PLAT950\"; \"950\"; \"965\"; \"965\"; \"G965\"; \"965\"; \"990\"; \"990\"; \"999\"; \"999\"; \"AG999\"; \"999\"; \"24K999\"; \"999\"; \"9999\"; \"9999\"; \"\"); ifempty(ifempty(6.d_grade; ifempty(3.declared_grade; \"\")); \"none\"))}}",
+          "returnWrapped": false
         }
       },
-      "module": "util:SetVariables",
-      "id": 40,
-      "label": "ข้อมูลจากตรา และที่ลูกค้าแจ้ง",
+      "module": "datastore:GetRecord",
+      "id": 41,
+      "label": "ราคาโลหะ (metal:grade)",
       "parent": {
         "moduleId": 33,
         "kind": "route",
@@ -1872,29 +1968,13 @@
         "conditions": [
           [
             {
-              "a": "{{if((ifempty(32.visual_condition; \"\") != \"blurry\") & (((switch(upper(replace(replace(replace(trim(ifempty(32.visible_stamp; \"\")); \" \"; \"\"); \".\"; \"\"); \"%\"; \"\")); \"375\"; \"375\"; \"9K\"; \"375\"; \"K9\"; \"375\"; \"9KT\"; \"375\"; \"585\"; \"585\"; \"14K\"; \"585\"; \"K14\"; \"585\"; \"14KT\"; \"585\"; \"AU585\"; \"585\"; \"750\"; \"750\"; \"18K\"; \"750\"; \"K18\"; \"750\"; \"18KT\"; \"750\"; \"AU750\"; \"750\"; \"PT900\"; \"900\"; \"900PT\"; \"900\"; \"PLAT900\"; \"900\"; \"916\"; \"916\"; \"22K\"; \"916\"; \"K22\"; \"916\"; \"22KT\"; \"916\"; \"925\"; \"925\"; \"S925\"; \"925\"; \"AG925\"; \"925\"; \"STERLING\"; \"925\"; \"PT950\"; \"950\"; \"950PT\"; \"950\"; \"PLAT950\"; \"950\"; \"965\"; \"965\"; \"G965\"; \"965\"; \"990\"; \"990\"; \"999\"; \"999\"; \"AG999\"; \"999\"; \"24K999\"; \"999\"; \"9999\"; \"9999\"; \"none\") = \"none\") & (ifempty(6.d_grade; \"\") = \"\")) | ((ifempty(32.metal_type; \"unknown\") = \"unknown\") & (ifempty(6.d_metal; \"\") = \"\"))); \"true\"; \"false\")}}",
+              "a": "{{if((ifempty(32.visual_condition; \"\") != \"blurry\") & (((switch(upper(replace(replace(replace(trim(ifempty(32.visible_stamp; \"\")); \" \"; \"\"); \".\"; \"\"); \"%\"; \"\")); \"375\"; \"375\"; \"9K\"; \"375\"; \"K9\"; \"375\"; \"9KT\"; \"375\"; \"585\"; \"585\"; \"14K\"; \"585\"; \"K14\"; \"585\"; \"14KT\"; \"585\"; \"AU585\"; \"585\"; \"750\"; \"750\"; \"18K\"; \"750\"; \"K18\"; \"750\"; \"18KT\"; \"750\"; \"AU750\"; \"750\"; \"PT900\"; \"900\"; \"900PT\"; \"900\"; \"PLAT900\"; \"900\"; \"916\"; \"916\"; \"22K\"; \"916\"; \"K22\"; \"916\"; \"22KT\"; \"916\"; \"925\"; \"925\"; \"S925\"; \"925\"; \"AG925\"; \"925\"; \"STERLING\"; \"925\"; \"PT950\"; \"950\"; \"950PT\"; \"950\"; \"PLAT950\"; \"950\"; \"965\"; \"965\"; \"G965\"; \"965\"; \"990\"; \"990\"; \"999\"; \"999\"; \"AG999\"; \"999\"; \"24K999\"; \"999\"; \"9999\"; \"9999\"; \"\") = \"\") & (ifempty(6.d_grade; \"\") = \"\")) | ((ifempty(32.metal_type; \"unknown\") = \"unknown\") & (ifempty(6.d_metal; \"\") = \"\"))); \"true\"; \"false\")}}",
               "o": "text:equal",
               "b": "false"
             }
           ]
         ]
       }
-    },
-    {
-      "version": 1,
-      "config": {
-        "parameters": {
-          "datastore": "__DS_PRICING__"
-        },
-        "mapper": {
-          "key": "{{if(40.s_metal != \"unknown\"; 40.s_metal; ifempty(40.d_metal; \"unknown\"))}}:{{if(40.s_grade != \"none\"; 40.s_grade; ifempty(40.d_grade; \"none\"))}}",
-          "returnWrapped": false
-        }
-      },
-      "module": "datastore:GetRecord",
-      "id": 41,
-      "label": "ราคาโลหะ (metal:grade)",
-      "follows": 40
     },
     {
       "version": 1,
@@ -1911,59 +1991,39 @@
     {
       "version": 1,
       "config": {
-        "parameters": {
-          "datastore": "__DS_CONFIG__"
-        },
-        "mapper": {
-          "key": "precious_ai",
-          "returnWrapped": false
-        }
-      },
-      "module": "datastore:GetRecord",
-      "id": 42,
-      "label": "Feature Flag (โหมดและเพดานราคา)",
-      "follows": 41
-    },
-    {
-      "version": 1,
-      "config": {
-        "mapper": {}
-      },
-      "id": 240,
-      "module": "builtin:Resume",
-      "parent": {
-        "moduleId": 42,
-        "kind": "errorHandler"
-      }
-    },
-    {
-      "version": 1,
-      "config": {
         "mapper": {
           "variables": [
             {
               "name": "reason",
-              "value": "{{if(ifempty(32.visual_condition; \"\") = \"blurry\"; \"ภาพไม่ชัด\"; if(contains(join(32.uncertainties; \",\"); \"multiple_items\"); \"มีหลายชิ้นในภาพ\"; if(((40.s_metal != \"unknown\") & (ifempty(40.d_metal; \"\") != \"\") & (ifempty(40.d_metal; \"\") != 40.s_metal)) | ((40.s_grade != \"none\") & (ifempty(40.d_grade; \"\") != \"\") & (ifempty(40.d_grade; \"\") != 40.s_grade)); \"ข้อมูลที่ลูกค้าแจ้งไม่ตรงกับตราประทับ\"; if(6.doubt = \"true\"; \"ลูกค้าแจ้งว่ามีงานชุบ อัญมณี หรืออาจไม่แท้\"; if(if(40.s_metal != \"unknown\"; 40.s_metal; ifempty(40.d_metal; \"unknown\")) = \"unknown\"; \"ไม่ทราบชนิดโลหะ\"; if(if(40.s_grade != \"none\"; 40.s_grade; ifempty(40.d_grade; \"none\")) = \"none\"; \"ไม่ทราบความบริสุทธิ์\"; if((if((40.s_grade != \"none\") & (40.s_metal != \"unknown\"); \"stamp\"; if((ifempty(40.d_metal; \"\") != \"\") | (ifempty(40.d_grade; \"\") != \"\"); \"customer\"; \"none\")) = \"stamp\") & (ifempty(32.confidence; \"low\") = \"low\"); \"ความมั่นใจของการอ่านภาพต่ำ\"; if(contains(join(32.uncertainties; \",\"); \"possible_plating\"); \"อาจเป็นงานชุบ\"; if(contains(join(32.uncertainties; \",\"); \"non_metal_parts\"); \"มีหินหรือส่วนที่ไม่ใช่โลหะ ต้องใช้น้ำหนักโลหะสุทธิ\"; if(ifempty(41.metal_type; \"\") = \"\"; \"ไม่มีราคาสำหรับโลหะและความบริสุทธิ์นี้\"; if(ifempty(41.active; false) = false; \"ราคานี้ถูกปิดใช้งาน\"; if(ifempty(41.currency; \"\") != \"THB\"; \"สกุลเงินของราคาไม่ใช่บาท\"; if(ifempty(41.price_source; \"\") = \"\"; \"ราคาไม่มีแหล่งที่มา\"; if(((parseNumber(formatDate(now; \"X\")) - parseNumber(formatDate(ifempty(41.updated_at; addDays(now; -999)); \"X\"))) > 86400) | ((parseNumber(formatDate(now; \"X\")) - parseNumber(formatDate(ifempty(41.updated_at; addDays(now; -999)); \"X\"))) < -300); \"ราคาไม่เป็นปัจจุบัน (เกิน 24 ชั่วโมง)\"; if((ifempty(41.purity_fraction; 0) <= 0) | (ifempty(41.purity_fraction; 0) > 1) | (ifempty(41.pure_price_per_gram; 0) <= 0) | (ifempty(41.buy_price_per_gram; 0) <= 0) | (ifempty(41.buy_price_per_gram; 0) > (ifempty(41.purity_fraction; 0) * ifempty(41.pure_price_per_gram; 0))); \"ข้อมูลราคาผิดปกติ\"; \"\")))))))))))))))}}"
+              "value": "{{if(ifempty(32.visual_condition; \"\") = \"blurry\"; \"ภาพไม่ชัด\"; if(contains(join(32.uncertainties; \",\"); \"multiple_items\"); \"มีหลายชิ้นในภาพ\"; if(((ifempty(6.d_metal; ifempty(3.declared_metal; \"\")) != \"\") & (ifempty(6.d_metal; ifempty(3.declared_metal; \"\")) != ifempty(if(ifempty(32.metal_type; \"unknown\") = \"unknown\"; \"\"; 32.metal_type); ifempty(ifempty(6.d_metal; ifempty(3.declared_metal; \"\")); \"unknown\")))) | ((ifempty(6.d_grade; ifempty(3.declared_grade; \"\")) != \"\") & (ifempty(6.d_grade; ifempty(3.declared_grade; \"\")) != ifempty(switch(upper(replace(replace(replace(trim(ifempty(32.visible_stamp; \"\")); \" \"; \"\"); \".\"; \"\"); \"%\"; \"\")); \"375\"; \"375\"; \"9K\"; \"375\"; \"K9\"; \"375\"; \"9KT\"; \"375\"; \"585\"; \"585\"; \"14K\"; \"585\"; \"K14\"; \"585\"; \"14KT\"; \"585\"; \"AU585\"; \"585\"; \"750\"; \"750\"; \"18K\"; \"750\"; \"K18\"; \"750\"; \"18KT\"; \"750\"; \"AU750\"; \"750\"; \"PT900\"; \"900\"; \"900PT\"; \"900\"; \"PLAT900\"; \"900\"; \"916\"; \"916\"; \"22K\"; \"916\"; \"K22\"; \"916\"; \"22KT\"; \"916\"; \"925\"; \"925\"; \"S925\"; \"925\"; \"AG925\"; \"925\"; \"STERLING\"; \"925\"; \"PT950\"; \"950\"; \"950PT\"; \"950\"; \"PLAT950\"; \"950\"; \"965\"; \"965\"; \"G965\"; \"965\"; \"990\"; \"990\"; \"999\"; \"999\"; \"AG999\"; \"999\"; \"24K999\"; \"999\"; \"9999\"; \"9999\"; \"\"); ifempty(ifempty(6.d_grade; ifempty(3.declared_grade; \"\")); \"none\")))); \"ข้อมูลที่ลูกค้าแจ้งไม่ตรงกับตราประทับ\"; if(6.doubt = \"true\"; \"ลูกค้าแจ้งว่ามีงานชุบ อัญมณี หรืออาจไม่แท้\"; if(ifempty(if(ifempty(32.metal_type; \"unknown\") = \"unknown\"; \"\"; 32.metal_type); ifempty(ifempty(6.d_metal; ifempty(3.declared_metal; \"\")); \"unknown\")) = \"unknown\"; \"ไม่ทราบชนิดโลหะ\"; if(ifempty(switch(upper(replace(replace(replace(trim(ifempty(32.visible_stamp; \"\")); \" \"; \"\"); \".\"; \"\"); \"%\"; \"\")); \"375\"; \"375\"; \"9K\"; \"375\"; \"K9\"; \"375\"; \"9KT\"; \"375\"; \"585\"; \"585\"; \"14K\"; \"585\"; \"K14\"; \"585\"; \"14KT\"; \"585\"; \"AU585\"; \"585\"; \"750\"; \"750\"; \"18K\"; \"750\"; \"K18\"; \"750\"; \"18KT\"; \"750\"; \"AU750\"; \"750\"; \"PT900\"; \"900\"; \"900PT\"; \"900\"; \"PLAT900\"; \"900\"; \"916\"; \"916\"; \"22K\"; \"916\"; \"K22\"; \"916\"; \"22KT\"; \"916\"; \"925\"; \"925\"; \"S925\"; \"925\"; \"AG925\"; \"925\"; \"STERLING\"; \"925\"; \"PT950\"; \"950\"; \"950PT\"; \"950\"; \"PLAT950\"; \"950\"; \"965\"; \"965\"; \"G965\"; \"965\"; \"990\"; \"990\"; \"999\"; \"999\"; \"AG999\"; \"999\"; \"24K999\"; \"999\"; \"9999\"; \"9999\"; \"\"); ifempty(ifempty(6.d_grade; ifempty(3.declared_grade; \"\")); \"none\")) = \"none\"; \"ไม่ทราบความบริสุทธิ์\"; if((if((switch(upper(replace(replace(replace(trim(ifempty(32.visible_stamp; \"\")); \" \"; \"\"); \".\"; \"\"); \"%\"; \"\")); \"375\"; \"375\"; \"9K\"; \"375\"; \"K9\"; \"375\"; \"9KT\"; \"375\"; \"585\"; \"585\"; \"14K\"; \"585\"; \"K14\"; \"585\"; \"14KT\"; \"585\"; \"AU585\"; \"585\"; \"750\"; \"750\"; \"18K\"; \"750\"; \"K18\"; \"750\"; \"18KT\"; \"750\"; \"AU750\"; \"750\"; \"PT900\"; \"900\"; \"900PT\"; \"900\"; \"PLAT900\"; \"900\"; \"916\"; \"916\"; \"22K\"; \"916\"; \"K22\"; \"916\"; \"22KT\"; \"916\"; \"925\"; \"925\"; \"S925\"; \"925\"; \"AG925\"; \"925\"; \"STERLING\"; \"925\"; \"PT950\"; \"950\"; \"950PT\"; \"950\"; \"PLAT950\"; \"950\"; \"965\"; \"965\"; \"G965\"; \"965\"; \"990\"; \"990\"; \"999\"; \"999\"; \"AG999\"; \"999\"; \"24K999\"; \"999\"; \"9999\"; \"9999\"; \"\") != \"\") & (if(ifempty(32.metal_type; \"unknown\") = \"unknown\"; \"\"; 32.metal_type) != \"\"); \"stamp\"; if((ifempty(6.d_metal; ifempty(3.declared_metal; \"\")) != \"\") | (ifempty(6.d_grade; ifempty(3.declared_grade; \"\")) != \"\"); \"customer\"; \"none\")) = \"stamp\") & (ifempty(32.confidence; \"low\") = \"low\"); \"ความมั่นใจของการอ่านภาพต่ำ\"; if(contains(join(32.uncertainties; \",\"); \"possible_plating\"); \"อาจเป็นงานชุบ\"; if(contains(join(32.uncertainties; \",\"); \"non_metal_parts\"); \"มีหินหรือส่วนที่ไม่ใช่โลหะ ต้องใช้น้ำหนักโลหะสุทธิ\"; if(ifempty(41.metal_type; \"\") = \"\"; \"ไม่มีราคาสำหรับโลหะและความบริสุทธิ์นี้\"; if(ifempty(41.active; false) = false; \"ราคานี้ถูกปิดใช้งาน\"; if(ifempty(41.currency; \"\") != \"THB\"; \"สกุลเงินของราคาไม่ใช่บาท\"; if(ifempty(41.price_source; \"\") = \"\"; \"ราคาไม่มีแหล่งที่มา\"; if(ifempty(41.approved_by; \"\") = \"\"; \"ราคานี้ร้านยังไม่อนุมัติ\"; if(((parseNumber(formatDate(now; \"X\")) - parseNumber(formatDate(ifempty(41.updated_at; addDays(now; -999)); \"X\"))) > 86400) | ((parseNumber(formatDate(now; \"X\")) - parseNumber(formatDate(ifempty(41.updated_at; addDays(now; -999)); \"X\"))) < -300); \"ราคาไม่เป็นปัจจุบัน (เกิน 24 ชั่วโมง)\"; if((ifempty(41.purity_fraction; 0) <= 0) | (ifempty(41.purity_fraction; 0) > 1) | (ifempty(41.pure_price_per_gram; 0) <= 0) | (ifempty(41.buy_price_per_gram; 0) <= 0) | (ifempty(41.buy_price_per_gram; 0) > (ifempty(41.purity_fraction; 0) * ifempty(41.pure_price_per_gram; 0))); \"ข้อมูลราคาผิดปกติ\"; \"\"))))))))))))))))}}"
             },
             {
               "name": "metal",
-              "value": "{{if(40.s_metal != \"unknown\"; 40.s_metal; ifempty(40.d_metal; \"unknown\"))}}"
+              "value": "{{ifempty(if(ifempty(32.metal_type; \"unknown\") = \"unknown\"; \"\"; 32.metal_type); ifempty(ifempty(6.d_metal; ifempty(3.declared_metal; \"\")); \"unknown\"))}}"
             },
             {
               "name": "grade",
-              "value": "{{if(40.s_grade != \"none\"; 40.s_grade; ifempty(40.d_grade; \"none\"))}}"
+              "value": "{{ifempty(switch(upper(replace(replace(replace(trim(ifempty(32.visible_stamp; \"\")); \" \"; \"\"); \".\"; \"\"); \"%\"; \"\")); \"375\"; \"375\"; \"9K\"; \"375\"; \"K9\"; \"375\"; \"9KT\"; \"375\"; \"585\"; \"585\"; \"14K\"; \"585\"; \"K14\"; \"585\"; \"14KT\"; \"585\"; \"AU585\"; \"585\"; \"750\"; \"750\"; \"18K\"; \"750\"; \"K18\"; \"750\"; \"18KT\"; \"750\"; \"AU750\"; \"750\"; \"PT900\"; \"900\"; \"900PT\"; \"900\"; \"PLAT900\"; \"900\"; \"916\"; \"916\"; \"22K\"; \"916\"; \"K22\"; \"916\"; \"22KT\"; \"916\"; \"925\"; \"925\"; \"S925\"; \"925\"; \"AG925\"; \"925\"; \"STERLING\"; \"925\"; \"PT950\"; \"950\"; \"950PT\"; \"950\"; \"PLAT950\"; \"950\"; \"965\"; \"965\"; \"G965\"; \"965\"; \"990\"; \"990\"; \"999\"; \"999\"; \"AG999\"; \"999\"; \"24K999\"; \"999\"; \"9999\"; \"9999\"; \"\"); ifempty(ifempty(6.d_grade; ifempty(3.declared_grade; \"\")); \"none\"))}}"
             },
             {
               "name": "source",
-              "value": "{{if((40.s_grade != \"none\") & (40.s_metal != \"unknown\"); \"stamp\"; if((ifempty(40.d_metal; \"\") != \"\") | (ifempty(40.d_grade; \"\") != \"\"); \"customer\"; \"none\"))}}"
+              "value": "{{if((switch(upper(replace(replace(replace(trim(ifempty(32.visible_stamp; \"\")); \" \"; \"\"); \".\"; \"\"); \"%\"; \"\")); \"375\"; \"375\"; \"9K\"; \"375\"; \"K9\"; \"375\"; \"9KT\"; \"375\"; \"585\"; \"585\"; \"14K\"; \"585\"; \"K14\"; \"585\"; \"14KT\"; \"585\"; \"AU585\"; \"585\"; \"750\"; \"750\"; \"18K\"; \"750\"; \"K18\"; \"750\"; \"18KT\"; \"750\"; \"AU750\"; \"750\"; \"PT900\"; \"900\"; \"900PT\"; \"900\"; \"PLAT900\"; \"900\"; \"916\"; \"916\"; \"22K\"; \"916\"; \"K22\"; \"916\"; \"22KT\"; \"916\"; \"925\"; \"925\"; \"S925\"; \"925\"; \"AG925\"; \"925\"; \"STERLING\"; \"925\"; \"PT950\"; \"950\"; \"950PT\"; \"950\"; \"PLAT950\"; \"950\"; \"965\"; \"965\"; \"G965\"; \"965\"; \"990\"; \"990\"; \"999\"; \"999\"; \"AG999\"; \"999\"; \"24K999\"; \"999\"; \"9999\"; \"9999\"; \"\") != \"\") & (if(ifempty(32.metal_type; \"unknown\") = \"unknown\"; \"\"; 32.metal_type) != \"\"); \"stamp\"; if((ifempty(6.d_metal; ifempty(3.declared_metal; \"\")) != \"\") | (ifempty(6.d_grade; ifempty(3.declared_grade; \"\")) != \"\"); \"customer\"; \"none\"))}}"
+            },
+            {
+              "name": "offer_id",
+              "value": "{{substring(md5(ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")); 0; 12)}}"
+            },
+            {
+              "name": "button",
+              "value": "[{\"text\":\"อนุมัติ ส่งราคานี้ให้ลูกค้า\",\"callback_data\":\"ok:{{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}:{{substring(md5(ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")); 0; 12)}}\"}]"
             },
             {
               "name": "metal_value",
-              "value": "{{round(40.grams * ifempty(41.purity_fraction; 0) * ifempty(41.pure_price_per_gram; 0) * 100) / 100}}"
+              "value": "{{round(6.weight * ifempty(41.purity_fraction; 0) * ifempty(41.pure_price_per_gram; 0) * 100) / 100}}"
             },
             {
               "name": "estimate",
-              "value": "{{round(40.grams * ifempty(41.buy_price_per_gram; 0) * 100) / 100}}"
+              "value": "{{round(6.weight * ifempty(41.buy_price_per_gram; 0) * 100) / 100}}"
             }
           ]
         }
@@ -1971,7 +2031,7 @@
       "module": "util:SetVariables",
       "id": 43,
       "label": "คำนวณมูลค่า (สูตรคงที่ ไม่ใช้ AI)",
-      "follows": 42
+      "follows": 41
     },
     {
       "version": 1,
@@ -1980,18 +2040,19 @@
           "datastore": "__DS_HISTORY__"
         },
         "mapper": {
-          "key": "{{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}:{{3.photo_mid}}",
+          "key": "{{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}:{{3.photo_mid}}",
           "overwrite": true,
           "data": {
-            "valuation_id": "{{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}:{{3.photo_mid}}",
-            "page_id": "{{ifempty(get(1.entry; \"1.id\"); \"\")}}",
-            "psid": "{{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}",
+            "valuation_id": "{{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}:{{3.photo_mid}}",
+            "page_id": "{{ifempty(get(266.entry; \"1.id\"); \"\")}}",
+            "psid": "{{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}",
             "metal_type": "{{43.metal}}",
             "purity_grade": "{{43.grade}}",
             "visible_stamp": "{{substring(ifempty(32.visible_stamp; \"\"); 0; 40)}}",
             "purity_source": "{{43.source}}",
-            "weight_grams": "{{40.grams}}",
+            "weight_grams": "{{6.weight}}",
             "purity_verified": false,
+            "purity_status": "UNCONFIRMED",
             "market_price": "{{if(43.reason = \"\"; 41.pure_price_per_gram; ignore)}}",
             "metal_value": "{{if(43.reason = \"\"; 43.metal_value; ignore)}}",
             "estimated_value": "{{if(43.reason = \"\"; 43.estimate; ignore)}}",
@@ -2001,8 +2062,8 @@
             "image_reference": "{{3.photo_mid}}",
             "valuation_status": "{{if(43.reason = \"\"; \"preliminary\"; \"insufficient_data\")}}",
             "status_reason": "{{43.reason}}",
-            "mode": "{{ifempty(42.mode; \"PILOT_MODE\")}}",
-            "delivery": "{{if((43.reason = \"\") & (ifempty(42.mode; \"\") = \"AUTO_APPRAISAL_MODE\") & (43.source = \"stamp\") & (ifempty(32.confidence; \"\") = \"high\") & (43.estimate <= ifempty(42.auto_max_estimate_thb; 0)); \"auto\"; \"staff_review\")}}",
+            "mode": "{{ifempty(263.mode; \"PILOT_MODE\")}}",
+            "delivery": "{{if((43.reason = \"\") & (ifempty(263.mode; \"\") = \"AUTO_APPRAISAL_MODE\") & (43.source = \"stamp\") & (ifempty(32.confidence; \"\") = \"high\") & (43.estimate <= ifempty(263.auto_max_estimate_thb; 0)); \"auto\"; \"staff_review\")}}",
             "prompt_version": "v1",
             "created_at": "{{now}}"
           }
@@ -2041,9 +2102,11 @@
         },
         "mapper": {
           "chatId": "__STAFF_CHAT_ID__",
-          "text": "KAI RICHY\nPRECIOUS METAL AI\nโหมด: {{ifempty(42.mode; \"PILOT_MODE\")}} (ลูกค้ายังไม่เห็นราคา)\n\nPSID: {{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}\nข้อความล่าสุด (ใช้ค้นแชต): {{substring(ifempty(get(1.entry; \"1.messaging.1.message.text\"); \"\"); 0; 60)}}\n\nประเภทเครื่องประดับ: {{substring(ifempty(32.object_type; \"ไม่ระบุ\"); 0; 60)}}\nประเภทโลหะ: {{switch(43.metal; \"gold\"; \"ทอง\"; \"silver\"; \"เงิน\"; \"platinum\"; \"แพลทินัม\"; \"white_gold\"; \"ทองขาว (White Gold)\"; \"ไม่ทราบ\")}}\nน้ำหนัก: {{40.grams}} กรัม (ลูกค้าแจ้ง)\nตราประทับ: {{substring(ifempty(32.visible_stamp; \"ไม่พบ\"); 0; 40)}}\nความบริสุทธิ์: {{if(43.grade = \"none\"; \"ไม่ทราบ\"; 43.grade)}}\nสถานะการยืนยัน: ยังไม่ยืนยัน (ที่มา: {{switch(43.source; \"stamp\"; \"ตราประทับในภาพ\"; \"customer\"; \"ลูกค้าแจ้ง\"; \"ไม่มีข้อมูล\")}})\nราคาตลาด (บาท/กรัม เนื้อบริสุทธิ์): {{if(43.reason = \"\"; formatNumber(41.pure_price_per_gram; 2; \".\"; \",\"); \"ไม่แสดง\")}}\nมูลค่าเนื้อโลหะ (บาท): {{if(43.reason = \"\"; formatNumber(43.metal_value; 2; \".\"; \",\"); \"ไม่แสดง\")}}\nส่วนต่างรับซื้อ (บาท): {{if(43.reason = \"\"; formatNumber(43.metal_value - 43.estimate; 2; \".\"; \",\"); \"ไม่แสดง\")}}\nราคาประเมินเบื้องต้น (บาท): {{if(43.reason = \"\"; formatNumber(43.estimate; 2; \".\"; \",\"); \"ไม่แสดง\")}}\nระดับความมั่นใจ: {{switch(ifempty(32.confidence; \"low\"); \"high\"; \"สูง\"; \"medium\"; \"ปานกลาง\"; \"ต่ำ\")}}\n{{if(43.reason = \"\"; \"แหล่งราคา: \"; \"สถานะ: Insufficient Data - \")}}{{if(43.reason = \"\"; 41.price_source; 43.reason)}}\n\nตรวจแล้วตอบลูกค้าเองในกล่องข้อความเพจ\n\nหมายเหตุ:\nผลประเมินจากภาพและข้อมูลเบื้องต้น ไม่ใช่การรับรองโลหะหรือใบเสนอราคารับซื้ออย่างเป็นทางการ",
+          "text": "KAI RICHY\nPRECIOUS METAL AI\n{{if(contains(41.price_source; \"MOCK\"); \"** ราคาทดสอบ ไม่ใช่ราคาจริง **\"; \"\")}}\nโหมด: {{ifempty(263.mode; \"PILOT_MODE\")}} (ลูกค้ายังไม่เห็นราคา)\n\nPSID: {{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}\nข้อความล่าสุด (ใช้ค้นแชต): {{substring(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\"); 0; 60)}}\n\nประเภทเครื่องประดับ: {{substring(ifempty(32.object_type; \"ไม่ระบุ\"); 0; 60)}}\nประเภทโลหะ: {{switch(43.metal; \"gold\"; \"ทอง\"; \"silver\"; \"เงิน\"; \"platinum\"; \"แพลทินัม\"; \"white_gold\"; \"ทองขาว (White Gold)\"; \"ไม่ทราบ\")}}\nน้ำหนัก: {{6.weight}} กรัม (ลูกค้าแจ้ง)\nตราประทับ: {{substring(ifempty(32.visible_stamp; \"ไม่พบ\"); 0; 40)}}\nความบริสุทธิ์: {{switch(43.grade; \"9999\"; \"99.99%\"; \"999\"; \"99.9%\"; \"990\"; \"99%\"; \"965\"; \"96.5%\"; \"916\"; \"22K (916)\"; \"750\"; \"18K (750)\"; \"585\"; \"14K (585)\"; \"375\"; \"9K (375)\"; \"none\"; \"ไม่ทราบ\"; 43.grade)}}\nสถานะการยืนยัน: UNCONFIRMED ยังไม่ยืนยัน (ที่มา: {{switch(43.source; \"stamp\"; \"ตราประทับในภาพ\"; \"customer\"; \"ลูกค้าแจ้ง\"; \"ไม่มีข้อมูล\")}})\nราคาตลาด (บาท/กรัม เนื้อบริสุทธิ์): {{if(43.reason = \"\"; formatNumber(41.pure_price_per_gram; 2; \".\"; \",\"); \"ไม่แสดง\")}}\nมูลค่าเนื้อโลหะ (บาท): {{if(43.reason = \"\"; formatNumber(43.metal_value; 2; \".\"; \",\"); \"ไม่แสดง\")}}\nส่วนต่างรับซื้อ (บาท): {{if(43.reason = \"\"; formatNumber(43.metal_value - 43.estimate; 2; \".\"; \",\"); \"ไม่แสดง\")}}\nราคาประเมินเบื้องต้น (บาท): {{if(43.reason = \"\"; formatNumber(43.estimate; 2; \".\"; \",\"); \"ไม่แสดง\")}}\nระดับความมั่นใจ: {{switch(ifempty(32.confidence; \"low\"); \"high\"; \"สูง\"; \"medium\"; \"ปานกลาง\"; \"ต่ำ\")}}\n{{if(43.reason = \"\"; \"แหล่งราคา: \"; \"สถานะ: Insufficient Data - \")}}{{if(43.reason = \"\"; 41.price_source; 43.reason)}}\n\n{{if(43.reason = \"\"; \"กดปุ่มด้านล่างเพื่อส่งราคานี้ให้ลูกค้า (ภายใน 2 ชั่วโมง) หรือตอบเองในกล่องข้อความเพจ\"; \"ไม่มีราคาให้อนุมัติ กรุณาตอบเองในกล่องข้อความเพจ\")}}\n\nหมายเหตุ:\nผลประเมินจากภาพและข้อมูลเบื้องต้น ไม่ใช่การรับรองโลหะหรือใบเสนอราคารับซื้ออย่างเป็นทางการ",
           "parseMode": "",
-          "disableWebPagePreview": true
+          "disableWebPagePreview": true,
+          "replyMarkupAssembleType": "reply_markup_enter",
+          "replyMarkup": "{\"inline_keyboard\":[{{if(43.reason = \"\"; 43.button; \"\")}}]}"
         }
       },
       "module": "telegram:SendReplyMessage",
@@ -2066,7 +2129,7 @@
           ],
           [
             {
-              "a": "{{ifempty(42.mode; \"\")}}",
+              "a": "{{ifempty(263.mode; \"\")}}",
               "o": "text:notequal",
               "b": "AUTO_APPRAISAL_MODE"
             }
@@ -2089,7 +2152,7 @@
             {
               "a": "{{43.estimate}}",
               "o": "number:greater",
-              "b": "{{ifempty(42.auto_max_estimate_thb; 0)}}"
+              "b": "{{ifempty(263.auto_max_estimate_thb; 0)}}"
             }
           ]
         ]
@@ -2125,7 +2188,7 @@
           "method": "post",
           "contentType": "json",
           "inputMethod": "jsonString",
-          "jsonStringBodyContent": "{\"recipient\":{\"id\":\"{{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}\"},\"messaging_type\":\"RESPONSE\",\"message\":{\"text\":\"ขอบคุณค่ะ ทีมงานกำลังตรวจสอบข้อมูล และจะตอบกลับในแชตนี้นะคะ ราคาที่แน่นอนต้องตรวจชิ้นงานจริงที่สาขาค่ะ\"} }"
+          "jsonStringBodyContent": "{\"recipient\":{\"id\":\"{{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}\"},\"messaging_type\":\"RESPONSE\",\"message\":{\"text\":\"ขอบคุณค่ะ ทีมงานกำลังตรวจสอบข้อมูล และจะตอบกลับในแชตนี้นะคะ ราคาที่แน่นอนต้องตรวจชิ้นงานจริงที่สาขาค่ะ\"} }"
         }
       },
       "module": "http:MakeRequest",
@@ -2141,7 +2204,7 @@
         },
         "mapper": {
           "chatId": "__STAFF_CHAT_ID__",
-          "text": "[PRECIOUS AI] ส่งข้อความถึงลูกค้าไม่สำเร็จ กรุณาตอบเองใน Messenger\nPSID: {{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}",
+          "text": "[PRECIOUS AI] ส่งข้อความถึงลูกค้าไม่สำเร็จ กรุณาตอบเองใน Messenger\nPSID: {{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}",
           "parseMode": "",
           "disableWebPagePreview": true
         }
@@ -2180,17 +2243,23 @@
           "datastore": "__DS_STATE__"
         },
         "mapper": {
-          "key": "{{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}",
+          "key": "{{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}",
           "overwrite": true,
           "data": {
-            "record_key": "{{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}",
-            "page_id": "{{ifempty(get(1.entry; \"1.id\"); \"\")}}",
-            "status": "staff_review",
-            "last_mid": "{{ifempty(get(1.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+            "record_key": "{{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}",
+            "page_id": "{{ifempty(get(266.entry; \"1.id\"); \"\")}}",
+            "status": "{{if(43.reason = \"\"; \"awaiting_approval\"; \"staff_review\")}}",
+            "last_mid": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
             "day_ts": "{{3.day_ts}}",
             "day_count": "{{3.day_count}}",
-            "expires_ts": 0,
-            "created_at": "{{now}}"
+            "expires_ts": "{{parseNumber(formatDate(now; \"X\")) + 7200}}",
+            "created_at": "{{now}}",
+            "photo_mid": "{{3.photo_mid}}",
+            "offer_id": "{{if(43.reason = \"\"; 43.offer_id; ignore)}}",
+            "offer_metal": "{{if(43.reason = \"\"; 43.metal; ignore)}}",
+            "offer_grade": "{{if(43.reason = \"\"; 43.grade; ignore)}}",
+            "offer_price": "{{if(43.reason = \"\"; 41.buy_price_per_gram; ignore)}}",
+            "offer_text": "{{if(contains(41.price_source; \"MOCK\"); \"[ทดสอบ ไม่ใช่ราคาจริง] \"; \"\")}}ประเมินเบื้องต้นจากรูปและน้ำหนักที่แจ้งค่ะ\\nชนิด: {{switch(43.metal; \"gold\"; \"ทอง\"; \"silver\"; \"เงิน\"; \"platinum\"; \"แพลทินัม\"; \"white_gold\"; \"ทองขาว (White Gold)\"; \"ไม่ทราบ\")}} {{switch(43.grade; \"9999\"; \"99.99%\"; \"999\"; \"99.9%\"; \"990\"; \"99%\"; \"965\"; \"96.5%\"; \"916\"; \"22K (916)\"; \"750\"; \"18K (750)\"; \"585\"; \"14K (585)\"; \"375\"; \"9K (375)\"; \"none\"; \"ไม่ทราบ\"; 43.grade)}}\\nความบริสุทธิ์: UNCONFIRMED (ยังไม่ยืนยันความบริสุทธิ์ อ้างอิงจาก{{switch(43.source; \"stamp\"; \"ตราประทับในภาพ\"; \"customer\"; \"ลูกค้าแจ้ง\"; \"ไม่มีข้อมูล\")}})\\nน้ำหนัก: {{6.weight}} กรัม\\nราคารับซื้อเบื้องต้น: {{formatNumber(43.estimate; 2; \".\"; \",\")}} บาท\\n\\nราคานี้ยังไม่ใช่ใบเสนอราคาค่ะ ราคาจริงขึ้นกับผลตรวจชิ้นงานที่สาขา"
           }
         }
       },
@@ -2227,7 +2296,7 @@
           "method": "post",
           "contentType": "json",
           "inputMethod": "jsonString",
-          "jsonStringBodyContent": "{\"recipient\":{\"id\":\"{{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}\"},\"messaging_type\":\"RESPONSE\",\"message\":{\"text\":\"ประเมินเบื้องต้นจากรูปและน้ำหนักที่แจ้งค่ะ\\nชนิดโลหะ: {{switch(43.metal; \"gold\"; \"ทอง\"; \"silver\"; \"เงิน\"; \"platinum\"; \"แพลทินัม\"; \"white_gold\"; \"ทองขาว (White Gold)\"; \"ไม่ทราบ\")}}\\nตราประทับที่อ่านได้: {{43.grade}} (ยังไม่ยืนยันความบริสุทธิ์)\\nน้ำหนัก: {{40.grams}} กรัม\\nราคารับซื้อเบื้องต้น: {{formatNumber(43.estimate; 2; \".\"; \",\")}} บาท\\n\\nราคานี้ยังไม่ใช่ใบเสนอราคาค่ะ ราคาจริงขึ้นกับผลตรวจชิ้นงานที่สาขา\"} }"
+          "jsonStringBodyContent": "{\"recipient\":{\"id\":\"{{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}\"},\"messaging_type\":\"RESPONSE\",\"message\":{\"text\":\"{{if(contains(41.price_source; \"MOCK\"); \"[ทดสอบ ไม่ใช่ราคาจริง] \"; \"\")}}ประเมินเบื้องต้นจากรูปและน้ำหนักที่แจ้งค่ะ\\nชนิด: {{switch(43.metal; \"gold\"; \"ทอง\"; \"silver\"; \"เงิน\"; \"platinum\"; \"แพลทินัม\"; \"white_gold\"; \"ทองขาว (White Gold)\"; \"ไม่ทราบ\")}} {{switch(43.grade; \"9999\"; \"99.99%\"; \"999\"; \"99.9%\"; \"990\"; \"99%\"; \"965\"; \"96.5%\"; \"916\"; \"22K (916)\"; \"750\"; \"18K (750)\"; \"585\"; \"14K (585)\"; \"375\"; \"9K (375)\"; \"none\"; \"ไม่ทราบ\"; 43.grade)}}\\nความบริสุทธิ์: UNCONFIRMED (ยังไม่ยืนยันความบริสุทธิ์ อ้างอิงจาก{{switch(43.source; \"stamp\"; \"ตราประทับในภาพ\"; \"customer\"; \"ลูกค้าแจ้ง\"; \"ไม่มีข้อมูล\")}})\\nน้ำหนัก: {{6.weight}} กรัม\\nราคารับซื้อเบื้องต้น: {{formatNumber(43.estimate; 2; \".\"; \",\")}} บาท\\n\\nราคานี้ยังไม่ใช่ใบเสนอราคาค่ะ ราคาจริงขึ้นกับผลตรวจชิ้นงานที่สาขา\"} }"
         }
       },
       "module": "http:MakeRequest",
@@ -2248,7 +2317,7 @@
               "b": ""
             },
             {
-              "a": "{{ifempty(42.mode; \"\")}}",
+              "a": "{{ifempty(263.mode; \"\")}}",
               "o": "text:equal",
               "b": "AUTO_APPRAISAL_MODE"
             },
@@ -2263,7 +2332,7 @@
               "b": "high"
             },
             {
-              "a": "{{ifempty(42.auto_max_estimate_thb; 0)}}",
+              "a": "{{ifempty(263.auto_max_estimate_thb; 0)}}",
               "o": "number:greaterorequal",
               "b": "{{43.estimate}}"
             }
@@ -2279,7 +2348,7 @@
         },
         "mapper": {
           "chatId": "__STAFF_CHAT_ID__",
-          "text": "[PRECIOUS AI] ส่งข้อความถึงลูกค้าไม่สำเร็จ กรุณาตอบเองใน Messenger\nPSID: {{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}",
+          "text": "[PRECIOUS AI] ส่งข้อความถึงลูกค้าไม่สำเร็จ กรุณาตอบเองใน Messenger\nPSID: {{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}",
           "parseMode": "",
           "disableWebPagePreview": true
         }
@@ -2318,13 +2387,13 @@
           "datastore": "__DS_STATE__"
         },
         "mapper": {
-          "key": "{{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}",
+          "key": "{{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}",
           "overwrite": true,
           "data": {
-            "record_key": "{{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}",
-            "page_id": "{{ifempty(get(1.entry; \"1.id\"); \"\")}}",
+            "record_key": "{{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}",
+            "page_id": "{{ifempty(get(266.entry; \"1.id\"); \"\")}}",
             "status": "done",
-            "last_mid": "{{ifempty(get(1.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+            "last_mid": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
             "day_ts": "{{3.day_ts}}",
             "day_count": "{{3.day_count}}",
             "expires_ts": 0,
@@ -2350,34 +2419,17 @@
     {
       "version": 1,
       "config": {
+        "parameters": {
+          "datastore": "__DS_PRICING__"
+        },
         "mapper": {
-          "variables": [
-            {
-              "name": "s_grade",
-              "value": "{{switch(upper(replace(replace(replace(trim(ifempty(3.v_stamp; \"\")); \" \"; \"\"); \".\"; \"\"); \"%\"; \"\")); \"375\"; \"375\"; \"9K\"; \"375\"; \"K9\"; \"375\"; \"9KT\"; \"375\"; \"585\"; \"585\"; \"14K\"; \"585\"; \"K14\"; \"585\"; \"14KT\"; \"585\"; \"AU585\"; \"585\"; \"750\"; \"750\"; \"18K\"; \"750\"; \"K18\"; \"750\"; \"18KT\"; \"750\"; \"AU750\"; \"750\"; \"PT900\"; \"900\"; \"900PT\"; \"900\"; \"PLAT900\"; \"900\"; \"916\"; \"916\"; \"22K\"; \"916\"; \"K22\"; \"916\"; \"22KT\"; \"916\"; \"925\"; \"925\"; \"S925\"; \"925\"; \"AG925\"; \"925\"; \"STERLING\"; \"925\"; \"PT950\"; \"950\"; \"950PT\"; \"950\"; \"PLAT950\"; \"950\"; \"965\"; \"965\"; \"G965\"; \"965\"; \"990\"; \"990\"; \"999\"; \"999\"; \"AG999\"; \"999\"; \"24K999\"; \"999\"; \"9999\"; \"9999\"; \"none\")}}"
-            },
-            {
-              "name": "s_metal",
-              "value": "{{ifempty(3.v_metal; \"unknown\")}}"
-            },
-            {
-              "name": "d_metal",
-              "value": "{{ifempty(6.d_metal; ifempty(3.declared_metal; \"\"))}}"
-            },
-            {
-              "name": "d_grade",
-              "value": "{{ifempty(6.d_grade; ifempty(3.declared_grade; \"\"))}}"
-            },
-            {
-              "name": "grams",
-              "value": "{{3.weight_grams}}"
-            }
-          ]
+          "key": "{{ifempty(if(ifempty(3.v_metal; \"unknown\") = \"unknown\"; \"\"; 3.v_metal); ifempty(ifempty(6.d_metal; ifempty(3.declared_metal; \"\")); \"unknown\"))}}:{{ifempty(switch(upper(replace(replace(replace(trim(ifempty(3.v_stamp; \"\")); \" \"; \"\"); \".\"; \"\"); \"%\"; \"\")); \"375\"; \"375\"; \"9K\"; \"375\"; \"K9\"; \"375\"; \"9KT\"; \"375\"; \"585\"; \"585\"; \"14K\"; \"585\"; \"K14\"; \"585\"; \"14KT\"; \"585\"; \"AU585\"; \"585\"; \"750\"; \"750\"; \"18K\"; \"750\"; \"K18\"; \"750\"; \"18KT\"; \"750\"; \"AU750\"; \"750\"; \"PT900\"; \"900\"; \"900PT\"; \"900\"; \"PLAT900\"; \"900\"; \"916\"; \"916\"; \"22K\"; \"916\"; \"K22\"; \"916\"; \"22KT\"; \"916\"; \"925\"; \"925\"; \"S925\"; \"925\"; \"AG925\"; \"925\"; \"STERLING\"; \"925\"; \"PT950\"; \"950\"; \"950PT\"; \"950\"; \"PLAT950\"; \"950\"; \"965\"; \"965\"; \"G965\"; \"965\"; \"990\"; \"990\"; \"999\"; \"999\"; \"AG999\"; \"999\"; \"24K999\"; \"999\"; \"9999\"; \"9999\"; \"\"); ifempty(ifempty(6.d_grade; ifempty(3.declared_grade; \"\")); \"none\"))}}",
+          "returnWrapped": false
         }
       },
-      "module": "util:SetVariables",
-      "id": 60,
-      "label": "ข้อมูลจากตรา และที่ลูกค้าแจ้ง",
+      "module": "datastore:GetRecord",
+      "id": 61,
+      "label": "ราคาโลหะ (metal:grade)",
       "parent": {
         "moduleId": 7,
         "kind": "route",
@@ -2404,22 +2456,6 @@
     {
       "version": 1,
       "config": {
-        "parameters": {
-          "datastore": "__DS_PRICING__"
-        },
-        "mapper": {
-          "key": "{{if(60.s_metal != \"unknown\"; 60.s_metal; ifempty(60.d_metal; \"unknown\"))}}:{{if(60.s_grade != \"none\"; 60.s_grade; ifempty(60.d_grade; \"none\"))}}",
-          "returnWrapped": false
-        }
-      },
-      "module": "datastore:GetRecord",
-      "id": 61,
-      "label": "ราคาโลหะ (metal:grade)",
-      "follows": 60
-    },
-    {
-      "version": 1,
-      "config": {
         "mapper": {}
       },
       "id": 251,
@@ -2432,59 +2468,39 @@
     {
       "version": 1,
       "config": {
-        "parameters": {
-          "datastore": "__DS_CONFIG__"
-        },
-        "mapper": {
-          "key": "precious_ai",
-          "returnWrapped": false
-        }
-      },
-      "module": "datastore:GetRecord",
-      "id": 62,
-      "label": "Feature Flag (โหมดและเพดานราคา)",
-      "follows": 61
-    },
-    {
-      "version": 1,
-      "config": {
-        "mapper": {}
-      },
-      "id": 252,
-      "module": "builtin:Resume",
-      "parent": {
-        "moduleId": 62,
-        "kind": "errorHandler"
-      }
-    },
-    {
-      "version": 1,
-      "config": {
         "mapper": {
           "variables": [
             {
               "name": "reason",
-              "value": "{{if(ifempty(3.v_condition; \"\") = \"blurry\"; \"ภาพไม่ชัด\"; if(contains(ifempty(3.v_flags; \"\"); \"multiple_items\"); \"มีหลายชิ้นในภาพ\"; if(((60.s_metal != \"unknown\") & (ifempty(60.d_metal; \"\") != \"\") & (ifempty(60.d_metal; \"\") != 60.s_metal)) | ((60.s_grade != \"none\") & (ifempty(60.d_grade; \"\") != \"\") & (ifempty(60.d_grade; \"\") != 60.s_grade)); \"ข้อมูลที่ลูกค้าแจ้งไม่ตรงกับตราประทับ\"; if(6.doubt = \"true\"; \"ลูกค้าแจ้งว่ามีงานชุบ อัญมณี หรืออาจไม่แท้\"; if(if(60.s_metal != \"unknown\"; 60.s_metal; ifempty(60.d_metal; \"unknown\")) = \"unknown\"; \"ไม่ทราบชนิดโลหะ\"; if(if(60.s_grade != \"none\"; 60.s_grade; ifempty(60.d_grade; \"none\")) = \"none\"; \"ไม่ทราบความบริสุทธิ์\"; if((if((60.s_grade != \"none\") & (60.s_metal != \"unknown\"); \"stamp\"; if((ifempty(60.d_metal; \"\") != \"\") | (ifempty(60.d_grade; \"\") != \"\"); \"customer\"; \"none\")) = \"stamp\") & (ifempty(3.v_confidence; \"low\") = \"low\"); \"ความมั่นใจของการอ่านภาพต่ำ\"; if(contains(ifempty(3.v_flags; \"\"); \"possible_plating\"); \"อาจเป็นงานชุบ\"; if(contains(ifempty(3.v_flags; \"\"); \"non_metal_parts\"); \"มีหินหรือส่วนที่ไม่ใช่โลหะ ต้องใช้น้ำหนักโลหะสุทธิ\"; if(ifempty(61.metal_type; \"\") = \"\"; \"ไม่มีราคาสำหรับโลหะและความบริสุทธิ์นี้\"; if(ifempty(61.active; false) = false; \"ราคานี้ถูกปิดใช้งาน\"; if(ifempty(61.currency; \"\") != \"THB\"; \"สกุลเงินของราคาไม่ใช่บาท\"; if(ifempty(61.price_source; \"\") = \"\"; \"ราคาไม่มีแหล่งที่มา\"; if(((parseNumber(formatDate(now; \"X\")) - parseNumber(formatDate(ifempty(61.updated_at; addDays(now; -999)); \"X\"))) > 86400) | ((parseNumber(formatDate(now; \"X\")) - parseNumber(formatDate(ifempty(61.updated_at; addDays(now; -999)); \"X\"))) < -300); \"ราคาไม่เป็นปัจจุบัน (เกิน 24 ชั่วโมง)\"; if((ifempty(61.purity_fraction; 0) <= 0) | (ifempty(61.purity_fraction; 0) > 1) | (ifempty(61.pure_price_per_gram; 0) <= 0) | (ifempty(61.buy_price_per_gram; 0) <= 0) | (ifempty(61.buy_price_per_gram; 0) > (ifempty(61.purity_fraction; 0) * ifempty(61.pure_price_per_gram; 0))); \"ข้อมูลราคาผิดปกติ\"; \"\")))))))))))))))}}"
+              "value": "{{if(ifempty(3.v_condition; \"\") = \"blurry\"; \"ภาพไม่ชัด\"; if(contains(ifempty(3.v_flags; \"\"); \"multiple_items\"); \"มีหลายชิ้นในภาพ\"; if(((ifempty(6.d_metal; ifempty(3.declared_metal; \"\")) != \"\") & (ifempty(6.d_metal; ifempty(3.declared_metal; \"\")) != ifempty(if(ifempty(3.v_metal; \"unknown\") = \"unknown\"; \"\"; 3.v_metal); ifempty(ifempty(6.d_metal; ifempty(3.declared_metal; \"\")); \"unknown\")))) | ((ifempty(6.d_grade; ifempty(3.declared_grade; \"\")) != \"\") & (ifempty(6.d_grade; ifempty(3.declared_grade; \"\")) != ifempty(switch(upper(replace(replace(replace(trim(ifempty(3.v_stamp; \"\")); \" \"; \"\"); \".\"; \"\"); \"%\"; \"\")); \"375\"; \"375\"; \"9K\"; \"375\"; \"K9\"; \"375\"; \"9KT\"; \"375\"; \"585\"; \"585\"; \"14K\"; \"585\"; \"K14\"; \"585\"; \"14KT\"; \"585\"; \"AU585\"; \"585\"; \"750\"; \"750\"; \"18K\"; \"750\"; \"K18\"; \"750\"; \"18KT\"; \"750\"; \"AU750\"; \"750\"; \"PT900\"; \"900\"; \"900PT\"; \"900\"; \"PLAT900\"; \"900\"; \"916\"; \"916\"; \"22K\"; \"916\"; \"K22\"; \"916\"; \"22KT\"; \"916\"; \"925\"; \"925\"; \"S925\"; \"925\"; \"AG925\"; \"925\"; \"STERLING\"; \"925\"; \"PT950\"; \"950\"; \"950PT\"; \"950\"; \"PLAT950\"; \"950\"; \"965\"; \"965\"; \"G965\"; \"965\"; \"990\"; \"990\"; \"999\"; \"999\"; \"AG999\"; \"999\"; \"24K999\"; \"999\"; \"9999\"; \"9999\"; \"\"); ifempty(ifempty(6.d_grade; ifempty(3.declared_grade; \"\")); \"none\")))); \"ข้อมูลที่ลูกค้าแจ้งไม่ตรงกับตราประทับ\"; if(6.doubt = \"true\"; \"ลูกค้าแจ้งว่ามีงานชุบ อัญมณี หรืออาจไม่แท้\"; if(ifempty(if(ifempty(3.v_metal; \"unknown\") = \"unknown\"; \"\"; 3.v_metal); ifempty(ifempty(6.d_metal; ifempty(3.declared_metal; \"\")); \"unknown\")) = \"unknown\"; \"ไม่ทราบชนิดโลหะ\"; if(ifempty(switch(upper(replace(replace(replace(trim(ifempty(3.v_stamp; \"\")); \" \"; \"\"); \".\"; \"\"); \"%\"; \"\")); \"375\"; \"375\"; \"9K\"; \"375\"; \"K9\"; \"375\"; \"9KT\"; \"375\"; \"585\"; \"585\"; \"14K\"; \"585\"; \"K14\"; \"585\"; \"14KT\"; \"585\"; \"AU585\"; \"585\"; \"750\"; \"750\"; \"18K\"; \"750\"; \"K18\"; \"750\"; \"18KT\"; \"750\"; \"AU750\"; \"750\"; \"PT900\"; \"900\"; \"900PT\"; \"900\"; \"PLAT900\"; \"900\"; \"916\"; \"916\"; \"22K\"; \"916\"; \"K22\"; \"916\"; \"22KT\"; \"916\"; \"925\"; \"925\"; \"S925\"; \"925\"; \"AG925\"; \"925\"; \"STERLING\"; \"925\"; \"PT950\"; \"950\"; \"950PT\"; \"950\"; \"PLAT950\"; \"950\"; \"965\"; \"965\"; \"G965\"; \"965\"; \"990\"; \"990\"; \"999\"; \"999\"; \"AG999\"; \"999\"; \"24K999\"; \"999\"; \"9999\"; \"9999\"; \"\"); ifempty(ifempty(6.d_grade; ifempty(3.declared_grade; \"\")); \"none\")) = \"none\"; \"ไม่ทราบความบริสุทธิ์\"; if((if((switch(upper(replace(replace(replace(trim(ifempty(3.v_stamp; \"\")); \" \"; \"\"); \".\"; \"\"); \"%\"; \"\")); \"375\"; \"375\"; \"9K\"; \"375\"; \"K9\"; \"375\"; \"9KT\"; \"375\"; \"585\"; \"585\"; \"14K\"; \"585\"; \"K14\"; \"585\"; \"14KT\"; \"585\"; \"AU585\"; \"585\"; \"750\"; \"750\"; \"18K\"; \"750\"; \"K18\"; \"750\"; \"18KT\"; \"750\"; \"AU750\"; \"750\"; \"PT900\"; \"900\"; \"900PT\"; \"900\"; \"PLAT900\"; \"900\"; \"916\"; \"916\"; \"22K\"; \"916\"; \"K22\"; \"916\"; \"22KT\"; \"916\"; \"925\"; \"925\"; \"S925\"; \"925\"; \"AG925\"; \"925\"; \"STERLING\"; \"925\"; \"PT950\"; \"950\"; \"950PT\"; \"950\"; \"PLAT950\"; \"950\"; \"965\"; \"965\"; \"G965\"; \"965\"; \"990\"; \"990\"; \"999\"; \"999\"; \"AG999\"; \"999\"; \"24K999\"; \"999\"; \"9999\"; \"9999\"; \"\") != \"\") & (if(ifempty(3.v_metal; \"unknown\") = \"unknown\"; \"\"; 3.v_metal) != \"\"); \"stamp\"; if((ifempty(6.d_metal; ifempty(3.declared_metal; \"\")) != \"\") | (ifempty(6.d_grade; ifempty(3.declared_grade; \"\")) != \"\"); \"customer\"; \"none\")) = \"stamp\") & (ifempty(3.v_confidence; \"low\") = \"low\"); \"ความมั่นใจของการอ่านภาพต่ำ\"; if(contains(ifempty(3.v_flags; \"\"); \"possible_plating\"); \"อาจเป็นงานชุบ\"; if(contains(ifempty(3.v_flags; \"\"); \"non_metal_parts\"); \"มีหินหรือส่วนที่ไม่ใช่โลหะ ต้องใช้น้ำหนักโลหะสุทธิ\"; if(ifempty(61.metal_type; \"\") = \"\"; \"ไม่มีราคาสำหรับโลหะและความบริสุทธิ์นี้\"; if(ifempty(61.active; false) = false; \"ราคานี้ถูกปิดใช้งาน\"; if(ifempty(61.currency; \"\") != \"THB\"; \"สกุลเงินของราคาไม่ใช่บาท\"; if(ifempty(61.price_source; \"\") = \"\"; \"ราคาไม่มีแหล่งที่มา\"; if(ifempty(61.approved_by; \"\") = \"\"; \"ราคานี้ร้านยังไม่อนุมัติ\"; if(((parseNumber(formatDate(now; \"X\")) - parseNumber(formatDate(ifempty(61.updated_at; addDays(now; -999)); \"X\"))) > 86400) | ((parseNumber(formatDate(now; \"X\")) - parseNumber(formatDate(ifempty(61.updated_at; addDays(now; -999)); \"X\"))) < -300); \"ราคาไม่เป็นปัจจุบัน (เกิน 24 ชั่วโมง)\"; if((ifempty(61.purity_fraction; 0) <= 0) | (ifempty(61.purity_fraction; 0) > 1) | (ifempty(61.pure_price_per_gram; 0) <= 0) | (ifempty(61.buy_price_per_gram; 0) <= 0) | (ifempty(61.buy_price_per_gram; 0) > (ifempty(61.purity_fraction; 0) * ifempty(61.pure_price_per_gram; 0))); \"ข้อมูลราคาผิดปกติ\"; \"\"))))))))))))))))}}"
             },
             {
               "name": "metal",
-              "value": "{{if(60.s_metal != \"unknown\"; 60.s_metal; ifempty(60.d_metal; \"unknown\"))}}"
+              "value": "{{ifempty(if(ifempty(3.v_metal; \"unknown\") = \"unknown\"; \"\"; 3.v_metal); ifempty(ifempty(6.d_metal; ifempty(3.declared_metal; \"\")); \"unknown\"))}}"
             },
             {
               "name": "grade",
-              "value": "{{if(60.s_grade != \"none\"; 60.s_grade; ifempty(60.d_grade; \"none\"))}}"
+              "value": "{{ifempty(switch(upper(replace(replace(replace(trim(ifempty(3.v_stamp; \"\")); \" \"; \"\"); \".\"; \"\"); \"%\"; \"\")); \"375\"; \"375\"; \"9K\"; \"375\"; \"K9\"; \"375\"; \"9KT\"; \"375\"; \"585\"; \"585\"; \"14K\"; \"585\"; \"K14\"; \"585\"; \"14KT\"; \"585\"; \"AU585\"; \"585\"; \"750\"; \"750\"; \"18K\"; \"750\"; \"K18\"; \"750\"; \"18KT\"; \"750\"; \"AU750\"; \"750\"; \"PT900\"; \"900\"; \"900PT\"; \"900\"; \"PLAT900\"; \"900\"; \"916\"; \"916\"; \"22K\"; \"916\"; \"K22\"; \"916\"; \"22KT\"; \"916\"; \"925\"; \"925\"; \"S925\"; \"925\"; \"AG925\"; \"925\"; \"STERLING\"; \"925\"; \"PT950\"; \"950\"; \"950PT\"; \"950\"; \"PLAT950\"; \"950\"; \"965\"; \"965\"; \"G965\"; \"965\"; \"990\"; \"990\"; \"999\"; \"999\"; \"AG999\"; \"999\"; \"24K999\"; \"999\"; \"9999\"; \"9999\"; \"\"); ifempty(ifempty(6.d_grade; ifempty(3.declared_grade; \"\")); \"none\"))}}"
             },
             {
               "name": "source",
-              "value": "{{if((60.s_grade != \"none\") & (60.s_metal != \"unknown\"); \"stamp\"; if((ifempty(60.d_metal; \"\") != \"\") | (ifempty(60.d_grade; \"\") != \"\"); \"customer\"; \"none\"))}}"
+              "value": "{{if((switch(upper(replace(replace(replace(trim(ifempty(3.v_stamp; \"\")); \" \"; \"\"); \".\"; \"\"); \"%\"; \"\")); \"375\"; \"375\"; \"9K\"; \"375\"; \"K9\"; \"375\"; \"9KT\"; \"375\"; \"585\"; \"585\"; \"14K\"; \"585\"; \"K14\"; \"585\"; \"14KT\"; \"585\"; \"AU585\"; \"585\"; \"750\"; \"750\"; \"18K\"; \"750\"; \"K18\"; \"750\"; \"18KT\"; \"750\"; \"AU750\"; \"750\"; \"PT900\"; \"900\"; \"900PT\"; \"900\"; \"PLAT900\"; \"900\"; \"916\"; \"916\"; \"22K\"; \"916\"; \"K22\"; \"916\"; \"22KT\"; \"916\"; \"925\"; \"925\"; \"S925\"; \"925\"; \"AG925\"; \"925\"; \"STERLING\"; \"925\"; \"PT950\"; \"950\"; \"950PT\"; \"950\"; \"PLAT950\"; \"950\"; \"965\"; \"965\"; \"G965\"; \"965\"; \"990\"; \"990\"; \"999\"; \"999\"; \"AG999\"; \"999\"; \"24K999\"; \"999\"; \"9999\"; \"9999\"; \"\") != \"\") & (if(ifempty(3.v_metal; \"unknown\") = \"unknown\"; \"\"; 3.v_metal) != \"\"); \"stamp\"; if((ifempty(6.d_metal; ifempty(3.declared_metal; \"\")) != \"\") | (ifempty(6.d_grade; ifempty(3.declared_grade; \"\")) != \"\"); \"customer\"; \"none\"))}}"
+            },
+            {
+              "name": "offer_id",
+              "value": "{{substring(md5(ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")); 0; 12)}}"
+            },
+            {
+              "name": "button",
+              "value": "[{\"text\":\"อนุมัติ ส่งราคานี้ให้ลูกค้า\",\"callback_data\":\"ok:{{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}:{{substring(md5(ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")); 0; 12)}}\"}]"
             },
             {
               "name": "metal_value",
-              "value": "{{round(60.grams * ifempty(61.purity_fraction; 0) * ifempty(61.pure_price_per_gram; 0) * 100) / 100}}"
+              "value": "{{round(3.weight_grams * ifempty(61.purity_fraction; 0) * ifempty(61.pure_price_per_gram; 0) * 100) / 100}}"
             },
             {
               "name": "estimate",
-              "value": "{{round(60.grams * ifempty(61.buy_price_per_gram; 0) * 100) / 100}}"
+              "value": "{{round(3.weight_grams * ifempty(61.buy_price_per_gram; 0) * 100) / 100}}"
             }
           ]
         }
@@ -2492,7 +2508,7 @@
       "module": "util:SetVariables",
       "id": 63,
       "label": "คำนวณมูลค่า (สูตรคงที่ ไม่ใช้ AI)",
-      "follows": 62
+      "follows": 61
     },
     {
       "version": 1,
@@ -2501,18 +2517,19 @@
           "datastore": "__DS_HISTORY__"
         },
         "mapper": {
-          "key": "{{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}:{{3.photo_mid}}",
+          "key": "{{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}:{{3.photo_mid}}",
           "overwrite": true,
           "data": {
-            "valuation_id": "{{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}:{{3.photo_mid}}",
-            "page_id": "{{ifempty(get(1.entry; \"1.id\"); \"\")}}",
-            "psid": "{{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}",
+            "valuation_id": "{{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}:{{3.photo_mid}}",
+            "page_id": "{{ifempty(get(266.entry; \"1.id\"); \"\")}}",
+            "psid": "{{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}",
             "metal_type": "{{63.metal}}",
             "purity_grade": "{{63.grade}}",
             "visible_stamp": "{{substring(ifempty(3.v_stamp; \"\"); 0; 40)}}",
             "purity_source": "{{63.source}}",
-            "weight_grams": "{{60.grams}}",
+            "weight_grams": "{{3.weight_grams}}",
             "purity_verified": false,
+            "purity_status": "UNCONFIRMED",
             "market_price": "{{if(63.reason = \"\"; 61.pure_price_per_gram; ignore)}}",
             "metal_value": "{{if(63.reason = \"\"; 63.metal_value; ignore)}}",
             "estimated_value": "{{if(63.reason = \"\"; 63.estimate; ignore)}}",
@@ -2522,8 +2539,8 @@
             "image_reference": "{{3.photo_mid}}",
             "valuation_status": "{{if(63.reason = \"\"; \"preliminary\"; \"insufficient_data\")}}",
             "status_reason": "{{63.reason}}",
-            "mode": "{{ifempty(62.mode; \"PILOT_MODE\")}}",
-            "delivery": "{{if((63.reason = \"\") & (ifempty(62.mode; \"\") = \"AUTO_APPRAISAL_MODE\") & (63.source = \"stamp\") & (ifempty(3.v_confidence; \"\") = \"high\") & (63.estimate <= ifempty(62.auto_max_estimate_thb; 0)); \"auto\"; \"staff_review\")}}",
+            "mode": "{{ifempty(263.mode; \"PILOT_MODE\")}}",
+            "delivery": "{{if((63.reason = \"\") & (ifempty(263.mode; \"\") = \"AUTO_APPRAISAL_MODE\") & (63.source = \"stamp\") & (ifempty(3.v_confidence; \"\") = \"high\") & (63.estimate <= ifempty(263.auto_max_estimate_thb; 0)); \"auto\"; \"staff_review\")}}",
             "prompt_version": "v1",
             "created_at": "{{now}}"
           }
@@ -2562,9 +2579,11 @@
         },
         "mapper": {
           "chatId": "__STAFF_CHAT_ID__",
-          "text": "KAI RICHY\nPRECIOUS METAL AI\nโหมด: {{ifempty(62.mode; \"PILOT_MODE\")}} (ลูกค้ายังไม่เห็นราคา)\n\nPSID: {{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}\nข้อความล่าสุด (ใช้ค้นแชต): {{substring(ifempty(get(1.entry; \"1.messaging.1.message.text\"); \"\"); 0; 60)}}\n\nประเภทเครื่องประดับ: {{substring(ifempty(3.v_object; \"ไม่ระบุ\"); 0; 60)}}\nประเภทโลหะ: {{switch(63.metal; \"gold\"; \"ทอง\"; \"silver\"; \"เงิน\"; \"platinum\"; \"แพลทินัม\"; \"white_gold\"; \"ทองขาว (White Gold)\"; \"ไม่ทราบ\")}}\nน้ำหนัก: {{60.grams}} กรัม (ลูกค้าแจ้ง)\nตราประทับ: {{substring(ifempty(3.v_stamp; \"ไม่พบ\"); 0; 40)}}\nความบริสุทธิ์: {{if(63.grade = \"none\"; \"ไม่ทราบ\"; 63.grade)}}\nสถานะการยืนยัน: ยังไม่ยืนยัน (ที่มา: {{switch(63.source; \"stamp\"; \"ตราประทับในภาพ\"; \"customer\"; \"ลูกค้าแจ้ง\"; \"ไม่มีข้อมูล\")}})\nราคาตลาด (บาท/กรัม เนื้อบริสุทธิ์): {{if(63.reason = \"\"; formatNumber(61.pure_price_per_gram; 2; \".\"; \",\"); \"ไม่แสดง\")}}\nมูลค่าเนื้อโลหะ (บาท): {{if(63.reason = \"\"; formatNumber(63.metal_value; 2; \".\"; \",\"); \"ไม่แสดง\")}}\nส่วนต่างรับซื้อ (บาท): {{if(63.reason = \"\"; formatNumber(63.metal_value - 63.estimate; 2; \".\"; \",\"); \"ไม่แสดง\")}}\nราคาประเมินเบื้องต้น (บาท): {{if(63.reason = \"\"; formatNumber(63.estimate; 2; \".\"; \",\"); \"ไม่แสดง\")}}\nระดับความมั่นใจ: {{switch(ifempty(3.v_confidence; \"low\"); \"high\"; \"สูง\"; \"medium\"; \"ปานกลาง\"; \"ต่ำ\")}}\n{{if(63.reason = \"\"; \"แหล่งราคา: \"; \"สถานะ: Insufficient Data - \")}}{{if(63.reason = \"\"; 61.price_source; 63.reason)}}\n\nตรวจแล้วตอบลูกค้าเองในกล่องข้อความเพจ\n\nหมายเหตุ:\nผลประเมินจากภาพและข้อมูลเบื้องต้น ไม่ใช่การรับรองโลหะหรือใบเสนอราคารับซื้ออย่างเป็นทางการ",
+          "text": "KAI RICHY\nPRECIOUS METAL AI\n{{if(contains(61.price_source; \"MOCK\"); \"** ราคาทดสอบ ไม่ใช่ราคาจริง **\"; \"\")}}\nโหมด: {{ifempty(263.mode; \"PILOT_MODE\")}} (ลูกค้ายังไม่เห็นราคา)\n\nPSID: {{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}\nข้อความล่าสุด (ใช้ค้นแชต): {{substring(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\"); 0; 60)}}\n\nประเภทเครื่องประดับ: {{substring(ifempty(3.v_object; \"ไม่ระบุ\"); 0; 60)}}\nประเภทโลหะ: {{switch(63.metal; \"gold\"; \"ทอง\"; \"silver\"; \"เงิน\"; \"platinum\"; \"แพลทินัม\"; \"white_gold\"; \"ทองขาว (White Gold)\"; \"ไม่ทราบ\")}}\nน้ำหนัก: {{3.weight_grams}} กรัม (ลูกค้าแจ้ง)\nตราประทับ: {{substring(ifempty(3.v_stamp; \"ไม่พบ\"); 0; 40)}}\nความบริสุทธิ์: {{switch(63.grade; \"9999\"; \"99.99%\"; \"999\"; \"99.9%\"; \"990\"; \"99%\"; \"965\"; \"96.5%\"; \"916\"; \"22K (916)\"; \"750\"; \"18K (750)\"; \"585\"; \"14K (585)\"; \"375\"; \"9K (375)\"; \"none\"; \"ไม่ทราบ\"; 63.grade)}}\nสถานะการยืนยัน: UNCONFIRMED ยังไม่ยืนยัน (ที่มา: {{switch(63.source; \"stamp\"; \"ตราประทับในภาพ\"; \"customer\"; \"ลูกค้าแจ้ง\"; \"ไม่มีข้อมูล\")}})\nราคาตลาด (บาท/กรัม เนื้อบริสุทธิ์): {{if(63.reason = \"\"; formatNumber(61.pure_price_per_gram; 2; \".\"; \",\"); \"ไม่แสดง\")}}\nมูลค่าเนื้อโลหะ (บาท): {{if(63.reason = \"\"; formatNumber(63.metal_value; 2; \".\"; \",\"); \"ไม่แสดง\")}}\nส่วนต่างรับซื้อ (บาท): {{if(63.reason = \"\"; formatNumber(63.metal_value - 63.estimate; 2; \".\"; \",\"); \"ไม่แสดง\")}}\nราคาประเมินเบื้องต้น (บาท): {{if(63.reason = \"\"; formatNumber(63.estimate; 2; \".\"; \",\"); \"ไม่แสดง\")}}\nระดับความมั่นใจ: {{switch(ifempty(3.v_confidence; \"low\"); \"high\"; \"สูง\"; \"medium\"; \"ปานกลาง\"; \"ต่ำ\")}}\n{{if(63.reason = \"\"; \"แหล่งราคา: \"; \"สถานะ: Insufficient Data - \")}}{{if(63.reason = \"\"; 61.price_source; 63.reason)}}\n\n{{if(63.reason = \"\"; \"กดปุ่มด้านล่างเพื่อส่งราคานี้ให้ลูกค้า (ภายใน 2 ชั่วโมง) หรือตอบเองในกล่องข้อความเพจ\"; \"ไม่มีราคาให้อนุมัติ กรุณาตอบเองในกล่องข้อความเพจ\")}}\n\nหมายเหตุ:\nผลประเมินจากภาพและข้อมูลเบื้องต้น ไม่ใช่การรับรองโลหะหรือใบเสนอราคารับซื้ออย่างเป็นทางการ",
           "parseMode": "",
-          "disableWebPagePreview": true
+          "disableWebPagePreview": true,
+          "replyMarkupAssembleType": "reply_markup_enter",
+          "replyMarkup": "{\"inline_keyboard\":[{{if(63.reason = \"\"; 63.button; \"\")}}]}"
         }
       },
       "module": "telegram:SendReplyMessage",
@@ -2587,7 +2606,7 @@
           ],
           [
             {
-              "a": "{{ifempty(62.mode; \"\")}}",
+              "a": "{{ifempty(263.mode; \"\")}}",
               "o": "text:notequal",
               "b": "AUTO_APPRAISAL_MODE"
             }
@@ -2610,7 +2629,7 @@
             {
               "a": "{{63.estimate}}",
               "o": "number:greater",
-              "b": "{{ifempty(62.auto_max_estimate_thb; 0)}}"
+              "b": "{{ifempty(263.auto_max_estimate_thb; 0)}}"
             }
           ]
         ]
@@ -2646,7 +2665,7 @@
           "method": "post",
           "contentType": "json",
           "inputMethod": "jsonString",
-          "jsonStringBodyContent": "{\"recipient\":{\"id\":\"{{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}\"},\"messaging_type\":\"RESPONSE\",\"message\":{\"text\":\"ขอบคุณค่ะ ทีมงานกำลังตรวจสอบข้อมูล และจะตอบกลับในแชตนี้นะคะ ราคาที่แน่นอนต้องตรวจชิ้นงานจริงที่สาขาค่ะ\"} }"
+          "jsonStringBodyContent": "{\"recipient\":{\"id\":\"{{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}\"},\"messaging_type\":\"RESPONSE\",\"message\":{\"text\":\"ขอบคุณค่ะ ทีมงานกำลังตรวจสอบข้อมูล และจะตอบกลับในแชตนี้นะคะ ราคาที่แน่นอนต้องตรวจชิ้นงานจริงที่สาขาค่ะ\"} }"
         }
       },
       "module": "http:MakeRequest",
@@ -2662,7 +2681,7 @@
         },
         "mapper": {
           "chatId": "__STAFF_CHAT_ID__",
-          "text": "[PRECIOUS AI] ส่งข้อความถึงลูกค้าไม่สำเร็จ กรุณาตอบเองใน Messenger\nPSID: {{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}",
+          "text": "[PRECIOUS AI] ส่งข้อความถึงลูกค้าไม่สำเร็จ กรุณาตอบเองใน Messenger\nPSID: {{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}",
           "parseMode": "",
           "disableWebPagePreview": true
         }
@@ -2701,17 +2720,23 @@
           "datastore": "__DS_STATE__"
         },
         "mapper": {
-          "key": "{{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}",
+          "key": "{{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}",
           "overwrite": true,
           "data": {
-            "record_key": "{{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}",
-            "page_id": "{{ifempty(get(1.entry; \"1.id\"); \"\")}}",
-            "status": "staff_review",
-            "last_mid": "{{ifempty(get(1.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+            "record_key": "{{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}",
+            "page_id": "{{ifempty(get(266.entry; \"1.id\"); \"\")}}",
+            "status": "{{if(63.reason = \"\"; \"awaiting_approval\"; \"staff_review\")}}",
+            "last_mid": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
             "day_ts": "{{3.day_ts}}",
             "day_count": "{{3.day_count}}",
-            "expires_ts": 0,
-            "created_at": "{{now}}"
+            "expires_ts": "{{parseNumber(formatDate(now; \"X\")) + 7200}}",
+            "created_at": "{{now}}",
+            "photo_mid": "{{3.photo_mid}}",
+            "offer_id": "{{if(63.reason = \"\"; 63.offer_id; ignore)}}",
+            "offer_metal": "{{if(63.reason = \"\"; 63.metal; ignore)}}",
+            "offer_grade": "{{if(63.reason = \"\"; 63.grade; ignore)}}",
+            "offer_price": "{{if(63.reason = \"\"; 61.buy_price_per_gram; ignore)}}",
+            "offer_text": "{{if(contains(61.price_source; \"MOCK\"); \"[ทดสอบ ไม่ใช่ราคาจริง] \"; \"\")}}ประเมินเบื้องต้นจากรูปและน้ำหนักที่แจ้งค่ะ\\nชนิด: {{switch(63.metal; \"gold\"; \"ทอง\"; \"silver\"; \"เงิน\"; \"platinum\"; \"แพลทินัม\"; \"white_gold\"; \"ทองขาว (White Gold)\"; \"ไม่ทราบ\")}} {{switch(63.grade; \"9999\"; \"99.99%\"; \"999\"; \"99.9%\"; \"990\"; \"99%\"; \"965\"; \"96.5%\"; \"916\"; \"22K (916)\"; \"750\"; \"18K (750)\"; \"585\"; \"14K (585)\"; \"375\"; \"9K (375)\"; \"none\"; \"ไม่ทราบ\"; 63.grade)}}\\nความบริสุทธิ์: UNCONFIRMED (ยังไม่ยืนยันความบริสุทธิ์ อ้างอิงจาก{{switch(63.source; \"stamp\"; \"ตราประทับในภาพ\"; \"customer\"; \"ลูกค้าแจ้ง\"; \"ไม่มีข้อมูล\")}})\\nน้ำหนัก: {{3.weight_grams}} กรัม\\nราคารับซื้อเบื้องต้น: {{formatNumber(63.estimate; 2; \".\"; \",\")}} บาท\\n\\nราคานี้ยังไม่ใช่ใบเสนอราคาค่ะ ราคาจริงขึ้นกับผลตรวจชิ้นงานที่สาขา"
           }
         }
       },
@@ -2748,7 +2773,7 @@
           "method": "post",
           "contentType": "json",
           "inputMethod": "jsonString",
-          "jsonStringBodyContent": "{\"recipient\":{\"id\":\"{{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}\"},\"messaging_type\":\"RESPONSE\",\"message\":{\"text\":\"ประเมินเบื้องต้นจากรูปและน้ำหนักที่แจ้งค่ะ\\nชนิดโลหะ: {{switch(63.metal; \"gold\"; \"ทอง\"; \"silver\"; \"เงิน\"; \"platinum\"; \"แพลทินัม\"; \"white_gold\"; \"ทองขาว (White Gold)\"; \"ไม่ทราบ\")}}\\nตราประทับที่อ่านได้: {{63.grade}} (ยังไม่ยืนยันความบริสุทธิ์)\\nน้ำหนัก: {{60.grams}} กรัม\\nราคารับซื้อเบื้องต้น: {{formatNumber(63.estimate; 2; \".\"; \",\")}} บาท\\n\\nราคานี้ยังไม่ใช่ใบเสนอราคาค่ะ ราคาจริงขึ้นกับผลตรวจชิ้นงานที่สาขา\"} }"
+          "jsonStringBodyContent": "{\"recipient\":{\"id\":\"{{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}\"},\"messaging_type\":\"RESPONSE\",\"message\":{\"text\":\"{{if(contains(61.price_source; \"MOCK\"); \"[ทดสอบ ไม่ใช่ราคาจริง] \"; \"\")}}ประเมินเบื้องต้นจากรูปและน้ำหนักที่แจ้งค่ะ\\nชนิด: {{switch(63.metal; \"gold\"; \"ทอง\"; \"silver\"; \"เงิน\"; \"platinum\"; \"แพลทินัม\"; \"white_gold\"; \"ทองขาว (White Gold)\"; \"ไม่ทราบ\")}} {{switch(63.grade; \"9999\"; \"99.99%\"; \"999\"; \"99.9%\"; \"990\"; \"99%\"; \"965\"; \"96.5%\"; \"916\"; \"22K (916)\"; \"750\"; \"18K (750)\"; \"585\"; \"14K (585)\"; \"375\"; \"9K (375)\"; \"none\"; \"ไม่ทราบ\"; 63.grade)}}\\nความบริสุทธิ์: UNCONFIRMED (ยังไม่ยืนยันความบริสุทธิ์ อ้างอิงจาก{{switch(63.source; \"stamp\"; \"ตราประทับในภาพ\"; \"customer\"; \"ลูกค้าแจ้ง\"; \"ไม่มีข้อมูล\")}})\\nน้ำหนัก: {{3.weight_grams}} กรัม\\nราคารับซื้อเบื้องต้น: {{formatNumber(63.estimate; 2; \".\"; \",\")}} บาท\\n\\nราคานี้ยังไม่ใช่ใบเสนอราคาค่ะ ราคาจริงขึ้นกับผลตรวจชิ้นงานที่สาขา\"} }"
         }
       },
       "module": "http:MakeRequest",
@@ -2769,7 +2794,7 @@
               "b": ""
             },
             {
-              "a": "{{ifempty(62.mode; \"\")}}",
+              "a": "{{ifempty(263.mode; \"\")}}",
               "o": "text:equal",
               "b": "AUTO_APPRAISAL_MODE"
             },
@@ -2784,7 +2809,7 @@
               "b": "high"
             },
             {
-              "a": "{{ifempty(62.auto_max_estimate_thb; 0)}}",
+              "a": "{{ifempty(263.auto_max_estimate_thb; 0)}}",
               "o": "number:greaterorequal",
               "b": "{{63.estimate}}"
             }
@@ -2800,7 +2825,7 @@
         },
         "mapper": {
           "chatId": "__STAFF_CHAT_ID__",
-          "text": "[PRECIOUS AI] ส่งข้อความถึงลูกค้าไม่สำเร็จ กรุณาตอบเองใน Messenger\nPSID: {{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}",
+          "text": "[PRECIOUS AI] ส่งข้อความถึงลูกค้าไม่สำเร็จ กรุณาตอบเองใน Messenger\nPSID: {{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}",
           "parseMode": "",
           "disableWebPagePreview": true
         }
@@ -2839,13 +2864,13 @@
           "datastore": "__DS_STATE__"
         },
         "mapper": {
-          "key": "{{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}",
+          "key": "{{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}",
           "overwrite": true,
           "data": {
-            "record_key": "{{ifempty(get(1.entry; \"1.messaging.1.sender.id\"); \"\")}}",
-            "page_id": "{{ifempty(get(1.entry; \"1.id\"); \"\")}}",
+            "record_key": "{{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}",
+            "page_id": "{{ifempty(get(266.entry; \"1.id\"); \"\")}}",
             "status": "done",
-            "last_mid": "{{ifempty(get(1.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+            "last_mid": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
             "day_ts": "{{3.day_ts}}",
             "day_count": "{{3.day_count}}",
             "expires_ts": 0,
@@ -2865,6 +2890,450 @@
       "module": "builtin:Ignore",
       "parent": {
         "moduleId": 71,
+        "kind": "errorHandler"
+      }
+    },
+    {
+      "version": 4,
+      "config": {
+        "parameters": {
+          "authenticationType": "apiKeyConnection",
+          "apiKeyAccount": "__PAGE_TOKEN_HTTP_CONNECTION_ID__"
+        },
+        "mapper": {
+          "parseResponse": true,
+          "stopOnHttpError": true,
+          "allowRedirects": false,
+          "shareCookies": false,
+          "requestCompressedContent": true,
+          "timeout": 20,
+          "url": "https://graph.facebook.com/__GRAPH_VERSION__/me/messages",
+          "method": "post",
+          "contentType": "json",
+          "inputMethod": "jsonString",
+          "jsonStringBodyContent": "{\"recipient\":{\"id\":\"{{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}\"},\"messaging_type\":\"RESPONSE\",\"message\":{\"text\":\"{{if(contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"xray\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"x-ray\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"x ray\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"เอกซเรย์\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"ตรวจทอง\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"เช็กทอง\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"เช็คทอง\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"ตรวจเปอร์เซ็น\"); \"ฟรี 3 ชิ้นแรกต่อลูกค้า 1 คนค่ะ ชิ้นที่ 4 เป็นต้นไปชิ้นละ 100 บาท ให้บริการตรวจ X-Ray ทั้งสองสาขานะคะ\"; if(contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"สาขาไหน\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"ที่ไหน\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"ตรงไหน\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"กี่โมง\"); \"รับซื้อทองทั้งสองสาขาค่ะ เซ็นทรัล ภูเก็ต ฟลอเรสต้า ชั้น 3 เปิด 10:00-20:00 น. และตลาดนาคา เปิด 09:00-19:30 น. เปิดทุกวันค่ะ\"; if(contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"ราคา\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"เท่าไหร่\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"เท่าไร\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"กี่บาท\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"ประเมิน\"); \"ราคารับซื้อขึ้นกับชนิดทอง เปอร์เซ็นต์ และน้ำหนักค่ะ ส่งรูปชิ้นงานให้เห็นตราประทับไว้ได้เลย ทางร้านจะช่วยประเมินราคาเบื้องต้นให้นะคะ ราคาจริงต้องตรวจชิ้นงานที่สาขาค่ะ\"; if(contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"รับซื้อ\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"ขายได้\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"ขายทอง\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"อยากขาย\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"สนใจขาย\"); \"รับซื้อค่ะ ทางร้านรับซื้อทองคำทุกเปอร์เซ็นต์ทั้งสองสาขาเลยค่ะ หากสะดวก ส่งรูปชิ้นงานไว้ได้เลยนะคะ ทางร้านจะช่วยประเมินราคาเบื้องต้นให้ค่ะ\"; \"\"))))}}\"} }"
+        }
+      },
+      "module": "http:MakeRequest",
+      "id": 264,
+      "label": "ตอบคำถามรับซื้อทอง (ข้อความคงที่)",
+      "parent": {
+        "moduleId": 5,
+        "kind": "route",
+        "index": 5
+      },
+      "filter": {
+        "name": "คำถามรับซื้อทอง",
+        "conditions": [
+          [
+            {
+              "a": "{{if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\")}}",
+              "o": "text:equal",
+              "b": "false"
+            },
+            {
+              "a": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+              "o": "text:notequal",
+              "b": "{{ifempty(3.last_mid; \"-\")}}"
+            },
+            {
+              "a": "{{ifempty(3.human_until_ts; 0)}}",
+              "o": "number:less",
+              "b": "{{parseNumber(formatDate(now; \"X\"))}}"
+            },
+            {
+              "a": "{{if((ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.type\"); \"\") = \"image\") & (ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.payload.sticker_id\"); \"\") = \"\"); ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.payload.url\"); \"\"); \"\")}}",
+              "o": "text:equal",
+              "b": ""
+            },
+            {
+              "a": "{{ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")}}",
+              "o": "text:notequal",
+              "b": ""
+            },
+            {
+              "a": "{{ifempty(3.status; \"\")}}",
+              "o": "text:notequal",
+              "b": "waiting_weight"
+            },
+            {
+              "a": "{{ifempty(3.status; \"\")}}",
+              "o": "text:notequal",
+              "b": "waiting_purity"
+            },
+            {
+              "a": "{{ifempty(3.expires_ts; 0)}}",
+              "o": "number:less",
+              "b": "{{parseNumber(formatDate(now; \"X\"))}}"
+            },
+            {
+              "a": "{{if((contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"ทอง\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"18k\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"14k\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"9k\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"22k\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"24k\")) & (contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"xray\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"x-ray\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"x ray\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"เอกซเรย์\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"ตรวจทอง\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"เช็กทอง\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"เช็คทอง\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"ตรวจเปอร์เซ็น\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"สาขาไหน\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"ที่ไหน\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"ตรงไหน\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"กี่โมง\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"ราคา\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"เท่าไหร่\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"เท่าไร\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"กี่บาท\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"ประเมิน\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"รับซื้อ\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"ขายได้\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"ขายทอง\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"อยากขาย\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"สนใจขาย\")) & ((contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"ฝากขาย\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"จำนำ\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"หลอม\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"เทิร์น\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"ซ่อม\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"นาฬิกา\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"rolex\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"เพชร\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"ทองคำขาว\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"ทองแดง\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"ทองเหลือง\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"ชุบ\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"ปลอม\")) = false); \"true\"; \"false\")}}",
+              "o": "text:equal",
+              "b": "true"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "version": 1,
+      "config": {
+        "parameters": {
+          "__IMTCONN__": "__STAFF_TELEGRAM_CONNECTION_ID__"
+        },
+        "mapper": {
+          "chatId": "__STAFF_CHAT_ID__",
+          "text": "[PRECIOUS AI] ส่งข้อความถึงลูกค้าไม่สำเร็จ กรุณาตอบเองใน Messenger\nPSID: {{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}",
+          "parseMode": "",
+          "disableWebPagePreview": true
+        }
+      },
+      "module": "telegram:SendReplyMessage",
+      "id": 268,
+      "label": "แจ้งพนักงาน: ส่งลูกค้าไม่สำเร็จ",
+      "parent": {
+        "moduleId": 264,
+        "kind": "errorHandler"
+      }
+    },
+    {
+      "version": 1,
+      "config": {
+        "mapper": {}
+      },
+      "id": 272,
+      "module": "builtin:Resume",
+      "parent": {
+        "moduleId": 268,
+        "kind": "errorHandler"
+      }
+    },
+    {
+      "version": 1,
+      "config": {},
+      "id": 273,
+      "module": "builtin:Ignore",
+      "follows": 268
+    },
+    {
+      "version": 1,
+      "config": {
+        "parameters": {
+          "datastore": "__DS_STATE__"
+        },
+        "mapper": {
+          "key": "{{get(split(ifempty(266.callback_query.data; \"\"); \":\"); 2)}}",
+          "returnWrapped": false
+        }
+      },
+      "module": "datastore:GetRecord",
+      "id": 265,
+      "label": "อ่านรายการที่รออนุมัติ",
+      "parent": {
+        "moduleId": 2,
+        "kind": "route",
+        "index": 2
+      },
+      "filter": {
+        "name": "ปุ่มอนุมัติจากกลุ่มพนักงาน",
+        "conditions": [
+          [
+            {
+              "a": "{{length(ifempty(263.telegram_webhook_secret; \"\"))}}",
+              "o": "number:greater",
+              "b": "31"
+            },
+            {
+              "a": "{{ifempty(first(map(1.__IMTHEADERS__; \"value\"; \"name\"; \"x-telegram-bot-api-secret-token\")); \"\")}}",
+              "o": "text:equal",
+              "b": "{{263.telegram_webhook_secret}}"
+            },
+            {
+              "a": "{{ifempty(266.callback_query.message.chat.id; \"\")}}",
+              "o": "text:equal",
+              "b": "__STAFF_CHAT_ID__"
+            },
+            {
+              "a": "{{first(split(ifempty(266.callback_query.data; \"\"); \":\"))}}",
+              "o": "text:equal",
+              "b": "ok"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "version": 1,
+      "config": {
+        "mapper": {}
+      },
+      "id": 270,
+      "module": "builtin:Resume",
+      "parent": {
+        "moduleId": 265,
+        "kind": "errorHandler"
+      }
+    },
+    {
+      "version": 1,
+      "config": {
+        "parameters": {
+          "datastore": "__DS_PRICING__"
+        },
+        "mapper": {
+          "key": "{{265.offer_metal}}:{{265.offer_grade}}",
+          "returnWrapped": false
+        }
+      },
+      "module": "datastore:GetRecord",
+      "id": 269,
+      "label": "ตรวจราคาอีกครั้งก่อนส่ง",
+      "follows": 265
+    },
+    {
+      "version": 1,
+      "config": {
+        "mapper": {}
+      },
+      "id": 275,
+      "module": "builtin:Resume",
+      "parent": {
+        "moduleId": 269,
+        "kind": "errorHandler"
+      }
+    },
+    {
+      "version": 1,
+      "config": {},
+      "id": 274,
+      "module": "builtin:BasicRouter",
+      "label": "อนุมัติได้ไหม",
+      "follows": 269
+    },
+    {
+      "version": 1,
+      "config": {
+        "parameters": {
+          "datastore": "__DS_STATE__"
+        },
+        "mapper": {
+          "key": "{{get(split(ifempty(266.callback_query.data; \"\"); \":\"); 2)}}",
+          "overwrite": true,
+          "data": {
+            "record_key": "{{get(split(ifempty(266.callback_query.data; \"\"); \":\"); 2)}}",
+            "page_id": "{{265.page_id}}",
+            "status": "done",
+            "last_mid": "{{265.last_mid}}",
+            "day_ts": "{{265.day_ts}}",
+            "day_count": "{{265.day_count}}",
+            "expires_ts": 0,
+            "created_at": "{{now}}"
+          }
+        }
+      },
+      "module": "datastore:AddRecord",
+      "id": 276,
+      "label": "ปิดรายการก่อนส่ง (กันส่งซ้ำ)",
+      "parent": {
+        "moduleId": 274,
+        "kind": "route",
+        "index": 0
+      },
+      "filter": {
+        "name": "อนุมัติได้",
+        "conditions": [
+          [
+            {
+              "a": "{{if((ifempty(265.status; \"\") != \"awaiting_approval\") | (ifempty(265.offer_id; \"\") != get(split(ifempty(266.callback_query.data; \"\"); \":\"); 3)); \"รายการนี้ปิดแล้วหรือมีรายการใหม่แทน\"; if(ifempty(265.expires_ts; 0) < parseNumber(formatDate(now; \"X\")); \"เกินเวลาอนุมัติ 2 ชั่วโมง\"; if((ifempty(269.active; false) = false) | (ifempty(269.approved_by; \"\") = \"\") | ((parseNumber(formatDate(now; \"X\")) - parseNumber(formatDate(ifempty(269.updated_at; addDays(now; -999)); \"X\"))) > 86400) | (ifempty(269.buy_price_per_gram; 0) != ifempty(265.offer_price; 0)); \"ราคาหมดอายุหรือถูกเปลี่ยนแล้ว\"; \"\")))}}",
+              "o": "text:equal",
+              "b": ""
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "version": 1,
+      "config": {},
+      "id": 279,
+      "module": "builtin:Ignore",
+      "parent": {
+        "moduleId": 276,
+        "kind": "errorHandler"
+      }
+    },
+    {
+      "version": 4,
+      "config": {
+        "parameters": {
+          "authenticationType": "apiKeyConnection",
+          "apiKeyAccount": "__PAGE_TOKEN_HTTP_CONNECTION_ID__"
+        },
+        "mapper": {
+          "parseResponse": true,
+          "stopOnHttpError": true,
+          "allowRedirects": false,
+          "shareCookies": false,
+          "requestCompressedContent": true,
+          "timeout": 20,
+          "url": "https://graph.facebook.com/__GRAPH_VERSION__/me/messages",
+          "method": "post",
+          "contentType": "json",
+          "inputMethod": "jsonString",
+          "jsonStringBodyContent": "{\"recipient\":{\"id\":\"{{get(split(ifempty(266.callback_query.data; \"\"); \":\"); 2)}}\"},\"messaging_type\":\"RESPONSE\",\"message\":{\"text\":\"{{265.offer_text}}\"} }"
+        }
+      },
+      "module": "http:MakeRequest",
+      "id": 278,
+      "label": "ส่งราคาที่พนักงานอนุมัติ",
+      "follows": 276
+    },
+    {
+      "version": 1,
+      "config": {
+        "parameters": {
+          "__IMTCONN__": "__STAFF_TELEGRAM_CONNECTION_ID__"
+        },
+        "mapper": {
+          "chatId": "__STAFF_CHAT_ID__",
+          "text": "[PRECIOUS AI] ส่งข้อความถึงลูกค้าไม่สำเร็จ กรุณาตอบเองใน Messenger\nPSID: {{get(split(ifempty(266.callback_query.data; \"\"); \":\"); 2)}}",
+          "parseMode": "",
+          "disableWebPagePreview": true
+        }
+      },
+      "module": "telegram:SendReplyMessage",
+      "id": 282,
+      "label": "แจ้งพนักงาน: ส่งลูกค้าไม่สำเร็จ",
+      "parent": {
+        "moduleId": 278,
+        "kind": "errorHandler"
+      }
+    },
+    {
+      "version": 1,
+      "config": {
+        "mapper": {}
+      },
+      "id": 285,
+      "module": "builtin:Resume",
+      "parent": {
+        "moduleId": 282,
+        "kind": "errorHandler"
+      }
+    },
+    {
+      "version": 1,
+      "config": {},
+      "id": 286,
+      "module": "builtin:Ignore",
+      "follows": 282
+    },
+    {
+      "version": 1,
+      "config": {
+        "parameters": {
+          "datastore": "__DS_HISTORY__"
+        },
+        "mapper": {
+          "key": "{{get(split(ifempty(266.callback_query.data; \"\"); \":\"); 2)}}:{{265.photo_mid}}",
+          "upsert": false,
+          "data": {
+            "delivery": "staff_approved",
+            "approved_by": "{{266.callback_query.from.id}}",
+            "approved_at": "{{now}}"
+          }
+        }
+      },
+      "id": 281,
+      "module": "datastore:UpdateRecord",
+      "label": "บันทึกผู้อนุมัติ",
+      "follows": 278
+    },
+    {
+      "version": 1,
+      "config": {
+        "mapper": {}
+      },
+      "id": 284,
+      "module": "builtin:Resume",
+      "parent": {
+        "moduleId": 281,
+        "kind": "errorHandler"
+      }
+    },
+    {
+      "version": 1,
+      "config": {
+        "parameters": {
+          "__IMTCONN__": "__STAFF_TELEGRAM_CONNECTION_ID__"
+        },
+        "mapper": {
+          "chatId": "__STAFF_CHAT_ID__",
+          "text": "[PRECIOUS AI] ส่งราคาให้ลูกค้าแล้ว\nPSID: {{get(split(ifempty(266.callback_query.data; \"\"); \":\"); 2)}}",
+          "parseMode": "",
+          "disableWebPagePreview": true
+        }
+      },
+      "module": "telegram:SendReplyMessage",
+      "id": 283,
+      "label": "ยืนยันว่าส่งแล้ว",
+      "follows": 281
+    },
+    {
+      "version": 1,
+      "config": {
+        "mapper": {}
+      },
+      "id": 287,
+      "module": "builtin:Resume",
+      "parent": {
+        "moduleId": 283,
+        "kind": "errorHandler"
+      }
+    },
+    {
+      "version": 1,
+      "config": {
+        "parameters": {
+          "__IMTCONN__": "__STAFF_TELEGRAM_CONNECTION_ID__"
+        },
+        "mapper": {
+          "chatId": "__STAFF_CHAT_ID__",
+          "text": "[PRECIOUS AI] ไม่ได้ส่งราคา: {{if((ifempty(265.status; \"\") != \"awaiting_approval\") | (ifempty(265.offer_id; \"\") != get(split(ifempty(266.callback_query.data; \"\"); \":\"); 3)); \"รายการนี้ปิดแล้วหรือมีรายการใหม่แทน\"; if(ifempty(265.expires_ts; 0) < parseNumber(formatDate(now; \"X\")); \"เกินเวลาอนุมัติ 2 ชั่วโมง\"; if((ifempty(269.active; false) = false) | (ifempty(269.approved_by; \"\") = \"\") | ((parseNumber(formatDate(now; \"X\")) - parseNumber(formatDate(ifempty(269.updated_at; addDays(now; -999)); \"X\"))) > 86400) | (ifempty(269.buy_price_per_gram; 0) != ifempty(265.offer_price; 0)); \"ราคาหมดอายุหรือถูกเปลี่ยนแล้ว\"; \"\")))}}\nPSID: {{get(split(ifempty(266.callback_query.data; \"\"); \":\"); 2)}}\nกรุณาตอบเองในกล่องข้อความเพจ",
+          "parseMode": "",
+          "disableWebPagePreview": true
+        }
+      },
+      "module": "telegram:SendReplyMessage",
+      "id": 277,
+      "label": "แจ้งว่าอนุมัติไม่ได้",
+      "parent": {
+        "moduleId": 274,
+        "kind": "route",
+        "index": 1
+      },
+      "filter": {
+        "name": "อนุมัติไม่ได้",
+        "conditions": [
+          [
+            {
+              "a": "{{if((ifempty(265.status; \"\") != \"awaiting_approval\") | (ifempty(265.offer_id; \"\") != get(split(ifempty(266.callback_query.data; \"\"); \":\"); 3)); \"รายการนี้ปิดแล้วหรือมีรายการใหม่แทน\"; if(ifempty(265.expires_ts; 0) < parseNumber(formatDate(now; \"X\")); \"เกินเวลาอนุมัติ 2 ชั่วโมง\"; if((ifempty(269.active; false) = false) | (ifempty(269.approved_by; \"\") = \"\") | ((parseNumber(formatDate(now; \"X\")) - parseNumber(formatDate(ifempty(269.updated_at; addDays(now; -999)); \"X\"))) > 86400) | (ifempty(269.buy_price_per_gram; 0) != ifempty(265.offer_price; 0)); \"ราคาหมดอายุหรือถูกเปลี่ยนแล้ว\"; \"\")))}}",
+              "o": "text:notequal",
+              "b": ""
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "version": 1,
+      "config": {
+        "mapper": {}
+      },
+      "id": 280,
+      "module": "builtin:Resume",
+      "parent": {
+        "moduleId": 277,
         "kind": "errorHandler"
       }
     }

@@ -18,6 +18,11 @@
     { "name": "v_condition", "type": "text" },
     { "name": "v_confidence", "type": "text" },
     { "name": "v_flags", "type": "text" },
+    { "name": "offer_id", "type": "text" },
+    { "name": "offer_metal", "type": "text" },
+    { "name": "offer_grade", "type": "text" },
+    { "name": "offer_price", "type": "number" },
+    { "name": "offer_text", "type": "text" },
     { "name": "expires_ts", "type": "number", "required": true },
     { "name": "human_until_ts", "type": "number" },
     { "name": "day_ts", "type": "number" },
@@ -29,6 +34,8 @@
     { "name": "mode", "type": "text", "required": true },
     { "name": "auto_max_estimate_thb", "type": "number", "required": true },
     { "name": "updated_by", "type": "text" },
+    { "name": "meta_app_secret", "type": "text" },
+    { "name": "telegram_webhook_secret", "type": "text" },
     { "name": "updated_at", "type": "date" }
   ],
   "kairichy_metal_pricing": [
@@ -39,6 +46,7 @@
     { "name": "buy_price_per_gram", "type": "number", "required": true },
     { "name": "currency", "type": "text", "required": true },
     { "name": "price_source", "type": "text", "required": true },
+    { "name": "approved_by", "type": "text" },
     { "name": "updated_at", "type": "date", "required": true },
     { "name": "active", "type": "boolean", "required": true }
   ],
@@ -52,6 +60,7 @@
     { "name": "purity_source", "type": "text" },
     { "name": "weight_grams", "type": "number", "required": true },
     { "name": "purity_verified", "type": "boolean" },
+    { "name": "purity_status", "type": "text" },
     { "name": "market_price", "type": "number" },
     { "name": "metal_value", "type": "number" },
     { "name": "estimated_value", "type": "number" },
@@ -63,6 +72,8 @@
     { "name": "status_reason", "type": "text" },
     { "name": "mode", "type": "text" },
     { "name": "delivery", "type": "text" },
+    { "name": "approved_by", "type": "text" },
+    { "name": "approved_at", "type": "date" },
     { "name": "prompt_version", "type": "text" },
     { "name": "created_at", "type": "date", "required": true }
   ]

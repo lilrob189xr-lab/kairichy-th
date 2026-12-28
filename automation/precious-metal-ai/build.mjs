@@ -12,6 +12,7 @@ const GRAPH = "https://graph.facebook.com/__GRAPH_VERSION__";
 const MAX_PRICE_AGE_SEC = 86400;
 const SESSION_SEC = 1800; // 30 minutes to answer
 const HUMAN_PAUSE_SEC = 1800; // bot stays quiet after staff reply
+const PENDING_SEC = 7200; // staff approval window; gold questions stay quiet meanwhile
 const MAX_PER_DAY = 5; // new appraisals per customer per 24 h
 
 const prompt = readFileSync(here("vision-prompt.v1.txt"), "utf8").trim();
@@ -29,12 +30,22 @@ const not = (a, b) => cond(e(a), "text:notequal", b);
 // "}}" and "{{" are Make's expression marks: keep them out of literal JSON.
 const spaced = (s) => { while (/\}\}|\{\{/.test(s)) s = s.replace(/\}\}/g, "} }").replace(/\{\{/g, "{ {"); return s; };
 
+// ---- authenticity: the webhook passes the raw JSON text (1.value) and the request headers.
+// Module 263 reads the secrets, module 266 parses the text only after the check below.
+const [CONFIG, EVENT] = [263, 266];
+const header = (name) => empty(`first(map(1.__IMTHEADERS__; "value"; "name"; "${name}"))`);
+const secretSet = (f) => cond(e(`length(${empty(`${CONFIG}.${f}`)})`), "number:greater", "31"); // an empty key would make a forgeable hash
+const GENUINE = {
+  meta: [secretSet("meta_app_secret"), is(header("x-hub-signature-256"), `sha256={{sha256(1.value; "hex"; ${CONFIG}.meta_app_secret)}}`)],
+  telegram: [secretSet("telegram_webhook_secret"), is(header("x-telegram-bot-api-secret-token"), `{{${CONFIG}.telegram_webhook_secret}}`)],
+};
+
 // ---- Messenger event (first messaging entry, same paths as the shop's existing bot)
-const ev = (path) => empty(`get(1.entry; "1.messaging.1.${path}")`);
-const PAGE = empty(`get(1.entry; "1.id")`);
+const ev = (path) => empty(`get(${EVENT}.entry; "1.messaging.1.${path}")`);
+const PAGE = empty(`get(${EVENT}.entry; "1.id")`);
 const MID = ev("message.mid");
 const TEXT = ev("message.text");
-const ECHO = `if(ifempty(get(1.entry; "1.messaging.1.message.is_echo"); false) = true; "true"; "false")`;
+const ECHO = `if(ifempty(get(${EVENT}.entry; "1.messaging.1.message.is_echo"); false) = true; "true"; "false")`;
 const ECHO_APP = ev("message.app_id");
 const PSID = `if(${ECHO} = "true"; ${ev("recipient.id")}; ${ev("sender.id")})`;
 const SENDER = ev("sender.id");
@@ -66,7 +77,7 @@ const STAMP = {
   925: ["925", "S925", "AG925", "STERLING"], 950: ["PT950", "950PT", "PLAT950"], 900: ["PT900", "900PT", "PLAT900"],
 };
 const stampGrade = (stamp) =>
-  `switch(upper(replace(replace(replace(trim(${empty(stamp)}); " "; ""); "."; ""); "%"; "")); ${Object.entries(STAMP).flatMap(([g, s]) => s.map((x) => `"${x}"; "${g}"`)).join("; ")}; "none")`;
+  `switch(upper(replace(replace(replace(trim(${empty(stamp)}); " "; ""); "."; ""); "%"; "")); ${Object.entries(STAMP).flatMap(([g, s]) => s.map((x) => `"${x}"; "${g}"`)).join("; ")}; "")`;
 
 // ---- what the customer typed (fixed rules, no AI)
 const chain = (x, words, to = "") => words.reduce((acc, w) => `replace(${acc}; "${w}"; "${to}")`, x);
@@ -94,11 +105,28 @@ const GRADE_WORDS = [[["9999"], "9999"], [["999"], "999"], [["965"], "965"], [["
 const DOUBT_WORDS = ["ชุบ", "หุ้ม", "ปลอม", "ไม่แท้", "เพชร", "พลอย", "ฝัง", "หิน", "plated", "diamond"];
 const HUMAN_WORDS = ["แอดมิน", "พนักงาน", "เจ้าหน้าที่", "ไม่ทราบ", "ไม่รู้", "ไม่มีเครื่องชั่ง", "admin", "human", "staff"];
 
+// ---- general questions about selling gold: fixed answers, no AI, never a number of baht for an item
+const GOLD_WORDS = ["ทอง", "18k", "14k", "9k", "22k", "24k"];
+const OTHER_SERVICE = ["ฝากขาย", "จำนำ", "หลอม", "เทิร์น", "ซ่อม", "นาฬิกา", "rolex", "เพชร", "ทองคำขาว", "ทองแดง", "ทองเหลือง", "ชุบ", "ปลอม"]; // left to staff
+const QUESTIONS = [
+  [["xray", "x-ray", "x ray", "เอกซเรย์", "ตรวจทอง", "เช็กทอง", "เช็คทอง", "ตรวจเปอร์เซ็น"], "ฟรี 3 ชิ้นแรกต่อลูกค้า 1 คนค่ะ ชิ้นที่ 4 เป็นต้นไปชิ้นละ 100 บาท ให้บริการตรวจ X-Ray ทั้งสองสาขานะคะ"],
+  [["สาขาไหน", "ที่ไหน", "ตรงไหน", "กี่โมง"], "รับซื้อทองทั้งสองสาขาค่ะ เซ็นทรัล ภูเก็ต ฟลอเรสต้า ชั้น 3 เปิด 10:00-20:00 น. และตลาดนาคา เปิด 09:00-19:30 น. เปิดทุกวันค่ะ"],
+  [["ราคา", "เท่าไหร่", "เท่าไร", "กี่บาท", "ประเมิน"], "ราคารับซื้อขึ้นกับชนิดทอง เปอร์เซ็นต์ และน้ำหนักค่ะ ส่งรูปชิ้นงานให้เห็นตราประทับไว้ได้เลย ทางร้านจะช่วยประเมินราคาเบื้องต้นให้นะคะ ราคาจริงต้องตรวจชิ้นงานที่สาขาค่ะ"],
+  [["รับซื้อ", "ขายได้", "ขายทอง", "อยากขาย", "สนใจขาย"], "รับซื้อค่ะ ทางร้านรับซื้อทองคำทุกเปอร์เซ็นต์ทั้งสองสาขาเลยค่ะ หากสะดวก ส่งรูปชิ้นงานไว้ได้เลยนะคะ ทางร้านจะช่วยประเมินราคาเบื้องต้นให้ค่ะ"],
+];
+const SAID = `lower(${TEXT})`;
+const hasWord = (words) => words.map((w) => `contains(${SAID}; "${w}")`).join(" | ");
+const ANSWER = QUESTIONS.reduceRight((rest, [words, text]) => `if(${hasWord(words)}; "${text}"; ${rest})`, `""`);
+const ASKED = `if((${hasWord(GOLD_WORDS)}) & (${hasWord(QUESTIONS.flatMap(([words]) => words))}) & ((${hasWord(OTHER_SERVICE)}) = false); "true"; "false")`;
+
 // ---- module helpers
 const modules = [];
 const add = (m) => (modules.push({ version: 1, config: {}, ...m }), m.id);
 let extra = 200;
-const handler = (id, directive) => add({ id: extra++, module: `builtin:${directive}`, parent: { moduleId: id, kind: "errorHandler" }, config: directive === "Resume" ? { mapper: {} } : {} });
+// Make numbers modules itself, so a change must not shift the ids already in use.
+const useIds = (ids, build) => { const keep = extra; extra = null; const real = nextId; let i = 0; nextId = () => ids[i++]; build(); nextId = real; extra = keep; };
+let nextId = () => extra++;
+const handler = (id, directive) => add({ id: nextId(), module: `builtin:${directive}`, parent: { moduleId: id, kind: "errorHandler" }, config: directive === "Resume" ? { mapper: {} } : {} });
 const route = (moduleId, index, name, conditions) => ({ parent: { moduleId, kind: "route", index }, filter: { name, conditions } });
 const setVars = (at, vars) => add({ module: "util:SetVariables", ...at, config: { mapper: { variables: Object.entries(vars).map(([name, value]) => ({ name, value })) } } });
 const getRecord = (at, store, key) => {
@@ -108,8 +136,8 @@ const getRecord = (at, store, key) => {
 const putRecord = (at, store, key, data) => {
   add({ module: "datastore:AddRecord", ...at, config: { parameters: { datastore: `__DS_${store}__` }, mapper: { key, overwrite: true, data } } });
 };
-const staff = (at, text) => {
-  add({ module: "telegram:SendReplyMessage", ...at, config: { parameters: { __IMTCONN__: "__STAFF_TELEGRAM_CONNECTION_ID__" }, mapper: { chatId: "__STAFF_CHAT_ID__", text, parseMode: "", disableWebPagePreview: true } } });
+const staff = (at, text, more = {}) => {
+  add({ module: "telegram:SendReplyMessage", ...at, config: { parameters: { __IMTCONN__: "__STAFF_TELEGRAM_CONNECTION_ID__" }, mapper: { chatId: "__STAFF_CHAT_ID__", text, parseMode: "", disableWebPagePreview: true, ...more } } });
   handler(at.id, "Resume"); // never lose the customer's reply because Telegram is down
 };
 const graph = (at, mapper) => add({
@@ -121,26 +149,37 @@ const graph = (at, mapper) => add({
 });
 // Customer text holds only fixed words, numbers and table labels, so it needs no JSON escaping at run time.
 const jsonText = (text) => text.split(/(\{\{.*?\}\})/).map((p, i) => (i % 2 ? p : JSON.stringify(p).slice(1, -1))).join("");
-const customer = (at, text) => {
+const customer = (at, text, to = SENDER) => {
   graph(at, { url: `${GRAPH}/me/messages`, method: "post", contentType: "json", inputMethod: "jsonString",
-    jsonStringBodyContent: `{"recipient":{"id":"${e(SENDER)}"},"messaging_type":"RESPONSE","message":{"text":"${jsonText(text)}"} }` });
-  const a = extra++;
-  staff({ id: a, label: "แจ้งพนักงาน: ส่งลูกค้าไม่สำเร็จ", parent: { moduleId: at.id, kind: "errorHandler" } }, `[PRECIOUS AI] ส่งข้อความถึงลูกค้าไม่สำเร็จ กรุณาตอบเองใน Messenger\nPSID: ${e(SENDER)}`);
-  add({ id: extra++, module: "builtin:Ignore", follows: a });
+    jsonStringBodyContent: `{"recipient":{"id":"${e(to)}"},"messaging_type":"RESPONSE","message":{"text":"${jsonText(text)}"} }` });
+  const a = nextId();
+  staff({ id: a, label: "แจ้งพนักงาน: ส่งลูกค้าไม่สำเร็จ", parent: { moduleId: at.id, kind: "errorHandler" } }, `[PRECIOUS AI] ส่งข้อความถึงลูกค้าไม่สำเร็จ กรุณาตอบเองใน Messenger\nPSID: ${e(to)}`);
+  add({ id: nextId(), module: "builtin:Ignore", follows: a });
 };
-const STATE_FIELDS = ["photo_url", "photo_url_2", "photo_url_3", "photo_mid", "attempts", "weight_grams", "declared_metal", "declared_grade", "v_object", "v_metal", "v_stamp", "v_condition", "v_confidence", "v_flags", "expires_ts", "human_until_ts", "day_ts", "day_count", "created_at"];
+const STATE_FIELDS = ["photo_url", "photo_url_2", "photo_url_3", "photo_mid", "attempts", "weight_grams", "declared_metal", "declared_grade", "v_object", "v_metal", "v_stamp", "v_condition", "v_confidence", "v_flags", "expires_ts", "human_until_ts", "day_ts", "day_count", "created_at"]; // offer_* fields live only until the item is closed
 const QUOTA_FIELDS = ["day_ts", "day_count"];
-const saveState = (at, over, keep = QUOTA_FIELDS, who = SENDER) => {
-  putRecord(at, "STATE", e(who), { record_key: e(who), page_id: e(PAGE), status: "{{3.status}}", last_mid: e(MID), ...Object.fromEntries(keep.map((f) => [f, `{{3.${f}}}`])), expires_ts: 0, created_at: "{{now}}", ...over });
+const saveState = (at, over, keep = QUOTA_FIELDS, who = SENDER, from = 3) => {
+  putRecord(at, "STATE", e(who), { record_key: e(who), page_id: e(PAGE), status: `{{${from}.status}}`, last_mid: e(MID), ...Object.fromEntries(keep.map((f) => [f, `{{${from}.${f}}}`])), expires_ts: 0, created_at: "{{now}}", ...over });
   handler(at.id, "Ignore");
 };
 
 // ==== 1. trigger and entry gate
 add({ id: 1, module: "gateway:CustomWebHook", label: "Webhook ใหม่ของ Precious AI", root: "main" });
-add({ id: 2, module: "builtin:BasicRouter", label: "ทางเข้า", follows: 1 });
+// Meta's one-time GET check has no body: a body here would be an unsigned message trying to get in
+const HANDSHAKE = [is(empty("1.value"), ""), cond(e(empty("1.`hub.challenge`")), "text:notequal", ""), cond(e(empty("1.`hub.verify_token`")), "text:equal", "__VERIFY_TOKEN__")];
+// our own bot's echoes stop here, before anything is read
+const OWN_ECHO = `if(contains(${empty("1.value")}; "is_echo") & contains(${empty("1.value")}; "app_id") & (contains(${empty("1.value")}; "__PAGE_INBOX_APP_ID__") = false); "true"; "false")`;
+useIds([267], () => getRecord({ id: CONFIG, label: "Config: โหมด เพดานราคา และกุญแจตรวจลายเซ็น", follows: 1, filter: { name: "ไม่ใช่ echo ของบอทเอง", conditions: [[is(OWN_ECHO, "false")]] } }, "CONFIG", "precious_ai"));
+add({
+  id: EVENT, module: "json:ParseJSON", label: "ลายเซ็นถูกต้อง → อ่านข้อความ", follows: CONFIG,
+  filter: { name: "ลายเซ็น Meta / กุญแจ Telegram / ยืนยัน Webhook", conditions: [GENUINE.meta, GENUINE.telegram, HANDSHAKE] },
+  config: { mapper: { json: e(`ifempty(1.value; "{}")`) } },
+});
+useIds([271], () => handler(EVENT, "Ignore"));
+add({ id: 2, module: "builtin:BasicRouter", label: "ทางเข้า", follows: EVENT });
 add({
   id: 10, module: "gateway:WebhookRespond", label: "ยืนยัน Webhook กับ Meta",
-  ...route(2, 0, "Meta verify (token ต้องตรง)", [[cond(e(empty("1.`hub.challenge`")), "text:notequal", ""), cond(e(empty("1.`hub.verify_token`")), "text:equal", "__VERIFY_TOKEN__")]]),
+  ...route(2, 0, "Meta verify (token ต้องตรง)", [HANDSHAKE]),
   config: { mapper: { status: 200, body: e("1.`hub.challenge`"), headers: [{ key: "Content-Type", value: "text/plain" }] } },
 });
 const ourPage = is(PAGE, "__PAGE_ID__");
@@ -167,7 +206,7 @@ const PLEASE_CHECK = "ขอบคุณค่ะ ทีมงานกำลั
 const handover = (id, at, why, over = {}, weight = `if(6.weight > 0; 6.weight; "ไม่มี")`) => {
   staff({ id, label: "ส่งต่อพนักงาน", ...at }, `[PRECIOUS AI] ส่งต่อพนักงาน\nเหตุผล: ${why}\nPSID: ${e(SENDER)}\nน้ำหนักที่แจ้ง: ${e(weight)}`);
   customer({ id: id + 1, label: "แจ้งลูกค้าว่าส่งต่อ", follows: id }, PLEASE_CHECK);
-  saveState({ id: id + 2, label: "ปิดรายการ: ส่งต่อ", follows: id + 1 }, { status: "handover", ...over });
+  saveState({ id: id + 2, label: "ปิดรายการ: ส่งต่อ", follows: id + 1 }, { status: "handover", expires_ts: e(`${NOW} + ${PENDING_SEC}`), ...over });
 };
 
 // ==== 2. photos
@@ -223,19 +262,16 @@ handover(24, route(7, 2, "ขอคุยกับพนักงาน / ไม
 
 // ==== 4. valuation: one pipeline, two sources (fresh vision result / saved one)
 const pipeline = (base, at, v, weight) => {
-  const [R, P, C, K] = [base, base + 1, base + 2, base + 3];
-  setVars({ id: R, label: "ข้อมูลจากตรา และที่ลูกค้าแจ้ง", ...at }, {
-    s_grade: e(stampGrade(v.stamp)), s_metal: e(`ifempty(${v.metal}; "unknown")`),
-    d_metal: e(`ifempty(6.d_metal; ${empty("3.declared_metal")})`), d_grade: e(`ifempty(6.d_grade; ${empty("3.declared_grade")})`),
-    grams: e(weight),
-  });
-  const [dMetal, dGrade] = [empty(`${R}.d_metal`), empty(`${R}.d_grade`)];
-  const METAL = `if(${R}.s_metal != "unknown"; ${R}.s_metal; ifempty(${R}.d_metal; "unknown"))`;
-  const GRADE = `if(${R}.s_grade != "none"; ${R}.s_grade; ifempty(${R}.d_grade; "none"))`;
-  const SOURCE = `if((${R}.s_grade != "none") & (${R}.s_metal != "unknown"); "stamp"; if((${dMetal} != "") | (${dGrade} != ""); "customer"; "none"))`;
-  const CONFLICT = `((${R}.s_metal != "unknown") & (${dMetal} != "") & (${dMetal} != ${R}.s_metal)) | ((${R}.s_grade != "none") & (${dGrade} != "") & (${dGrade} != ${R}.s_grade))`;
-  getRecord({ id: P, label: "ราคาโลหะ (metal:grade)", follows: R }, "PRICING", `${e(METAL)}:${e(GRADE)}`);
-  getRecord({ id: C, label: "Feature Flag (โหมดและเพดานราคา)", follows: P }, "CONFIG", "precious_ai");
+  const [P, C, K] = [base + 1, CONFIG, base + 3];
+  const metalSeen = `if(ifempty(${v.metal}; "unknown") = "unknown"; ""; ${v.metal})`;
+  const gradeSeen = stampGrade(v.stamp);
+  const [dMetal, dGrade] = [`ifempty(6.d_metal; ${empty("3.declared_metal")})`, `ifempty(6.d_grade; ${empty("3.declared_grade")})`];
+  const METAL = `ifempty(${metalSeen}; ifempty(${dMetal}; "unknown"))`;
+  const GRADE = `ifempty(${gradeSeen}; ifempty(${dGrade}; "none"))`;
+  const SOURCE = `if((${gradeSeen} != "") & (${metalSeen} != ""); "stamp"; if((${dMetal} != "") | (${dGrade} != ""); "customer"; "none"))`;
+  const CONFLICT = `((${dMetal} != "") & (${dMetal} != ${METAL})) | ((${dGrade} != "") & (${dGrade} != ${GRADE}))`;
+  getRecord({ id: P, label: "ราคาโลหะ (metal:grade)", ...at }, "PRICING", `${e(METAL)}:${e(GRADE)}`);
+  nextId(); // id of a handler that no longer exists
   const num = (f) => zero(`${P}.${f}`);
   const age = `(${NOW} - ${secs(`ifempty(${P}.updated_at; addDays(now; -999))`)})`;
   const has = (code) => `contains(${v.flags}; "${code}")`;
@@ -253,14 +289,18 @@ const pipeline = (base, at, v, weight) => {
     [`ifempty(${P}.active; false) = false`, "ราคานี้ถูกปิดใช้งาน"],
     [`${empty(`${P}.currency`)} != "THB"`, "สกุลเงินของราคาไม่ใช่บาท"],
     [`${empty(`${P}.price_source`)} = ""`, "ราคาไม่มีแหล่งที่มา"],
+    [`${empty(`${P}.approved_by`)} = ""`, "ราคานี้ร้านยังไม่อนุมัติ"],
     [`(${age} > ${MAX_PRICE_AGE_SEC}) | (${age} < -300)`, "ราคาไม่เป็นปัจจุบัน (เกิน 24 ชั่วโมง)"],
     [`(${num("purity_fraction")} <= 0) | (${num("purity_fraction")} > 1) | (${num("pure_price_per_gram")} <= 0) | (${num("buy_price_per_gram")} <= 0) | (${num("buy_price_per_gram")} > (${num("purity_fraction")} * ${num("pure_price_per_gram")}))`, "ข้อมูลราคาผิดปกติ"],
   ];
-  setVars({ id: K, label: "คำนวณมูลค่า (สูตรคงที่ ไม่ใช้ AI)", follows: C }, {
+  const OFFER = `substring(md5(${MID}); 0; 12)`;
+  setVars({ id: K, label: "คำนวณมูลค่า (สูตรคงที่ ไม่ใช้ AI)", follows: P }, {
     reason: e(REASONS.reduceRight((rest, [c, text]) => `if(${c}; "${text}"; ${rest})`, `""`)),
     metal: e(METAL), grade: e(GRADE), source: e(SOURCE),
-    metal_value: e(`round(${R}.grams * ${num("purity_fraction")} * ${num("pure_price_per_gram")} * 100) / 100`),
-    estimate: e(`round(${R}.grams * ${num("buy_price_per_gram")} * 100) / 100`),
+    offer_id: e(OFFER), // ties the approve button to this result
+    button: `[{"text":"อนุมัติ ส่งราคานี้ให้ลูกค้า","callback_data":"ok:${e(SENDER)}:${e(OFFER)}"}]`,
+    metal_value: e(`round(${weight} * ${num("purity_fraction")} * ${num("pure_price_per_gram")} * 100) / 100`),
+    estimate: e(`round(${weight} * ${num("buy_price_per_gram")} * 100) / 100`),
   });
   const AUTO = "AUTO_APPRAISAL_MODE";
   // Automatic price: every condition must hold. Anything else goes to staff.
@@ -272,7 +312,7 @@ const pipeline = (base, at, v, weight) => {
   putRecord({ id: H, label: "บันทึกประวัติ (ก่อนส่ง)", follows: K }, "HISTORY", `${e(SENDER)}:{{3.photo_mid}}`, {
     valuation_id: `${e(SENDER)}:{{3.photo_mid}}`, page_id: e(PAGE), psid: e(SENDER),
     metal_type: `{{${K}.metal}}`, purity_grade: `{{${K}.grade}}`, visible_stamp: e(`substring(${empty(v.stamp)}; 0; 40)`), purity_source: `{{${K}.source}}`,
-    weight_grams: `{{${R}.grams}}`, purity_verified: false,
+    weight_grams: e(weight), purity_verified: false, purity_status: "UNCONFIRMED",
     market_price: ok(`${P}.pure_price_per_gram`), metal_value: ok(`${K}.metal_value`), estimated_value: ok(`${K}.estimate`),
     price_source: ok(`${P}.price_source`), price_updated_at: ok(`${P}.updated_at`),
     confidence: e(empty(v.confidence)), image_reference: "{{3.photo_mid}}",
@@ -284,11 +324,13 @@ const pipeline = (base, at, v, weight) => {
   add({ id: D, module: "builtin:BasicRouter", label: "PILOT หรือ AUTO", follows: H });
 
   const metalTh = `switch(${K}.metal; "gold"; "ทอง"; "silver"; "เงิน"; "platinum"; "แพลทินัม"; "white_gold"; "ทองขาว (White Gold)"; "ไม่ทราบ")`;
+  const gradeTh = `switch(${K}.grade; "9999"; "99.99%"; "999"; "99.9%"; "990"; "99%"; "965"; "96.5%"; "916"; "22K (916)"; "750"; "18K (750)"; "585"; "14K (585)"; "375"; "9K (375)"; "none"; "ไม่ทราบ"; ${K}.grade)`;
+  const sourceTh = `switch(${K}.source; "stamp"; "ตราประทับในภาพ"; "customer"; "ลูกค้าแจ้ง"; "ไม่มีข้อมูล")`;
   const money = (x) => `formatNumber(${x}; 2; "."; ",")`;
-  const QUOTE = `ประเมินเบื้องต้นจากรูปและน้ำหนักที่แจ้งค่ะ
-ชนิดโลหะ: ${e(metalTh)}
-ตราประทับที่อ่านได้: {{${K}.grade}} (ยังไม่ยืนยันความบริสุทธิ์)
-น้ำหนัก: {{${R}.grams}} กรัม
+  const QUOTE = `${e(`if(contains(${P}.price_source; "MOCK"); "[ทดสอบ ไม่ใช่ราคาจริง] "; "")`)}ประเมินเบื้องต้นจากรูปและน้ำหนักที่แจ้งค่ะ
+ชนิด: ${e(metalTh)} ${e(gradeTh)}
+ความบริสุทธิ์: UNCONFIRMED (ยังไม่ยืนยันความบริสุทธิ์ อ้างอิงจาก${e(sourceTh)})
+น้ำหนัก: ${e(weight)} กรัม
 ราคารับซื้อเบื้องต้น: ${e(money(`${K}.estimate`))} บาท
 
 ราคานี้ยังไม่ใช่ใบเสนอราคาค่ะ ราคาจริงขึ้นกับผลตรวจชิ้นงานที่สาขา`;
@@ -297,6 +339,7 @@ const pipeline = (base, at, v, weight) => {
   const shown = (x) => e(`if(${K}.reason = ""; ${money(x)}; "ไม่แสดง")`);
   staff({ id: base + 7, label: "ส่งรายงานให้พนักงานตรวจ", ...route(D, 0, "พนักงานตรวจก่อน", staffRule) }, `KAI RICHY
 PRECIOUS METAL AI
+${e(`if(contains(${P}.price_source; "MOCK"); "** ราคาทดสอบ ไม่ใช่ราคาจริง **"; "")`)}
 โหมด: ${e(`ifempty(${C}.mode; "PILOT_MODE")`)} (ลูกค้ายังไม่เห็นราคา)
 
 PSID: ${e(SENDER)}
@@ -304,10 +347,10 @@ PSID: ${e(SENDER)}
 
 ประเภทเครื่องประดับ: ${e(`substring(ifempty(${v.object}; "ไม่ระบุ"); 0; 60)`)}
 ประเภทโลหะ: ${e(metalTh)}
-น้ำหนัก: {{${R}.grams}} กรัม (ลูกค้าแจ้ง)
+น้ำหนัก: ${e(weight)} กรัม (ลูกค้าแจ้ง)
 ตราประทับ: ${e(`substring(ifempty(${v.stamp}; "ไม่พบ"); 0; 40)`)}
-ความบริสุทธิ์: ${e(`if(${K}.grade = "none"; "ไม่ทราบ"; ${K}.grade)`)}
-สถานะการยืนยัน: ยังไม่ยืนยัน (ที่มา: ${e(`switch(${K}.source; "stamp"; "ตราประทับในภาพ"; "customer"; "ลูกค้าแจ้ง"; "ไม่มีข้อมูล")`)})
+ความบริสุทธิ์: ${e(gradeTh)}
+สถานะการยืนยัน: UNCONFIRMED ยังไม่ยืนยัน (ที่มา: ${e(sourceTh)})
 ราคาตลาด (บาท/กรัม เนื้อบริสุทธิ์): ${shown(`${P}.pure_price_per_gram`)}
 มูลค่าเนื้อโลหะ (บาท): ${shown(`${K}.metal_value`)}
 ส่วนต่างรับซื้อ (บาท): ${shown(`${K}.metal_value - ${K}.estimate`)}
@@ -315,12 +358,17 @@ PSID: ${e(SENDER)}
 ระดับความมั่นใจ: ${e(`switch(ifempty(${v.confidence}; "low"); "high"; "สูง"; "medium"; "ปานกลาง"; "ต่ำ")`)}
 ${e(`if(${K}.reason = ""; "แหล่งราคา: "; "สถานะ: Insufficient Data - ")`)}${e(`if(${K}.reason = ""; ${P}.price_source; ${K}.reason)`)}
 
-ตรวจแล้วตอบลูกค้าเองในกล่องข้อความเพจ
+${e(`if(${K}.reason = ""; "กดปุ่มด้านล่างเพื่อส่งราคานี้ให้ลูกค้า (ภายใน 2 ชั่วโมง) หรือตอบเองในกล่องข้อความเพจ"; "ไม่มีราคาให้อนุมัติ กรุณาตอบเองในกล่องข้อความเพจ")`)}
 
 หมายเหตุ:
-ผลประเมินจากภาพและข้อมูลเบื้องต้น ไม่ใช่การรับรองโลหะหรือใบเสนอราคารับซื้ออย่างเป็นทางการ`);
+ผลประเมินจากภาพและข้อมูลเบื้องต้น ไม่ใช่การรับรองโลหะหรือใบเสนอราคารับซื้ออย่างเป็นทางการ`,
+    { replyMarkupAssembleType: "reply_markup_enter", replyMarkup: `{"inline_keyboard":[${e(`if(${K}.reason = ""; ${K}.button; "")`)}]}` });
   customer({ id: base + 8, label: "แจ้งลูกค้าว่ากำลังตรวจ (ไม่มีราคา)", follows: base + 7 }, PLEASE_CHECK);
-  saveState({ id: base + 9, label: "ปิดรายการ: รอพนักงาน", follows: base + 8 }, { status: "staff_review" });
+  saveState({ id: base + 9, label: "ปิดรายการ: รอพนักงาน", follows: base + 8 }, {
+    status: e(`if(${K}.reason = ""; "awaiting_approval"; "staff_review")`), expires_ts: e(`${NOW} + ${PENDING_SEC}`), photo_mid: "{{3.photo_mid}}",
+    offer_id: ok(`${K}.offer_id`), offer_metal: ok(`${K}.metal`), offer_grade: ok(`${K}.grade`), offer_price: ok(`${P}.buy_price_per_gram`),
+    offer_text: jsonText(QUOTE), // stored ready for the JSON request: exactly what the customer will get
+  });
 
   // -- automatic reply (AUTO_APPRAISAL_MODE)
   customer({ id: base + 10, label: "ส่งผลประเมินเบื้องต้นให้ลูกค้า", ...route(D, 1, "AUTO: ผ่านทุกเงื่อนไข", [autoRule]) }, QUOTE);
@@ -335,7 +383,7 @@ visionFailed(31, 80);
 add({ id: 32, module: "json:ParseJSON", label: "อ่านผล JSON", follows: 31, config: { mapper: { json: e(`ifempty(31.body.choices[1].message.content; "invalid")`) } } });
 visionFailed(32, 84);
 add({ id: 33, module: "builtin:BasicRouter", label: "ข้อมูลพอไหม", follows: 32 });
-const needInfo = `if((${empty("32.visual_condition")} != "blurry") & (((${stampGrade("32.visible_stamp")} = "none") & (${empty("6.d_grade")} = "")) | ((ifempty(32.metal_type; "unknown") = "unknown") & (${empty("6.d_metal")} = ""))); "true"; "false")`;
+const needInfo = `if((${empty("32.visual_condition")} != "blurry") & (((${stampGrade("32.visible_stamp")} = "") & (${empty("6.d_grade")} = "")) | ((ifempty(32.metal_type; "unknown") = "unknown") & (${empty("6.d_metal")} = ""))); "true"; "false")`;
 customer({ id: 34, label: "ถามชนิดและความบริสุทธิ์", ...route(33, 0, "ยังไม่ทราบชนิดหรือความบริสุทธิ์", [[is(needInfo, "true")]]) }, "ยังอ่านตราประทับจากรูปไม่ได้ค่ะ รบกวนแจ้งชนิดโลหะและตราประทับหรือเปอร์เซ็นต์นะคะ เช่น ทอง 18K หรือ เงินแท้ 925\nถ้าไม่ทราบ พิมพ์ว่า ไม่ทราบ ได้เลยค่ะ");
 saveState({ id: 35, label: "เก็บผลวิเคราะห์ ไม่เรียก AI ซ้ำ", follows: 34 }, {
   status: "waiting_purity", weight_grams: "{{6.weight}}", declared_metal: "{{6.d_metal}}", declared_grade: "{{6.d_grade}}",
@@ -347,6 +395,26 @@ pipeline(40, route(33, 1, "ข้อมูลพอ", [[is(needInfo, "false")]])
 // customer answered metal/purity: reuse the saved analysis
 pipeline(60, route(7, 4, "ตอบชนิด/ความบริสุทธิ์แล้ว", [waiting("waiting_purity")]),
   { object: "3.v_object", metal: "3.v_metal", stamp: "3.v_stamp", condition: "3.v_condition", confidence: "3.v_confidence", flags: empty("3.v_flags") }, "3.weight_grams");
+
+// ==== 5. questions about selling gold (only when no item is open or waiting for staff)
+useIds([268, 272, 273], () => customer({ id: 264, label: "ตอบคำถามรับซื้อทอง (ข้อความคงที่)", ...route(5, 5, "คำถามรับซื้อทอง", [[...fromCustomer, is(image(1), ""), not(TEXT, ""), not(status, "waiting_weight"), not(status, "waiting_purity"), cond(e(zero("3.expires_ts")), "number:less", e(NOW)), is(ASKED, "true")]]) }, e(ANSWER)));
+
+// ==== 6. staff pressed the approve button in Telegram
+const [ITEM, PRICE] = [265, 269];
+const DATA = empty(`${EVENT}.callback_query.data`);
+const WHO = `get(split(${DATA}; ":"); 2)`;
+useIds([270], () => getRecord({ id: ITEM, label: "อ่านรายการที่รออนุมัติ", ...route(2, 2, "ปุ่มอนุมัติจากกลุ่มพนักงาน", [[...GENUINE.telegram, is(empty(`${EVENT}.callback_query.message.chat.id`), "__STAFF_CHAT_ID__"), is(`first(split(${DATA}; ":"))`, "ok")]]) }, "STATE", e(WHO)));
+useIds([275], () => getRecord({ id: PRICE, label: "ตรวจราคาอีกครั้งก่อนส่ง", follows: ITEM }, "PRICING", `{{${ITEM}.offer_metal}}:{{${ITEM}.offer_grade}}`));
+const priceAge = `(${NOW} - ${secs(`ifempty(${PRICE}.updated_at; addDays(now; -999))`)})`;
+const REFUSED = `if((${empty(`${ITEM}.status`)} != "awaiting_approval") | (${empty(`${ITEM}.offer_id`)} != get(split(${DATA}; ":"); 3)); "รายการนี้ปิดแล้วหรือมีรายการใหม่แทน"; if(${zero(`${ITEM}.expires_ts`)} < ${NOW}; "เกินเวลาอนุมัติ 2 ชั่วโมง"; if((ifempty(${PRICE}.active; false) = false) | (${empty(`${PRICE}.approved_by`)} = "") | (${priceAge} > ${MAX_PRICE_AGE_SEC}) | (${zero(`${PRICE}.buy_price_per_gram`)} != ${zero(`${ITEM}.offer_price`)}); "ราคาหมดอายุหรือถูกเปลี่ยนแล้ว"; "")))`;
+add({ id: 274, module: "builtin:BasicRouter", label: "อนุมัติได้ไหม", follows: PRICE });
+// closed before sending: a second press can never send the price twice
+useIds([279], () => saveState({ id: 276, label: "ปิดรายการก่อนส่ง (กันส่งซ้ำ)", ...route(274, 0, "อนุมัติได้", [[is(REFUSED, "")]]) }, { status: "done", page_id: `{{${ITEM}.page_id}}`, last_mid: `{{${ITEM}.last_mid}}` }, QUOTA_FIELDS, WHO, ITEM));
+useIds([282, 285, 286], () => customer({ id: 278, label: "ส่งราคาที่พนักงานอนุมัติ", follows: 276 }, `{{${ITEM}.offer_text}}`, WHO));
+add({ id: 281, module: "datastore:UpdateRecord", label: "บันทึกผู้อนุมัติ", follows: 278, config: { parameters: { datastore: "__DS_HISTORY__" }, mapper: { key: `${e(WHO)}:{{${ITEM}.photo_mid}}`, upsert: false, data: { delivery: "staff_approved", approved_by: `{{${EVENT}.callback_query.from.id}}`, approved_at: "{{now}}" } } } });
+useIds([284], () => handler(281, "Resume"));
+useIds([287], () => staff({ id: 283, label: "ยืนยันว่าส่งแล้ว", follows: 281 }, `[PRECIOUS AI] ส่งราคาให้ลูกค้าแล้ว\nPSID: ${e(WHO)}`));
+useIds([280], () => staff({ id: 277, label: "แจ้งว่าอนุมัติไม่ได้", ...route(274, 1, "อนุมัติไม่ได้", [[not(REFUSED, "")]]) }, `[PRECIOUS AI] ไม่ได้ส่งราคา: ${e(REFUSED)}\nPSID: ${e(WHO)}\nกรุณาตอบเองในกล่องข้อความเพจ`));
 
 export const scenario = {
   teamId: "__TEAM_ID__",

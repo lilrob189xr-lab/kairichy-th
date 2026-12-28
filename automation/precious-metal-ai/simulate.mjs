@@ -2,6 +2,7 @@
 // OpenRouter and data stores. No network. It approximates Make's documented
 // behaviour; it is not Make, so a live test run is still needed.
 import { readFileSync } from "node:fs";
+import { createHash, createHmac } from "node:crypto";
 
 const read = (f) => JSON.parse(readFileSync(new URL(f, import.meta.url), "utf8"));
 const structures = read("data-structures.json");
@@ -55,6 +56,10 @@ function parse(src) {
 const eq = (a, b) => (blank(a) && blank(b) ? true : typeof a === "boolean" || typeof b === "boolean" ? a === b : str(a) === str(b));
 const num = (v) => { const n = typeof v === "number" ? v : Number(str(v)); if (Number.isNaN(n)) throw new Error(`IML: "${str(v)}" is not a number`); return n; };
 const FN = {
+  md5: (a) => createHash("md5").update(str(a), "utf8").digest("hex"),
+  // Make: sha256(text; [encoding]; [key]) returns an HMAC when a key is given
+  sha256: (a, enc = "hex", key) => (blank(key) ? createHash("sha256") : createHmac("sha256", str(key))).update(str(a), "utf8").digest(enc),
+  map: (a, key, by, values) => (blank(a) ? [] : a.filter((x) => by === undefined || str(values).split(",").includes(str(x[by]))).map((x) => x[key])),
   trim: (a) => str(a).trim(), lower: (a) => str(a).toLowerCase(), upper: (a) => str(a).toUpperCase(),
   length: (a) => (Array.isArray(a) ? a.length : str(a).length), replace: (a, b, c) => str(a).split(str(b)).join(str(c)),
   substring: (a, b, c) => str(a).slice(Math.max(0, b), Math.max(0, c)), split: (a, b) => str(a).split(str(b)),
@@ -131,15 +136,16 @@ const passes = (f, ctx) => !f || f.conditions.some((all) => all.every((c) => {
 }));
 
 // ---------- world ----------
+export const SECRETS = { meta_app_secret: "offline-test-app-secret-0123456789ab", telegram_webhook_secret: "offline-test-telegram-secret-0123456789" };
 export class World {
-  constructor({ mode, cap = 100000, prices = {}, fail = {}, scenario, stores = STORES, configKey = "precious_ai" } = {}) {
+  constructor({ mode, cap = 100000, prices = {}, fail = {}, scenario, stores = STORES, configKey = "precious_ai", config = {} } = {}) {
     this.stores = stores;
     this.scenario = structuredClone(scenario ?? read("scenario.json"));
     this.now = new Date("2026-12-28T05:00:00Z");
     this.db = Object.fromEntries(Object.keys(STORES).map((k) => [k, new Map()]));
-    if (mode !== undefined) this.db.__DS_CONFIG__.set(configKey, { config_key: "precious_ai", mode, auto_max_estimate_thb: cap });
+    if (config) this.db.__DS_CONFIG__.set(configKey, { config_key: "precious_ai", mode, auto_max_estimate_thb: cap, ...SECRETS, ...config });
     for (const [k, v] of Object.entries(prices)) this.db.__DS_PRICING__.set(k, v);
-    Object.assign(this, { fail, vision: null, visionCalls: [], sent: [], staff: [], mid: 0 });
+    Object.assign(this, { fail, vision: null, visionCalls: [], sent: [], staff: [], buttons: [], mid: 0 });
   }
   minutes(n) { this.now = new Date(this.now.getTime() + n * 6e4); }
   state(id) { return this.db.__DS_STATE__.get(id); }
@@ -154,10 +160,13 @@ export class World {
         if (!rec) throw new Error("record not found");
         return structuredClone(rec);
       }
+      case "datastore:UpdateRecord":
       case "datastore:AddRecord": {
-        const name = STORES[id(par.datastore)];
+        const name = STORES[id(par.datastore)], update = m.module.endsWith("UpdateRecord");
         if (this.fail[name]) throw new Error("data store down");
-        const rec = {};
+        const old = this.db[id(par.datastore)].get(str(map.key));
+        if (update && !old) throw new Error("record not found");
+        const rec = update ? { ...old } : {};
         for (const [k, v] of Object.entries(map.data)) {
           const f = structures[name].find((x) => x.name === k);
           if (!f) throw new Error(`${name}: no field ${k}`);
@@ -168,7 +177,10 @@ export class World {
         for (const f of structures[name]) if (f.required && blank(rec[f.name])) throw new Error(`${name}: ${f.name} is required`);
         this.db[id(par.datastore)].set(str(map.key), rec); return {};
       }
-      case "telegram:SendReplyMessage": if (this.fail.telegram) throw new Error("telegram down"); this.staff.push(map.text); return { message_id: 1 };
+      case "telegram:SendReplyMessage": if (this.fail.telegram) throw new Error("telegram down"); this.staff.push(map.text);
+        if (map.text.length > 4096) throw new Error("IML: Telegram text too long");
+        for (const b of map.replyMarkup ? JSON.parse(map.replyMarkup).inline_keyboard.flat() : []) { if (Buffer.byteLength(b.callback_data) > 64) throw new Error("IML: callback_data too long"); this.buttons.push(b); }
+        return { message_id: 1 };
       case "open-router:makeAnApiCall": {
         this.visionCalls.push(JSON.parse(map.body));
         if (this.fail.vision) throw new Error("openrouter down");
@@ -182,8 +194,20 @@ export class World {
       default: throw new Error(`module ${m.module} is not simulated`);
     }
   }
-  post(payload) {
-    const mods = this.scenario.modules, ctx = { out: { 1: payload }, now: this.now };
+  // What Make hands over with "JSON pass-through" and "Get request headers" on: the raw text and the header list.
+  // Meta signs the text with non-ASCII characters escaped.
+  meta(payload, { secret = SECRETS.meta_app_secret, signature, tamper = (x) => x, query = {} } = {}) {
+    const raw = JSON.stringify(payload).replace(/[\u0080-\uffff]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`);
+    const sign = signature === undefined ? `sha256=${createHmac("sha256", secret).update(raw).digest("hex")}` : signature;
+    return this.deliver({ ...query, value: tamper(raw), __IMTHEADERS__: [{ name: "content-type", value: "application/json" }, ...(sign === null ? [] : [{ name: "x-hub-signature-256", value: sign }])] });
+  }
+  handshake(query) { return this.deliver({ ...query, __IMTHEADERS__: [{ name: "accept", value: "*/*" }] }); }
+  press(button = this.buttons.at(-1), { secret = SECRETS.telegram_webhook_secret, chat = "__STAFF_CHAT_ID__", from = 777 } = {}) {
+    const value = JSON.stringify({ update_id: 1, callback_query: { id: "1", from: { id: from }, message: { message_id: 1, chat: { id: chat } }, data: button.callback_data } });
+    return this.deliver({ value, __IMTHEADERS__: secret === null ? [] : [{ name: "x-telegram-bot-api-secret-token", value: secret }] });
+  }
+  deliver(hook) {
+    const mods = this.scenario.modules, ctx = { out: { 1: hook }, now: this.now };
     this.ops = 1; this.response = undefined;
     const next = (id) => mods.find((m) => m.follows === id);
     const exec = (m) => {
@@ -209,9 +233,9 @@ export class World {
     };
     exec(next(1)); return this;
   }
-  event(psid, message, page = "__PAGE_ID__") {
+  event(psid, message, page = "__PAGE_ID__", how) {
     const echo = message.is_echo;
-    return this.post({ object: "page", entry: [{ id: page, messaging: [{ sender: { id: echo ? page : psid }, recipient: { id: echo ? psid : page }, message: { mid: `m${++this.mid}`, ...message } }] }] });
+    return this.meta({ object: "page", entry: [{ id: page, messaging: [{ sender: { id: echo ? page : psid }, recipient: { id: echo ? psid : page }, message: { mid: `m${++this.mid}`, ...message } }] }] }, how);
   }
   text(psid, text, extra) { return this.event(psid, { text, ...extra }); }
   photo(psid, n = 1, extra) { return this.event(psid, { attachments: Array.from({ length: n }, (_, i) => ({ type: "image", payload: { url: `https://cdn.test/${psid}/${this.mid + 1}-${i + 1}.jpg?a=1&b=2` } })), ...extra }); }

@@ -11,9 +11,9 @@ export function install(scenario, { values, configKey, priceKeys }) {
     if (Array.isArray(v)) return v.map(fill);
     if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fill(x)]).filter(([, x]) => x !== null));
     if (typeof v !== "string") return v;
-    const whole = /^__[A-Z_]+__$/.test(v) && v !== "__IMTCONN__";
+    const whole = /^__[A-Z_]+__$/.test(v) && !v.startsWith("__IMT");
     const get = (name) => { if (!(name in values)) throw new Error(`install file has no value for ${name}`); return values[name]; };
-    return whole ? get(v) : v.replace(/__(?!IMTCONN)[A-Z_]+__/g, get);
+    return whole ? get(v) : v.replace(/__(?!IMT)[A-Z_]+__/g, get);
   };
   const out = structuredClone(scenario);
   for (const m of out.modules) {
