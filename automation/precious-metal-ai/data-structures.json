@@ -1,0 +1,48 @@
+{
+  "kairichy_metal_pending": [
+    { "name": "record_key", "type": "text", "required": true },
+    { "name": "chat_id", "type": "text", "required": true },
+    { "name": "user_id", "type": "text", "required": true },
+    { "name": "thread_id", "type": "text" },
+    { "name": "media_group_id", "type": "text" },
+    { "name": "photo_file_id", "type": "text", "required": true },
+    { "name": "photo_message_id", "type": "text", "required": true },
+    { "name": "weight_prompt_id", "type": "text", "required": true },
+    { "name": "photo_file_path", "type": "text" },
+    { "name": "status", "type": "text", "required": true },
+    { "name": "created_at", "type": "date", "required": true },
+    { "name": "expires_at", "type": "date", "required": true }
+  ],
+  "kairichy_metal_pricing": [
+    { "name": "metal_type", "type": "text", "required": true },
+    { "name": "purity_grade", "type": "text", "required": true },
+    { "name": "purity_fraction", "type": "number", "required": true },
+    { "name": "pure_price_per_gram", "type": "number", "required": true },
+    { "name": "buy_price_per_gram", "type": "number", "required": true },
+    { "name": "currency", "type": "text", "required": true },
+    { "name": "price_source", "type": "text", "required": true },
+    { "name": "updated_at", "type": "date", "required": true },
+    { "name": "active", "type": "boolean", "required": true }
+  ],
+  "kairichy_metal_history": [
+    { "name": "valuation_id", "type": "text", "required": true },
+    { "name": "chat_id", "type": "text", "required": true },
+    { "name": "user_id", "type": "text", "required": true },
+    { "name": "metal_type", "type": "text" },
+    { "name": "purity_grade", "type": "text" },
+    { "name": "visible_stamp", "type": "text" },
+    { "name": "weight_grams", "type": "number", "required": true },
+    { "name": "purity_verified", "type": "boolean" },
+    { "name": "market_price", "type": "number" },
+    { "name": "metal_value", "type": "number" },
+    { "name": "estimated_value", "type": "number" },
+    { "name": "price_source", "type": "text" },
+    { "name": "price_updated_at", "type": "date" },
+    { "name": "confidence", "type": "text" },
+    { "name": "image_reference", "type": "text" },
+    { "name": "valuation_status", "type": "text", "required": true },
+    { "name": "status_reason", "type": "text" },
+    { "name": "prompt_version", "type": "text" },
+    { "name": "created_at", "type": "date", "required": true }
+  ]
+}

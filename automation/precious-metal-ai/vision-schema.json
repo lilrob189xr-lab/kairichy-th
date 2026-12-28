@@ -1,0 +1,17 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["object_type", "visual_material", "metal_type", "visible_stamp", "purity_grade", "purity_verified", "visual_condition", "confidence", "uncertainties", "recommended_next_step"],
+  "properties": {
+    "object_type": { "type": "string" },
+    "visual_material": { "type": "string" },
+    "metal_type": { "type": "string", "enum": ["gold", "silver", "platinum", "white_gold", "unknown"] },
+    "visible_stamp": { "type": "string" },
+    "purity_grade": { "type": ["string", "null"] },
+    "purity_verified": { "type": "boolean", "enum": [false] },
+    "visual_condition": { "type": "string", "enum": ["clear", "partial", "blurry"] },
+    "confidence": { "type": "string", "enum": ["high", "medium", "low"] },
+    "uncertainties": { "type": "array", "items": { "type": "string" } },
+    "recommended_next_step": { "type": "string" }
+  }
+}
