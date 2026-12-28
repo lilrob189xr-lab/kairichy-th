@@ -1,17 +1,35 @@
 {
-  "kairichy_metal_pending": [
+  "kairichy_precious_state": [
     { "name": "record_key", "type": "text", "required": true },
-    { "name": "chat_id", "type": "text", "required": true },
-    { "name": "user_id", "type": "text", "required": true },
-    { "name": "thread_id", "type": "text" },
-    { "name": "media_group_id", "type": "text" },
-    { "name": "photo_file_id", "type": "text", "required": true },
-    { "name": "photo_message_id", "type": "text", "required": true },
-    { "name": "weight_prompt_id", "type": "text", "required": true },
-    { "name": "photo_file_path", "type": "text" },
+    { "name": "page_id", "type": "text", "required": true },
     { "name": "status", "type": "text", "required": true },
-    { "name": "created_at", "type": "date", "required": true },
-    { "name": "expires_at", "type": "date", "required": true }
+    { "name": "photo_url", "type": "text" },
+    { "name": "photo_url_2", "type": "text" },
+    { "name": "photo_url_3", "type": "text" },
+    { "name": "photo_mid", "type": "text" },
+    { "name": "last_mid", "type": "text" },
+    { "name": "attempts", "type": "number" },
+    { "name": "weight_grams", "type": "number" },
+    { "name": "declared_metal", "type": "text" },
+    { "name": "declared_grade", "type": "text" },
+    { "name": "v_object", "type": "text" },
+    { "name": "v_metal", "type": "text" },
+    { "name": "v_stamp", "type": "text" },
+    { "name": "v_condition", "type": "text" },
+    { "name": "v_confidence", "type": "text" },
+    { "name": "v_flags", "type": "text" },
+    { "name": "expires_ts", "type": "number", "required": true },
+    { "name": "human_until_ts", "type": "number" },
+    { "name": "day_ts", "type": "number" },
+    { "name": "day_count", "type": "number" },
+    { "name": "created_at", "type": "date", "required": true }
+  ],
+  "kairichy_precious_config": [
+    { "name": "config_key", "type": "text", "required": true },
+    { "name": "mode", "type": "text", "required": true },
+    { "name": "auto_max_estimate_thb", "type": "number", "required": true },
+    { "name": "updated_by", "type": "text" },
+    { "name": "updated_at", "type": "date" }
   ],
   "kairichy_metal_pricing": [
     { "name": "metal_type", "type": "text", "required": true },
@@ -26,11 +44,12 @@
   ],
   "kairichy_metal_history": [
     { "name": "valuation_id", "type": "text", "required": true },
-    { "name": "chat_id", "type": "text", "required": true },
-    { "name": "user_id", "type": "text", "required": true },
+    { "name": "page_id", "type": "text", "required": true },
+    { "name": "psid", "type": "text", "required": true },
     { "name": "metal_type", "type": "text" },
     { "name": "purity_grade", "type": "text" },
     { "name": "visible_stamp", "type": "text" },
+    { "name": "purity_source", "type": "text" },
     { "name": "weight_grams", "type": "number", "required": true },
     { "name": "purity_verified", "type": "boolean" },
     { "name": "market_price", "type": "number" },
@@ -42,6 +61,8 @@
     { "name": "image_reference", "type": "text" },
     { "name": "valuation_status", "type": "text", "required": true },
     { "name": "status_reason", "type": "text" },
+    { "name": "mode", "type": "text" },
+    { "name": "delivery", "type": "text" },
     { "name": "prompt_version", "type": "text" },
     { "name": "created_at", "type": "date", "required": true }
   ]

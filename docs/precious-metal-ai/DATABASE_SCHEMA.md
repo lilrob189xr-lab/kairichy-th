@@ -1,0 +1,26 @@
+# Data Store
+
+โครงสร้างเต็มอยู่ใน `automation/precious-metal-ai/data-structures.json` เป็นของใหม่ทั้ง 4 ชุด
+
+| Data Store | คีย์ | ใช้ทำอะไร |
+|---|---|---|
+| `kairichy_precious_state` | PSID | สถานะสนทนา รูป น้ำหนัก ผลวิเคราะห์ เวลาหมดอายุ |
+| `kairichy_precious_config` | `precious_ai` | โหมด และเพดานราคาที่ AUTO ส่งเองได้ |
+| `kairichy_metal_pricing` | `ชนิด:เกรด` เช่น `gold:965` | ราคาที่ร้านยืนยันแล้ว |
+| `kairichy_metal_history` | `PSID:รหัสข้อความรูป` | ประวัติการประเมินทุกครั้ง |
+
+## สถานะสนทนา
+`waiting_weight` → `waiting_purity` (ถ้าจำเป็น) → `staff_review` หรือ `done`
+สถานะอื่น: `expired`, `handover`, `human` (พนักงานกำลังคุย)
+
+## ตัวอย่างค่าตั้งต้น
+```json
+{ "config_key": "precious_ai", "mode": "PILOT_MODE", "auto_max_estimate_thb": 0 }
+```
+
+## กติกาของตารางราคา
+- `pure_price_per_gram` = บาทต่อกรัมของ**เนื้อบริสุทธิ์** ส่วน `buy_price_per_gram` = บาทต่อกรัมของ**ชิ้นงานเกรดนั้น**ที่ร้านรับซื้อ
+- `purity_fraction` เป็น 0 ถึง 1 เช่น 0.965
+- ต้องมี `price_source`, `currency` = `THB`, `active` = true และ `updated_at` ไม่เกิน 24 ชั่วโมง ไม่เช่นนั้นระบบไม่แสดงราคา
+
+ยังไม่มีการกำหนดวันลบข้อมูล ต้องตัดสินใจก่อนเปิดใช้ (ดู `SECURITY_REVIEW.md`)
