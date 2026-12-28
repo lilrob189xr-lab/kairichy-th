@@ -132,11 +132,12 @@ const passes = (f, ctx) => !f || f.conditions.some((all) => all.every((c) => {
 
 // ---------- world ----------
 export class World {
-  constructor({ mode, cap = 100000, prices = {}, fail = {} } = {}) {
-    this.scenario = JSON.parse(JSON.stringify(read("scenario.json")));
+  constructor({ mode, cap = 100000, prices = {}, fail = {}, scenario, stores = STORES, configKey = "precious_ai" } = {}) {
+    this.stores = stores;
+    this.scenario = structuredClone(scenario ?? read("scenario.json"));
     this.now = new Date("2026-12-28T05:00:00Z");
     this.db = Object.fromEntries(Object.keys(STORES).map((k) => [k, new Map()]));
-    if (mode !== undefined) this.db.__DS_CONFIG__.set("precious_ai", { config_key: "precious_ai", mode, auto_max_estimate_thb: cap });
+    if (mode !== undefined) this.db.__DS_CONFIG__.set(configKey, { config_key: "precious_ai", mode, auto_max_estimate_thb: cap });
     for (const [k, v] of Object.entries(prices)) this.db.__DS_PRICING__.set(k, v);
     Object.assign(this, { fail, vision: null, visionCalls: [], sent: [], staff: [], mid: 0 });
   }
@@ -145,15 +146,16 @@ export class World {
   history() { return [...this.db.__DS_HISTORY__.values()]; }
   call(m, ctx) {
     const map = render(m.config.mapper ?? {}, ctx), par = m.config.parameters ?? {};
+    const id = (x) => Object.keys(STORES).find((k) => this.stores[k] === x) ?? x;
     switch (m.module) {
       case "util:SetVariables": return Object.fromEntries(map.variables.map((v) => [v.name, v.value === IGNORE ? undefined : v.value]));
       case "datastore:GetRecord": {
-        const rec = this.db[par.datastore].get(str(map.key));
+        const rec = this.db[id(par.datastore)].get(str(map.key));
         if (!rec) throw new Error("record not found");
         return structuredClone(rec);
       }
       case "datastore:AddRecord": {
-        const name = STORES[par.datastore];
+        const name = STORES[id(par.datastore)];
         if (this.fail[name]) throw new Error("data store down");
         const rec = {};
         for (const [k, v] of Object.entries(map.data)) {
@@ -164,7 +166,7 @@ export class World {
           if (f.type === "date" && Number.isNaN(rec[k].getTime())) throw new Error(`${name}.${k}: bad date`);
         }
         for (const f of structures[name]) if (f.required && blank(rec[f.name])) throw new Error(`${name}: ${f.name} is required`);
-        this.db[par.datastore].set(str(map.key), rec); return {};
+        this.db[id(par.datastore)].set(str(map.key), rec); return {};
       }
       case "telegram:SendReplyMessage": if (this.fail.telegram) throw new Error("telegram down"); this.staff.push(map.text); return { message_id: 1 };
       case "open-router:makeAnApiCall": {
@@ -174,7 +176,6 @@ export class World {
       }
       case "json:ParseJSON": return JSON.parse(map.json);
       case "http:MakeRequest":
-        if (map.method === "get") { if (this.fail.profile) throw new Error("profile"); return { data: { first_name: "ลูกค้า", last_name: "ทดสอบ" } }; }
         if (this.fail.send) throw new Error("graph down");
         { const b = JSON.parse(map.jsonStringBodyContent); this.sent.push({ to: b.recipient.id, text: b.message.text }); } return { data: {} };
       case "gateway:WebhookRespond": this.response ??= map; return {};

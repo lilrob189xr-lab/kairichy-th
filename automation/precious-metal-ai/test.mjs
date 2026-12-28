@@ -2,6 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { World } from "./simulate.mjs";
+import { install } from "./install.mjs";
 import { FRACTION, value } from "./pricing.mjs";
 
 const NOW = new Date("2026-12-28T04:00:00Z");
@@ -55,7 +56,7 @@ test("invalid weights are refused, valid forms are read", () => {
     const w = world(seen("gold", "18K")); w.photo("A"); w.text("A", t);
     assert.equal(w.visionCalls.length, 0, t); assert.equal(w.state("A").status, "waiting_weight", t);
   }
-  for (const [t, g] of [["5.25", 5.25], ["หนัก 5.25 กรัม ทอง 18K", 5.25], ["5.25g", 5.25], ["5.25 grams", 5.25], ["ทอง 18K 5.25 กรัม", 5.25], ["925 กรัม", 925]]) {
+  for (const [t, g] of [["5.25", 5.25], ["หนัก 5.25 กรัม ทอง 18K", 5.25], ["5.25g", 5.25], ["5.25 grams", 5.25], ["ทอง 18K 5.25 กรัม", 5.25], ["925 กรัม", 925], ["หนัก5.25กรัม", 5.25], ["750 กรัม ทอง", 750]]) {
     const w = ask(world(seen("gold", "18K")), t); assert.equal(w.history()[0]?.weight_grams, g, t);
   }
 });
@@ -72,6 +73,8 @@ test("medium confidence is good enough for staff, not for an automatic price", (
 test("customer statement that contradicts the stamp: no price", () => {
   const w = ask(world(seen("gold", "18K")), "10 กรัม ทอง 96.5%");
   assert.match(w.history()[0].status_reason, /ไม่ตรงกับตราประทับ/); noPrice(w);
+  for (const t of ["ทอง 96.5% 10 กรัม", "เงินแท้ 10 กรัม"]) assert.match(ask(world(seen("gold", "18K")), t).history()[0].status_reason, /ไม่ตรงกับตราประทับ/, t);
+  assert.equal(quoted(ask(world(seen("silver", "S925")), "750 กรัม เงินแท้")).length, 1, "a weight is not a stamp");
 });
 test("customer mentions plating, stones or fakes: never an automatic price", () => {
   for (const t of ["10 กรัม ชุบทอง 18K", "10 กรัม มีเพชร", "10 กรัม ทองปลอม", "10 กรัม ฝังพลอย"]) { const w = ask(world(seen("gold", "18K")), t); assert.match(w.history()[0].status_reason, /ลูกค้าแจ้งว่า/, t); noPrice(w); }
@@ -152,19 +155,39 @@ test("ignored: plain chat, stickers, other pages", () => {
 test("AI failure or unreadable AI answer: hand over, no price, customer informed", () => {
   for (const [vision, fail] of [[null, { vision: true }], ["not json", {}]]) { const w = ask(world(vision, { fail })); assert.equal(w.state("A").status, "handover"); assert.equal(w.staff.length, 1); assert.match(w.sent.at(-1).text, /ทีมงาน/); noPrice(w); }
 });
-test("Telegram failure: customer is still answered", () => { const w = ask(world(seen("gold", "18K"), { mode: PILOT, fail: { telegram: true, profile: true } })); assert.match(w.sent.at(-1).text, /ทีมงาน/); assert.equal(w.history().length, 1); });
+test("Telegram failure: customer is still answered", () => { const w = ask(world(seen("gold", "18K"), { mode: PILOT, fail: { telegram: true } })); assert.match(w.sent.at(-1).text, /ทีมงาน/); assert.equal(w.history().length, 1); });
 test("Messenger send failure: staff are told to answer", () => { const w = world(null, { fail: { send: true } }); w.photo("A"); assert.match(w.staff[0], /ส่งข้อความถึงลูกค้าไม่สำเร็จ/); });
+test("finished items keep no photo links", () => {
+  for (const w of [ask(world(seen("gold", "18K"))), ask(world(seen("gold", "18K"), { mode: PILOT })), ask(world(null, { fail: { vision: true } }))]) assert.ok(!JSON.stringify([w.state("A"), w.history()]).includes("cdn.test"));
+});
+test("installed copy: generated record keys, missing connections left out", () => {
+  const ids = { __DS_STATE__: 1, __DS_CONFIG__: 2, __DS_PRICING__: 3, __DS_HISTORY__: 4 };
+  const values = { ...ids, __TEAM_ID__: 9, __PAGE_ID__: "__PAGE_ID__", __VERIFY_TOKEN__: "v", __GRAPH_VERSION__: "v1.0", __PAGE_INBOX_APP_ID__: "5", __STAFF_CHAT_ID__: "chat", __PAGE_TOKEN_HTTP_CONNECTION_ID__: null, __OPENROUTER_CONNECTION_ID__: null, __STAFF_TELEGRAM_CONNECTION_ID__: null };
+  const scenario = install(new World().scenario, { values, configKey: "k0", priceKeys: { "gold:750": "k1", "silver:925": "k2" } });
+  assert.doesNotMatch(JSON.stringify(scenario), /__IMTCONN__|apiKeyAccount":|__DS_/);
+  const go = (metal, stamp, mode) => ask(world(seen(metal, stamp), { mode, scenario, stores: ids, configKey: "k0", prices: { k1: price("gold", 750), k2: price("silver", 925) } }));
+  assert.match(go("gold", "18K", PILOT).staff[0], /6,750\.00/); assert.equal(quoted(go("silver", "925", AUTO)).length, 1);
+  assert.match(go("gold", "965", PILOT).history()[0].status_reason, /ไม่มีราคา/);
+});
 test("webhook verification needs the right token", () => {
   const w = world(null); const q = (t) => w.post({ "hub.mode": "subscribe", "hub.challenge": "42", "hub.verify_token": t }).response;
   assert.equal(q("__VERIFY_TOKEN__").body, "42"); assert.equal(q("wrong"), undefined);
 });
 test("scenario ships inactive, without secrets or live ids", () => {
   const w = new World(); assert.equal(w.scenario.autoActivate, false);
-  assert.doesNotMatch(JSON.stringify(w.scenario), /EAA[A-Za-z0-9]{20}|sk-or-|\d{8,10}:[\w-]{30}|Bearer|kairichy_conv_state|304318|14115702|14122862|acid|หลอมต่อหน้า|รับจำนำ/);
+  assert.doesNotMatch(JSON.stringify(w.scenario), /EAA[A-Za-z0-9]{20}|sk-or-|\d{8,10}:[\w-]{30}|Bearer|kairichy_conv_state|acid|หลอมต่อหน้า|รับจำนำ/);
+  // the committed file may name no real data store or connection at all, only placeholders
+  for (const m of w.scenario.modules) for (const k of ["datastore", "__IMTCONN__", "apiKeyAccount"]) {
+    const v = m.config?.parameters?.[k];
+    if (v !== undefined) assert.match(String(v), /^__[A-Z_]+__$/, `module ${m.id} ${k}`);
+  }
 });
 test("operations per item (module runs counted offline)", (t) => {
-  const count = (w, texts) => { let n = 0; w.photo("A"); n += w.ops; for (const x of texts) { w.text("A", x); n += w.ops; } return n; };
+  let max = 0;
+  const count = (w, texts) => { const n = []; w.photo("A"); n.push(w.ops); for (const x of texts) { w.text("A", x); n.push(w.ops); } max = Math.max(max, ...n); return n.reduce((a, b) => a + b); };
   const r = { auto: count(world(seen("gold", "18K")), ["10 กรัม"]), pilot: count(world(seen("gold", "18K"), { mode: PILOT }), ["10 กรัม"]), pilotAskPurity: count(world(seen("gold", ""), { mode: PILOT }), ["10 กรัม", "ทอง 18K"]) };
   const w = world(null); w.text("A", "hi"); r.unrelated = w.ops; w.text("A", "x", { is_echo: true, app_id: 1 }); r.botEcho = w.ops;
-  t.diagnostic(JSON.stringify(r)); assert.ok(r.auto <= 20 && r.pilot <= 22 && r.unrelated <= 2 && r.botEcho === 1);
+  for (const fail of [{ vision: true }, { telegram: true }, { send: true }]) count(world(seen("gold", "18K"), { mode: PILOT, fail }), ["10 กรัม"]);
+  t.diagnostic(JSON.stringify({ ...r, maxPerMessage: max })); assert.ok(r.auto <= 20 && r.pilot <= 22 && r.unrelated <= 2 && r.botEcho === 1);
+  assert.ok(max <= 15, `most expensive message: ${max}`);
 });

@@ -37,6 +37,7 @@ const TEXT = ev("message.text");
 const ECHO = `if(ifempty(get(1.entry; "1.messaging.1.message.is_echo"); false) = true; "true"; "false")`;
 const ECHO_APP = ev("message.app_id");
 const PSID = `if(${ECHO} = "true"; ${ev("recipient.id")}; ${ev("sender.id")})`;
+const SENDER = ev("sender.id");
 const image = (n) => `if((${ev(`message.attachments.${n}.type`)} = "image") & (${ev(`message.attachments.${n}.payload.sticker_id`)} = ""); ${ev(`message.attachments.${n}.payload.url`)}; "")`;
 
 // ---- vision request: only photo URLs are dynamic, no chat text is sent to the AI
@@ -71,8 +72,8 @@ const stampGrade = (stamp) =>
 const chain = (x, words, to = "") => words.reduce((acc, w) => `replace(${acc}; "${w}"; "${to}")`, x);
 const firstMatch = (x, rules, other) =>
   rules.reduceRight((rest, [words, out]) => `if(${words.map((w) => `contains(${x}; "${w}")`).join(" | ")}; "${out}"; ${rest})`, `"${other}"`);
-const gramWord = chain(`lower(trim(${TEXT}))`, ["grams", "gram"], "กรัม");
-const T = `if(substring(${gramWord}; length(${gramWord}) - 1; length(${gramWord})) = "g"; substring(${gramWord}; 0; length(${gramWord}) - 1) + "กรัม"; ${gramWord})`;
+// "grams", "gram" and a trailing "g" all become กรัม ("#" marks the end of the text)
+const T = `replace(${chain(`lower(trim(${TEXT})) + "#"`, ["grams", "gram", "g#"], "กรัม")}; "#"; "")`;
 const noFiller = (x) => `trim(${chain(x, ["น้ำหนัก", "หนัก", "ประมาณ"])})`;
 const weightToken = `if(contains(${T}; "กรัม"); last(split(${noFiller(`first(split(${T}; "กรัม"))`)}; " ")); ${noFiller(T)})`;
 const digitsGone = chain(empty("4.w"), [..."0123456789"]);
@@ -81,7 +82,9 @@ const isNumber = `((${digitsGone} = "") | (${digitsGone} = ".")) & (length(${emp
 const bareIsPurity = `(4.has_unit = "false") & (${PURITY_LIKE.map((p) => `(${empty("4.w")} = "${p}")`).join(" | ")})`;
 const oneWeight = `(length(split(${T}; "กรัม")) < 3)`;
 const typedWeight = `parseNumber(if(${oneWeight} & (${isNumber}) & ((${bareIsPurity}) = false); 4.w; "0"); ".")`;
-const declaredText = `replace(if(${empty("3.status")} = "waiting_purity"; 4.compact; if(4.has_unit = "true"; replace(4.compact; 4.w + "กรัม"; ""); "")); "."; "")`;
+// the message without its weight, so "925 กรัม" is never read as a 925 stamp
+const BEFORE = `trim(first(split(${T}; "กรัม")))`;
+const declaredText = `replace(replace(if(${empty("3.status")} = "waiting_purity"; ${T}; if(contains(${T}; "กรัม"); replace(${BEFORE}; last(split(${BEFORE}; " ")); "") + last(split(${T}; "กรัม")); "")); " "; ""); "."; "")`;
 const METAL_WORDS = [
   // "ทองคำขาว" means platinum to some customers and white gold to others: never guess
   [["ทองคำขาว"], ""], [["ทองขาว", "ไวท์โกลด์", "whitegold"], "white_gold"], [["แพลท", "แพลต", "platinum", "pt950", "pt900"], "platinum"],
@@ -120,14 +123,15 @@ const graph = (at, mapper) => add({
 const jsonText = (text) => text.split(/(\{\{.*?\}\})/).map((p, i) => (i % 2 ? p : JSON.stringify(p).slice(1, -1))).join("");
 const customer = (at, text) => {
   graph(at, { url: `${GRAPH}/me/messages`, method: "post", contentType: "json", inputMethod: "jsonString",
-    jsonStringBodyContent: `{"recipient":{"id":"${e(PSID)}"},"messaging_type":"RESPONSE","message":{"text":"${jsonText(text)}"} }` });
+    jsonStringBodyContent: `{"recipient":{"id":"${e(SENDER)}"},"messaging_type":"RESPONSE","message":{"text":"${jsonText(text)}"} }` });
   const a = extra++;
-  staff({ id: a, label: "แจ้งพนักงาน: ส่งลูกค้าไม่สำเร็จ", parent: { moduleId: at.id, kind: "errorHandler" } }, `[PRECIOUS AI] ส่งข้อความถึงลูกค้าไม่สำเร็จ กรุณาตอบเองใน Messenger\nPSID: ${e(PSID)}`);
+  staff({ id: a, label: "แจ้งพนักงาน: ส่งลูกค้าไม่สำเร็จ", parent: { moduleId: at.id, kind: "errorHandler" } }, `[PRECIOUS AI] ส่งข้อความถึงลูกค้าไม่สำเร็จ กรุณาตอบเองใน Messenger\nPSID: ${e(SENDER)}`);
   add({ id: extra++, module: "builtin:Ignore", follows: a });
 };
 const STATE_FIELDS = ["photo_url", "photo_url_2", "photo_url_3", "photo_mid", "attempts", "weight_grams", "declared_metal", "declared_grade", "v_object", "v_metal", "v_stamp", "v_condition", "v_confidence", "v_flags", "expires_ts", "human_until_ts", "day_ts", "day_count", "created_at"];
-const saveState = (at, over) => {
-  putRecord(at, "STATE", e(PSID), { record_key: e(PSID), page_id: e(PAGE), status: "{{3.status}}", last_mid: e(MID), ...Object.fromEntries(STATE_FIELDS.map((f) => [f, `{{3.${f}}}`])), ...over });
+const QUOTA_FIELDS = ["day_ts", "day_count"];
+const saveState = (at, over, keep = QUOTA_FIELDS, who = SENDER) => {
+  putRecord(at, "STATE", e(who), { record_key: e(who), page_id: e(PAGE), status: "{{3.status}}", last_mid: e(MID), ...Object.fromEntries(keep.map((f) => [f, `{{3.${f}}}`])), expires_ts: 0, created_at: "{{now}}", ...over });
   handler(at.id, "Ignore");
 };
 
@@ -157,11 +161,11 @@ const LIVE_SESSION = `if((${status} = "waiting_weight") & (${zero("3.expires_ts"
 const dayOver = `(${NOW} - ${zero("3.day_ts")}) > 86400`;
 
 saveState({ id: 11, label: "พนักงานตอบเอง → บอทพัก 30 นาที", ...route(5, 0, "ข้อความจากพนักงานในกล่องเพจ", [[is(ECHO, "true")]]) },
-  { status: "human", expires_ts: 0, human_until_ts: e(`${NOW} + ${HUMAN_PAUSE_SEC}`), created_at: "{{now}}" });
+  { status: "human", human_until_ts: e(`${NOW} + ${HUMAN_PAUSE_SEC}`) }, QUOTA_FIELDS, PSID);
 
 const PLEASE_CHECK = "ขอบคุณค่ะ ทีมงานกำลังตรวจสอบข้อมูล และจะตอบกลับในแชตนี้นะคะ ราคาที่แน่นอนต้องตรวจชิ้นงานจริงที่สาขาค่ะ";
 const handover = (id, at, why, over = {}, weight = `if(6.weight > 0; 6.weight; "ไม่มี")`) => {
-  staff({ id, label: "ส่งต่อพนักงาน", ...at }, `[PRECIOUS AI] ส่งต่อพนักงาน\nเหตุผล: ${why}\nPSID: ${e(PSID)}\nน้ำหนักที่แจ้ง: ${e(weight)}`);
+  staff({ id, label: "ส่งต่อพนักงาน", ...at }, `[PRECIOUS AI] ส่งต่อพนักงาน\nเหตุผล: ${why}\nPSID: ${e(SENDER)}\nน้ำหนักที่แจ้ง: ${e(weight)}`);
   customer({ id: id + 1, label: "แจ้งลูกค้าว่าส่งต่อ", follows: id }, PLEASE_CHECK);
   saveState({ id: id + 2, label: "ปิดรายการ: ส่งต่อ", follows: id + 1 }, { status: "handover", ...over });
 };
@@ -173,14 +177,14 @@ customer({ id: 12, label: "ถามน้ำหนัก ชนิด ควา
   "ได้รับรูปแล้วค่ะ รบกวนแจ้งน้ำหนักเป็นกรัม และถ้าทราบ แจ้งชนิดโลหะกับตราประทับหรือเปอร์เซ็นต์ด้วยนะคะ\nเช่น 5.25 กรัม ทอง 18K\n\nถ้าไม่ทราบน้ำหนัก พิมพ์ว่า ไม่ทราบ ได้เลยค่ะ");
 saveState({ id: 13, label: "เริ่มรายการใหม่", follows: 12 }, {
   status: "waiting_weight", photo_url: e(image(1)), photo_url_2: e(image(2)), photo_url_3: e(image(3)), photo_mid: e(MID), attempts: 0,
-  ...Object.fromEntries(["weight_grams", "declared_metal", "declared_grade", "v_object", "v_metal", "v_stamp", "v_condition", "v_confidence", "v_flags"].map((f) => [f, "{{ignore}}"])),
-  expires_ts: e(`${NOW} + ${SESSION_SEC}`), human_until_ts: 0,
-  day_ts: e(`if(${dayOver}; ${NOW}; ${zero("3.day_ts")})`), day_count: e(`if(${dayOver}; 1; ${zero("3.day_count")} + 1)`), created_at: "{{now}}",
+  expires_ts: e(`${NOW} + ${SESSION_SEC}`), 
+  day_ts: e(`if(${dayOver}; ${NOW}; ${zero("3.day_ts")})`), day_count: e(`if(${dayOver}; 1; ${zero("3.day_count")} + 1)`),
 });
 saveState({ id: 14, label: "เพิ่มรูปในรายการเดิม (สูงสุด 3)", ...route(5, 2, "รูปเพิ่มระหว่างรอน้ำหนัก", [[...fromCustomer, hasPhoto, is(LIVE_SESSION, "true"), is(empty("3.photo_url_3"), "")]]) }, {
   photo_url_2: e(`if(${empty("3.photo_url_2")} = ""; ${image(1)}; 3.photo_url_2)`),
   photo_url_3: e(`if(${empty("3.photo_url_2")} = ""; ""; ${image(1)})`),
-});
+  expires_ts: "{{3.expires_ts}}",
+}, STATE_FIELDS);
 
 // over the daily quota: tell staff once, then stay quiet until the day is over
 handover(15, route(5, 4, "เกินโควตารายวัน (แจ้งครั้งเดียว)", [[...fromCustomer, hasPhoto, is(LIVE_SESSION, "false"), cond(usedToday, "number:equal", String(MAX_PER_DAY))]]),
@@ -191,12 +195,12 @@ setVars({ id: 4, label: "แยกน้ำหนักจากข้อคว�
   [...fromCustomer, is(image(1), ""), not(TEXT, ""), is(status, "waiting_weight")],
   [...fromCustomer, is(image(1), ""), not(TEXT, ""), is(status, "waiting_purity")],
 ]) }, {
-  w: e(weightToken), has_unit: e(`if(contains(${T}; "กรัม"); "true"; "false")`), compact: e(`replace(${T}; " "; "")`),
+  w: e(weightToken), has_unit: e(`if(contains(${T}; "กรัม"); "true"; "false")`), compact: e(`replace(${T}; " "; "")`), said: e(declaredText),
 });
 setVars({ id: 6, label: "ตรวจน้ำหนัก / ข้อมูลที่ลูกค้าแจ้ง", follows: 4 }, {
   weight: e(typedWeight),
-  d_metal: e(firstMatch(declaredText, METAL_WORDS, "")),
-  d_grade: e(firstMatch(declaredText, GRADE_WORDS, "")),
+  d_metal: e(firstMatch("4.said", METAL_WORDS, "")),
+  d_grade: e(firstMatch("4.said", GRADE_WORDS, "")),
   wants_human: e(`if(${HUMAN_WORDS.map((w) => `contains(4.compact; "${w}")`).join(" | ")}; "true"; "false")`),
   doubt: e(`if(${DOUBT_WORDS.map((w) => `contains(4.compact; "${w}")`).join(" | ")}; "true"; "false")`),
   open: e(`if(${zero("3.expires_ts")} > ${NOW}; "true"; "false")`),
@@ -212,7 +216,7 @@ const goodWeight = [cond("{{6.weight}}", "number:greater", "0"), cond("{{6.weigh
 const badWeight = (rest) => [[...rest, cond("{{6.weight}}", "number:less", "0.001")], [...rest, cond("{{6.weight}}", "number:greater", "1999.999")]];
 const firstTry = [...waiting("waiting_weight"), is("6.wants_human", "false"), cond(e(zero("3.attempts")), "number:less", "1")];
 customer({ id: 22, label: "ถามน้ำหนักใหม่", ...route(7, 1, "น้ำหนักไม่ถูกต้อง (ครั้งแรก)", badWeight(firstTry)) }, "ขออภัยค่ะ รบกวนแจ้งน้ำหนักเป็นตัวเลขพร้อมหน่วยกรัมนะคะ เช่น 5.25 กรัม\nถ้าไม่ทราบน้ำหนัก พิมพ์ว่า ไม่ทราบ ได้เลยค่ะ");
-saveState({ id: 23, label: "นับครั้งที่ถามซ้ำ", follows: 22 }, { attempts: 1, expires_ts: e(`${NOW} + ${SESSION_SEC}`) });
+saveState({ id: 23, label: "นับครั้งที่ถามซ้ำ", follows: 22 }, { attempts: 1, expires_ts: e(`${NOW} + ${SESSION_SEC}`) }, STATE_FIELDS);
 
 const secondTry = [...waiting("waiting_weight"), is("6.wants_human", "false"), cond(e(zero("3.attempts")), "number:greater", "0")];
 handover(24, route(7, 2, "ขอคุยกับพนักงาน / ไม่ทราบน้ำหนัก / ผิดซ้ำ", [[...waiting("waiting_weight"), is("6.wants_human", "true")], ...badWeight(secondTry)]), "ลูกค้าไม่ทราบน้ำหนัก ขอคุยกับพนักงาน หรือพิมพ์น้ำหนักไม่ถูกต้อง 2 ครั้ง");
@@ -220,18 +224,17 @@ handover(24, route(7, 2, "ขอคุยกับพนักงาน / ไม
 // ==== 4. valuation: one pipeline, two sources (fresh vision result / saved one)
 const pipeline = (base, at, v, weight) => {
   const [R, P, C, K] = [base, base + 1, base + 2, base + 3];
-  const sGrade = stampGrade(v.stamp);
-  const sMetal = `ifempty(${v.metal}; "unknown")`;
-  const dMetal = `ifempty(6.d_metal; ${empty("3.declared_metal")})`;
-  const dGrade = `ifempty(6.d_grade; ${empty("3.declared_grade")})`;
-  setVars({ id: R, label: "สรุปโลหะ/ความบริสุทธิ์ และที่มา", ...at }, {
-    metal: e(`if(${sMetal} != "unknown"; ${sMetal}; ifempty(${dMetal}; "unknown"))`),
-    grade: e(`if(${sGrade} != "none"; ${sGrade}; ifempty(${dGrade}; "none"))`),
-    source: e(`if((${sGrade} != "none") & (${sMetal} != "unknown"); "stamp"; if((${dMetal} != "") | (${dGrade} != ""); "customer"; "none"))`),
-    conflict: e(`if(((${sMetal} != "unknown") & (${dMetal} != "") & (${dMetal} != ${sMetal})) | ((${sGrade} != "none") & (${dGrade} != "") & (${dGrade} != ${sGrade})); "true"; "false")`),
+  setVars({ id: R, label: "ข้อมูลจากตรา และที่ลูกค้าแจ้ง", ...at }, {
+    s_grade: e(stampGrade(v.stamp)), s_metal: e(`ifempty(${v.metal}; "unknown")`),
+    d_metal: e(`ifempty(6.d_metal; ${empty("3.declared_metal")})`), d_grade: e(`ifempty(6.d_grade; ${empty("3.declared_grade")})`),
     grams: e(weight),
   });
-  getRecord({ id: P, label: "ราคาโลหะ (metal:grade)", follows: R }, "PRICING", `{{${R}.metal}}:{{${R}.grade}}`);
+  const [dMetal, dGrade] = [empty(`${R}.d_metal`), empty(`${R}.d_grade`)];
+  const METAL = `if(${R}.s_metal != "unknown"; ${R}.s_metal; ifempty(${R}.d_metal; "unknown"))`;
+  const GRADE = `if(${R}.s_grade != "none"; ${R}.s_grade; ifempty(${R}.d_grade; "none"))`;
+  const SOURCE = `if((${R}.s_grade != "none") & (${R}.s_metal != "unknown"); "stamp"; if((${dMetal} != "") | (${dGrade} != ""); "customer"; "none"))`;
+  const CONFLICT = `((${R}.s_metal != "unknown") & (${dMetal} != "") & (${dMetal} != ${R}.s_metal)) | ((${R}.s_grade != "none") & (${dGrade} != "") & (${dGrade} != ${R}.s_grade))`;
+  getRecord({ id: P, label: "ราคาโลหะ (metal:grade)", follows: R }, "PRICING", `${e(METAL)}:${e(GRADE)}`);
   getRecord({ id: C, label: "Feature Flag (โหมดและเพดานราคา)", follows: P }, "CONFIG", "precious_ai");
   const num = (f) => zero(`${P}.${f}`);
   const age = `(${NOW} - ${secs(`ifempty(${P}.updated_at; addDays(now; -999))`)})`;
@@ -239,11 +242,11 @@ const pipeline = (base, at, v, weight) => {
   const REASONS = [
     [`${empty(v.condition)} = "blurry"`, "ภาพไม่ชัด"],
     [has("multiple_items"), "มีหลายชิ้นในภาพ"],
-    [`${R}.conflict = "true"`, "ข้อมูลที่ลูกค้าแจ้งไม่ตรงกับตราประทับ"],
+    [CONFLICT, "ข้อมูลที่ลูกค้าแจ้งไม่ตรงกับตราประทับ"],
     [`6.doubt = "true"`, "ลูกค้าแจ้งว่ามีงานชุบ อัญมณี หรืออาจไม่แท้"],
-    [`${R}.metal = "unknown"`, "ไม่ทราบชนิดโลหะ"],
-    [`${R}.grade = "none"`, "ไม่ทราบความบริสุทธิ์"],
-    [`(${R}.source = "stamp") & (ifempty(${v.confidence}; "low") = "low")`, "ความมั่นใจของการอ่านภาพต่ำ"],
+    [`${METAL} = "unknown"`, "ไม่ทราบชนิดโลหะ"],
+    [`${GRADE} = "none"`, "ไม่ทราบความบริสุทธิ์"],
+    [`(${SOURCE} = "stamp") & (ifempty(${v.confidence}; "low") = "low")`, "ความมั่นใจของการอ่านภาพต่ำ"],
     [has("possible_plating"), "อาจเป็นงานชุบ"],
     [has("non_metal_parts"), "มีหินหรือส่วนที่ไม่ใช่โลหะ ต้องใช้น้ำหนักโลหะสุทธิ"],
     [`${empty(`${P}.metal_type`)} = ""`, "ไม่มีราคาสำหรับโลหะและความบริสุทธิ์นี้"],
@@ -255,19 +258,20 @@ const pipeline = (base, at, v, weight) => {
   ];
   setVars({ id: K, label: "คำนวณมูลค่า (สูตรคงที่ ไม่ใช้ AI)", follows: C }, {
     reason: e(REASONS.reduceRight((rest, [c, text]) => `if(${c}; "${text}"; ${rest})`, `""`)),
+    metal: e(METAL), grade: e(GRADE), source: e(SOURCE),
     metal_value: e(`round(${R}.grams * ${num("purity_fraction")} * ${num("pure_price_per_gram")} * 100) / 100`),
     estimate: e(`round(${R}.grams * ${num("buy_price_per_gram")} * 100) / 100`),
   });
   const AUTO = "AUTO_APPRAISAL_MODE";
   // Automatic price: every condition must hold. Anything else goes to staff.
-  const autoRule = [is(`${K}.reason`, ""), is(empty(`${C}.mode`), AUTO), is(`${R}.source`, "stamp"), is(empty(v.confidence), "high"), cond(e(zero(`${C}.auto_max_estimate_thb`)), "number:greaterorequal", `{{${K}.estimate}}`)];
-  const staffRule = [[not(`${K}.reason`, "")], [not(empty(`${C}.mode`), AUTO)], [not(`${R}.source`, "stamp")], [not(empty(v.confidence), "high")], [cond(`{{${K}.estimate}}`, "number:greater", e(zero(`${C}.auto_max_estimate_thb`)))]];
-  const isAuto = `(${K}.reason = "") & (${empty(`${C}.mode`)} = "${AUTO}") & (${R}.source = "stamp") & (${empty(v.confidence)} = "high") & (${K}.estimate <= ${zero(`${C}.auto_max_estimate_thb`)})`;
+  const autoRule = [is(`${K}.reason`, ""), is(empty(`${C}.mode`), AUTO), is(`${K}.source`, "stamp"), is(empty(v.confidence), "high"), cond(e(zero(`${C}.auto_max_estimate_thb`)), "number:greaterorequal", `{{${K}.estimate}}`)];
+  const staffRule = [[not(`${K}.reason`, "")], [not(empty(`${C}.mode`), AUTO)], [not(`${K}.source`, "stamp")], [not(empty(v.confidence), "high")], [cond(`{{${K}.estimate}}`, "number:greater", e(zero(`${C}.auto_max_estimate_thb`)))]];
+  const isAuto = `(${K}.reason = "") & (${empty(`${C}.mode`)} = "${AUTO}") & (${K}.source = "stamp") & (${empty(v.confidence)} = "high") & (${K}.estimate <= ${zero(`${C}.auto_max_estimate_thb`)})`;
   const ok = (x) => e(`if(${K}.reason = ""; ${x}; ignore)`);
   const H = base + 4, D = base + 5;
-  putRecord({ id: H, label: "บันทึกประวัติ (ก่อนส่ง)", follows: K }, "HISTORY", `${e(PSID)}:{{3.photo_mid}}`, {
-    valuation_id: `${e(PSID)}:{{3.photo_mid}}`, page_id: e(PAGE), psid: e(PSID),
-    metal_type: `{{${R}.metal}}`, purity_grade: `{{${R}.grade}}`, visible_stamp: e(`substring(${empty(v.stamp)}; 0; 40)`), purity_source: `{{${R}.source}}`,
+  putRecord({ id: H, label: "บันทึกประวัติ (ก่อนส่ง)", follows: K }, "HISTORY", `${e(SENDER)}:{{3.photo_mid}}`, {
+    valuation_id: `${e(SENDER)}:{{3.photo_mid}}`, page_id: e(PAGE), psid: e(SENDER),
+    metal_type: `{{${K}.metal}}`, purity_grade: `{{${K}.grade}}`, visible_stamp: e(`substring(${empty(v.stamp)}; 0; 40)`), purity_source: `{{${K}.source}}`,
     weight_grams: `{{${R}.grams}}`, purity_verified: false,
     market_price: ok(`${P}.pure_price_per_gram`), metal_value: ok(`${K}.metal_value`), estimated_value: ok(`${K}.estimate`),
     price_source: ok(`${P}.price_source`), price_updated_at: ok(`${P}.updated_at`),
@@ -279,34 +283,31 @@ const pipeline = (base, at, v, weight) => {
   handler(H, "Resume");
   add({ id: D, module: "builtin:BasicRouter", label: "PILOT หรือ AUTO", follows: H });
 
-  const metalTh = `switch(${R}.metal; "gold"; "ทอง"; "silver"; "เงิน"; "platinum"; "แพลทินัม"; "white_gold"; "ทองขาว (White Gold)"; "ไม่ทราบ")`;
+  const metalTh = `switch(${K}.metal; "gold"; "ทอง"; "silver"; "เงิน"; "platinum"; "แพลทินัม"; "white_gold"; "ทองขาว (White Gold)"; "ไม่ทราบ")`;
   const money = (x) => `formatNumber(${x}; 2; "."; ",")`;
   const QUOTE = `ประเมินเบื้องต้นจากรูปและน้ำหนักที่แจ้งค่ะ
 ชนิดโลหะ: ${e(metalTh)}
-ตราประทับที่อ่านได้: {{${R}.grade}} (ยังไม่ยืนยันความบริสุทธิ์)
+ตราประทับที่อ่านได้: {{${K}.grade}} (ยังไม่ยืนยันความบริสุทธิ์)
 น้ำหนัก: {{${R}.grams}} กรัม
 ราคารับซื้อเบื้องต้น: ${e(money(`${K}.estimate`))} บาท
 
 ราคานี้ยังไม่ใช่ใบเสนอราคาค่ะ ราคาจริงขึ้นกับผลตรวจชิ้นงานที่สาขา`;
 
   // -- staff review (PILOT_MODE, and every uncertain case in AUTO)
-  const N = base + 6;
-  graph({ id: N, label: "ชื่อลูกค้า (ให้พนักงานหาแชตเจอ)", ...route(D, 0, "พนักงานตรวจก่อน", staffRule) }, { url: `${GRAPH}/${e(PSID)}`, method: "get", queryParameters: [{ name: "fields", value: "first_name,last_name" }] });
-  handler(N, "Resume");
   const shown = (x) => e(`if(${K}.reason = ""; ${money(x)}; "ไม่แสดง")`);
-  staff({ id: base + 7, label: "ส่งรายงานให้พนักงานตรวจ", follows: N }, `KAI RICHY
+  staff({ id: base + 7, label: "ส่งรายงานให้พนักงานตรวจ", ...route(D, 0, "พนักงานตรวจก่อน", staffRule) }, `KAI RICHY
 PRECIOUS METAL AI
 โหมด: ${e(`ifempty(${C}.mode; "PILOT_MODE")`)} (ลูกค้ายังไม่เห็นราคา)
 
-ลูกค้า: ${e(`ifempty(${N}.data.first_name; "ไม่ทราบชื่อ")`)} ${e(empty(`${N}.data.last_name`))}
-PSID: ${e(PSID)}
+PSID: ${e(SENDER)}
+ข้อความล่าสุด (ใช้ค้นแชต): ${e(`substring(${TEXT}; 0; 60)`)}
 
 ประเภทเครื่องประดับ: ${e(`substring(ifempty(${v.object}; "ไม่ระบุ"); 0; 60)`)}
 ประเภทโลหะ: ${e(metalTh)}
 น้ำหนัก: {{${R}.grams}} กรัม (ลูกค้าแจ้ง)
 ตราประทับ: ${e(`substring(ifempty(${v.stamp}; "ไม่พบ"); 0; 40)`)}
-ความบริสุทธิ์: ${e(`if(${R}.grade = "none"; "ไม่ทราบ"; ${R}.grade)`)}
-สถานะการยืนยัน: ยังไม่ยืนยัน (ที่มา: ${e(`switch(${R}.source; "stamp"; "ตราประทับในภาพ"; "customer"; "ลูกค้าแจ้ง"; "ไม่มีข้อมูล")`)})
+ความบริสุทธิ์: ${e(`if(${K}.grade = "none"; "ไม่ทราบ"; ${K}.grade)`)}
+สถานะการยืนยัน: ยังไม่ยืนยัน (ที่มา: ${e(`switch(${K}.source; "stamp"; "ตราประทับในภาพ"; "customer"; "ลูกค้าแจ้ง"; "ไม่มีข้อมูล")`)})
 ราคาตลาด (บาท/กรัม เนื้อบริสุทธิ์): ${shown(`${P}.pure_price_per_gram`)}
 มูลค่าเนื้อโลหะ (บาท): ${shown(`${K}.metal_value`)}
 ส่วนต่างรับซื้อ (บาท): ${shown(`${K}.metal_value - ${K}.estimate`)}
@@ -319,11 +320,11 @@ ${e(`if(${K}.reason = ""; "แหล่งราคา: "; "สถานะ: Ins
 หมายเหตุ:
 ผลประเมินจากภาพและข้อมูลเบื้องต้น ไม่ใช่การรับรองโลหะหรือใบเสนอราคารับซื้ออย่างเป็นทางการ`);
   customer({ id: base + 8, label: "แจ้งลูกค้าว่ากำลังตรวจ (ไม่มีราคา)", follows: base + 7 }, PLEASE_CHECK);
-  saveState({ id: base + 9, label: "ปิดรายการ: รอพนักงาน", follows: base + 8 }, { status: "staff_review", weight_grams: `{{${R}.grams}}` });
+  saveState({ id: base + 9, label: "ปิดรายการ: รอพนักงาน", follows: base + 8 }, { status: "staff_review" });
 
   // -- automatic reply (AUTO_APPRAISAL_MODE)
   customer({ id: base + 10, label: "ส่งผลประเมินเบื้องต้นให้ลูกค้า", ...route(D, 1, "AUTO: ผ่านทุกเงื่อนไข", [autoRule]) }, QUOTE);
-  saveState({ id: base + 11, label: "ปิดรายการ: ตอบอัตโนมัติ", follows: base + 10 }, { status: "done", weight_grams: `{{${R}.grams}}` });
+  saveState({ id: base + 11, label: "ปิดรายการ: ตอบอัตโนมัติ", follows: base + 10 }, { status: "done" });
 };
 
 // fresh photo analysis
@@ -340,7 +341,7 @@ saveState({ id: 35, label: "เก็บผลวิเคราะห์ ไม
   status: "waiting_purity", weight_grams: "{{6.weight}}", declared_metal: "{{6.d_metal}}", declared_grade: "{{6.d_grade}}",
   v_object: e(`substring(${empty("32.object_type")}; 0; 60)`), v_metal: "{{32.metal_type}}", v_stamp: e(`substring(${empty("32.visible_stamp")}; 0; 40)`), v_condition: "{{32.visual_condition}}", v_confidence: "{{32.confidence}}",
   v_flags: e(`join(32.uncertainties; ",")`), expires_ts: e(`${NOW} + ${SESSION_SEC}`),
-});
+}, STATE_FIELDS);
 pipeline(40, route(33, 1, "ข้อมูลพอ", [[is(needInfo, "false")]]),
   { object: "32.object_type", metal: "32.metal_type", stamp: "32.visible_stamp", condition: "32.visual_condition", confidence: "32.confidence", flags: `join(32.uncertainties; ",")` }, "6.weight");
 // customer answered metal/purity: reuse the saved analysis

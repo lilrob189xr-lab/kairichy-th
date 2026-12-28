@@ -9,6 +9,8 @@
 | `kairichy_metal_pricing` | `ชนิด:เกรด` เช่น `gold:965` | ราคาที่ร้านยืนยันแล้ว |
 | `kairichy_metal_history` | `PSID:รหัสข้อความรูป` | ประวัติการประเมินทุกครั้ง |
 
+ชื่อในสภาพแวดล้อม TEST ขึ้นต้นด้วย `TEST_precious_` ถ้าเพิ่มข้อมูลผ่าน API ของ Make ระบบจะสุ่มคีย์ให้ ให้ใส่คีย์นั้นใน `configKey` และ `priceKeys` ของ `install.mjs`
+
 ## สถานะสนทนา
 `waiting_weight` → `waiting_purity` (ถ้าจำเป็น) → `staff_review` หรือ `done`
 สถานะอื่น: `expired`, `handover`, `human` (พนักงานกำลังคุย)
