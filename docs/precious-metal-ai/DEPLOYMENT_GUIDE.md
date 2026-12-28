@@ -13,6 +13,8 @@
 1. หน้า Webhook ใน Make: เปิด **Get request headers** และ **JSON pass-through**
 2. ใส่ `meta_app_secret` และ `telegram_webhook_secret` (สุ่ม 32 ตัวขึ้นไป ใช้ A-Z a-z 0-9 _ -) ใน Data Store config ผ่านหน้า Make เท่านั้น
 3. ตั้งค่า Scenario: เปิด **Data is confidential** และ **Sequential processing**
+   - **ปิด Sequential processing ชั่วคราวตอนยืนยัน Webhook กับ Meta** แล้วเปิดกลับทันที
+     ทดสอบบน Make จริงแล้ว: ถ้าเปิดไว้ Make ตอบ `Accepted` แทนค่า challenge การยืนยันจึงไม่ผ่าน
 4. สร้าง Connection ใหม่: HTTP API key สำหรับ Page token (header `Authorization`, ค่า `Bearer ...`), Telegram และ OpenRouter
 5. แทนค่าชั่วคราว Page ID, verify token และ Chat ID พนักงานใน Scenario
 6. ใส่ราคาที่ร้านยืนยันพร้อม `approved_by`, `price_source` และ `updated_at` แทนราคาสมมติ
@@ -24,7 +26,7 @@
 | ลำดับ | ทดสอบ | ผ่านเมื่อ | Operations | AI |
 |---|---|---|---|---|
 | 0 | ชุดออฟไลน์ `test.mjs` | 51/51 | 0 | ไม่ใช้ |
-| 1 | ยืนยัน Webhook จากหน้า Meta | Meta แสดงว่าสำเร็จ | 4 | ไม่ใช้ |
+| 1 | ปิด Sequential processing, ยืนยัน Webhook จากหน้า Meta, เปิดกลับ | Meta แสดงว่าสำเร็จ | 4 | ไม่ใช้ |
 | 2 | ส่ง POST ที่ไม่มีลายเซ็น | หยุดก่อนโมดูล 266 | 2 | ไม่ใช้ |
 | 3 | พิมพ์ "สวัสดี" แล้ว "รับซื้อทองไหม" | ข้อความแรกเงียบ ข้อความที่สองได้คำตอบคงที่ | 9 | ไม่ใช้ |
 | 4 | ส่งรูป แล้วตอบน้ำหนักผิด และ "แอดมิน" | ถามซ้ำ แล้วส่งต่อพนักงาน | 23 | ไม่ใช้ |
@@ -36,7 +38,7 @@
 ต้องดูให้แน่ใจระหว่างทดสอบ เพราะพิสูจน์ออฟไลน์ไม่ได้:
 - ข้อมูลดิบเข้ามาใน `1.value` และลายเซ็นตรงกับข้อความภาษาไทยจริง
 - พารามิเตอร์ `hub.*` ยังอ่านได้เมื่อเปิด JSON pass-through
-- Make ตอบ Meta ภายใน 5 วินาที
+- Make ตอบ Meta ภายใน 5 วินาที (ข้อมูลจำลอง: ราว 0.6 วินาทีเมื่อเปิด Sequential และ 1.5 วินาทีเมื่อปิด)
 - Telegram รับ `inline_keyboard` ว่างในรายงานที่ไม่มีราคา
 - การบันทึกผู้อนุมัติไม่ลบฟิลด์อื่นในประวัติ
 
