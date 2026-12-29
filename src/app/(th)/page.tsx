@@ -7,9 +7,9 @@ import HomePage from "@/components/pages/HomePage";
 // Local SEO Quick Win (owner-approved 2026-12-20): the home page ranks for "ร้านทองใกล้ฉัน" and "ร้านหลอมทองใกล้ฉัน".
 // CTR update (owner-approved 2026-12-23): new <title> and meta description.
 // Share text (og/twitter) matches the new title and meta description (owner-approved 2026-12-23).
-const pageTitle = { absolute: "ร้านทอง ร้านเพชร ร้านหลอมทอง ภูเก็ต | KAI RICHY ไก่ ริชชี่" };
+const pageTitle = { absolute: "ร้านทอง ร้านเพชร เซ็นทรัลภูเก็ต และหลอมทองนาคา | KAI RICHY ไก่ ริชชี่" };
 const pageDescription =
-  "ร้านทอง ร้านเพชรภูเก็ต ที่เซ็นทรัลฟลอเรสต้า ชั้น 3 เปิดทุกวัน 10:00–20:00 และร้านหลอมทอง รับซื้อทอง ตลาดท้ายรถนาคา 09:00–19:30 | KAI RICHY";
+  "ร้านทอง ร้านเพชรในภูเก็ต ที่เซ็นทรัลฟลอเรสต้า ชั้น 3 เปิดทุกวัน 10:00–20:00 รับซื้อทอง เพชร นาฬิกา และร้านหลอมทอง RICHY GOLD ตลาดท้ายรถนาคา 09:00–19:30 ทัก LINE หรือโทรได้เลย";
 
 // Catalog pages are rebuilt from the database at most every 5 minutes (ISR).
 export const revalidate = 300;

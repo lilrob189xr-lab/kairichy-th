@@ -26,9 +26,9 @@ import { meltingFaq } from "@/data/service-faq";
 // melting time instead. Preview only until the owner merges.
 // og/twitter are built from pageTitle/pageDescription by pageSocial, so the share text follows the new strings
 // automatically. schemaDescription below is unchanged.
-const pageTitle = { absolute: "ร้านหลอมทองภูเก็ต ตลาดนาคา งานทั่วไป 10–20 นาที | RICHY GOLD" };
+const pageTitle = { absolute: "ร้านหลอมทองภูเก็ต ตลาดนาคา เตาในร้าน X-Ray ฟรี 3 ชิ้น | RICHY GOLD" };
 const pageDescription =
-  "หลอมทองที่ตลาดท้ายรถนาคา ภูเก็ต มีเตาหลอมในร้าน ตรวจ X-Ray (XRF) ฟรี 3 ชิ้นแรก รับซื้อทองเก่า เปิดทุกวัน 09:00–19:30 โทร 082-974-4242";
+  "หลอมทองเก่า ทองชำรุด เศษทอง ที่ตลาดท้ายรถนาคา ภูเก็ต ชั่งน้ำหนักให้ดูและแจ้งค่าใช้จ่ายก่อนหลอม งานทั่วไปประมาณ 10–20 นาที รับซื้อทองเก่า เปิดทุกวัน 09:00–19:30 ทัก LINE หรือโทร 082-974-4242";
 // Structured data keeps the description it had before this change (no Schema edits in this round).
 const schemaDescription =
   "RICHY GOLD (ริชชี่โกลด์ หลอมทอง) ร้านหลอมทองและรับซื้อทองคำในภูเก็ต อีกหนึ่งสาขาของ KAI RICHY ที่ตลาดท้ายรถนาคา รับหลอมทอง รับซื้อทองเก่า ทองชำรุด ตรวจเปอร์เซ็นต์ทองด้วย X-Ray โทร 082-974-4242";
