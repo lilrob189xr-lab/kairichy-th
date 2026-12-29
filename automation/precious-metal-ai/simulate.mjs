@@ -6,6 +6,8 @@ import { createHash, createHmac } from "node:crypto";
 
 const read = (f) => JSON.parse(readFileSync(new URL(f, import.meta.url), "utf8"));
 const structures = read("data-structures.json");
+export const RUN_SETTINGS = read("run-settings.json");
+class Stopped extends Error {} // Make itself broke off: no error handler runs
 export const STORES = { __DS_STATE__: "kairichy_precious_state", __DS_CONFIG__: "kairichy_precious_config", __DS_PRICING__: "kairichy_metal_pricing", __DS_HISTORY__: "kairichy_metal_history" };
 const IGNORE = Symbol("ignore");
 const blank = (v) => v === undefined || v === null || v === "" || v === IGNORE;
@@ -59,7 +61,9 @@ const FN = {
   md5: (a) => createHash("md5").update(str(a), "utf8").digest("hex"),
   // Make: sha256(text; [encoding]; [key]) returns an HMAC when a key is given
   sha256: (a, enc = "hex", key) => (blank(key) ? createHash("sha256") : createHmac("sha256", str(key))).update(str(a), "utf8").digest(enc),
-  map: (a, key, by, values) => (blank(a) ? [] : a.filter((x) => by === undefined || str(values).split(",").includes(str(x[by]))).map((x) => x[key])),
+  map: (a, key, by, values) => (blank(a) ? [] : a.filter((x) => by === undefined || str(values).split(",").includes(str(x[by]))).map((x) => x?.[key])),
+  flatten: (a) => (a ?? []).flat(), slice: (a, from, to) => (a ?? []).slice(num(from), to === undefined ? undefined : num(to)), max: (...a) => Math.max(...a.map(num)), ceil: (a) => Math.ceil(num(a)),
+  parseDate: (a, f) => { if (f !== "X") throw new Error("format not simulated"); const d = new Date(num(a) * 1000); if (Number.isNaN(d.getTime())) throw new Error("bad date"); return d; },
   trim: (a) => str(a).trim(), lower: (a) => str(a).toLowerCase(), upper: (a) => str(a).toUpperCase(),
   length: (a) => (Array.isArray(a) ? a.length : str(a).length), replace: (a, b, c) => str(a).split(str(b)).join(str(c)),
   substring: (a, b, c) => str(a).slice(Math.max(0, b), Math.max(0, c)), split: (a, b) => str(a).split(str(b)),
@@ -70,6 +74,7 @@ const FN = {
   formatNumber: (n, d, dec, th) => { const [x, y] = num(n).toFixed(d).split("."); return x.replace(/\B(?=(\d{3})+$)/g, th) + (y ? dec + y : ""); },
   formatDate: (d, f, tz) => {
     if (f === "DD/MM/YYYY HH:mm" && tz === "Asia/Bangkok") { const [, y, m, day, t] = /^(\d+)-(\d+)-(\d+)T(\d+:\d+)/.exec(new Date(new Date(d).getTime() + 7 * 36e5).toISOString()); return `${day}/${m}/${y} ${t}`; }
+    if (tz === "Asia/Bangkok" && ["YYYY-MM-DD", "YYYY-MM", "YYYYMMDD"].includes(f)) { const day = new Date(new Date(d).getTime() + 7 * 36e5).toISOString().slice(0, 10); return f === "YYYYMMDD" ? day.replaceAll("-", "") : day.slice(0, f.length); }
     if (f !== "X") throw new Error("format not simulated"); return String(Math.floor(new Date(d).getTime() / 1000)); },
   addDays: (d, n) => new Date(new Date(d).getTime() + n * 864e5),
   get: (o, path) => str(path).split(".").reduce((x, p) => (blank(x) ? undefined : Array.isArray(x) ? x[Number(p) - 1] : x[p]), o),
@@ -138,16 +143,18 @@ const passes = (f, ctx) => !f || f.conditions.some((all) => all.every((c) => {
 }));
 
 // ---------- world ----------
-export const SECRETS = { meta_app_secret: "offline-test-app-secret-0123456789ab", telegram_webhook_secret: "offline-test-telegram-secret-0123456789" };
+export const SECRETS = { meta_app_secret: "offline-test-app-secret-0123456789ab", telegram_webhook_secret: "offline-test-telegram-secret-0123456789", approval_seal_secret: "offline-test-approval-seal-0123456789" };
+// what the owner must set before anything works: who may approve, the deductions, the AI limits
+export const SETTINGS = { approver_ids: "777, 888", fee_percent: 0, fee_thb: 0, fee_source: "Shop policy", fee_approved_by: "owner", fee_updated_at: new Date("2026-12-01T00:00:00Z"), ai_limit_day: 10, ai_limit_month: 100, ai_limit_month_thb: 300 };
 export class World {
   constructor({ mode, cap = 100000, prices = {}, fail = {}, scenario, stores = STORES, configKey = "precious_ai", config = {} } = {}) {
     this.stores = stores;
     this.scenario = structuredClone(scenario ?? read("scenario.json"));
     this.now = new Date("2026-12-28T05:00:00Z");
     this.db = Object.fromEntries(Object.keys(STORES).map((k) => [k, new Map()]));
-    if (config) this.db.__DS_CONFIG__.set(configKey, { config_key: "precious_ai", mode, auto_max_estimate_thb: cap, ...SECRETS, ...config });
-    for (const [k, v] of Object.entries(prices)) this.db.__DS_PRICING__.set(k, v);
-    Object.assign(this, { fail, vision: null, visionCalls: [], sent: [], staff: [], buttons: [], mid: 0 });
+    if (config) this.db.__DS_CONFIG__.set(configKey, { config_key: "precious_ai", mode, auto_max_estimate_thb: cap, ...SECRETS, ...SETTINGS, ...config });
+    for (const [k, v] of Object.entries(prices)) this.db.__DS_PRICING__.set(k, { ...v });
+    Object.assign(this, { fail, vision: null, visionCalls: [], sent: [], staff: [], buttons: [], mid: 0, queue: null, order: [], aiNow: 0, aiMax: 0, aiSeconds: 0, stop: null });
   }
   minutes(n) { this.now = new Date(this.now.getTime() + n * 6e4); }
   state(id) { return this.db.__DS_STATE__.get(id); }
@@ -165,9 +172,10 @@ export class World {
       case "datastore:UpdateRecord":
       case "datastore:AddRecord": {
         const name = STORES[id(par.datastore)], update = m.module.endsWith("UpdateRecord");
-        if (this.fail[name]) throw new Error("data store down");
+        if (this.fail[name] === true || this.fail[name] === m.id) throw new Error("data store down");
         const old = this.db[id(par.datastore)].get(str(map.key));
         if (update && !old) throw new Error("record not found");
+        if (!update && old && map.overwrite === false) throw new Error("the key already exists");
         const rec = update ? { ...old } : {};
         for (const [k, v] of Object.entries(map.data)) {
           const f = structures[name].find((x) => x.name === k);
@@ -176,7 +184,7 @@ export class World {
           rec[k] = f.type === "number" ? num(v) : f.type === "boolean" ? Boolean(v) : f.type === "date" ? new Date(v) : str(v);
           if (f.type === "date" && Number.isNaN(rec[k].getTime())) throw new Error(`${name}.${k}: bad date`);
         }
-        for (const f of structures[name]) if (f.required && blank(rec[f.name])) throw new Error(`${name}: ${f.name} is required`);
+        for (const f of structures[name]) if (f.required && blank(rec[f.name]) && (!update || f.name in map.data)) throw new Error(`${name}: ${f.name} is required`);
         this.db[id(par.datastore)].set(str(map.key), rec); return {};
       }
       case "telegram:SendReplyMessage": if (this.fail.telegram) throw new Error("telegram down"); this.staff.push(map.text);
@@ -185,8 +193,8 @@ export class World {
         return { message_id: 1 };
       case "open-router:makeAnApiCall": {
         this.visionCalls.push(JSON.parse(map.body));
-        if (this.fail.vision) throw new Error("openrouter down");
-        return { body: { choices: [{ message: { content: typeof this.vision === "string" ? this.vision : JSON.stringify(this.vision) } }] } };
+        if (typeof this.fail.vision === "function" ? this.fail.vision(this.visionCalls.length) : this.fail.vision) throw new Error("openrouter down");
+        return { body: { model: this.model ?? "anthropic/claude-haiku-5.5", usage: this.usage ?? { prompt_tokens: 9000, completion_tokens: 600 }, choices: [{ message: { content: typeof this.vision === "string" ? this.vision : JSON.stringify(this.vision) } }] } };
       }
       case "json:ParseJSON": return JSON.parse(map.json);
       case "http:MakeRequest":
@@ -204,40 +212,62 @@ export class World {
     return this.deliver({ ...query, value: tamper(raw), __IMTHEADERS__: [{ name: "content-type", value: "application/json" }, ...(sign === null ? [] : [{ name: "x-hub-signature-256", value: sign }])] });
   }
   handshake(query) { return this.deliver({ ...query, __IMTHEADERS__: [{ name: "accept", value: "*/*" }] }); }
-  press(button = this.buttons.at(-1), { secret = SECRETS.telegram_webhook_secret, chat = "__STAFF_CHAT_ID__", from = 777 } = {}) {
-    const value = JSON.stringify({ update_id: 1, callback_query: { id: "1", from: { id: from }, message: { message_id: 1, chat: { id: chat } }, data: button.callback_data } });
+  press(button = this.buttons.at(-1), { secret = SECRETS.telegram_webhook_secret, chat = "__STAFF_CHAT_ID__", from = 777, user = {} } = {}) {
+    const value = JSON.stringify({ update_id: 1, callback_query: { id: "1", from: { id: from, ...user }, message: { message_id: 1, chat: { id: chat } }, data: button.callback_data } });
     return this.deliver({ value, __IMTHEADERS__: secret === null ? [] : [{ name: "x-telegram-bot-api-secret-token", value: secret }] });
   }
-  deliver(hook) {
-    const mods = this.scenario.modules, ctx = { out: { 1: hook }, now: this.now };
-    this.ops = 1; this.response = undefined;
+  // One event, start to end. With w.queue set to [], events wait there until flush().
+  deliver(hook) { if (this.queue) { this.queue.push(hook); return this; } for (const _ of this.run(hook)); return this; }
+  // The webhook queue. Sequential: the next run starts when the one before it has ended. Otherwise all runs go on
+  // side by side, one module at a time: that is how Make treats webhooks by default.
+  flush({ sequential = RUN_SETTINGS.sequential } = {}) {
+    const runs = this.queue.map((hook) => this.run(hook)); this.queue = null;
+    if (sequential) for (const r of runs) for (const _ of r);
+    else for (let open = runs; open.length;) open = open.filter((r) => !r.next().done);
+    return this;
+  }
+  * run(hook) {
+    const mods = this.scenario.modules, ctx = { out: { 1: hook }, now: this.now }, my = { ops: 1 };
+    this.response = undefined;
     const next = (id) => mods.find((m) => m.follows === id);
-    const exec = (m) => {
+    const stopHere = (m, when) => { if (this.stop?.id === m.id && (this.stop.when ?? "before") === when) { this.stop = null; throw new Stopped(); } };
+    const exec = function* (m) {
       for (; m; m = next(m.id)) {
+        ctx.now = this.now;
         if (!passes(m.filter, ctx)) return;
         if (m.module === "builtin:BasicRouter") {
           const arms = mods.filter((x) => x.parent?.kind === "route" && x.parent.moduleId === m.id).sort((a, b) => a.parent.index - b.parent.index);
-          for (const a of arms) exec(a);
+          for (const a of arms) yield* exec(a);
           return;
         }
         if (m.module.startsWith("builtin:")) return m.module; // directive
-        this.ops++;
-        try { ctx.out[m.id] = this.call(m, ctx); } catch (err) {
+        my.ops++; stopHere(m, "before");
+        const ai = m.module.startsWith("open-router:");
+        if (ai) { this.order.push(ctx.out[6].request_id); this.aiMax = Math.max(this.aiMax, ++this.aiNow); }
+        yield; // the module is at work
+        try {
+          if (this.fail.module === m.id) throw new Error("module failed");
+          if (ai) this.now = new Date(this.now.getTime() + this.aiSeconds * 1000);
+          ctx.out[m.id] = this.call(m, ctx); stopHere(m, "after");
+        } catch (err) {
+          if (err instanceof Stopped) throw err;
           // configuration mistakes must fail the test, not be swallowed by a handler
           if (/IML|not upstream|no field|is required|not simulated|not a number|parseNumber|bad date|not in Make/.test(err.message)) throw new Error(`module ${m.id}: ${err.message}`);
           const arm = mods.find((x) => x.parent?.kind === "errorHandler" && x.parent.moduleId === m.id);
           if (!arm) throw new Error(`module ${m.id} failed without a handler: ${err.message}`);
-          const directive = exec(arm);
+          if (ai) this.aiNow--;
+          const directive = yield* exec(arm);
           if (directive !== "builtin:Resume") return directive;
-          ctx.out[m.id] = {};
+          ctx.out[m.id] = {}; continue;
         }
+        if (ai) this.aiNow--;
       }
-    };
-    exec(next(1)); return this;
+    }.bind(this);
+    try { yield* exec(next(1)); } catch (err) { if (!(err instanceof Stopped)) throw err; this.aiNow = 0; } finally { this.ops = my.ops; }
   }
   event(psid, message, page = "__PAGE_ID__", how) {
     const echo = message.is_echo;
-    return this.meta({ object: "page", entry: [{ id: page, messaging: [{ sender: { id: echo ? page : psid }, recipient: { id: echo ? psid : page }, message: { mid: `m${++this.mid}`, ...message } }] }] }, how);
+    return this.meta({ object: "page", entry: [{ id: page, messaging: [{ sender: { id: echo ? page : psid }, recipient: { id: echo ? psid : page }, timestamp: this.now.getTime(), message: { mid: `m${++this.mid}`, ...message } }] }] }, how);
   }
   text(psid, text, extra) { return this.event(psid, { text, ...extra }); }
   photo(psid, n = 1, extra) { return this.event(psid, { attachments: Array.from({ length: n }, (_, i) => ({ type: "image", payload: { url: `https://cdn.test/${psid}/${this.mid + 1}-${i + 1}.jpg?a=1&b=2` } })), ...extra }); }

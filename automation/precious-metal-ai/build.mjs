@@ -7,7 +7,7 @@ import { pathToFileURL } from "node:url";
 import { FRACTION } from "./pricing.mjs";
 
 const here = (f) => new URL(f, import.meta.url);
-export const PROMPT_VERSION = "v2";
+export const PROMPT_VERSION = "appraisal-v1";
 // ---- safety locks. Both are written into module 6 and read by every price gate below.
 // No module can change them: a photo, a stamp or the customer's word never confirms purity,
 // and the "mode" field in the config store cannot switch automatic prices on by itself.
@@ -20,9 +20,31 @@ const SESSION_SEC = 1800; // 30 minutes to answer
 const HUMAN_PAUSE_SEC = 1800; // bot stays quiet after staff reply
 const PENDING_SEC = 7200; // staff approval window; gold questions stay quiet meanwhile
 const MAX_PER_DAY = 5; // new appraisals per customer per 24 h
+const MAX_TOKENS = 2000;
+// ---- AI budget. Ceilings approved by the owner: the config store may set lower limits, never higher ones,
+// and a missing limit means no AI at all. One item reserves AI_RESERVE_THB, the worst case of its single
+// request (3 full-size photos, every model tried once; see workings in test.mjs), before anything is sent.
+export const AI_CEILING = { ai_limit_day: 10, ai_limit_month: 100, ai_limit_month_thb: 300 };
+export const AI_RESERVE_THB = 2.5;
+// Published USD prices per million tokens [input, output], used to book what a request really cost. A model that is
+// not named here is booked at the dearest rate; a request without token counts keeps its whole reservation.
+// Read on OpenRouter's and Anthropic's price pages on 2026-12-28; both agree. Haiku costs [0.5, 2.5] above 100,000 prompt tokens.
+export const AI_USD = { "claude-haiku-5.5": [0.1, 0.5], "claude-sonnet-5.6": [2, 10] };
+export const THB_PER_USD = 39.1; // 34 baht (market rate, December 2026) + 15% for the 5.5% credit fee and exchange
+// Sent with the request: OpenRouter refuses an endpoint that costs more (USD per million tokens) instead of using it.
+export const AI_MAX_PRICE = { prompt: 2, completion: 10 };
+// The most one request could cost if every estimate above were wrong: both models filled to their whole context window
+// (1,000,000 tokens) at their highest price. Nothing is sent unless this much is still free, so even that bill fits.
+export const AI_WORST_THB = 99;
+// ---- how the scenario must run in Make. scenario_create cannot set these: they go in with scenario_patch
+// (settings_set) and are written to run-settings.json. One run at a time, in order of arrival. "dlq" (store
+// incomplete executions) stays off: together with sequential it would hold the whole queue behind one failed run.
+export const RUN_SETTINGS = { sequential: true, dlq: false, confidential: true };
+// words that mark a price or a fee policy as made up. Matched anywhere in the text, so it errs on refusing.
+export const FAKE_WORDS = ["mock", "test", "demo", "sample", "ทดสอบ", "สมมติ", "จำลอง", "ตัวอย่าง"];
 
-const prompt = readFileSync(here("vision-prompt.v2.txt"), "utf8").trim();
-const schema = JSON.parse(readFileSync(here("vision-schema.json"), "utf8"));
+const prompt = readFileSync(here("appraisal-prompt.v1.txt"), "utf8").trim();
+const schema = JSON.parse(readFileSync(here("appraisal-schema.json"), "utf8"));
 
 const NOW = `parseNumber(formatDate(now; "X"))`;
 const secs = (d) => `parseNumber(formatDate(${d}; "X"))`;
@@ -32,7 +54,7 @@ const priceRules = (P, metal, grade) => {
   const num = (f) => zero(`${P}.${f}`);
   const age = `(${NOW} - ${secs(`ifempty(${P}.updated_at; addDays(now; -999))`)})`;
   const [fraction, pure, buy] = [num("purity_fraction"), num("pure_price_per_gram"), num("buy_price_per_gram")];
-  const isMock = `contains(upper(${empty(`${P}.price_source`)}); "MOCK")`;
+  const isMock = isFake(`${P}.price_source`);
   const stale = `(${age} > ${MAX_PRICE_AGE_SEC}) | (${age} < -300)`;
   const absurd = `(${fraction} <= 0) | (${fraction} > 1) | (${pure} <= 0) | (${buy} <= 0) | (${buy} > (${fraction} * ${pure}))`;
   const fractionOf = `switch(${grade}; ${Object.entries(FRACTION).map(([g, f]) => `"${g}"; ${f}`).join("; ")}; 0)`;
@@ -54,16 +76,38 @@ const priceRules = (P, metal, grade) => {
     record: ["metal_type", "purity_grade", "purity_fraction", "pure_price_per_gram", "buy_price_per_gram", "currency", "price_source", "approved_by"].map((f) => `{{${P}.${f}}}`).join("|") + `|${e(secs(`ifempty(${P}.updated_at; addDays(now; -999))`))}`,
   };
 };
+// ---- the shop's deductions, kept in the config record that every run reads anyway. Never assumed: no policy, no price.
+const policyRules = (C) => {
+  const [pct, thb] = [zero(`${C}.fee_percent`), zero(`${C}.fee_thb`)];
+  return {
+    pct, thb,
+    problems: [
+      [`(${empty(`${C}.fee_percent`)} = "") | (${empty(`${C}.fee_thb`)} = "")`, "ร้านยังไม่กำหนดนโยบายส่วนหัก (ถ้าไม่หักให้ระบุ 0)"],
+      [`(${empty(`${C}.fee_source`)} = "") | (${empty(`${C}.fee_approved_by`)} = "") | (${isFake(`${C}.fee_source`)})`, "นโยบายส่วนหักไม่มีแหล่งที่มาหรือผู้อนุมัติ"],
+      [`(${empty(`${C}.fee_updated_at`)} = "") | ((${NOW} - ${secs(`ifempty(${C}.fee_updated_at; now)`)}) < -300)`, "นโยบายส่วนหักไม่มีวันที่ หรือวันที่ไม่ถูกต้อง"],
+      [`(${pct} < 0) | (${pct} >= 100) | (${thb} < 0)`, "ค่าส่วนหักผิดปกติ"],
+    ],
+    record: ["fee_percent", "fee_thb", "fee_source", "fee_approved_by"].map((f) => `{{${C}.${f}}}`).join("|"),
+  };
+};
 const firstProblem = (list) => list.reduceRight((rest, [c, text]) => `if(${c}; "${text}"; ${rest})`, `""`);
 const empty = (p) => `ifempty(${p}; "")`;
 const zero = (p) => `ifempty(${p}; 0)`;
+const isFake = (p) => `(${FAKE_WORDS.map((w) => `contains(lower(${empty(p)}); "${w}")`).join(" | ")})`;
 const e = (x) => `{{${x}}}`;
+// fills "@name" marks one by one; the values are numbers or fixed words
+const fmt = (template, values) => Object.entries(values).reduce((acc, [k, v]) => `replace(${acc}; "@${k}"; ${v})`, `"${template}"`);
 const cond = (a, o, b) => ({ a, o, b });
 const is = (a, b) => cond(e(a), "text:equal", b);
 const not = (a, b) => cond(e(a), "text:notequal", b);
 
 // "}}" and "{{" are Make's expression marks: keep them out of literal JSON.
 const spaced = (s) => { while (/\}\}|\{\{/.test(s)) s = s.replace(/\}\}/g, "} }").replace(/\{\{/g, "{ {"); return s; };
+
+// ---- the sealed edition of an offer: everything an approval stands on, as one text. Its keyed hash is stored next to it.
+export const SEAL_FIELDS = ["offer_id", "item_id", "request_id", "psid", "page_id", "metal", "grade", "purity_source", "purity_status", "weight_grams", "amount"];
+const snapshot = (f, priceRecord, feeRecord, text) => ["v1", ...SEAL_FIELDS.map((k) => { if (!f[k]) throw new Error(`snapshot: ${k}`); return f[k]; }), priceRecord, feeRecord, text].join("|");
+const seal = (x) => `sha256(${x}; "hex"; ${CONFIG}.approval_seal_secret)`;
 
 // ---- authenticity: the webhook passes the raw JSON text (1.value) and the request headers.
 // Module 263 reads the secrets, module 266 parses the text only after the check below.
@@ -80,6 +124,9 @@ const ev = (path) => empty(`get(${EVENT}.entry; "1.messaging.1.${path}")`);
 const PAGE = empty(`get(${EVENT}.entry; "1.id")`);
 const MID = ev("message.mid");
 const TEXT = ev("message.text");
+// every messaging event of every entry, as one list. "first" is the one the flow below reads.
+const EVENTS = `flatten(map(${EVENT}.entry; "messaging"))`;
+const times = (text, word) => `(length(split(${text}; "${word}")) - 1)`;
 const ECHO = `if(ifempty(get(${EVENT}.entry; "1.messaging.1.message.is_echo"); false) = true; "true"; "false")`;
 const ECHO_APP = ev("message.app_id");
 const PSID = `if(${ECHO} = "true"; ${ev("recipient.id")}; ${ev("sender.id")})`;
@@ -91,8 +138,8 @@ const vision = (() => {
   if (/\{\{|\}\}/.test(prompt)) throw new Error("prompt must not contain double braces");
   const body = JSON.stringify({
     models: MODELS,
-    max_tokens: 1500,
-    provider: { data_collection: "deny", require_parameters: true },
+    max_tokens: MAX_TOKENS,
+    provider: { data_collection: "deny", require_parameters: true, max_price: AI_MAX_PRICE },
     response_format: { type: "json_schema", json_schema: { name: "metal_photo", strict: true, schema } },
     messages: [
       { role: "system", content: prompt },
@@ -116,18 +163,20 @@ const stampGrade = (stamp) =>
 
 // ---- what the customer typed (fixed rules, no AI)
 const chain = (x, words, to = "") => words.reduce((acc, w) => `replace(${acc}; "${w}"; "${to}")`, x);
-const firstMatch = (x, rules, other) =>
-  rules.reduceRight((rest, [words, out]) => `if(${words.map((w) => `contains(${x}; "${w}")`).join(" | ")}; "${out}"; ${rest})`, `"${other}"`);
+// true when x holds one of the words; x is written only once because it can be a long expression
+const anyOf = (x, words) => `contains(${chain(x, words, "@@hit@@")}; "@@hit@@")`;
+const firstMatch = (x, rules, other) => rules.reduceRight((rest, [words, out]) => `if(${anyOf(x, words)}; "${out}"; ${rest})`, `"${other}"`);
 // "grams", "gram" and a trailing "g" all become กรัม ("#" marks the end of the text)
 const T = `replace(${chain(`lower(trim(${TEXT})) + "#"`, ["grams", "gram", "g#"], "กรัม")}; "#"; "")`;
+const compact = `replace(${T}; " "; "")`;
 const noFiller = (x) => `trim(${chain(x, ["น้ำหนัก", "หนัก", "ประมาณ"])})`;
 const weightToken = `if(contains(${T}; "กรัม"); last(split(${noFiller(`first(split(${T}; "กรัม"))`)}; " ")); ${noFiller(T)})`;
-const digitsGone = chain(empty("4.w"), [..."0123456789"]);
+const digitsGone = chain(weightToken, [..."0123456789"]);
 const PURITY_LIKE = ["9999", "99.99", "999", "99.9", "990", "99", "965", "96.5", "950", "925", "92.5", "916", "91.6", "900", "750", "585", "375"];
-const isNumber = `((${digitsGone} = "") | (${digitsGone} = ".")) & (length(${empty("4.w")}) > 0) & (length(${empty("4.w")}) < 9) & (${empty("4.w")} != ".")`;
-const bareIsPurity = `(4.has_unit = "false") & (${PURITY_LIKE.map((p) => `(${empty("4.w")} = "${p}")`).join(" | ")})`;
+const isNumber = `(switch(${digitsGone}; ""; "yes"; "."; "yes"; "no") = "yes") & (switch(length(${weightToken}); ${[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `${n}; "yes"`).join("; ")}; "no") = "yes") & (${weightToken} != ".")`;
+const bareIsPurity = `(contains(${T}; "กรัม") = false) & (switch(${weightToken}; ${PURITY_LIKE.map((p) => `"${p}"; "yes"`).join("; ")}; "no") = "yes")`;
 const oneWeight = `(length(split(${T}; "กรัม")) < 3)`;
-const typedWeight = `parseNumber(if(${oneWeight} & (${isNumber}) & ((${bareIsPurity}) = false); 4.w; "0"); ".")`;
+const typedWeight = `parseNumber(if(${oneWeight} & (${isNumber}) & ((${bareIsPurity}) = false); ${weightToken}; "0"); ".")`;
 // the message without its weight, so "925 กรัม" is never read as a 925 stamp
 const BEFORE = `trim(first(split(${T}; "กรัม")))`;
 const declaredText = `replace(replace(if(${empty("3.status")} = "waiting_purity"; ${T}; if(contains(${T}; "กรัม"); replace(${BEFORE}; last(split(${BEFORE}; " ")); "") + last(split(${T}; "กรัม")); "")); " "; ""); "."; "")`;
@@ -156,7 +205,10 @@ const ASKED = `if((${hasWord(GOLD_WORDS)}) & (${hasWord(QUESTIONS.flatMap(([word
 
 // ---- module helpers
 const modules = [];
-const add = (m) => (modules.push({ version: 1, config: {}, ...m }), m.id);
+const add = (m) => {
+  if (!m.id || modules.some((x) => x.id === m.id)) throw new Error(`module number ${m.id} is missing or used twice`);
+  modules.push({ version: 1, config: {}, ...m }); return m.id;
+};
 let extra = 200;
 // Make numbers modules itself, so a change must not shift the ids already in use.
 const useIds = (ids, build) => { const keep = extra; extra = null; const real = nextId; let i = 0; nextId = () => ids[i++]; build(); nextId = real; extra = keep; };
@@ -168,8 +220,8 @@ const getRecord = (at, store, key) => {
   add({ module: "datastore:GetRecord", ...at, config: { parameters: { datastore: `__DS_${store}__` }, mapper: { key, returnWrapped: false } } });
   handler(at.id, "Resume");
 };
-const putRecord = (at, store, key, data) => {
-  add({ module: "datastore:AddRecord", ...at, config: { parameters: { datastore: `__DS_${store}__` }, mapper: { key, overwrite: true, data } } });
+const putRecord = (at, store, key, data, overwrite = true) => {
+  add({ module: "datastore:AddRecord", ...at, config: { parameters: { datastore: `__DS_${store}__` }, mapper: { key, overwrite, data } } });
 };
 const staff = (at, text, more = {}) => {
   add({ module: "telegram:SendReplyMessage", ...at, config: { parameters: { __IMTCONN__: "__STAFF_TELEGRAM_CONNECTION_ID__" }, mapper: { chatId: "__STAFF_CHAT_ID__", text, parseMode: "", disableWebPagePreview: true, ...more } } });
@@ -191,7 +243,7 @@ const customer = (at, text, to = SENDER) => {
   staff({ id: a, label: "แจ้งพนักงาน: ส่งลูกค้าไม่สำเร็จ", parent: { moduleId: at.id, kind: "errorHandler" } }, `[PRECIOUS AI] ส่งข้อความถึงลูกค้าไม่สำเร็จ กรุณาตอบเองใน Messenger\nPSID: ${e(to)}`);
   add({ id: nextId(), module: "builtin:Ignore", follows: a });
 };
-const STATE_FIELDS = ["photo_url", "photo_url_2", "photo_url_3", "photo_mid", "attempts", "weight_grams", "declared_metal", "declared_grade", "v_object", "v_metal", "v_stamp", "v_condition", "v_confidence", "v_metal_confidence", "v_flags", "expires_ts", "human_until_ts", "day_ts", "day_count", "created_at"]; // offer_* fields live only until the item is closed
+const STATE_FIELDS = ["item_id", "photo_url", "photo_url_2", "photo_url_3", "photo_mid", "attempts", "weight_grams", "declared_metal", "declared_grade", "declared_doubt", "request_id", "v_object", "v_metal", "v_stamp", "v_condition", "v_confidence", "v_metal_confidence", "v_flags", "v_notes", "v_checks", "v_grade_read", "v_est_grade", "v_est_confidence", "v_est_basis", "ai_model", "ai_tokens_in", "ai_tokens_out", "expires_ts", "human_until_ts", "day_ts", "day_count", "created_at"]; // offer_* fields live only until the item is closed
 const QUOTA_FIELDS = ["day_ts", "day_count"];
 const saveState = (at, over, keep = QUOTA_FIELDS, who = SENDER, from = 3) => {
   putRecord(at, "STATE", e(who), { record_key: e(who), page_id: e(PAGE), status: `{{${from}.status}}`, last_mid: e(MID), ...Object.fromEntries(keep.map((f) => [f, `{{${from}.${f}}}`])), expires_ts: 0, created_at: "{{now}}", ...over });
@@ -203,7 +255,8 @@ add({ id: 1, module: "gateway:CustomWebHook", label: "Webhook ใหม่ขอ
 // Meta's one-time GET check has no body: a body here would be an unsigned message trying to get in
 const HANDSHAKE = [is(empty("1.value"), ""), cond(e(empty("1.`hub.challenge`")), "text:notequal", ""), cond(e(empty("1.`hub.verify_token`")), "text:equal", "__VERIFY_TOKEN__")];
 // our own bot's echoes stop here, before anything is read
-const OWN_ECHO = `if(contains(${empty("1.value")}; "is_echo") & contains(${empty("1.value")}; "app_id") & (contains(${empty("1.value")}; "__PAGE_INBOX_APP_ID__") = false); "true"; "false")`;
+// (only when the delivery holds nothing else: a customer's message may share it with an echo)
+const OWN_ECHO = `if((${times(empty("1.value"), "is_echo")} >= ${times(empty("1.value"), "sender")}) & contains(${empty("1.value")}; "is_echo") & contains(${empty("1.value")}; "app_id") & (contains(${empty("1.value")}; "__PAGE_INBOX_APP_ID__") = false); "true"; "false")`;
 useIds([267], () => getRecord({ id: CONFIG, label: "Config: โหมด เพดานราคา และกุญแจตรวจลายเซ็น", follows: 1, filter: { name: "ไม่ใช่ echo ของบอทเอง", conditions: [[is(OWN_ECHO, "false")]] } }, "CONFIG", "precious_ai"));
 add({
   id: EVENT, module: "json:ParseJSON", label: "ลายเซ็นถูกต้อง → อ่านข้อความ", follows: CONFIG,
@@ -212,15 +265,35 @@ add({
 });
 useIds([271], () => handler(EVENT, "Ignore"));
 add({ id: 2, module: "builtin:BasicRouter", label: "ทางเข้า", follows: EVENT });
+const lost = (list) => `replace(${list}; ":RESERVED|"; ":LOST|")`;
+// a reservation that is still open when the next event starts belongs to a run that broke off (or sequential
+// processing is off). Staff are told once; its money stays booked; the queue goes on.
+useIds([327], () => staff({ id: 325, label: "แจ้งรายการที่ค้าง", ...route(2, 0, "มีรายการ AI ค้างจากรอบก่อน", [[is(empty(`${CONFIG}.ai_job_status`), "RESERVED")]]) }, `[PRECIOUS AI] รายการก่อนหน้าหยุดกลางคัน หรือ Sequential processing ปิดอยู่\nรายการ: ${e(empty(`${CONFIG}.ai_job_item`))}\nคำขอ: ${e(empty(`${CONFIG}.ai_job_request`))}\nPSID: ${e(empty(`${CONFIG}.ai_job_psid`))}\nไม่เรียก AI ซ้ำ กรุณาตรวจและตอบลูกค้าเองในกล่องข้อความเพจ`));
+add({ id: 326, module: "datastore:UpdateRecord", label: "ปิดรายการที่ค้าง (ยอดจองคงไว้)", follows: 325, config: { parameters: { datastore: "__DS_CONFIG__" }, mapper: { key: "precious_ai", upsert: false, data: { ai_job_status: "LOST", ai_items: e(lost(empty(`${CONFIG}.ai_items`))), ai_items_prev: e(lost(empty(`${CONFIG}.ai_items_prev`))) } } } });
+useIds([328], () => handler(326, "Ignore"));
+// Meta may put many events in one delivery, and the flow reads the first. Everything else a customer sent, and a
+// first event of a kind the flow cannot read, is reported to staff. This comes before the first event is worked on,
+// so a run that breaks off cannot take the others with it. Echoes need no report; anything unclear is reported.
+const FIRST_READ = `if((${PAGE} = "__PAGE_ID__") & (${ECHO} = "false") & (${PSID} != "") & ((${TEXT} != "") | (${image(1)} != "")); 1; 0)`;
+// receipts, a sticker, and events of another page are left alone, as before
+const FIRST_NOISE = `if((${ECHO} = "false") & (${FIRST_READ} = 0) & ((${ev("read.watermark")} != "") | (${ev("delivery.watermark")} != "") | (${ev("message.attachments.1.payload.sticker_id")} != "") | ((${PAGE} != "") & (${PAGE} != "__PAGE_ID__"))); 1; 0)`;
+const ECHOES = times(`join(map(map(${EVENTS}; "message"); "is_echo"); ",")`, "true");
+const UNREAD = `(length(${EVENTS}) - ${ECHOES} - ${FIRST_READ} - ${FIRST_NOISE})`;
+const PER_ALERT = 150, ALERTS = 7; // 150 ids fit in one Telegram message; Meta sends at most 1,000 events at once
+const unreadAlert = (id, n, at) => useIds([id + 1], () => staff({ id, label: `แจ้งข้อความที่ไม่ได้อ่าน (${n + 1}/${ALERTS})`, ...at },
+  `[PRECIOUS AI] มีข้อความที่ระบบไม่ได้อ่าน ${e(UNREAD)} รายการ (Meta ส่งมา ${e(`length(${EVENTS})`)} เหตุการณ์ในชุดเดียว) ส่วนที่ ${n + 1}\nPSID ที่ต้องตรวจ: ${e(`join(map(map(slice(${EVENTS}; ${FIRST_READ} + ${n * PER_ALERT}; ${FIRST_READ} + ${(n + 1) * PER_ALERT}); "sender"); "id"); " ")`)}\nกรุณาเปิดกล่องข้อความเพจและตอบลูกค้าเหล่านี้เอง${n === ALERTS - 1 ? " หากมีมากกว่านี้ ให้ตรวจทุกข้อความในเวลานี้" : ""}`));
+const FROM_META = [is(empty(`${EVENT}.object`), "page")];
+unreadAlert(379, 0, route(2, 1, "มีข้อความที่ระบบไม่ได้อ่าน", [[...FROM_META, cond(e(UNREAD), "number:greater", "0")]]));
+for (let n = 1; n < ALERTS; n++) unreadAlert(379 + 2 * n, n, { follows: 377 + 2 * n, filter: { name: `เกิน ${n * PER_ALERT} เหตุการณ์`, conditions: [[cond(e(`length(${EVENTS}) - ${FIRST_READ}`), "number:greater", String(n * PER_ALERT))]] } });
 add({
   id: 10, module: "gateway:WebhookRespond", label: "ยืนยัน Webhook กับ Meta",
-  ...route(2, 0, "Meta verify (token ต้องตรง)", [HANDSHAKE]),
+  ...route(2, 2, "Meta verify (token ต้องตรง)", [HANDSHAKE]),
   config: { mapper: { status: 200, body: e("1.`hub.challenge`"), headers: [{ key: "Content-Type", value: "text/plain" }] } },
 });
 const ourPage = is(PAGE, "__PAGE_ID__");
 getRecord({
   id: 3, label: "อ่านสถานะสนทนา (key = PSID)",
-  ...route(2, 1, "เพจนี้เท่านั้น: รูป/ข้อความลูกค้า หรือพนักงานตอบเอง", [
+  ...route(2, 3, "เพจนี้เท่านั้น: รูป/ข้อความลูกค้า หรือพนักงานตอบเอง", [
     [ourPage, is(ECHO, "false"), not(PSID, ""), not(image(1), "")],
     [ourPage, is(ECHO, "false"), not(PSID, ""), not(TEXT, "")],
     [ourPage, is(ECHO, "true"), not(PSID, ""), is(ECHO_APP, "")],
@@ -238,23 +311,35 @@ saveState({ id: 11, label: "พนักงานตอบเอง → บอ�
   { status: "human", human_until_ts: e(`${NOW} + ${HUMAN_PAUSE_SEC}`) }, QUOTA_FIELDS, PSID);
 
 const PLEASE_CHECK = "ขอบคุณค่ะ ทีมงานกำลังตรวจสอบข้อมูล และจะตอบกลับในแชตนี้นะคะ ราคาที่แน่นอนต้องตรวจชิ้นงานจริงที่สาขาค่ะ";
-const handover = (id, at, why, over = {}, weight = `if(6.weight > 0; 6.weight; "ไม่มี")`) => {
-  staff({ id, label: "ส่งต่อพนักงาน", ...at }, `[PRECIOUS AI] ส่งต่อพนักงาน\nเหตุผล: ${why}\nPSID: ${e(SENDER)}\nน้ำหนักที่แจ้ง: ${e(weight)}\nความพร้อมในการเสนอราคา: NOT_READY\nการส่งราคาให้ลูกค้า: BLOCKED`);
+const handover = (id, at, why, over = {}, weight = `if(6.weight > 0; 6.weight; "ไม่มี")`, item = "3.item_id") => {
+  staff({ id, label: "ส่งต่อพนักงาน", ...at }, `[PRECIOUS AI] ส่งต่อพนักงาน\nเหตุผล: ${why}\nรายการ: ${e(item ? `ifempty(${item}; "ไม่มี")` : `"ยังไม่เริ่มรายการ"`)}\nPSID: ${e(SENDER)}\nน้ำหนักที่แจ้ง: ${e(weight)}\nความพร้อมในการเสนอราคา: NOT_READY\nการส่งราคาให้ลูกค้า: BLOCKED`);
   customer({ id: id + 1, label: "แจ้งลูกค้าว่าส่งต่อ", follows: id }, PLEASE_CHECK);
-  saveState({ id: id + 2, label: "ปิดรายการ: ส่งต่อ", follows: id + 1 }, { status: "handover", expires_ts: e(`${NOW} + ${PENDING_SEC}`), ...over });
+  saveState({ id: id + 2, label: "ปิดรายการ: ส่งต่อ", follows: id + 1 }, { status: "handover", handover_reason: why, expires_ts: e(`${NOW} + ${PENDING_SEC}`), ...(item ? { item_id: `{{${item}}}` } : {}), ...over });
 };
+
+// what an error handler does when a run cannot go on. Every module that can fail has one: Make switches a webhook
+// scenario off at its first unhandled error, and the queue would stand still behind it.
+const failed = (id, first, why, over, weight, item, settled = (last) => last) => { handover(first, { parent: { moduleId: id, kind: "errorHandler" } }, why, over, weight, item); add({ id: first + 3, module: "builtin:Ignore", follows: settled(first + 2) }); };
 
 // ==== 2. photos
 const hasPhoto = not(image(1), "");
 const usedToday = e(`if(${dayOver}; 0; ${zero("3.day_count")})`);
-customer({ id: 12, label: "ถามน้ำหนัก ชนิด ความบริสุทธิ์", ...route(5, 1, "รูปใหม่", [[...fromCustomer, hasPhoto, is(LIVE_SESSION, "false"), cond(usedToday, "number:less", String(MAX_PER_DAY))]]) },
+// dated by the event itself, not by the clock: the same message delivered again on a later day keeps its number
+const SENT_AT = `if(${ev("timestamp")} = ""; now; parseDate(substring(${ev("timestamp")}; 0; 10); "X"))`;
+const idOf = (kind) => `${kind}-${e(`formatDate(${SENT_AT}; "YYYYMMDD"; "Asia/Bangkok")`)}-${e(`substring(sha256(${MID}; "hex"; ${SENDER}); 0; 12)`)}`;
+const ITEM_ID = idOf("KR"); // one per item: it follows the item to the report, the button and the history
+const notSeen = cond(ITEM_ID, "text:notequal", e(`ifempty(3.item_id; "-")`)); // the photo that opened the current item, delivered again
+const newPhoto = [...fromCustomer, notSeen, hasPhoto, is(LIVE_SESSION, "false"), cond(usedToday, "number:less", String(MAX_PER_DAY))];
+const countToday = { day_ts: e(`if(${dayOver}; ${NOW}; ${zero("3.day_ts")})`), day_count: e(`if(${dayOver}; 1; ${zero("3.day_count")} + 1)`) };
+
+customer({ id: 12, label: "ถามน้ำหนัก ชนิด ความบริสุทธิ์", ...route(5, 1, "รูปใหม่", [newPhoto]) },
   "ได้รับรูปแล้วค่ะ รบกวนแจ้งน้ำหนักเป็นกรัม และถ้าทราบ แจ้งชนิดโลหะกับตราประทับหรือเปอร์เซ็นต์ด้วยนะคะ\nเช่น 5.25 กรัม ทอง 18K\n\nถ้าไม่ทราบน้ำหนัก พิมพ์ว่า ไม่ทราบ ได้เลยค่ะ");
 saveState({ id: 13, label: "เริ่มรายการใหม่", follows: 12 }, {
   status: "waiting_weight", photo_url: e(image(1)), photo_url_2: e(image(2)), photo_url_3: e(image(3)), photo_mid: e(MID), attempts: 0,
-  expires_ts: e(`${NOW} + ${SESSION_SEC}`), 
-  day_ts: e(`if(${dayOver}; ${NOW}; ${zero("3.day_ts")})`), day_count: e(`if(${dayOver}; 1; ${zero("3.day_count")} + 1)`),
+  item_id: ITEM_ID,
+  expires_ts: e(`${NOW} + ${SESSION_SEC}`), ...countToday,
 });
-saveState({ id: 14, label: "เพิ่มรูปในรายการเดิม (สูงสุด 3)", ...route(5, 2, "รูปเพิ่มระหว่างรอน้ำหนัก", [[...fromCustomer, hasPhoto, is(LIVE_SESSION, "true"), is(empty("3.photo_url_3"), "")]]) }, {
+saveState({ id: 14, label: "เพิ่มรูปในรายการเดิม (สูงสุด 3)", ...route(5, 2, "รูปเพิ่มระหว่างรอน้ำหนัก", [[...fromCustomer, notSeen, hasPhoto, is(LIVE_SESSION, "true"), is(empty("3.photo_url_3"), "")]]) }, {
   photo_url_2: e(`if(${empty("3.photo_url_2")} = ""; ${image(1)}; 3.photo_url_2)`),
   photo_url_3: e(`if(${empty("3.photo_url_2")} = ""; ""; ${image(1)})`),
   expires_ts: "{{3.expires_ts}}",
@@ -262,24 +347,24 @@ saveState({ id: 14, label: "เพิ่มรูปในรายการเ�
 
 // over the daily quota: tell staff once, then stay quiet until the day is over
 handover(15, route(5, 4, "เกินโควตารายวัน (แจ้งครั้งเดียว)", [[...fromCustomer, hasPhoto, is(LIVE_SESSION, "false"), cond(usedToday, "number:equal", String(MAX_PER_DAY))]]),
-  `ลูกค้าส่งรูปเกิน ${MAX_PER_DAY} รายการใน 24 ชั่วโมง`, { day_count: MAX_PER_DAY + 1 }, `"ไม่มี"`);
+  `ลูกค้าส่งรูปเกิน ${MAX_PER_DAY} รายการใน 24 ชั่วโมง`, { day_count: MAX_PER_DAY + 1 }, `"ไม่มี"`, null);
 
 // ==== 3. text while a session is open
-setVars({ id: 4, label: "แยกน้ำหนักจากข้อความ", ...route(5, 3, "ข้อความระหว่างรอข้อมูล", [
+setVars({ id: 6, label: "ตรวจน้ำหนัก / ข้อมูลที่ลูกค้าแจ้ง", ...route(5, 3, "ข้อความระหว่างรอข้อมูล", [
   [...fromCustomer, is(image(1), ""), not(TEXT, ""), is(status, "waiting_weight")],
   [...fromCustomer, is(image(1), ""), not(TEXT, ""), is(status, "waiting_purity")],
 ]) }, {
-  w: e(weightToken), has_unit: e(`if(contains(${T}; "กรัม"); "true"; "false")`), compact: e(`replace(${T}; " "; "")`), said: e(declaredText),
-});
-setVars({ id: 6, label: "ตรวจน้ำหนัก / ข้อมูลที่ลูกค้าแจ้ง", follows: 4 }, {
   weight: e(typedWeight),
-  d_metal: e(firstMatch("4.said", METAL_WORDS, "")),
-  d_grade: e(firstMatch("4.said", GRADE_WORDS, "")),
-  wants_human: e(`if(${HUMAN_WORDS.map((w) => `contains(4.compact; "${w}")`).join(" | ")}; "true"; "false")`),
-  doubt: e(`if(${DOUBT_WORDS.map((w) => `contains(4.compact; "${w}")`).join(" | ")}; "true"; "false")`),
+  d_metal: e(firstMatch(declaredText, METAL_WORDS, "")),
+  d_grade: e(firstMatch(declaredText, GRADE_WORDS, "")),
+  wants_human: e(`if(${anyOf(compact, HUMAN_WORDS)}; "true"; "false")`),
+  doubt: e(`if(${anyOf(compact, DOUBT_WORDS)}; "true"; "false")`),
   open: e(`if(${zero("3.expires_ts")} > ${NOW}; "true"; "false")`),
+  ai_day: e(`formatDate(now; "YYYY-MM-DD"; "Asia/Bangkok")`), ai_month: e(`formatDate(now; "YYYY-MM"; "Asia/Bangkok")`), // fixed here: one request is booked and settled in one month
+  request_id: idOf("RQ"), // one per message: the message that leads to an AI request names that request
   img_mid: IMG_MID, purity_status: PURITY_STATUS, auto_enabled: String(AUTO_APPRAISAL_MODE),
 });
+useIds([339, 370, 371, 372, 373], () => failed(6, 334, "อ่านข้อความของลูกค้าไม่สำเร็จ", {}, `"ไม่มี"`));
 add({ id: 7, module: "builtin:BasicRouter", label: "ขั้นตอนถัดไป", follows: 6 });
 
 customer({ id: 20, label: "หมดเวลา", ...route(7, 0, "เกิน 30 นาที", [[is("6.open", "false")]]) }, "รายการนี้หมดเวลาแล้วค่ะ รบกวนส่งรูปอีกครั้งนะคะ");
@@ -293,60 +378,89 @@ customer({ id: 22, label: "ถามน้ำหนักใหม่", ...route
 saveState({ id: 23, label: "นับครั้งที่ถามซ้ำ", follows: 22 }, { attempts: 1, expires_ts: e(`${NOW} + ${SESSION_SEC}`) }, STATE_FIELDS);
 
 const secondTry = [...waiting("waiting_weight"), is("6.wants_human", "false"), cond(e(zero("3.attempts")), "number:greater", "0")];
-handover(24, route(7, 2, "ขอคุยกับพนักงาน / ไม่ทราบน้ำหนัก / ผิดซ้ำ", [[...waiting("waiting_weight"), is("6.wants_human", "true")], ...badWeight(secondTry)]), "ลูกค้าไม่ทราบน้ำหนัก ขอคุยกับพนักงาน หรือพิมพ์น้ำหนักไม่ถูกต้อง 2 ครั้ง");
+handover(24, route(7, 2, "ขอคุยกับพนักงาน / ไม่ทราบน้ำหนัก / ผิดซ้ำ", [[...waiting("waiting_weight"), is("6.wants_human", "true")], ...badWeight(secondTry), [...waiting("waiting_weight"), is("6.wants_human", "false"), ...goodWeight, is(empty("3.item_id"), "")]]), "ลูกค้าไม่ทราบน้ำหนัก ขอคุยกับพนักงาน พิมพ์น้ำหนักไม่ถูกต้อง 2 ครั้ง หรือรายการไม่มีรหัส");
 
 // ==== 4. valuation: one pipeline, two sources (fresh vision result / saved one)
-const pipeline = (base, at, v, weight) => {
+const pipeline = (base, at, v, weight, afterReport = (id) => id) => {
   const [P, C, K] = [base + 1, CONFIG, base + 3];
-  const metalSeen = `if(ifempty(${v.metal}; "unknown") = "unknown"; ""; ${v.metal})`;
+  // answers outside the known lists count as "not seen", whatever the AI sends
+  const known = (x, list) => `switch(${empty(x)}; ${list.map((k) => `"${k}"; "${k}"`).join("; ")}; "")`;
+  const metalSeen = known(v.metal, ["gold", "silver", "platinum", "white_gold"]);
   const gradeSeen = stampGrade(v.stamp);
   const [dMetal, dGrade] = [`ifempty(6.d_metal; ${empty("3.declared_metal")})`, `ifempty(6.d_grade; ${empty("3.declared_grade")})`];
   const METAL = `ifempty(${metalSeen}; ifempty(${dMetal}; "unknown"))`;
   const GRADE = `ifempty(${gradeSeen}; ifempty(${dGrade}; "none"))`;
   const SOURCE = `if((${gradeSeen} != "") & (${metalSeen} != ""); "stamp"; if((${dMetal} != "") | (${dGrade} != ""); "customer"; "none"))`;
+  const [gradeRead, gradeGuess] = [v.gradeRead, v.estGrade].map((x) => known(x, Object.keys(FRACTION)));
+  const AI_CONFLICT = `(${gradeSeen} != "") & (((${gradeRead} != "") & (${gradeRead} != ${gradeSeen})) | ((${gradeGuess} != "") & (${gradeGuess} != ${gradeSeen})))`;
+  const DOUBT = `(6.doubt = "true") | (${empty("3.declared_doubt")} = "true")`;
   const CONFLICT = `((${dMetal} != "") & (${dMetal} != ${METAL})) | ((${dGrade} != "") & (${dGrade} != ${GRADE}))`;
   getRecord({ id: P, label: "ราคาโลหะ (metal:grade)", ...at }, "PRICING", `${e(METAL)}:${e(GRADE)}`);
   nextId(); // id of a handler that no longer exists
   const { num, isMock, stale, absurd, problems, record } = priceRules(P, METAL, GRADE);
+  const policy = policyRules(C);
+  const platedStamp = ["GP", "GF", "GE", "PLATED"].map((w) => `contains(upper(${empty(v.stamp)}); "${w}")`).join(" | ");
+  const PLATED = `contains(${v.flags}; "possible_plating") | ${platedStamp}`;
+  const weak = (x) => `((${empty(x)} != "high") & (${empty(x)} != "medium"))`;
+  const BUY_VALUE = `(round(${zero(weight)} * ${num("buy_price_per_gram")} * 100) / 100)`;
+  const FEE = `(round(${BUY_VALUE} * ${policy.pct}) / 100)`;
+  const NET = `(round((${BUY_VALUE} - ${FEE} - ${policy.thb}) * 100) / 100)`;
   const has = (code) => `contains(${v.flags}; "${code}")`;
   const weightOk = `(${zero(weight)} > 0) & (${zero(weight)} < 2000)`;
   const confirmed = `6.purity_status = "CONFIRMED"`;
   // The first true line blocks the price. An empty result is the only way to an offer.
-  const REASONS = [
-    [`(${weightOk}) = false`, "น้ำหนักไม่ครบหรือไม่ถูกต้อง"],
-    [`${empty(v.condition)} = "blurry"`, "ภาพไม่ชัด"],
-    [has("multiple_items"), "มีหลายชิ้นในภาพ"],
+  // Same rules as appraise.mjs; test.mjs compares the two. When only the last line (LOCKED) is left, the item has
+  // an AI_ESTIMATE that staff may see. It is never an offer.
+  const LOCKED = "ยังไม่ยืนยันความบริสุทธิ์ (UNCONFIRMED) รอพนักงานตรวจสอบ";
+  const UNKNOWN_STAMP = `(trim(${empty(v.stamp)}) != "") & (${gradeSeen} = "")`;
+  // rules that only a test of the real item can settle come first, so the status follows from the reason
+  const PHYSICAL = [
     [CONFLICT, "ข้อมูลที่ลูกค้าแจ้งไม่ตรงกับตราประทับ"],
-    [`6.doubt = "true"`, "ลูกค้าแจ้งว่ามีงานชุบ อัญมณี หรืออาจไม่แท้"],
+    [AI_CONFLICT, "เกรดที่ AI อ่านหรือคาดการณ์ไม่ตรงกับตราประทับ"],
+    [DOUBT, "ลูกค้าแจ้งว่ามีงานชุบ อัญมณี หรืออาจไม่แท้"],
+    [PLATED, "อาจเป็นงานชุบ"],
+    [has("non_metal_parts"), "มีหินหรือส่วนที่ไม่ใช่โลหะ ต้องใช้น้ำหนักโลหะสุทธิ"],
+    [UNKNOWN_STAMP, "ตราที่อ่านได้ไม่ตรงกับเกรดที่รู้จัก"],
+  ];
+  const REASONS = [
+    ...PHYSICAL,
+    [`${empty("3.item_id")} = ""`, "รายการไม่มีรหัส item_id"],
+    [`(${weightOk}) = false`, "น้ำหนักไม่ครบหรือไม่ถูกต้อง"],
+    [`(${empty(v.condition)} != "clear") & (${empty(v.condition)} != "partial")`, "ภาพไม่ชัด"],
+    [has("multiple_items"), "มีหลายชิ้นในภาพ"],
     [`${METAL} = "unknown"`, "ไม่ทราบชนิดโลหะ"],
     [`${GRADE} = "none"`, "ไม่ทราบความบริสุทธิ์"],
-    [`(${SOURCE} = "stamp") & ((ifempty(${v.confidence}; "low") = "low") | (ifempty(${v.metalConfidence}; "low") = "low"))`, "ความมั่นใจของการอ่านภาพต่ำ"],
-    [has("possible_plating"), "อาจเป็นงานชุบ"],
-    [has("non_metal_parts"), "มีหินหรือส่วนที่ไม่ใช่โลหะ ต้องใช้น้ำหนักโลหะสุทธิ"],
+    [`${weak(v.confidence)} | ${weak(v.metalConfidence)}`, "ความมั่นใจของการอ่านภาพต่ำ"],
     ...problems,
-    [`(${confirmed}) = false`, "ยังไม่ยืนยันความบริสุทธิ์ (UNCONFIRMED) รอพนักงานตรวจสอบ"],
+    ...policy.problems,
+    [`${NET} <= 0`, "มูลค่าหลังหักส่วนหักไม่เหลือเป็นบวก"],
+    [`(${confirmed}) = false`, LOCKED],
   ];
+  const AI_STATUS = `switch(${empty(`${K}.reason`)}; ${PHYSICAL.map(([, text]) => `"${text}"; "PHYSICAL_VERIFICATION_REQUIRED"`).join("; ")}; "${LOCKED}"; "AI_ESTIMATE"; ""; "AI_ESTIMATE"; "NEEDS_MORE_DATA")`;
+  const estimated = `(${K}.reason = "") | (${K}.reason = "${LOCKED}")`; // every rule but the purity lock passed
   const metalTh = (x) => `switch(${x}; "gold"; "ทอง"; "silver"; "เงิน"; "platinum"; "แพลทินัม"; "white_gold"; "ทองขาว (White Gold)"; "ไม่ทราบ")`;
   const gradeTh = `switch(${GRADE}; "9999"; "99.99%"; "999"; "99.9%"; "990"; "99%"; "965"; "96.5%"; "916"; "22K (916)"; "750"; "18K (750)"; "585"; "14K (585)"; "375"; "9K (375)"; "none"; "ไม่ทราบ"; ${GRADE})`;
   const money = (x) => `formatNumber(${x}; 2; "."; ",")`;
   const METAL_VALUE = `round(${zero(weight)} * ${num("purity_fraction")} * ${num("pure_price_per_gram")} * 100) / 100`;
-  const ESTIMATE = `round(${zero(weight)} * ${num("buy_price_per_gram")} * 100) / 100`;
   const QUOTE = `ประเมินเบื้องต้นจากรูปและน้ำหนักที่แจ้งค่ะ
 ชนิด: ${e(metalTh(METAL))} ${e(gradeTh)}
 ความบริสุทธิ์: ${e(`if(${confirmed}; "พนักงานตรวจสอบแล้ว"; "ยังไม่ยืนยัน")`)}
 น้ำหนัก: ${e(weight)} กรัม
-ราคารับซื้อเบื้องต้น: ${e(`if(${confirmed}; ${money(ESTIMATE)}; "NOT_AVAILABLE")`)} บาท
+ราคารับซื้อเบื้องต้น: ${e(`if(${confirmed}; ${money(NET)}; "NOT_AVAILABLE")`)} บาท
 
 ราคานี้ยังไม่ใช่ใบเสนอราคาค่ะ ราคาจริงขึ้นกับผลตรวจชิ้นงานที่สาขา`;
-  const OFFER = `substring(md5(${MID}); 0; 12)`;
+  const offerId = `{{3.item_id}}.${e(`${NOW} + ${PENDING_SEC}`)}`; // the item and the end of its approval window: one per report
   setVars({ id: K, label: "คำนวณมูลค่า (สูตรคงที่ ไม่ใช้ AI)", follows: P }, {
     reason: e(firstProblem(REASONS)),
     metal: e(METAL), grade: e(GRADE), source: e(SOURCE),
-    offer_id: e(OFFER), // ties the approve button to this result
-    button: `[{"text":"อนุมัติ ส่งราคานี้ให้ลูกค้า","callback_data":"ok:${e(SENDER)}:${e(OFFER)}"}]`,
-    metal_value: e(`if(${confirmed}; ${METAL_VALUE}; ignore)`), estimate: e(`if(${confirmed}; ${ESTIMATE}; ignore)`),
-    price_record: record, quote: jsonText(QUOTE), // ready for the JSON request; used only when reason is empty
+    metal_value: e(`if(${confirmed}; ${METAL_VALUE}; ignore)`), estimate: e(`if(${confirmed}; ${NET}; ignore)`),
+    buy_value: e(BUY_VALUE), fee: e(FEE), net: e(NET), pure_value: e(METAL_VALUE), // staff see these only when `estimated`
+    price_record: record, fee_record: policy.record, quote: jsonText(QUOTE), // ready for the JSON request; used only when reason is empty
+    offer_id: offerId,
+    button: `[{"text":"อนุมัติ ส่งราคานี้ให้ลูกค้า","callback_data":"ok:${e(SENDER)}:${offerId}"}]`,
+    offer_snapshot: snapshot({ offer_id: offerId, item_id: "{{3.item_id}}", request_id: e(empty(v.request)), psid: e(SENDER), page_id: e(PAGE), metal: e(METAL), grade: e(GRADE), purity_source: e(SOURCE), purity_status: "{{6.purity_status}}", weight_grams: e(zero(weight)), amount: e(NET) }, record, policy.record, jsonText(QUOTE)),
   });
+  useIds(base === 40 ? [344, 345, 346, 347, 348] : [353, 354, 355, 356, 357], () => failed(K, base === 40 ? 340 : 349, "คำนวณไม่สำเร็จ"));
   const AUTO = "AUTO_APPRAISAL_MODE";
   // Automatic price: every condition must hold. Anything else goes to staff.
   const autoRule = [is(`${K}.reason`, ""), is("6.purity_status", "CONFIRMED"), is("6.auto_enabled", "true"), is(empty(`${C}.mode`), AUTO), is(`${K}.source`, "stamp"), is(empty(v.confidence), "high"), is(empty(v.metalConfidence), "high"), cond(e(zero(`${C}.auto_max_estimate_thb`)), "number:greaterorequal", `{{${K}.estimate}}`)];
@@ -355,17 +469,27 @@ const pipeline = (base, at, v, weight) => {
   const MODE = `if(6.auto_enabled = "true"; ifempty(${C}.mode; "PILOT_MODE"); "PILOT_MODE")`; // the mode in effect
   const ok = (x) => e(`if(${K}.reason = ""; ${x}; ignore)`);
   const H = base + 4, D = base + 5;
-  putRecord({ id: H, label: "บันทึกประวัติ (ก่อนส่ง)", follows: K }, "HISTORY", `${e(SENDER)}:{{3.photo_mid}}`, {
-    valuation_id: `${e(SENDER)}:{{3.photo_mid}}`, page_id: e(PAGE), psid: e(SENDER),
-    metal_type: `{{${K}.metal}}`, purity_grade: `{{${K}.grade}}`, visible_stamp: e(`substring(${empty(v.stamp)}; 0; 40)`), purity_source: `{{${K}.source}}`,
+  const est = (x) => e(`if(${estimated}; ${x}; ignore)`);
+  const clip = (x, n) => e(`substring(${empty(x)}; 0; ${n})`);
+  // one record per item_id, written once: overwrite is off, so a repeated run can never replace it
+  putRecord({ id: H, label: "บันทึกประวัติ (ก่อนส่ง เขียนครั้งเดียวต่อ item_id)", follows: K }, "HISTORY", "{{3.item_id}}", {
+    valuation_id: "{{3.item_id}}", item_id: "{{3.item_id}}", request_id: e(empty(v.request)), page_id: e(PAGE), psid: e(SENDER),
+    metal_type: `{{${K}.metal}}`, purity_grade: `{{${K}.grade}}`, visible_stamp: clip(v.stamp, 40), purity_source: `{{${K}.source}}`,
     weight_grams: e(zero(weight)), purity_verified: e(confirmed), purity_status: "{{6.purity_status}}",
     market_price: ok(`${P}.pure_price_per_gram`), metal_value: ok(`${K}.metal_value`), estimated_value: ok(`${K}.estimate`),
     price_source: ok(`${P}.price_source`), price_updated_at: ok(`${P}.updated_at`),
     confidence: e(empty(v.confidence)), image_reference: "{{3.photo_mid}}",
     valuation_status: e(`if(${K}.reason = ""; "preliminary"; "insufficient_data")`), status_reason: `{{${K}.reason}}`,
+    // what the AI saw, what it guessed and what the customer said stay in separate fields
+    appraisal_status: e(AI_STATUS), ai_estimate_thb: est(`${K}.net`), estimate_price_record: est(`${K}.price_record`), estimate_fee_record: est(`${K}.fee_record`),
+    obs_object: clip(v.object, 60), obs_metal: e(metalSeen), obs_condition: e(empty(v.condition)), obs_metal_confidence: e(empty(v.metalConfidence)),
+    est_grade: e(gradeGuess), est_confidence: clip(v.estConfidence, 10), est_basis: clip(v.estBasis, 120),
+    cus_metal: e(dMetal), cus_grade: e(dGrade), cus_weight_g: e(zero(weight)),
+    ai_model: clip(v.model, 60), ai_tokens_in: e(zero(v.tokensIn)), ai_tokens_out: e(zero(v.tokensOut)),
+    offer_snapshot: ok(`${K}.offer_snapshot`), offer_hash: ok(seal(`${K}.offer_snapshot`)),
     mode: e(MODE), delivery: e(`if(${isAuto}; "auto"; "staff_review")`),
     prompt_version: PROMPT_VERSION, created_at: "{{now}}",
-  });
+  }, false);
   handler(H, "Resume");
   add({ id: D, module: "builtin:BasicRouter", label: "PILOT หรือ AUTO", follows: H });
 
@@ -380,6 +504,38 @@ const pipeline = (base, at, v, weight) => {
   const MOCK_TAG = e(`if(${isMock}; " [MOCK ข้อมูลทดสอบ ไม่ใช่ราคาจริง]"; "")`);
   const oneLine = (x) => `replace(${x}; newline; " ")`; // text read from a photo must not be able to add report lines
   const BAR = "=".repeat(32);
+  // -- second part: the appraisal (same content as report() in appraise.mjs, shortened to fit one Telegram message)
+  const said = (x, n) => `if(${["บาท", "ราคา", "กรัม", "฿", "thb", "baht"].map((w) => `contains(lower(${empty(x)}); "${w}")`).join(" | ")}; "(ตัดออก: AI เขียนถึงราคาหรือน้ำหนัก)"; ifempty(substring(${oneLine(empty(x))}; 0; ${n}); ${NONE}))`;
+  const gradeOr = (x) => `if((${empty(x)} = "") | (${empty(x)} = "none"); ${NONE}; ${x})`;
+  const STATUS_TH = `switch(${AI_STATUS}; "AI_ESTIMATE"; "AI ประเมินเบื้องต้น ยังไม่ยืนยัน"; "PHYSICAL_VERIFICATION_REQUIRED"; "ต้องตรวจทองจริง"; "ข้อมูลไม่เพียงพอ")`;
+  const from = (seenValue, value, none) => `if(${value} = "${none}"; "ไม่มี"; if(${seenValue} != ""; "ภาพ/ตราประทับ"; "ลูกค้าแจ้ง"))`;
+  const WORKING = fmt("น้ำหนัก @g กรัม × รับซื้อ @b = @v บาท หักส่วนหัก @p% (@f) และค่าคงที่ @t", { g: zero(weight), b: money(num("buy_price_per_gram")), v: money(`${K}.buy_value`), p: policy.pct, f: money(`${K}.fee`), t: money(policy.thb) });
+  const APPRAISAL = `
+
+KAI RICHY AI GOLD APPRAISAL
+${BAR}
+รหัสรายการ: {{3.item_id}}
+รหัสคำขอ: ${e(empty(v.request))}
+สถานะการประเมิน: ${e(AI_STATUS)} (${e(STATUS_TH)})
+เหตุผลที่ยังเสนอราคาไม่ได้: ${e(`ifempty(${K}.reason; "ไม่มี")`)}
+[AI อ่านจากภาพ]
+สภาพที่เห็น: ${e(said(v.notes, 160))}
+ความบริสุทธิ์ที่ AI คาดการณ์: ${e(gradeOr(gradeGuess))} | ความมั่นใจ: ${e(level(v.estConfidence))}
+เหตุผลที่คาดการณ์: ${e(said(v.estBasis, 120))}
+(เป็นการคาดการณ์ ไม่ใช่ผลตรวจ และไม่ใช้คำนวณราคา)
+[ลูกค้าแจ้ง]
+โลหะ: ${e(`if(${dMetal} = ""; ${NONE}; ${metalTh(dMetal)})`)} | เกรด: ${e(gradeOr(dGrade))} | น้ำหนัก: ${e(`if(${weightOk}; ${weight}; ${NONE})`)}
+[ผลตรวจทองจริงโดยพนักงาน]
+ยังไม่มีผลตรวจจริง
+[ค่าที่ใช้คำนวณ]
+โลหะ: ${e(metalTh(`${K}.metal`))} (ที่มา: ${e(from(metalSeen, METAL, "unknown"))}) | เกรด: ${e(gradeOr(`${K}.grade`))} (ที่มา: ${e(from(gradeSeen, GRADE, "none"))}) | น้ำหนัก: ลูกค้าแจ้ง
+[ราคาประเมินภายใน ยังไม่ยืนยัน ห้ามส่งลูกค้า]
+ผลประเมิน: ${e(`if(${estimated}; ${money(`${K}.net`)}; "ไม่คำนวณ เพราะข้อมูลไม่ผ่านเงื่อนไข")`)}${e(`if(${estimated}; " บาท"; "")`)}
+วิธีคำนวณ: ${e(`if(${estimated}; ${WORKING}; "-")`)}
+[ต้องตรวจเพิ่ม]
+ทดสอบความบริสุทธิ์และชั่งน้ำหนักของชิ้นงานจริง
+AI แนะนำให้ตรวจ: ${e(said(v.checks, 160))}
+${BAR}`;
   // Wording and order fixed by the owner (2026-12-28). A price for the item appears only when reason is empty.
   staff({ id: base + 7, label: "ส่งรายงานให้พนักงานตรวจ", ...route(D, 0, "พนักงานตรวจก่อน", staffRule) }, `KAI RICHY PRECIOUS METAL AI
 ${BAR}
@@ -411,70 +567,167 @@ PSID: ${e(SENDER)}
 [หมายเหตุ]
 ข้อมูลนี้เป็นการวิเคราะห์เบื้องต้น ไม่ใช่การรับรองความบริสุทธิ์
 ต้องผ่านการตรวจสอบและอนุมัติจากพนักงานก่อนเสนอราคา
-${BAR}`,
+${BAR}${APPRAISAL}`,
     { replyMarkupAssembleType: "reply_markup_enter", replyMarkup: `{"inline_keyboard":[${e(`if(${K}.reason = ""; ${K}.button; "")`)}]}` });
-  customer({ id: base + 8, label: "แจ้งลูกค้าว่ากำลังตรวจ (ไม่มีราคา)", follows: base + 7 }, PLEASE_CHECK);
+  customer({ id: base + 8, label: "แจ้งลูกค้าว่ากำลังตรวจ (ไม่มีราคา)", follows: afterReport(base + 7, 0) }, PLEASE_CHECK);
   saveState({ id: base + 9, label: "ปิดรายการ: รอพนักงาน", follows: base + 8 }, {
-    status: e(`if(${K}.reason = ""; "awaiting_approval"; "staff_review")`), expires_ts: e(`${NOW} + ${PENDING_SEC}`), photo_mid: "{{3.photo_mid}}",
-    offer_id: ok(`${K}.offer_id`), offer_metal: ok(`${K}.metal`), offer_grade: ok(`${K}.grade`), offer_price: ok(`${P}.buy_price_per_gram`),
+    status: e(`if(${K}.reason = ""; "awaiting_approval"; "staff_review")`), expires_ts: e(`${NOW} + ${PENDING_SEC}`), photo_mid: "{{3.photo_mid}}", item_id: "{{3.item_id}}", request_id: e(empty(v.request)),
+    offer_id: ok(`${K}.offer_id`), offer_source: ok(`${K}.source`), offer_weight: ok(zero(weight)), offer_amount: ok(`${K}.estimate`),
+    offer_snapshot: ok(`${K}.offer_snapshot`), offer_hash: ok(seal(`${K}.offer_snapshot`)), offer_metal: ok(`${K}.metal`), offer_grade: ok(`${K}.grade`), offer_price: ok(`${P}.buy_price_per_gram`),
     offer_price_record: ok(`${K}.price_record`), offer_text: ok(`${K}.quote`), // exactly what the customer will get; nothing is stored for a blocked item
     purity_status: "{{6.purity_status}}",
   });
 
   // -- automatic reply (AUTO_APPRAISAL_MODE)
   customer({ id: base + 10, label: "ส่งผลประเมินเบื้องต้นให้ลูกค้า", ...route(D, 1, "AUTO: ผ่านทุกเงื่อนไข", [autoRule]) }, `{{${K}.quote}}`);
-  saveState({ id: base + 11, label: "ปิดรายการ: ตอบอัตโนมัติ", follows: base + 10 }, { status: "done" });
+  saveState({ id: base + 11, label: "ปิดรายการ: ตอบอัตโนมัติ", follows: afterReport(base + 10, 1) }, { status: "done", item_id: "{{3.item_id}}" });
 };
 
-// fresh photo analysis
-add({ id: 30, module: "gateway:WebhookRespond", label: "ตอบ 200 ให้ Meta ก่อนเรียก AI", ...route(7, 3, "น้ำหนักถูกต้อง", [[...waiting("waiting_weight"), is("6.wants_human", "false"), ...goodWeight]]), config: { mapper: { status: 200, body: "EVENT_RECEIVED" } } });
-const visionFailed = (id, first) => { handover(first, { parent: { moduleId: id, kind: "errorHandler" } }, "วิเคราะห์ภาพไม่สำเร็จ"); add({ id: first + 3, module: "builtin:Ignore", follows: first + 2 }); };
-add({ id: 31, module: "open-router:makeAnApiCall", label: `Vision AI (${MODELS[0]}, prompt ${PROMPT_VERSION})`, follows: 30, config: { parameters: { __IMTCONN__: "__OPENROUTER_CONNECTION_ID__" }, mapper: { url: "/v1/chat/completions", method: "POST", headers: [{ key: "Content-Type", value: "application/json" }], body: vision } } });
-visionFailed(31, 80);
+// ==== AI budget: no request leaves unless every limit is set and not yet reached
+const [DAY, MONTH] = ["6.ai_day", "6.ai_month"];
+const [usedDay, usedMonth] = [["ai_day", DAY], ["ai_month", MONTH]].map(([f, now]) => `if(${empty(`${CONFIG}.${f}`)} = ${now}; ${zero(`${CONFIG}.${f}_count`)}; 0)`);
+const [limitDay, limitMonth, limitThb] = Object.entries(AI_CEILING).map(([f, max]) => `if(${zero(`${CONFIG}.${f}`)} > ${max}; ${max}; ${zero(`${CONFIG}.${f}`)})`);
+// money: reserved before the request, replaced by what it cost afterwards. A lost or timed-out request keeps its reservation.
+const usedThb = `if(${empty(`${CONFIG}.ai_month`)} = ${MONTH}; ${zero(`${CONFIG}.ai_month_thb`)}; 0)`;
+const satang = (x) => `(round((${x}) * 10000) / 10000)`;
+const up = (x) => `(ceil((${x}) * 10000) / 10000)`; // a cost is never rounded down
+const [IN, OUT] = ["prompt_tokens", "completion_tokens"].map((f) => zero(`31.body.usage.${f}`));
+const costAt = ([i, o]) => up(`((${IN} * ${i}) + (${OUT} * ${o})) / 1000000 * ${THB_PER_USD}`);
+const dearest = Object.values(AI_USD).sort((a, b) => b[1] - a[1])[0];
+// the model that answered, as the response names it (claude-haiku-5.5 and claude-haiku-5-5-<date> are the same)
+const ANSWERED = `replace(lower(${empty("31.body.model")}); "."; "-")`;
+const byModel = (each, other) => Object.entries(AI_USD).reduceRight((rest, [m, usd]) => `if(contains(${ANSWERED}; "${m.replaceAll(".", "-")}"); ${each(usd)}; ${rest})`, other);
+const NO_USAGE = `((${IN} <= 0) | (${OUT} <= 0))`;
+// the dearer of two figures: tokens x price, and what OpenRouter says it charged (usage.cost, in USD)
+const ACTUAL_THB = `max(if(${NO_USAGE}; ${AI_RESERVE_THB}; ${byModel(costAt, costAt(dearest))}); ${up(`${zero("31.body.usage.cost")} * ${THB_PER_USD}`)})`;
+// an answer that does not fit the approved prices closes the AI until the owner empties ai_hold
+const HOLD = `if(${ACTUAL_THB} > ${AI_RESERVE_THB}; "ต้นทุนจริงสูงกว่ายอดจอง ต้องตรวจราคาก่อนใช้ต่อ"; if((${NO_USAGE} = false) & (${byModel(() => "false", "true")}); "โมเดลที่ตอบไม่อยู่ในรายการราคาที่อนุมัติ"; ""))`;
+const ledger = (id, at, label, data, more, onError) => {
+  add({ id, module: "datastore:UpdateRecord", label, ...at, config: { parameters: { datastore: "__DS_CONFIG__" }, mapper: { key: "precious_ai", upsert: false, data: { ...data, ...more } } } });
+  if (onError) useIds([id + 1], () => handler(id, onError));
+  return id;
+};
+const booked = (thb) => ({ ai_month_thb: e(satang(`${usedThb} + ${thb}`)), ai_month_left_thb: e(satang(`${limitThb} - ${usedThb} - ${thb}`)) });
+// the requests of this month and the month before, each as |item:request:status|. A new entry replaces nothing.
+const sameMonth = `${empty(`${CONFIG}.ai_month`)} = ${MONTH}`;
+const claims = (status) => `${e(lost(`if(${sameMonth}; ${empty(`${CONFIG}.ai_items`)}; "")`))}|{{3.item_id}}:{{6.request_id}}:${status}|`;
+const settle = (id, after, status, thb) => ledger(id, { follows: after }, `ปิดยอดจอง AI: ${status}`, { ai_job_status: status, ai_job_actual_thb: e(thb), ai_items: claims(status), ...(thb === ACTUAL_THB ? { ai_hold: e(HOLD) } : {}) }, booked(thb), "Resume");
+const CLAIMS = `(${empty(`${CONFIG}.ai_items`)} + ${empty(`${CONFIG}.ai_items_prev`)})`;
+const claimMark = `("|" + ${empty("3.item_id")} + ":")`;
+const CLAIMED = `if(contains(${CLAIMS}; ${claimMark}); "true"; "false")`;
+const CLAIM = `split(first(split(last(split(${CLAIMS}; ${claimMark})); "|")); ":")`; // [request, status]
+const AI_STOP = firstProblem([
+  [`(${limitDay} <= 0) | (${limitMonth} <= 0) | (${limitThb} <= 0)`, "ยังไม่ได้ตั้งวงเงิน AI หรือปิดการใช้ AI ไว้"],
+  [`(${usedDay} < 0) | (${usedMonth} < 0) | (${usedThb} < 0) | ((${usedMonth} > 0) & (${usedThb} <= 0))`, "ตัวนับการใช้ AI ผิดปกติ"],
+  [`${empty(`${CONFIG}.ai_hold`)} != ""`, "หยุดใช้ AI ไว้จนกว่าเจ้าของจะตรวจ (ช่อง ai_hold)"],
+  [`${usedDay} >= ${limitDay}`, "ใช้ AI ครบจำนวนต่อวันแล้ว"],
+  [`${usedMonth} >= ${limitMonth}`, "ใช้ AI ครบจำนวนต่อเดือนแล้ว"],
+  [`(${usedThb} + ${AI_WORST_THB}) > ${limitThb}`, "วงเงิน AI ของเดือนนี้เหลือไม่พอสำหรับรายการถัดไป"],
+]);
+const readyForAi = [...waiting("waiting_weight"), is("6.wants_human", "false"), ...goodWeight, not(empty("3.item_id"), "")];
+useIds([303, 304, 305, 306, 307], () => handover(300, route(7, 5, "ครบข้อมูล แต่เกินวงเงิน AI", [[...readyForAi, is(CLAIMED, "false"), not(AI_STOP, "")]]), `${e(AI_STOP)} (ไม่ได้เรียก AI)`));
+
+// the AI was already asked about this item, but the run never got to the end: go on from what was stored, never ask again
+const OLD = 330;
+useIds([338], () => getRecord({ id: OLD, label: "ผลเดิมของรายการที่ค้าง", ...route(7, 6, "รายการนี้เคยเรียก AI แล้ว", [[...readyForAi, is(CLAIMED, "true")]]) }, "HISTORY", "{{3.item_id}}"));
+// the stored result counts only if it came from the very request that the list names
+const OLD_OK = `(${empty(`${OLD}.item_id`)} = 3.item_id) & (${empty(`${OLD}.request_id`)} != "") & (${empty(`${OLD}.request_id`)} = get(${CLAIM}; 1))`;
+const old = (f) => e(`if(${OLD_OK}; ifempty(${OLD}.${f}; "-"); "-")`);
+useIds([374, 375, 376, 377, 378], () => handover(331, { follows: OLD }, `${e(`if(${OLD_OK}; "ทำต่อจากผลเดิม ไม่ได้เรียก AI ซ้ำ"; "เคยเรียก AI แล้วแต่ไม่มีผลที่ตรงกับคำขอนั้น จึงไม่เรียกซ้ำ กรุณาประเมินเอง")`)}
+คำขอเดิม: ${e(`get(${CLAIM}; 1)`)} | สถานะการเรียก AI: ${e(`replace(get(${CLAIM}; 2); "RESERVED"; "LOST")`)}
+ผลเดิม: ${old("appraisal_status")} | โลหะ ${old("metal_type")} | เกรด ${old("purity_grade")} | น้ำหนักที่ใช้ ${old("weight_grams")} | ราคาประเมินภายใน ห้ามส่งลูกค้า ${old("ai_estimate_thb")}`));
+
+// fresh photo analysis. The webhook needs no answer of its own here: with sequential processing Make has already
+// answered 200 when the event joined the queue.
+const visionFailed = (id, first, job, thb) => failed(id, first, "วิเคราะห์ภาพไม่สำเร็จ", {}, undefined, undefined, (last) => settle(job, last, "FAILED", thb));
+// reserved before the request; not reserved = not sent. The item is written into the list in the same step, so a
+// retry, a repeated message or a restart can neither send it again nor count it twice.
+ledger(290, route(7, 3, "น้ำหนักถูกต้อง และอยู่ในวงเงิน AI", [[...readyForAi, is(CLAIMED, "false"), is(AI_STOP, "")]]), "จองวงเงินและจองรายการก่อนเรียก AI", {
+  ai_day: e(DAY), ai_day_count: e(`${usedDay} + 1`), ai_month: e(MONTH), ai_month_count: e(`${usedMonth} + 1`),
+  ai_items: claims("RESERVED"), ai_items_prev: e(lost(`if(${sameMonth}; ${empty(`${CONFIG}.ai_items_prev`)}; ${empty(`${CONFIG}.ai_items`)})`)),
+  ai_job_item: "{{3.item_id}}", ai_job_request: "{{6.request_id}}", ai_job_psid: e(SENDER), ai_job_status: "RESERVED", ai_job_at: e(NOW), ai_job_reserved_thb: AI_RESERVE_THB, ai_job_actual_thb: 0,
+}, booked(AI_RESERVE_THB));
+useIds([295, 296, 297, 298, 299], () => failed(290, 291, "จองวงเงิน AI ไม่สำเร็จ จึงไม่เรียก AI"));
+add({ id: 31, module: "open-router:makeAnApiCall", label: `Vision AI (${MODELS[0]}, prompt ${PROMPT_VERSION})`, follows: 290, config: { parameters: { __IMTCONN__: "__OPENROUTER_CONNECTION_ID__" }, mapper: { url: "/v1/chat/completions", method: "POST", headers: [{ key: "Content-Type", value: "application/json" }], body: vision } } });
+visionFailed(31, 80, 364, String(AI_RESERVE_THB)); // no answer: it may still be billed
 add({ id: 32, module: "json:ParseJSON", label: "อ่านผล JSON", follows: 31, config: { mapper: { json: e(`ifempty(31.body.choices[1].message.content; "invalid")`) } } });
-visionFailed(32, 84);
+visionFailed(32, 84, 366, ACTUAL_THB);
 add({ id: 33, module: "builtin:BasicRouter", label: "ข้อมูลพอไหม", follows: 32 });
 const needInfo = `if((${empty("32.visual_condition")} != "blurry") & (((${stampGrade("32.visible_stamp")} = "") & (${empty("6.d_grade")} = "")) | ((ifempty(32.metal_type; "unknown") = "unknown") & (${empty("6.d_metal")} = ""))); "true"; "false")`;
 customer({ id: 34, label: "ถามชนิดและความบริสุทธิ์", ...route(33, 0, "ยังไม่ทราบชนิดหรือความบริสุทธิ์", [[is(needInfo, "true")]]) }, "ยังอ่านตราประทับจากรูปไม่ได้ค่ะ รบกวนแจ้งชนิดโลหะและตราประทับหรือเปอร์เซ็นต์นะคะ เช่น ทอง 18K หรือ เงินแท้ 925\nถ้าไม่ทราบ พิมพ์ว่า ไม่ทราบ ได้เลยค่ะ");
 saveState({ id: 35, label: "เก็บผลวิเคราะห์ ไม่เรียก AI ซ้ำ", follows: 34 }, {
-  status: "waiting_purity", weight_grams: "{{6.weight}}", declared_metal: "{{6.d_metal}}", declared_grade: "{{6.d_grade}}",
+  status: "waiting_purity", weight_grams: "{{6.weight}}", declared_metal: "{{6.d_metal}}", declared_grade: "{{6.d_grade}}", declared_doubt: "{{6.doubt}}",
   v_object: e(`substring(${empty("32.object_type")}; 0; 60)`), v_metal: "{{32.metal_type}}", v_stamp: e(`substring(${empty("32.visible_stamp")}; 0; 40)`), v_condition: "{{32.visual_condition}}", v_confidence: "{{32.confidence}}", v_metal_confidence: "{{32.metal_confidence}}",
-  v_flags: e(`join(32.uncertainties; ",")`), expires_ts: e(`${NOW} + ${SESSION_SEC}`),
+  v_flags: e(`join(32.uncertainties; ",")`), v_notes: e(`substring(join(32.condition_notes; ", "); 0; 160)`), v_checks: e(`substring(join(32.check_points; ", "); 0; 160)`),
+  v_grade_read: e(`substring(${empty("32.purity_grade")}; 0; 20)`), v_est_grade: e(empty("32.purity_estimate.grade")), v_est_confidence: e(empty("32.purity_estimate.confidence")), v_est_basis: e(`substring(${empty("32.purity_estimate.basis")}; 0; 120)`),
+  request_id: "{{6.request_id}}", ai_model: e(`substring(${empty("31.body.model")}; 0; 60)`), ai_tokens_in: e(zero("31.body.usage.prompt_tokens")), ai_tokens_out: e(zero("31.body.usage.completion_tokens")), expires_ts: e(`${NOW} + ${SESSION_SEC}`),
 }, STATE_FIELDS);
+settle(368, 35, "DONE", ACTUAL_THB);
 pipeline(40, route(33, 1, "ข้อมูลพอ", [[is(needInfo, "false")]]),
-  { object: "32.object_type", metal: "32.metal_type", stamp: "32.visible_stamp", condition: "32.visual_condition", confidence: "32.confidence", metalConfidence: "32.metal_confidence", flags: `join(32.uncertainties; ",")` }, "6.weight");
+  { object: "32.object_type", metal: "32.metal_type", stamp: "32.visible_stamp", condition: "32.visual_condition", confidence: "32.confidence", metalConfidence: "32.metal_confidence", flags: `join(32.uncertainties; ",")`,
+    gradeRead: "32.purity_grade", estGrade: "32.purity_estimate.grade", estConfidence: "32.purity_estimate.confidence", estBasis: "32.purity_estimate.basis", notes: `join(32.condition_notes; ", ")`, checks: `join(32.check_points; ", ")`,
+    model: "31.body.model", tokensIn: "31.body.usage.prompt_tokens", tokensOut: "31.body.usage.completion_tokens", request: "6.request_id" }, "6.weight",
+  (id, arm) => settle([360, 362][arm], id, "DONE", ACTUAL_THB));
 // customer answered metal/purity: reuse the saved analysis
 pipeline(60, route(7, 4, "ตอบชนิด/ความบริสุทธิ์แล้ว", [waiting("waiting_purity")]),
-  { object: "3.v_object", metal: "3.v_metal", stamp: "3.v_stamp", condition: "3.v_condition", confidence: "3.v_confidence", metalConfidence: "3.v_metal_confidence", flags: empty("3.v_flags") }, "3.weight_grams");
+  { object: "3.v_object", metal: "3.v_metal", stamp: "3.v_stamp", condition: "3.v_condition", confidence: "3.v_confidence", metalConfidence: "3.v_metal_confidence", flags: empty("3.v_flags"),
+    gradeRead: "3.v_grade_read", estGrade: "3.v_est_grade", estConfidence: "3.v_est_confidence", estBasis: "3.v_est_basis", notes: "3.v_notes", checks: "3.v_checks",
+    model: "3.ai_model", tokensIn: "3.ai_tokens_in", tokensOut: "3.ai_tokens_out", request: "3.request_id" }, "3.weight_grams");
 
 // ==== 5. questions about selling gold (only when no item is open or waiting for staff)
 useIds([268, 272, 273], () => customer({ id: 264, label: "ตอบคำถามรับซื้อทอง (ข้อความคงที่)", ...route(5, 5, "คำถามรับซื้อทอง", [[...fromCustomer, is(image(1), ""), not(TEXT, ""), not(status, "waiting_weight"), not(status, "waiting_purity"), cond(e(zero("3.expires_ts")), "number:less", e(NOW)), is(ASKED, "true")]]) }, e(ANSWER)));
 
 // ==== 6. staff pressed the approve button in Telegram
-const [ITEM, PRICE] = [265, 269];
+const [ITEM, PRICE, HIST] = [265, 269, 318];
 const DATA = empty(`${EVENT}.callback_query.data`);
 const WHO = `get(split(${DATA}; ":"); 2)`;
-useIds([270], () => getRecord({ id: ITEM, label: "อ่านรายการที่รออนุมัติ", ...route(2, 2, "ปุ่มอนุมัติจากกลุ่มพนักงาน", [[...GENUINE.telegram, is(empty(`${EVENT}.callback_query.message.chat.id`), "__STAFF_CHAT_ID__"), is(`first(split(${DATA}; ":"))`, "ok")]]) }, "STATE", e(WHO)));
+useIds([270], () => getRecord({ id: ITEM, label: "อ่านรายการที่รออนุมัติ", ...route(2, 4, "ปุ่มอนุมัติจากกลุ่มพนักงาน", [[...GENUINE.telegram, is(empty(`${EVENT}.callback_query.message.chat.id`), "__STAFF_CHAT_ID__"), is(`first(split(${DATA}; ":"))`, "ok")]]) }, "STATE", e(WHO)));
 useIds([275], () => getRecord({ id: PRICE, label: "ตรวจราคาอีกครั้งก่อนส่ง", follows: ITEM }, "PRICING", `{{${ITEM}.offer_metal}}:{{${ITEM}.offer_grade}}`));
+useIds([319], () => getRecord({ id: HIST, label: "อ่านประวัติของรายการนี้", follows: PRICE }, "HISTORY", `{{${ITEM}.item_id}}`));
+// who pressed: the numeric Telegram id, sent by Telegram itself behind the secret token, against the owner's list.
+// Names and usernames are never read. An empty list means nobody can approve.
+const PRESSER = empty(`${EVENT}.callback_query.from.id`);
+const NOT_APPROVER = `(${PRESSER} = "") | (${chain(PRESSER, [..."0123456789"])} != "") | (contains(${fmt(",@list,", { list: `replace(${empty(`${CONFIG}.approver_ids`)}; " "; "")` })}; ${fmt(",@id,", { id: PRESSER })}) = false)`;
 // every price rule again on the record as it is now; the first true line refuses
 const NOW_PRICE = priceRules(PRICE, empty(`${ITEM}.offer_metal`), empty(`${ITEM}.offer_grade`));
+const NOW_FEE = policyRules(CONFIG);
 const REFUSED = firstProblem([
+  [NOT_APPROVER, "ผู้กดปุ่มไม่มีสิทธิ์อนุมัติ"],
   [`(${empty(`${ITEM}.status`)} != "awaiting_approval") | (${empty(`${ITEM}.offer_id`)} != get(split(${DATA}; ":"); 3))`, "รายการนี้ปิดแล้วหรือมีรายการใหม่แทน"],
   [`${zero(`${ITEM}.expires_ts`)} < ${NOW}`, "เกินเวลาอนุมัติ 2 ชั่วโมง"],
   [`${empty(`${ITEM}.purity_status`)} != "CONFIRMED"`, "ยังไม่ยืนยันความบริสุทธิ์ (UNCONFIRMED)"],
+  [`length(${empty(`${CONFIG}.approval_seal_secret`)}) < 32`, "ยังไม่ได้ตั้งกุญแจผนึกข้อมูลอนุมัติ"],
+  [`(${empty(`${ITEM}.offer_hash`)} = "") | (${seal(empty(`${ITEM}.offer_snapshot`))} != ${empty(`${ITEM}.offer_hash`)})`, "ข้อมูลของรายการถูกแก้หลังออกรายงาน"],
+  [`${empty(`${HIST}.item_id`)} = ""`, "ไม่พบประวัติของรายการนี้"],
+  [`(${empty(`${HIST}.decision`)} != "") | (${empty(`${HIST}.approval_hash`)} != "")`, "รายการนี้มีผลอนุมัติแล้ว"],
+  [[["item_id", "item_id"], ["request_id", "request_id"], ["offer_hash", "offer_hash"], ["offer_snapshot", "offer_snapshot"], ["psid", null], ["weight_grams", "offer_weight"], ["metal_type", "offer_metal"], ["purity_grade", "offer_grade"], ["estimated_value", "offer_amount"], ["purity_status", "purity_status"]].map(([h, i]) => `(${empty(`${HIST}.${h}`)} != ${i ? empty(`${ITEM}.${i}`) : WHO})`).join(" | "), "ประวัติของรายการไม่ตรงกับข้อมูลที่ออกรายงาน"],
   ...NOW_PRICE.problems,
+  ...NOW_FEE.problems,
   [`${NOW_PRICE.num("buy_price_per_gram")} != ${zero(`${ITEM}.offer_price`)}`, "ราคารับซื้อถูกแก้หลังออกรายงาน"],
 ]);
 // a price that is still valid but was edited after the report is refused too
 const SAME_RECORD = [NOW_PRICE.record, `{{${ITEM}.offer_price_record}}`];
-add({ id: 274, module: "builtin:BasicRouter", label: "อนุมัติได้ไหม", follows: PRICE });
+// the sealed text rebuilt from what is about to be used: the item, today's price record and today's deductions
+const SAME_EDITION = [snapshot({ offer_id: `{{${ITEM}.offer_id}}`, item_id: `{{${ITEM}.item_id}}`, request_id: `{{${ITEM}.request_id}}`, psid: e(WHO), page_id: `{{${ITEM}.page_id}}`, metal: `{{${ITEM}.offer_metal}}`, grade: `{{${ITEM}.offer_grade}}`, purity_source: `{{${ITEM}.offer_source}}`, purity_status: `{{${ITEM}.purity_status}}`, weight_grams: `{{${ITEM}.offer_weight}}`, amount: `{{${ITEM}.offer_amount}}` },
+  NOW_PRICE.record, NOW_FEE.record, `{{${ITEM}.offer_text}}`), `{{${ITEM}.offer_snapshot}}`];
+add({ id: 274, module: "builtin:BasicRouter", label: "อนุมัติได้ไหม", follows: HIST });
 // closed before sending: a second press can never send the price twice
-useIds([279], () => saveState({ id: 276, label: "ปิดรายการก่อนส่ง (กันส่งซ้ำ)", ...route(274, 0, "อนุมัติได้", [[is(REFUSED, ""), cond(SAME_RECORD[0], "text:equal", SAME_RECORD[1])]]) }, { status: "done", page_id: `{{${ITEM}.page_id}}`, last_mid: `{{${ITEM}.last_mid}}` }, QUOTA_FIELDS, WHO, ITEM));
-useIds([282, 285, 286], () => customer({ id: 278, label: "ส่งราคาที่พนักงานอนุมัติ", follows: 276 }, `{{${ITEM}.offer_text}}`, WHO));
-add({ id: 281, module: "datastore:UpdateRecord", label: "บันทึกผู้อนุมัติ", follows: 278, config: { parameters: { datastore: "__DS_HISTORY__" }, mapper: { key: `${e(WHO)}:{{${ITEM}.photo_mid}}`, upsert: false, data: { delivery: "staff_approved", approved_by: `{{${EVENT}.callback_query.from.id}}`, approved_at: "{{now}}" } } } });
-useIds([284], () => handler(281, "Resume"));
-useIds([287], () => staff({ id: 283, label: "ยืนยันว่าส่งแล้ว", follows: 281 }, `[PRECIOUS AI] ส่งราคาให้ลูกค้าแล้ว\nPSID: ${e(WHO)}`));
-useIds([280], () => staff({ id: 277, label: "แจ้งว่าอนุมัติไม่ได้", ...route(274, 1, "อนุมัติไม่ได้", [[not(REFUSED, "")], [cond(SAME_RECORD[0], "text:notequal", SAME_RECORD[1])]]) }, `[PRECIOUS AI] ไม่ได้ส่งราคา: ${e(`ifempty(${REFUSED}; "ข้อมูลราคาถูกแก้หลังออกรายงาน")`)}\nPSID: ${e(WHO)}\nกรุณาตอบเองในกล่องข้อความเพจ`));
+useIds([279], () => saveState({ id: 276, label: "ปิดรายการก่อนส่ง (กันส่งซ้ำ)", ...route(274, 0, "อนุมัติได้", [[is(REFUSED, ""), cond(SAME_RECORD[0], "text:equal", SAME_RECORD[1]), cond(SAME_EDITION[0], "text:equal", SAME_EDITION[1])]]) }, { status: "done", item_id: `{{${ITEM}.item_id}}`, page_id: `{{${ITEM}.page_id}}`, last_mid: `{{${ITEM}.last_mid}}` }, QUOTA_FIELDS, WHO, ITEM));
+// locked before sending: an approval that could not be recorded sends nothing
+const history = (at, data) => add({ module: "datastore:UpdateRecord", ...at, config: { parameters: { datastore: "__DS_HISTORY__" }, mapper: { key: `{{${ITEM}.item_id}}`, upsert: false, data } } });
+history({ id: 281, label: "ล็อกฉบับที่อนุมัติ และผู้อนุมัติ", follows: 276 }, {
+  decision: "APPROVED", approved_by: e(PRESSER), approved_at: "{{now}}", approved_offer_id: `{{${ITEM}.offer_id}}`,
+  approval_hash: e(seal(fmt("@offer|APPROVED|@who", { offer: `${ITEM}.offer_hash`, who: PRESSER }))), // checked by seal.mjs
+});
+useIds([321, 323], () => {
+  staff({ id: 320, label: "แจ้งว่าบันทึกอนุมัติไม่ได้", parent: { moduleId: 281, kind: "errorHandler" } }, `[PRECIOUS AI] ไม่ได้ส่งราคา: บันทึกการอนุมัติไม่สำเร็จ\nรายการ: {{${ITEM}.item_id}}\nPSID: ${e(WHO)}\nกรุณาตอบเองในกล่องข้อความเพจ`);
+  add({ id: 322, module: "builtin:Ignore", follows: 320 });
+});
+useIds([282, 285, 286], () => customer({ id: 278, label: "ส่งราคาที่พนักงานอนุมัติ", follows: 281 }, `{{${ITEM}.offer_text}}`, WHO));
+history({ id: 324, label: "บันทึกว่าส่งแล้ว", follows: 278 }, { delivery: "staff_approved" });
+useIds([284], () => handler(324, "Resume"));
+useIds([287], () => staff({ id: 283, label: "ยืนยันว่าส่งแล้ว", follows: 324 }, `[PRECIOUS AI] ส่งราคาให้ลูกค้าแล้ว\nรายการ: {{${ITEM}.item_id}}\nPSID: ${e(WHO)}`));
+useIds([280], () => staff({ id: 277, label: "แจ้งว่าอนุมัติไม่ได้", ...route(274, 1, "อนุมัติไม่ได้", [[not(REFUSED, "")], [cond(SAME_RECORD[0], "text:notequal", SAME_RECORD[1])], [cond(SAME_EDITION[0], "text:notequal", SAME_EDITION[1])]]) }, `[PRECIOUS AI] ไม่ได้ส่งราคา: ${e(`ifempty(${REFUSED}; "ข้อมูลราคาหรือส่วนหักถูกแก้หลังออกรายงาน")`)}\nรายการ: ${e(`ifempty(${ITEM}.item_id; "ไม่มี")`)}\nPSID: ${e(WHO)}\nผู้กด (Telegram ID): ${e(PRESSER)}\nกรุณาตอบเองในกล่องข้อความเพจ`));
 
 export const scenario = {
   teamId: "__TEAM_ID__",
@@ -486,8 +739,10 @@ export const scenario = {
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   const out = JSON.stringify(scenario, null, 2) + "\n";
+  const settings = JSON.stringify(RUN_SETTINGS, null, 2) + "\n";
   if (process.argv.includes("--check")) {
     if (readFileSync(here("scenario.json"), "utf8") !== out) { console.error("scenario.json is out of date: run node build.mjs"); process.exit(1); }
+    if (readFileSync(here("run-settings.json"), "utf8") !== settings) { console.error("run-settings.json is out of date: run node build.mjs"); process.exit(1); }
     console.log("scenario.json is up to date");
-  } else { writeFileSync(here("scenario.json"), out); console.log(`scenario.json: ${modules.length} modules, ${out.length} bytes`); }
+  } else { writeFileSync(here("run-settings.json"), settings); writeFileSync(here("scenario.json"), out); console.log(`scenario.json: ${modules.length} modules, ${out.length} bytes`); }
 }

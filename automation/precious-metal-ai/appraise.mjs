@@ -3,11 +3,12 @@
 //   node appraise.mjs input.json          print the Thai report
 //   node appraise.mjs input.json --json   print the full result
 // No network, no AI call, no Make. The AI reads and predicts; the arithmetic is fixed code, so a
-// language model can never invent or miscalculate a number. scenario.json does not use this file yet.
+// language model can never invent or miscalculate a number. scenario.json holds the same
+// rules as Make formulas (build.mjs); test.mjs runs both on the same items and compares them.
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { FRACTION, value } from "./pricing.mjs";
-import { AUTO_APPRAISAL_MODE, STAMP } from "./build.mjs";
+import { AUTO_APPRAISAL_MODE, FAKE_WORDS, STAMP } from "./build.mjs";
 
 export const MAX_PRICE_AGE_MIN = 24 * 60, MAX_FUTURE_MIN = 5, MAX_GRAMS = 2000;
 const METAL_TH = { gold: "ทอง", silver: "เงิน", platinum: "แพลทินัม", white_gold: "ทองขาว (White Gold)" };
@@ -32,8 +33,8 @@ const baht = (n) => n.toLocaleString("en-US", { minimumFractionDigits: 2, maximu
 const cents = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
 const when = (at) => { const d = new Date(new Date(at).getTime() + 7 * 36e5).toISOString(); return `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)} ${d.slice(11, 16)}`; };
 
-// ---- shop data: same rules as priceRules in build.mjs, and a wider ban on made-up prices
-const FAKE = /mock|\btest\b|demo|sample|ทดสอบ|สมมติ|จำลอง|ตัวอย่าง/i;
+// ---- shop data: same rules as priceRules and policyRules in build.mjs
+const FAKE = { test: (x) => FAKE_WORDS.some((w) => String(x).toLowerCase().includes(w)) };
 export function priceProblem(p, metal, grade, now) {
   if (!p || !p.metal_type) return "ไม่มีราคาสำหรับโลหะและความบริสุทธิ์นี้";
   if (p.metal_type !== metal || String(p.purity_grade) !== grade) return "ข้อมูลในตารางราคาไม่ตรงกับโลหะหรือเกรดนี้";

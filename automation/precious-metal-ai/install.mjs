@@ -17,7 +17,7 @@ export function install(scenario, { values, configKey, priceKeys }) {
   };
   const out = structuredClone(scenario);
   for (const m of out.modules) {
-    if (m.module !== "datastore:GetRecord") continue;
+    if (!["datastore:GetRecord", "datastore:UpdateRecord"].includes(m.module)) continue; // the AI counter updates the config record
     const { parameters: p, mapper } = m.config;
     if (p.datastore === "__DS_CONFIG__" && configKey) mapper.key = configKey;
     if (p.datastore === "__DS_PRICING__" && priceKeys) {
