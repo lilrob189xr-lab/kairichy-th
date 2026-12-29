@@ -11,6 +11,8 @@
     { "name": "photo_url_3", "type": "text" },
     { "name": "photo_mid", "type": "text" },
     { "name": "last_mid", "type": "text" },
+    { "name": "seen_mids", "type": "text" },
+    { "name": "item_ts", "type": "number" },
     { "name": "attempts", "type": "number" },
     { "name": "weight_grams", "type": "number" },
     { "name": "declared_metal", "type": "text" },
@@ -53,6 +55,9 @@
   ],
   "kairichy_precious_config": [
     { "name": "config_key", "type": "text", "required": true },
+    { "name": "run_open", "type": "text" },
+    { "name": "run_open_mid", "type": "text" },
+    { "name": "run_broken_mid", "type": "text" },
     { "name": "mode", "type": "text", "required": true },
     { "name": "auto_max_estimate_thb", "type": "number", "required": true },
     { "name": "updated_by", "type": "text" },

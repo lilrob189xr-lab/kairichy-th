@@ -245,18 +245,24 @@
       "version": 1,
       "config": {
         "parameters": {
-          "__IMTCONN__": "__STAFF_TELEGRAM_CONNECTION_ID__"
+          "datastore": "__DS_CONFIG__"
         },
         "mapper": {
-          "chatId": "__STAFF_CHAT_ID__",
-          "text": "[PRECIOUS AI] รายการก่อนหน้าหยุดกลางคัน หรือ Sequential processing ปิดอยู่\nรายการ: {{ifempty(263.ai_job_item; \"\")}}\nคำขอ: {{ifempty(263.ai_job_request; \"\")}}\nPSID: {{ifempty(263.ai_job_psid; \"\")}}\nไม่เรียก AI ซ้ำ และหยุดใช้ AI ทุกรายการจนกว่าเจ้าของจะตรวจยอด (ช่อง ai_hold)\nกรุณาตรวจและตอบลูกค้าเองในกล่องข้อความเพจ",
-          "parseMode": "",
-          "disableWebPagePreview": true
+          "key": "precious_ai",
+          "upsert": false,
+          "data": {
+            "run_open": "{{ifempty(263.ai_job_psid; \"\")}}",
+            "run_open_mid": "{{if(ifempty(263.run_open_mid; \"-\") = \"-\"; \"AI\"; ifempty(263.run_open_mid; \"-\"))}}",
+            "ai_job_status": "LOST",
+            "ai_hold": "รายการหยุดกลางคัน ยืนยันต้นทุนจริงไม่ได้ ต้องตรวจยอดที่ OpenRouter ก่อนใช้ต่อ",
+            "ai_items": "{{replace(ifempty(263.ai_items; \"\"); \":RESERVED|\"; \":LOST|\")}}",
+            "ai_items_prev": "{{replace(ifempty(263.ai_items_prev; \"\"); \":RESERVED|\"; \":LOST|\")}}"
+          }
         }
       },
-      "module": "telegram:SendReplyMessage",
-      "id": 325,
-      "label": "แจ้งรายการที่ค้าง",
+      "id": 326,
+      "module": "datastore:UpdateRecord",
+      "label": "ปิดรายการที่ค้าง (ยอดจองคงไว้)",
       "parent": {
         "moduleId": 2,
         "kind": "route",
@@ -274,6 +280,24 @@
           ]
         ]
       }
+    },
+    {
+      "version": 1,
+      "config": {
+        "parameters": {
+          "__IMTCONN__": "__STAFF_TELEGRAM_CONNECTION_ID__"
+        },
+        "mapper": {
+          "chatId": "__STAFF_CHAT_ID__",
+          "text": "[PRECIOUS AI] รายการก่อนหน้าหยุดกลางคัน หรือ Sequential processing ปิดอยู่\nรายการ: {{ifempty(263.ai_job_item; \"\")}}\nคำขอ: {{ifempty(263.ai_job_request; \"\")}}\nPSID: {{ifempty(263.ai_job_psid; \"\")}}\nไม่เรียก AI ซ้ำ และหยุดใช้ AI ทุกรายการจนกว่าเจ้าของจะตรวจยอด (ช่อง ai_hold)\nกรุณาตรวจและตอบลูกค้าเองในกล่องข้อความเพจ",
+          "parseMode": "",
+          "disableWebPagePreview": true
+        }
+      },
+      "module": "telegram:SendReplyMessage",
+      "id": 325,
+      "label": "แจ้งรายการที่ค้าง",
+      "follows": 326
     },
     {
       "version": 1,
@@ -327,33 +351,11 @@
       "version": 1,
       "config": {
         "parameters": {
-          "datastore": "__DS_CONFIG__"
-        },
-        "mapper": {
-          "key": "precious_ai",
-          "upsert": false,
-          "data": {
-            "ai_job_status": "LOST",
-            "ai_hold": "รายการหยุดกลางคัน ยืนยันต้นทุนจริงไม่ได้ ต้องตรวจยอดที่ OpenRouter ก่อนใช้ต่อ",
-            "ai_items": "{{replace(ifempty(263.ai_items; \"\"); \":RESERVED|\"; \":LOST|\")}}",
-            "ai_items_prev": "{{replace(ifempty(263.ai_items_prev; \"\"); \":RESERVED|\"; \":LOST|\")}}"
-          }
-        }
-      },
-      "id": 326,
-      "module": "datastore:UpdateRecord",
-      "label": "ปิดรายการที่ค้าง (ยอดจองคงไว้)",
-      "follows": 325
-    },
-    {
-      "version": 1,
-      "config": {
-        "parameters": {
           "__IMTCONN__": "__STAFF_TELEGRAM_CONNECTION_ID__"
         },
         "mapper": {
           "chatId": "__STAFF_CHAT_ID__",
-          "text": "[PRECIOUS AI] ปิดรายการ AI ที่ค้างไม่สำเร็จ ระบบไม่เรียก AI จนกว่าจะปิดได้\nรายการ: {{ifempty(263.ai_job_item; \"\")}}",
+          "text": "[PRECIOUS AI] ปิดรายการ AI ที่ค้างไม่สำเร็จ ระบบไม่เรียก AI จนกว่าจะปิดได้\nรายการ: {{ifempty(263.ai_job_item; \"\")}}\nคำขอ: {{ifempty(263.ai_job_request; \"\")}}\nPSID: {{ifempty(263.ai_job_psid; \"\")}}\nกรุณาตรวจและตอบลูกค้าเองในกล่องข้อความเพจ",
           "parseMode": "",
           "disableWebPagePreview": true
         }
@@ -379,7 +381,7 @@
             "record_key": "alert:{{parseNumber(formatDate(now; \"X\"))}}:407:{{substring(sha256(ifempty(1.value; \"\"); \"hex\"; \"alert\"); 0; 12)}}",
             "page_id": "__PAGE_ID__",
             "status": "alert_failed",
-            "alert_text": "[PRECIOUS AI] ปิดรายการ AI ที่ค้างไม่สำเร็จ ระบบไม่เรียก AI จนกว่าจะปิดได้\nรายการ: {{ifempty(263.ai_job_item; \"\")}}",
+            "alert_text": "[PRECIOUS AI] ปิดรายการ AI ที่ค้างไม่สำเร็จ ระบบไม่เรียก AI จนกว่าจะปิดได้\nรายการ: {{ifempty(263.ai_job_item; \"\")}}\nคำขอ: {{ifempty(263.ai_job_request; \"\")}}\nPSID: {{ifempty(263.ai_job_psid; \"\")}}\nกรุณาตรวจและตอบลูกค้าเองในกล่องข้อความเพจ",
             "expires_ts": 0,
             "created_at": "{{now}}"
           }
@@ -440,7 +442,7 @@
       "parent": {
         "moduleId": 2,
         "kind": "route",
-        "index": 1
+        "index": 2
       },
       "filter": {
         "name": "มีข้อความที่ระบบไม่ได้อ่าน",
@@ -989,7 +991,7 @@
       "parent": {
         "moduleId": 2,
         "kind": "route",
-        "index": 2
+        "index": 3
       },
       "filter": {
         "name": "หลายเหตุการณ์ และมี echo",
@@ -1183,7 +1185,7 @@
       "parent": {
         "moduleId": 2,
         "kind": "route",
-        "index": 3
+        "index": 4
       },
       "filter": {
         "name": "Meta verify (token ต้องตรง)",
@@ -1225,7 +1227,7 @@
       "parent": {
         "moduleId": 2,
         "kind": "route",
-        "index": 4
+        "index": 6
       },
       "filter": {
         "name": "เพจนี้เท่านั้น: รูป/ข้อความลูกค้า หรือพนักงานตอบเอง",
@@ -1363,6 +1365,650 @@
       "version": 1,
       "config": {
         "parameters": {
+          "__IMTCONN__": "__STAFF_TELEGRAM_CONNECTION_ID__"
+        },
+        "mapper": {
+          "chatId": "__STAFF_CHAT_ID__",
+          "text": "[PRECIOUS AI] ติดตาม: ระบบหยุดกลางคันขณะดูแลลูกค้ารายนี้ (เรื่องนี้อาจเคยได้รับแจ้งแล้ว)\nPSID: {{ifempty(263.run_open; \"\")}}\nลูกค้าอาจได้หรือไม่ได้รับคำตอบ กรุณาตรวจแชตและตอบลูกค้ารายนี้เอง บอทพักกับลูกค้ารายนี้ 30 นาที\nการส่งราคาให้ลูกค้า: BLOCKED",
+          "parseMode": "",
+          "disableWebPagePreview": true
+        }
+      },
+      "module": "telegram:SendReplyMessage",
+      "id": 900,
+      "label": "แจ้งข้อความที่ระบบหยุดกลางคัน",
+      "parent": {
+        "moduleId": 2,
+        "kind": "route",
+        "index": 1
+      },
+      "filter": {
+        "name": "มีข้อความค้างจากรอบก่อน",
+        "conditions": [
+          [
+            {
+              "a": "{{if((ifempty(263.ai_job_status; \"\") = \"RESERVED\") & (ifempty(263.ai_job_psid; \"\") = ifempty(263.run_open; \"-\")); \"-\"; ifempty(263.run_open_mid; \"-\"))}}",
+              "o": "text:notequal",
+              "b": "-"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "version": 1,
+      "config": {
+        "parameters": {
+          "datastore": "__DS_STATE__"
+        },
+        "mapper": {
+          "key": "alert:{{parseNumber(formatDate(now; \"X\"))}}:900:{{substring(sha256(ifempty(1.value; \"\"); \"hex\"; \"alert\"); 0; 12)}}",
+          "overwrite": true,
+          "data": {
+            "record_key": "alert:{{parseNumber(formatDate(now; \"X\"))}}:900:{{substring(sha256(ifempty(1.value; \"\"); \"hex\"; \"alert\"); 0; 12)}}",
+            "page_id": "__PAGE_ID__",
+            "status": "alert_failed",
+            "alert_text": "[PRECIOUS AI] ติดตาม: ระบบหยุดกลางคันขณะดูแลลูกค้ารายนี้ (เรื่องนี้อาจเคยได้รับแจ้งแล้ว)\nPSID: {{ifempty(263.run_open; \"\")}}\nลูกค้าอาจได้หรือไม่ได้รับคำตอบ กรุณาตรวจแชตและตอบลูกค้ารายนี้เอง บอทพักกับลูกค้ารายนี้ 30 นาที\nการส่งราคาให้ลูกค้า: BLOCKED",
+            "expires_ts": 0,
+            "created_at": "{{now}}"
+          }
+        }
+      },
+      "module": "datastore:AddRecord",
+      "id": 906,
+      "label": "เก็บการแจ้งเตือนที่ส่งไม่สำเร็จ",
+      "parent": {
+        "moduleId": 900,
+        "kind": "errorHandler"
+      }
+    },
+    {
+      "version": 1,
+      "config": {
+        "mapper": {}
+      },
+      "id": 907,
+      "module": "builtin:Resume",
+      "parent": {
+        "moduleId": 906,
+        "kind": "errorHandler"
+      }
+    },
+    {
+      "version": 1,
+      "config": {
+        "mapper": {}
+      },
+      "id": 905,
+      "module": "builtin:Resume",
+      "follows": 906
+    },
+    {
+      "version": 1,
+      "config": {
+        "parameters": {
+          "datastore": "__DS_CONFIG__"
+        },
+        "mapper": {
+          "key": "precious_ai",
+          "upsert": false,
+          "data": {
+            "run_open": "-",
+            "run_open_mid": "-",
+            "run_broken_mid": "{{if(ifempty(263.run_open_mid; \"-\") = \"-\"; ifempty(263.run_broken_mid; \"-\"); ifempty(263.run_open_mid; \"-\"))}}",
+            "read_hold_psids": "{{if(contains(if(ifempty(263.read_hold_until_ts; 0) > parseNumber(formatDate(now; \"X\")); ifempty(263.read_hold_psids; \"\"); \"\"); replace(\"|@id|\"; \"@id\"; ifempty(263.run_open; \"\"))); if(ifempty(263.read_hold_until_ts; 0) > parseNumber(formatDate(now; \"X\")); ifempty(263.read_hold_psids; \"\"); \"\"); if(ifempty(263.read_hold_until_ts; 0) > parseNumber(formatDate(now; \"X\")); ifempty(263.read_hold_psids; \"\"); \"\") + replace(\"|@id|\"; \"@id\"; ifempty(263.run_open; \"\")))}}",
+            "read_hold_until_ts": "{{parseNumber(formatDate(now; \"X\")) + 1800}}"
+          }
+        }
+      },
+      "id": 901,
+      "module": "datastore:UpdateRecord",
+      "label": "ปิดข้อความค้างที่แจ้งแล้ว และพักบอทกับลูกค้ารายนี้ 30 นาที",
+      "follows": 900
+    },
+    {
+      "version": 1,
+      "config": {
+        "parameters": {
+          "__IMTCONN__": "__STAFF_TELEGRAM_CONNECTION_ID__"
+        },
+        "mapper": {
+          "chatId": "__STAFF_CHAT_ID__",
+          "text": "[PRECIOUS AI] ปิดข้อความค้างไม่สำเร็จ อาจมีข้อความติดตามเรื่องเดิมอีก\nPSID: {{ifempty(263.run_open; \"\")}}",
+          "parseMode": "",
+          "disableWebPagePreview": true
+        }
+      },
+      "module": "telegram:SendReplyMessage",
+      "id": 909,
+      "label": "แจ้งพนักงาน: บันทึกไม่สำเร็จ",
+      "parent": {
+        "moduleId": 901,
+        "kind": "errorHandler"
+      }
+    },
+    {
+      "version": 1,
+      "config": {
+        "parameters": {
+          "datastore": "__DS_STATE__"
+        },
+        "mapper": {
+          "key": "alert:{{parseNumber(formatDate(now; \"X\"))}}:909:{{substring(sha256(ifempty(1.value; \"\"); \"hex\"; \"alert\"); 0; 12)}}",
+          "overwrite": true,
+          "data": {
+            "record_key": "alert:{{parseNumber(formatDate(now; \"X\"))}}:909:{{substring(sha256(ifempty(1.value; \"\"); \"hex\"; \"alert\"); 0; 12)}}",
+            "page_id": "__PAGE_ID__",
+            "status": "alert_failed",
+            "alert_text": "[PRECIOUS AI] ปิดข้อความค้างไม่สำเร็จ อาจมีข้อความติดตามเรื่องเดิมอีก\nPSID: {{ifempty(263.run_open; \"\")}}",
+            "expires_ts": 0,
+            "created_at": "{{now}}"
+          }
+        }
+      },
+      "module": "datastore:AddRecord",
+      "id": 911,
+      "label": "เก็บการแจ้งเตือนที่ส่งไม่สำเร็จ",
+      "parent": {
+        "moduleId": 909,
+        "kind": "errorHandler"
+      }
+    },
+    {
+      "version": 1,
+      "config": {
+        "mapper": {}
+      },
+      "id": 912,
+      "module": "builtin:Resume",
+      "parent": {
+        "moduleId": 911,
+        "kind": "errorHandler"
+      }
+    },
+    {
+      "version": 1,
+      "config": {
+        "mapper": {}
+      },
+      "id": 910,
+      "module": "builtin:Resume",
+      "follows": 911
+    },
+    {
+      "version": 1,
+      "config": {
+        "mapper": {}
+      },
+      "id": 908,
+      "module": "builtin:Resume",
+      "follows": 909
+    },
+    {
+      "version": 1,
+      "config": {
+        "parameters": {
+          "datastore": "__DS_CONFIG__"
+        },
+        "mapper": {
+          "key": "precious_ai",
+          "upsert": false,
+          "data": {
+            "run_open": "-",
+            "run_open_mid": "-",
+            "run_broken_mid": "{{if(ifempty(263.run_open_mid; \"-\") = \"-\"; ifempty(263.run_broken_mid; \"-\"); ifempty(263.run_open_mid; \"-\"))}}"
+          }
+        }
+      },
+      "id": 902,
+      "module": "datastore:UpdateRecord",
+      "label": "ปิดบันทึกของรายการ AI ที่แจ้งแล้ว",
+      "follows": 325
+    },
+    {
+      "version": 1,
+      "config": {
+        "parameters": {
+          "__IMTCONN__": "__STAFF_TELEGRAM_CONNECTION_ID__"
+        },
+        "mapper": {
+          "chatId": "__STAFF_CHAT_ID__",
+          "text": "[PRECIOUS AI] ปิดบันทึกของรายการ AI ที่ค้างไม่สำเร็จ อาจมีข้อความติดตามเรื่องเดิมอีก\nPSID: {{ifempty(263.ai_job_psid; \"\")}}",
+          "parseMode": "",
+          "disableWebPagePreview": true
+        }
+      },
+      "module": "telegram:SendReplyMessage",
+      "id": 914,
+      "label": "แจ้งพนักงาน: บันทึกไม่สำเร็จ",
+      "parent": {
+        "moduleId": 902,
+        "kind": "errorHandler"
+      }
+    },
+    {
+      "version": 1,
+      "config": {
+        "parameters": {
+          "datastore": "__DS_STATE__"
+        },
+        "mapper": {
+          "key": "alert:{{parseNumber(formatDate(now; \"X\"))}}:914:{{substring(sha256(ifempty(1.value; \"\"); \"hex\"; \"alert\"); 0; 12)}}",
+          "overwrite": true,
+          "data": {
+            "record_key": "alert:{{parseNumber(formatDate(now; \"X\"))}}:914:{{substring(sha256(ifempty(1.value; \"\"); \"hex\"; \"alert\"); 0; 12)}}",
+            "page_id": "__PAGE_ID__",
+            "status": "alert_failed",
+            "alert_text": "[PRECIOUS AI] ปิดบันทึกของรายการ AI ที่ค้างไม่สำเร็จ อาจมีข้อความติดตามเรื่องเดิมอีก\nPSID: {{ifempty(263.ai_job_psid; \"\")}}",
+            "expires_ts": 0,
+            "created_at": "{{now}}"
+          }
+        }
+      },
+      "module": "datastore:AddRecord",
+      "id": 916,
+      "label": "เก็บการแจ้งเตือนที่ส่งไม่สำเร็จ",
+      "parent": {
+        "moduleId": 914,
+        "kind": "errorHandler"
+      }
+    },
+    {
+      "version": 1,
+      "config": {
+        "mapper": {}
+      },
+      "id": 917,
+      "module": "builtin:Resume",
+      "parent": {
+        "moduleId": 916,
+        "kind": "errorHandler"
+      }
+    },
+    {
+      "version": 1,
+      "config": {
+        "mapper": {}
+      },
+      "id": 915,
+      "module": "builtin:Resume",
+      "follows": 916
+    },
+    {
+      "version": 1,
+      "config": {
+        "mapper": {}
+      },
+      "id": 913,
+      "module": "builtin:Resume",
+      "follows": 914
+    },
+    {
+      "version": 1,
+      "config": {
+        "parameters": {
+          "datastore": "__DS_CONFIG__"
+        },
+        "mapper": {
+          "key": "precious_ai",
+          "upsert": false,
+          "data": {
+            "run_open": "{{if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\"))}}",
+            "run_open_mid": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}"
+          }
+        }
+      },
+      "id": 903,
+      "module": "datastore:UpdateRecord",
+      "label": "จดว่ากำลังดูแลข้อความนี้",
+      "parent": {
+        "moduleId": 2,
+        "kind": "route",
+        "index": 5
+      },
+      "filter": {
+        "name": "ข้อความลูกค้า",
+        "conditions": [
+          [
+            {
+              "a": "{{ifempty(get(266.entry; \"1.id\"); \"\")}}",
+              "o": "text:equal",
+              "b": "__PAGE_ID__"
+            },
+            {
+              "a": "{{if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\")}}",
+              "o": "text:equal",
+              "b": "false"
+            },
+            {
+              "a": "{{if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\"))}}",
+              "o": "text:notequal",
+              "b": ""
+            },
+            {
+              "a": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+              "o": "text:notequal",
+              "b": ""
+            },
+            {
+              "a": "{{if((ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.type\"); \"\") = \"image\") & (ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.payload.sticker_id\"); \"\") = \"\"); ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.payload.url\"); \"\"); \"\")}}",
+              "o": "text:notequal",
+              "b": ""
+            },
+            {
+              "a": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+              "o": "text:notequal",
+              "b": "{{ifempty(263.run_open_mid; \"-\")}}"
+            },
+            {
+              "a": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+              "o": "text:notequal",
+              "b": "{{ifempty(263.run_broken_mid; \"-\")}}"
+            }
+          ],
+          [
+            {
+              "a": "{{ifempty(get(266.entry; \"1.id\"); \"\")}}",
+              "o": "text:equal",
+              "b": "__PAGE_ID__"
+            },
+            {
+              "a": "{{if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\")}}",
+              "o": "text:equal",
+              "b": "false"
+            },
+            {
+              "a": "{{if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\"))}}",
+              "o": "text:notequal",
+              "b": ""
+            },
+            {
+              "a": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+              "o": "text:notequal",
+              "b": ""
+            },
+            {
+              "a": "{{ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")}}",
+              "o": "text:notequal",
+              "b": ""
+            },
+            {
+              "a": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+              "o": "text:notequal",
+              "b": "{{ifempty(263.run_open_mid; \"-\")}}"
+            },
+            {
+              "a": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+              "o": "text:notequal",
+              "b": "{{ifempty(263.run_broken_mid; \"-\")}}"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "version": 1,
+      "config": {
+        "parameters": {
+          "__IMTCONN__": "__STAFF_TELEGRAM_CONNECTION_ID__"
+        },
+        "mapper": {
+          "chatId": "__STAFF_CHAT_ID__",
+          "text": "[PRECIOUS AI] จดก่อนเริ่มดูแลข้อความไม่สำเร็จ ระบบทำงานต่อตามปกติ แต่ถ้าหยุดกลางคันจะไม่มีการแจ้งติดตาม\nPSID: {{if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\"))}}",
+          "parseMode": "",
+          "disableWebPagePreview": true
+        }
+      },
+      "module": "telegram:SendReplyMessage",
+      "id": 919,
+      "label": "แจ้งพนักงาน: บันทึกไม่สำเร็จ",
+      "parent": {
+        "moduleId": 903,
+        "kind": "errorHandler"
+      }
+    },
+    {
+      "version": 1,
+      "config": {
+        "parameters": {
+          "datastore": "__DS_STATE__"
+        },
+        "mapper": {
+          "key": "alert:{{parseNumber(formatDate(now; \"X\"))}}:919:{{substring(sha256(ifempty(1.value; \"\"); \"hex\"; \"alert\"); 0; 12)}}",
+          "overwrite": true,
+          "data": {
+            "record_key": "alert:{{parseNumber(formatDate(now; \"X\"))}}:919:{{substring(sha256(ifempty(1.value; \"\"); \"hex\"; \"alert\"); 0; 12)}}",
+            "page_id": "__PAGE_ID__",
+            "status": "alert_failed",
+            "alert_text": "[PRECIOUS AI] จดก่อนเริ่มดูแลข้อความไม่สำเร็จ ระบบทำงานต่อตามปกติ แต่ถ้าหยุดกลางคันจะไม่มีการแจ้งติดตาม\nPSID: {{if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\"))}}",
+            "expires_ts": 0,
+            "created_at": "{{now}}"
+          }
+        }
+      },
+      "module": "datastore:AddRecord",
+      "id": 921,
+      "label": "เก็บการแจ้งเตือนที่ส่งไม่สำเร็จ",
+      "parent": {
+        "moduleId": 919,
+        "kind": "errorHandler"
+      }
+    },
+    {
+      "version": 1,
+      "config": {
+        "mapper": {}
+      },
+      "id": 922,
+      "module": "builtin:Resume",
+      "parent": {
+        "moduleId": 921,
+        "kind": "errorHandler"
+      }
+    },
+    {
+      "version": 1,
+      "config": {
+        "mapper": {}
+      },
+      "id": 920,
+      "module": "builtin:Resume",
+      "follows": 921
+    },
+    {
+      "version": 1,
+      "config": {
+        "mapper": {}
+      },
+      "id": 918,
+      "module": "builtin:Resume",
+      "follows": 919
+    },
+    {
+      "version": 1,
+      "config": {
+        "parameters": {
+          "datastore": "__DS_CONFIG__"
+        },
+        "mapper": {
+          "key": "precious_ai",
+          "upsert": false,
+          "data": {
+            "run_open": "-",
+            "run_open_mid": "-"
+          }
+        }
+      },
+      "id": 904,
+      "module": "datastore:UpdateRecord",
+      "label": "ดูแลข้อความนี้จบแล้ว",
+      "parent": {
+        "moduleId": 2,
+        "kind": "route",
+        "index": 8
+      },
+      "filter": {
+        "name": "จบรอบ",
+        "conditions": [
+          [
+            {
+              "a": "{{ifempty(get(266.entry; \"1.id\"); \"\")}}",
+              "o": "text:equal",
+              "b": "__PAGE_ID__"
+            },
+            {
+              "a": "{{if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\")}}",
+              "o": "text:equal",
+              "b": "false"
+            },
+            {
+              "a": "{{if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\"))}}",
+              "o": "text:notequal",
+              "b": ""
+            },
+            {
+              "a": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+              "o": "text:notequal",
+              "b": ""
+            },
+            {
+              "a": "{{if((ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.type\"); \"\") = \"image\") & (ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.payload.sticker_id\"); \"\") = \"\"); ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.payload.url\"); \"\"); \"\")}}",
+              "o": "text:notequal",
+              "b": ""
+            },
+            {
+              "a": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+              "o": "text:notequal",
+              "b": "{{ifempty(263.run_open_mid; \"-\")}}"
+            },
+            {
+              "a": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+              "o": "text:notequal",
+              "b": "{{ifempty(263.run_broken_mid; \"-\")}}"
+            }
+          ],
+          [
+            {
+              "a": "{{ifempty(get(266.entry; \"1.id\"); \"\")}}",
+              "o": "text:equal",
+              "b": "__PAGE_ID__"
+            },
+            {
+              "a": "{{if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\")}}",
+              "o": "text:equal",
+              "b": "false"
+            },
+            {
+              "a": "{{if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\"))}}",
+              "o": "text:notequal",
+              "b": ""
+            },
+            {
+              "a": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+              "o": "text:notequal",
+              "b": ""
+            },
+            {
+              "a": "{{ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")}}",
+              "o": "text:notequal",
+              "b": ""
+            },
+            {
+              "a": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+              "o": "text:notequal",
+              "b": "{{ifempty(263.run_open_mid; \"-\")}}"
+            },
+            {
+              "a": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+              "o": "text:notequal",
+              "b": "{{ifempty(263.run_broken_mid; \"-\")}}"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "version": 1,
+      "config": {
+        "parameters": {
+          "__IMTCONN__": "__STAFF_TELEGRAM_CONNECTION_ID__"
+        },
+        "mapper": {
+          "chatId": "__STAFF_CHAT_ID__",
+          "text": "[PRECIOUS AI] ลบบันทึกเมื่อจบรอบไม่สำเร็จ อาจมีข้อความติดตามเกินมา 1 ครั้ง ทั้งที่ข้อความนี้ดูแลจบแล้ว\nPSID: {{if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\"))}}",
+          "parseMode": "",
+          "disableWebPagePreview": true
+        }
+      },
+      "module": "telegram:SendReplyMessage",
+      "id": 924,
+      "label": "แจ้งพนักงาน: บันทึกไม่สำเร็จ",
+      "parent": {
+        "moduleId": 904,
+        "kind": "errorHandler"
+      }
+    },
+    {
+      "version": 1,
+      "config": {
+        "parameters": {
+          "datastore": "__DS_STATE__"
+        },
+        "mapper": {
+          "key": "alert:{{parseNumber(formatDate(now; \"X\"))}}:924:{{substring(sha256(ifempty(1.value; \"\"); \"hex\"; \"alert\"); 0; 12)}}",
+          "overwrite": true,
+          "data": {
+            "record_key": "alert:{{parseNumber(formatDate(now; \"X\"))}}:924:{{substring(sha256(ifempty(1.value; \"\"); \"hex\"; \"alert\"); 0; 12)}}",
+            "page_id": "__PAGE_ID__",
+            "status": "alert_failed",
+            "alert_text": "[PRECIOUS AI] ลบบันทึกเมื่อจบรอบไม่สำเร็จ อาจมีข้อความติดตามเกินมา 1 ครั้ง ทั้งที่ข้อความนี้ดูแลจบแล้ว\nPSID: {{if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\"))}}",
+            "expires_ts": 0,
+            "created_at": "{{now}}"
+          }
+        }
+      },
+      "module": "datastore:AddRecord",
+      "id": 926,
+      "label": "เก็บการแจ้งเตือนที่ส่งไม่สำเร็จ",
+      "parent": {
+        "moduleId": 924,
+        "kind": "errorHandler"
+      }
+    },
+    {
+      "version": 1,
+      "config": {
+        "mapper": {}
+      },
+      "id": 927,
+      "module": "builtin:Resume",
+      "parent": {
+        "moduleId": 926,
+        "kind": "errorHandler"
+      }
+    },
+    {
+      "version": 1,
+      "config": {
+        "mapper": {}
+      },
+      "id": 925,
+      "module": "builtin:Resume",
+      "follows": 926
+    },
+    {
+      "version": 1,
+      "config": {
+        "mapper": {}
+      },
+      "id": 923,
+      "module": "builtin:Resume",
+      "follows": 924
+    },
+    {
+      "version": 1,
+      "config": {
+        "parameters": {
           "datastore": "__DS_STATE__"
         },
         "mapper": {
@@ -1373,6 +2019,7 @@
             "page_id": "{{ifempty(get(266.entry; \"1.id\"); \"\")}}",
             "status": "human",
             "last_mid": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+            "seen_mids": "|{{substring(sha256(ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\"); \"hex\"; \"seen\"); 0; 12)}}{{substring(ifempty(3.seen_mids; \"\"); 0; 767)}}",
             "day_ts": "{{3.day_ts}}",
             "day_count": "{{3.day_count}}",
             "expires_ts": 0,
@@ -1397,6 +2044,11 @@
               "a": "{{if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\")}}",
               "o": "text:equal",
               "b": "true"
+            },
+            {
+              "a": "{{if((ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\") != \"\") & contains(ifempty(3.seen_mids; \"\"); substring(sha256(ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\"); \"hex\"; \"seen\"); 0; 12)); \"true\"; \"false\")}}",
+              "o": "text:equal",
+              "b": "false"
             }
           ]
         ]
@@ -1509,6 +2161,11 @@
               "b": "true"
             },
             {
+              "a": "{{if(if((ifempty(263.ai_job_status; \"\") = \"RESERVED\") & (ifempty(263.ai_job_psid; \"\") = ifempty(263.run_open; \"-\")); \"-\"; ifempty(263.run_open_mid; \"-\")) = \"-\"; \"false\"; if(ifempty(263.run_open; \"\") = if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")); \"true\"; \"false\"))}}",
+              "o": "text:equal",
+              "b": "false"
+            },
+            {
               "a": "{{if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\")}}",
               "o": "text:equal",
               "b": "false"
@@ -1519,9 +2176,24 @@
               "b": "{{ifempty(3.last_mid; \"-\")}}"
             },
             {
+              "a": "{{if((ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\") != \"\") & contains(ifempty(3.seen_mids; \"\"); substring(sha256(ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\"); \"hex\"; \"seen\"); 0; 12)); \"true\"; \"false\")}}",
+              "o": "text:equal",
+              "b": "false"
+            },
+            {
               "a": "{{ifempty(3.human_until_ts; 0)}}",
               "o": "number:less",
               "b": "{{parseNumber(formatDate(now; \"X\"))}}"
+            },
+            {
+              "a": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+              "o": "text:notequal",
+              "b": "{{ifempty(263.run_open_mid; \"-\")}}"
+            },
+            {
+              "a": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+              "o": "text:notequal",
+              "b": "{{ifempty(263.run_broken_mid; \"-\")}}"
             }
           ],
           [
@@ -1541,9 +2213,24 @@
               "b": "{{ifempty(3.last_mid; \"-\")}}"
             },
             {
+              "a": "{{if((ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\") != \"\") & contains(ifempty(3.seen_mids; \"\"); substring(sha256(ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\"); \"hex\"; \"seen\"); 0; 12)); \"true\"; \"false\")}}",
+              "o": "text:equal",
+              "b": "false"
+            },
+            {
               "a": "{{ifempty(3.human_until_ts; 0)}}",
               "o": "number:less",
               "b": "{{parseNumber(formatDate(now; \"X\"))}}"
+            },
+            {
+              "a": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+              "o": "text:notequal",
+              "b": "{{ifempty(263.run_open_mid; \"-\")}}"
+            },
+            {
+              "a": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+              "o": "text:notequal",
+              "b": "{{ifempty(263.run_broken_mid; \"-\")}}"
             }
           ]
         ]
@@ -1891,6 +2578,11 @@
               "b": "false"
             },
             {
+              "a": "{{if(if((ifempty(263.ai_job_status; \"\") = \"RESERVED\") & (ifempty(263.ai_job_psid; \"\") = ifempty(263.run_open; \"-\")); \"-\"; ifempty(263.run_open_mid; \"-\")) = \"-\"; \"false\"; if(ifempty(263.run_open; \"\") = if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")); \"true\"; \"false\"))}}",
+              "o": "text:equal",
+              "b": "false"
+            },
+            {
               "a": "{{if((if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"false\") & (((length(split(join(map(map(flatten(map(266.entry; \"messaging\")); \"message\"); \"is_echo\"); \",\"); \"true\")) - 1) > (length(split(ifempty(1.value; \"\"); decodeURL(\"%22app_id%22:\"))) - 1)) | contains(ifempty(1.value; \"\"); \"__PAGE_INBOX_APP_ID__\")) & contains(\"|\" + join(map(map(flatten(map(266.entry; \"messaging\")); \"recipient\"); \"id\"); \"|\") + \"|\"; \"|\" + if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")) + \"|\"); \"true\"; \"false\")}}",
               "o": "text:equal",
               "b": "false"
@@ -1906,14 +2598,34 @@
               "b": "{{ifempty(3.last_mid; \"-\")}}"
             },
             {
+              "a": "{{if((ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\") != \"\") & contains(ifempty(3.seen_mids; \"\"); substring(sha256(ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\"); \"hex\"; \"seen\"); 0; 12)); \"true\"; \"false\")}}",
+              "o": "text:equal",
+              "b": "false"
+            },
+            {
               "a": "{{ifempty(3.human_until_ts; 0)}}",
               "o": "number:less",
               "b": "{{parseNumber(formatDate(now; \"X\"))}}"
             },
             {
+              "a": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+              "o": "text:notequal",
+              "b": "{{ifempty(263.run_open_mid; \"-\")}}"
+            },
+            {
+              "a": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+              "o": "text:notequal",
+              "b": "{{ifempty(263.run_broken_mid; \"-\")}}"
+            },
+            {
               "a": "KR-{{formatDate(if(ifempty(get(266.entry; \"1.messaging.1.timestamp\"); \"\") = \"\"; now; parseDate(substring(ifempty(get(266.entry; \"1.messaging.1.timestamp\"); \"\"); 0; 10); \"X\")); \"YYYYMMDD\"; \"Asia/Bangkok\")}}-{{substring(sha256(ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\"); \"hex\"; ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")); 0; 12)}}",
               "o": "text:notequal",
               "b": "{{ifempty(3.item_id; \"-\")}}"
+            },
+            {
+              "a": "{{if((if(ifempty(get(266.entry; \"1.messaging.1.timestamp\"); \"\") = \"\"; 0; parseNumber(ifempty(get(266.entry; \"1.messaging.1.timestamp\"); \"\"))) > 0) & (if(ifempty(get(266.entry; \"1.messaging.1.timestamp\"); \"\") = \"\"; 0; parseNumber(ifempty(get(266.entry; \"1.messaging.1.timestamp\"); \"\"))) < (ifempty(3.item_ts; 0) - 10000)); \"true\"; \"false\")}}",
+              "o": "text:equal",
+              "b": "false"
             },
             {
               "a": "{{if((ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.type\"); \"\") = \"image\") & (ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.payload.sticker_id\"); \"\") = \"\"); ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.payload.url\"); \"\"); \"\")}}",
@@ -2024,6 +2736,7 @@
             "page_id": "{{ifempty(get(266.entry; \"1.id\"); \"\")}}",
             "status": "waiting_weight",
             "last_mid": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+            "seen_mids": "|{{substring(sha256(ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\"); \"hex\"; \"seen\"); 0; 12)}}{{substring(ifempty(3.seen_mids; \"\"); 0; 767)}}",
             "day_ts": "{{if((parseNumber(formatDate(now; \"X\")) - ifempty(3.day_ts; 0)) > 86400; parseNumber(formatDate(now; \"X\")); ifempty(3.day_ts; 0))}}",
             "day_count": "{{if((parseNumber(formatDate(now; \"X\")) - ifempty(3.day_ts; 0)) > 86400; 1; ifempty(3.day_count; 0) + 1)}}",
             "expires_ts": "{{parseNumber(formatDate(now; \"X\")) + 1800}}",
@@ -2033,7 +2746,8 @@
             "photo_url_3": "{{if((ifempty(get(266.entry; \"1.messaging.1.message.attachments.3.type\"); \"\") = \"image\") & (ifempty(get(266.entry; \"1.messaging.1.message.attachments.3.payload.sticker_id\"); \"\") = \"\"); ifempty(get(266.entry; \"1.messaging.1.message.attachments.3.payload.url\"); \"\"); \"\")}}",
             "photo_mid": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
             "attempts": 0,
-            "item_id": "KR-{{formatDate(if(ifempty(get(266.entry; \"1.messaging.1.timestamp\"); \"\") = \"\"; now; parseDate(substring(ifempty(get(266.entry; \"1.messaging.1.timestamp\"); \"\"); 0; 10); \"X\")); \"YYYYMMDD\"; \"Asia/Bangkok\")}}-{{substring(sha256(ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\"); \"hex\"; ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")); 0; 12)}}"
+            "item_id": "KR-{{formatDate(if(ifempty(get(266.entry; \"1.messaging.1.timestamp\"); \"\") = \"\"; now; parseDate(substring(ifempty(get(266.entry; \"1.messaging.1.timestamp\"); \"\"); 0; 10); \"X\")); \"YYYYMMDD\"; \"Asia/Bangkok\")}}-{{substring(sha256(ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\"); \"hex\"; ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")); 0; 12)}}",
+            "item_ts": "{{if(ifempty(get(266.entry; \"1.messaging.1.timestamp\"); \"\") = \"\"; 0; parseNumber(ifempty(get(266.entry; \"1.messaging.1.timestamp\"); \"\")))}}"
           }
         }
       },
@@ -2132,7 +2846,9 @@
             "page_id": "{{ifempty(get(266.entry; \"1.id\"); \"\")}}",
             "status": "{{3.status}}",
             "last_mid": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+            "seen_mids": "|{{substring(sha256(ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\"); \"hex\"; \"seen\"); 0; 12)}}{{substring(ifempty(3.seen_mids; \"\"); 0; 767)}}",
             "item_id": "{{3.item_id}}",
+            "item_ts": "{{3.item_ts}}",
             "photo_url": "{{3.photo_url}}",
             "photo_url_2": "{{if(ifempty(3.photo_url_2; \"\") = \"\"; if((ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.type\"); \"\") = \"image\") & (ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.payload.sticker_id\"); \"\") = \"\"); ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.payload.url\"); \"\"); \"\"); 3.photo_url_2)}}",
             "photo_url_3": "{{if(ifempty(3.photo_url_2; \"\") = \"\"; \"\"; if((ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.type\"); \"\") = \"image\") & (ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.payload.sticker_id\"); \"\") = \"\"); ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.payload.url\"); \"\"); \"\"))}}",
@@ -2185,6 +2901,11 @@
               "b": "false"
             },
             {
+              "a": "{{if(if((ifempty(263.ai_job_status; \"\") = \"RESERVED\") & (ifempty(263.ai_job_psid; \"\") = ifempty(263.run_open; \"-\")); \"-\"; ifempty(263.run_open_mid; \"-\")) = \"-\"; \"false\"; if(ifempty(263.run_open; \"\") = if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")); \"true\"; \"false\"))}}",
+              "o": "text:equal",
+              "b": "false"
+            },
+            {
               "a": "{{if((if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"false\") & (((length(split(join(map(map(flatten(map(266.entry; \"messaging\")); \"message\"); \"is_echo\"); \",\"); \"true\")) - 1) > (length(split(ifempty(1.value; \"\"); decodeURL(\"%22app_id%22:\"))) - 1)) | contains(ifempty(1.value; \"\"); \"__PAGE_INBOX_APP_ID__\")) & contains(\"|\" + join(map(map(flatten(map(266.entry; \"messaging\")); \"recipient\"); \"id\"); \"|\") + \"|\"; \"|\" + if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")) + \"|\"); \"true\"; \"false\")}}",
               "o": "text:equal",
               "b": "false"
@@ -2200,14 +2921,34 @@
               "b": "{{ifempty(3.last_mid; \"-\")}}"
             },
             {
+              "a": "{{if((ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\") != \"\") & contains(ifempty(3.seen_mids; \"\"); substring(sha256(ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\"); \"hex\"; \"seen\"); 0; 12)); \"true\"; \"false\")}}",
+              "o": "text:equal",
+              "b": "false"
+            },
+            {
               "a": "{{ifempty(3.human_until_ts; 0)}}",
               "o": "number:less",
               "b": "{{parseNumber(formatDate(now; \"X\"))}}"
             },
             {
+              "a": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+              "o": "text:notequal",
+              "b": "{{ifempty(263.run_open_mid; \"-\")}}"
+            },
+            {
+              "a": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+              "o": "text:notequal",
+              "b": "{{ifempty(263.run_broken_mid; \"-\")}}"
+            },
+            {
               "a": "KR-{{formatDate(if(ifempty(get(266.entry; \"1.messaging.1.timestamp\"); \"\") = \"\"; now; parseDate(substring(ifempty(get(266.entry; \"1.messaging.1.timestamp\"); \"\"); 0; 10); \"X\")); \"YYYYMMDD\"; \"Asia/Bangkok\")}}-{{substring(sha256(ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\"); \"hex\"; ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")); 0; 12)}}",
               "o": "text:notequal",
               "b": "{{ifempty(3.item_id; \"-\")}}"
+            },
+            {
+              "a": "{{if((if(ifempty(get(266.entry; \"1.messaging.1.timestamp\"); \"\") = \"\"; 0; parseNumber(ifempty(get(266.entry; \"1.messaging.1.timestamp\"); \"\"))) > 0) & (if(ifempty(get(266.entry; \"1.messaging.1.timestamp\"); \"\") = \"\"; 0; parseNumber(ifempty(get(266.entry; \"1.messaging.1.timestamp\"); \"\"))) < (ifempty(3.item_ts; 0) - 10000)); \"true\"; \"false\")}}",
+              "o": "text:equal",
+              "b": "false"
             },
             {
               "a": "{{if((ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.type\"); \"\") = \"image\") & (ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.payload.sticker_id\"); \"\") = \"\"); ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.payload.url\"); \"\"); \"\")}}",
@@ -2335,6 +3076,11 @@
               "b": "false"
             },
             {
+              "a": "{{if(if((ifempty(263.ai_job_status; \"\") = \"RESERVED\") & (ifempty(263.ai_job_psid; \"\") = ifempty(263.run_open; \"-\")); \"-\"; ifempty(263.run_open_mid; \"-\")) = \"-\"; \"false\"; if(ifempty(263.run_open; \"\") = if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")); \"true\"; \"false\"))}}",
+              "o": "text:equal",
+              "b": "false"
+            },
+            {
               "a": "{{if((if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"false\") & (((length(split(join(map(map(flatten(map(266.entry; \"messaging\")); \"message\"); \"is_echo\"); \",\"); \"true\")) - 1) > (length(split(ifempty(1.value; \"\"); decodeURL(\"%22app_id%22:\"))) - 1)) | contains(ifempty(1.value; \"\"); \"__PAGE_INBOX_APP_ID__\")) & contains(\"|\" + join(map(map(flatten(map(266.entry; \"messaging\")); \"recipient\"); \"id\"); \"|\") + \"|\"; \"|\" + if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")) + \"|\"); \"true\"; \"false\")}}",
               "o": "text:equal",
               "b": "false"
@@ -2350,9 +3096,24 @@
               "b": "{{ifempty(3.last_mid; \"-\")}}"
             },
             {
+              "a": "{{if((ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\") != \"\") & contains(ifempty(3.seen_mids; \"\"); substring(sha256(ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\"); \"hex\"; \"seen\"); 0; 12)); \"true\"; \"false\")}}",
+              "o": "text:equal",
+              "b": "false"
+            },
+            {
               "a": "{{ifempty(3.human_until_ts; 0)}}",
               "o": "number:less",
               "b": "{{parseNumber(formatDate(now; \"X\"))}}"
+            },
+            {
+              "a": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+              "o": "text:notequal",
+              "b": "{{ifempty(263.run_open_mid; \"-\")}}"
+            },
+            {
+              "a": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+              "o": "text:notequal",
+              "b": "{{ifempty(263.run_broken_mid; \"-\")}}"
             },
             {
               "a": "{{if((ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.type\"); \"\") = \"image\") & (ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.payload.sticker_id\"); \"\") = \"\"); ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.payload.url\"); \"\"); \"\")}}",
@@ -2537,6 +3298,7 @@
             "page_id": "{{ifempty(get(266.entry; \"1.id\"); \"\")}}",
             "status": "handover",
             "last_mid": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+            "seen_mids": "|{{substring(sha256(ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\"); \"hex\"; \"seen\"); 0; 12)}}{{substring(ifempty(3.seen_mids; \"\"); 0; 767)}}",
             "day_ts": "{{3.day_ts}}",
             "day_count": 6,
             "expires_ts": "{{parseNumber(formatDate(now; \"X\")) + 7200}}",
@@ -2700,6 +3462,11 @@
               "b": "false"
             },
             {
+              "a": "{{if(if((ifempty(263.ai_job_status; \"\") = \"RESERVED\") & (ifempty(263.ai_job_psid; \"\") = ifempty(263.run_open; \"-\")); \"-\"; ifempty(263.run_open_mid; \"-\")) = \"-\"; \"false\"; if(ifempty(263.run_open; \"\") = if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")); \"true\"; \"false\"))}}",
+              "o": "text:equal",
+              "b": "false"
+            },
+            {
               "a": "{{if((if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"false\") & (((length(split(join(map(map(flatten(map(266.entry; \"messaging\")); \"message\"); \"is_echo\"); \",\"); \"true\")) - 1) > (length(split(ifempty(1.value; \"\"); decodeURL(\"%22app_id%22:\"))) - 1)) | contains(ifempty(1.value; \"\"); \"__PAGE_INBOX_APP_ID__\")) & contains(\"|\" + join(map(map(flatten(map(266.entry; \"messaging\")); \"recipient\"); \"id\"); \"|\") + \"|\"; \"|\" + if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")) + \"|\"); \"true\"; \"false\")}}",
               "o": "text:equal",
               "b": "false"
@@ -2715,9 +3482,29 @@
               "b": "{{ifempty(3.last_mid; \"-\")}}"
             },
             {
+              "a": "{{if((ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\") != \"\") & contains(ifempty(3.seen_mids; \"\"); substring(sha256(ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\"); \"hex\"; \"seen\"); 0; 12)); \"true\"; \"false\")}}",
+              "o": "text:equal",
+              "b": "false"
+            },
+            {
               "a": "{{ifempty(3.human_until_ts; 0)}}",
               "o": "number:less",
               "b": "{{parseNumber(formatDate(now; \"X\"))}}"
+            },
+            {
+              "a": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+              "o": "text:notequal",
+              "b": "{{ifempty(263.run_open_mid; \"-\")}}"
+            },
+            {
+              "a": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+              "o": "text:notequal",
+              "b": "{{ifempty(263.run_broken_mid; \"-\")}}"
+            },
+            {
+              "a": "{{if((if(ifempty(get(266.entry; \"1.messaging.1.timestamp\"); \"\") = \"\"; 0; parseNumber(ifempty(get(266.entry; \"1.messaging.1.timestamp\"); \"\"))) > 0) & (if(ifempty(get(266.entry; \"1.messaging.1.timestamp\"); \"\") = \"\"; 0; parseNumber(ifempty(get(266.entry; \"1.messaging.1.timestamp\"); \"\"))) < (ifempty(3.item_ts; 0) - 10000)); \"true\"; \"false\")}}",
+              "o": "text:equal",
+              "b": "false"
             },
             {
               "a": "{{if((ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.type\"); \"\") = \"image\") & (ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.payload.sticker_id\"); \"\") = \"\"); ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.payload.url\"); \"\"); \"\")}}",
@@ -2742,6 +3529,11 @@
               "b": "false"
             },
             {
+              "a": "{{if(if((ifempty(263.ai_job_status; \"\") = \"RESERVED\") & (ifempty(263.ai_job_psid; \"\") = ifempty(263.run_open; \"-\")); \"-\"; ifempty(263.run_open_mid; \"-\")) = \"-\"; \"false\"; if(ifempty(263.run_open; \"\") = if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")); \"true\"; \"false\"))}}",
+              "o": "text:equal",
+              "b": "false"
+            },
+            {
               "a": "{{if((if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"false\") & (((length(split(join(map(map(flatten(map(266.entry; \"messaging\")); \"message\"); \"is_echo\"); \",\"); \"true\")) - 1) > (length(split(ifempty(1.value; \"\"); decodeURL(\"%22app_id%22:\"))) - 1)) | contains(ifempty(1.value; \"\"); \"__PAGE_INBOX_APP_ID__\")) & contains(\"|\" + join(map(map(flatten(map(266.entry; \"messaging\")); \"recipient\"); \"id\"); \"|\") + \"|\"; \"|\" + if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")) + \"|\"); \"true\"; \"false\")}}",
               "o": "text:equal",
               "b": "false"
@@ -2757,9 +3549,29 @@
               "b": "{{ifempty(3.last_mid; \"-\")}}"
             },
             {
+              "a": "{{if((ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\") != \"\") & contains(ifempty(3.seen_mids; \"\"); substring(sha256(ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\"); \"hex\"; \"seen\"); 0; 12)); \"true\"; \"false\")}}",
+              "o": "text:equal",
+              "b": "false"
+            },
+            {
               "a": "{{ifempty(3.human_until_ts; 0)}}",
               "o": "number:less",
               "b": "{{parseNumber(formatDate(now; \"X\"))}}"
+            },
+            {
+              "a": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+              "o": "text:notequal",
+              "b": "{{ifempty(263.run_open_mid; \"-\")}}"
+            },
+            {
+              "a": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+              "o": "text:notequal",
+              "b": "{{ifempty(263.run_broken_mid; \"-\")}}"
+            },
+            {
+              "a": "{{if((if(ifempty(get(266.entry; \"1.messaging.1.timestamp\"); \"\") = \"\"; 0; parseNumber(ifempty(get(266.entry; \"1.messaging.1.timestamp\"); \"\"))) > 0) & (if(ifempty(get(266.entry; \"1.messaging.1.timestamp\"); \"\") = \"\"; 0; parseNumber(ifempty(get(266.entry; \"1.messaging.1.timestamp\"); \"\"))) < (ifempty(3.item_ts; 0) - 10000)); \"true\"; \"false\")}}",
+              "o": "text:equal",
+              "b": "false"
             },
             {
               "a": "{{if((ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.type\"); \"\") = \"image\") & (ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.payload.sticker_id\"); \"\") = \"\"); ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.payload.url\"); \"\"); \"\")}}",
@@ -2965,6 +3777,7 @@
             "page_id": "{{ifempty(get(266.entry; \"1.id\"); \"\")}}",
             "status": "handover",
             "last_mid": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+            "seen_mids": "|{{substring(sha256(ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\"); \"hex\"; \"seen\"); 0; 12)}}{{substring(ifempty(3.seen_mids; \"\"); 0; 767)}}",
             "day_ts": "{{3.day_ts}}",
             "day_count": "{{3.day_count}}",
             "expires_ts": "{{parseNumber(formatDate(now; \"X\")) + 7200}}",
@@ -3202,6 +4015,7 @@
             "page_id": "{{ifempty(get(266.entry; \"1.id\"); \"\")}}",
             "status": "expired",
             "last_mid": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+            "seen_mids": "|{{substring(sha256(ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\"); \"hex\"; \"seen\"); 0; 12)}}{{substring(ifempty(3.seen_mids; \"\"); 0; 767)}}",
             "day_ts": "{{3.day_ts}}",
             "day_count": "{{3.day_count}}",
             "expires_ts": 0,
@@ -3469,7 +4283,9 @@
             "page_id": "{{ifempty(get(266.entry; \"1.id\"); \"\")}}",
             "status": "{{3.status}}",
             "last_mid": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+            "seen_mids": "|{{substring(sha256(ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\"); \"hex\"; \"seen\"); 0; 12)}}{{substring(ifempty(3.seen_mids; \"\"); 0; 767)}}",
             "item_id": "{{3.item_id}}",
+            "item_ts": "{{3.item_ts}}",
             "photo_url": "{{3.photo_url}}",
             "photo_url_2": "{{3.photo_url_2}}",
             "photo_url_3": "{{3.photo_url_3}}",
@@ -3879,6 +4695,7 @@
             "page_id": "{{ifempty(get(266.entry; \"1.id\"); \"\")}}",
             "status": "handover",
             "last_mid": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+            "seen_mids": "|{{substring(sha256(ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\"); \"hex\"; \"seen\"); 0; 12)}}{{substring(ifempty(3.seen_mids; \"\"); 0; 767)}}",
             "day_ts": "{{3.day_ts}}",
             "day_count": "{{3.day_count}}",
             "expires_ts": "{{parseNumber(formatDate(now; \"X\")) + 7200}}",
@@ -4202,6 +5019,7 @@
             "page_id": "{{ifempty(get(266.entry; \"1.id\"); \"\")}}",
             "status": "handover",
             "last_mid": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+            "seen_mids": "|{{substring(sha256(ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\"); \"hex\"; \"seen\"); 0; 12)}}{{substring(ifempty(3.seen_mids; \"\"); 0; 767)}}",
             "day_ts": "{{3.day_ts}}",
             "day_count": "{{3.day_count}}",
             "expires_ts": "{{parseNumber(formatDate(now; \"X\")) + 7200}}",
@@ -4548,6 +5366,7 @@
             "page_id": "{{ifempty(get(266.entry; \"1.id\"); \"\")}}",
             "status": "handover",
             "last_mid": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+            "seen_mids": "|{{substring(sha256(ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\"); \"hex\"; \"seen\"); 0; 12)}}{{substring(ifempty(3.seen_mids; \"\"); 0; 767)}}",
             "day_ts": "{{3.day_ts}}",
             "day_count": "{{3.day_count}}",
             "expires_ts": "{{parseNumber(formatDate(now; \"X\")) + 7200}}",
@@ -4899,6 +5718,7 @@
             "page_id": "{{ifempty(get(266.entry; \"1.id\"); \"\")}}",
             "status": "handover",
             "last_mid": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+            "seen_mids": "|{{substring(sha256(ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\"); \"hex\"; \"seen\"); 0; 12)}}{{substring(ifempty(3.seen_mids; \"\"); 0; 767)}}",
             "day_ts": "{{3.day_ts}}",
             "day_count": "{{3.day_count}}",
             "expires_ts": "{{parseNumber(formatDate(now; \"X\")) + 7200}}",
@@ -5215,6 +6035,7 @@
             "page_id": "{{ifempty(get(266.entry; \"1.id\"); \"\")}}",
             "status": "handover",
             "last_mid": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+            "seen_mids": "|{{substring(sha256(ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\"); \"hex\"; \"seen\"); 0; 12)}}{{substring(ifempty(3.seen_mids; \"\"); 0; 767)}}",
             "day_ts": "{{3.day_ts}}",
             "day_count": "{{3.day_count}}",
             "expires_ts": "{{parseNumber(formatDate(now; \"X\")) + 7200}}",
@@ -5520,6 +6341,7 @@
             "page_id": "{{ifempty(get(266.entry; \"1.id\"); \"\")}}",
             "status": "handover",
             "last_mid": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+            "seen_mids": "|{{substring(sha256(ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\"); \"hex\"; \"seen\"); 0; 12)}}{{substring(ifempty(3.seen_mids; \"\"); 0; 767)}}",
             "day_ts": "{{3.day_ts}}",
             "day_count": "{{3.day_count}}",
             "expires_ts": "{{parseNumber(formatDate(now; \"X\")) + 7200}}",
@@ -5916,6 +6738,7 @@
             "page_id": "{{ifempty(get(266.entry; \"1.id\"); \"\")}}",
             "status": "handover",
             "last_mid": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+            "seen_mids": "|{{substring(sha256(ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\"); \"hex\"; \"seen\"); 0; 12)}}{{substring(ifempty(3.seen_mids; \"\"); 0; 767)}}",
             "day_ts": "{{3.day_ts}}",
             "day_count": "{{3.day_count}}",
             "expires_ts": "{{parseNumber(formatDate(now; \"X\")) + 7200}}",
@@ -6357,7 +7180,9 @@
             "page_id": "{{ifempty(get(266.entry; \"1.id\"); \"\")}}",
             "status": "waiting_purity",
             "last_mid": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+            "seen_mids": "|{{substring(sha256(ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\"); \"hex\"; \"seen\"); 0; 12)}}{{substring(ifempty(3.seen_mids; \"\"); 0; 767)}}",
             "item_id": "{{3.item_id}}",
+            "item_ts": "{{3.item_ts}}",
             "photo_url": "{{3.photo_url}}",
             "photo_url_2": "{{3.photo_url_2}}",
             "photo_url_3": "{{3.photo_url_3}}",
@@ -6779,6 +7604,7 @@
             "page_id": "{{ifempty(get(266.entry; \"1.id\"); \"\")}}",
             "status": "handover",
             "last_mid": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+            "seen_mids": "|{{substring(sha256(ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\"); \"hex\"; \"seen\"); 0; 12)}}{{substring(ifempty(3.seen_mids; \"\"); 0; 767)}}",
             "day_ts": "{{3.day_ts}}",
             "day_count": "{{3.day_count}}",
             "expires_ts": "{{parseNumber(formatDate(now; \"X\")) + 7200}}",
@@ -7477,6 +8303,7 @@
             "page_id": "{{ifempty(get(266.entry; \"1.id\"); \"\")}}",
             "status": "{{if(43.reason = \"\"; \"awaiting_approval\"; \"staff_review\")}}",
             "last_mid": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+            "seen_mids": "|{{substring(sha256(ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\"); \"hex\"; \"seen\"); 0; 12)}}{{substring(ifempty(3.seen_mids; \"\"); 0; 767)}}",
             "day_ts": "{{3.day_ts}}",
             "day_count": "{{3.day_count}}",
             "expires_ts": "{{parseNumber(formatDate(now; \"X\")) + 7200}}",
@@ -7849,6 +8676,7 @@
             "page_id": "{{ifempty(get(266.entry; \"1.id\"); \"\")}}",
             "status": "done",
             "last_mid": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+            "seen_mids": "|{{substring(sha256(ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\"); \"hex\"; \"seen\"); 0; 12)}}{{substring(ifempty(3.seen_mids; \"\"); 0; 767)}}",
             "day_ts": "{{3.day_ts}}",
             "day_count": "{{3.day_count}}",
             "expires_ts": 0,
@@ -8249,6 +9077,7 @@
             "page_id": "{{ifempty(get(266.entry; \"1.id\"); \"\")}}",
             "status": "handover",
             "last_mid": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+            "seen_mids": "|{{substring(sha256(ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\"); \"hex\"; \"seen\"); 0; 12)}}{{substring(ifempty(3.seen_mids; \"\"); 0; 767)}}",
             "day_ts": "{{3.day_ts}}",
             "day_count": "{{3.day_count}}",
             "expires_ts": "{{parseNumber(formatDate(now; \"X\")) + 7200}}",
@@ -8743,6 +9572,7 @@
             "page_id": "{{ifempty(get(266.entry; \"1.id\"); \"\")}}",
             "status": "{{if(63.reason = \"\"; \"awaiting_approval\"; \"staff_review\")}}",
             "last_mid": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+            "seen_mids": "|{{substring(sha256(ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\"); \"hex\"; \"seen\"); 0; 12)}}{{substring(ifempty(3.seen_mids; \"\"); 0; 767)}}",
             "day_ts": "{{3.day_ts}}",
             "day_count": "{{3.day_count}}",
             "expires_ts": "{{parseNumber(formatDate(now; \"X\")) + 7200}}",
@@ -9013,6 +9843,7 @@
             "page_id": "{{ifempty(get(266.entry; \"1.id\"); \"\")}}",
             "status": "done",
             "last_mid": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+            "seen_mids": "|{{substring(sha256(ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\"); \"hex\"; \"seen\"); 0; 12)}}{{substring(ifempty(3.seen_mids; \"\"); 0; 767)}}",
             "day_ts": "{{3.day_ts}}",
             "day_count": "{{3.day_count}}",
             "expires_ts": 0,
@@ -9103,29 +9934,73 @@
       "follows": 613
     },
     {
-      "version": 4,
+      "version": 1,
       "config": {
         "parameters": {
-          "authenticationType": "apiKeyConnection",
-          "apiKeyAccount": "__PAGE_TOKEN_HTTP_CONNECTION_ID__"
+          "datastore": "__DS_STATE__"
         },
         "mapper": {
-          "parseResponse": true,
-          "stopOnHttpError": true,
-          "allowRedirects": false,
-          "shareCookies": false,
-          "requestCompressedContent": true,
-          "timeout": 20,
-          "url": "https://graph.facebook.com/__GRAPH_VERSION__/me/messages",
-          "method": "post",
-          "contentType": "json",
-          "inputMethod": "jsonString",
-          "jsonStringBodyContent": "{\"recipient\":{\"id\":\"{{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}\"},\"messaging_type\":\"RESPONSE\",\"message\":{\"text\":\"{{if(contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"xray\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"x-ray\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"x ray\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"เอกซเรย์\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"ตรวจทอง\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"เช็กทอง\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"เช็คทอง\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"ตรวจเปอร์เซ็น\"); \"ฟรี 3 ชิ้นแรกต่อลูกค้า 1 คนค่ะ ชิ้นที่ 4 เป็นต้นไปชิ้นละ 100 บาท ให้บริการตรวจ X-Ray ทั้งสองสาขานะคะ\"; if(contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"สาขาไหน\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"ที่ไหน\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"ตรงไหน\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"กี่โมง\"); \"รับซื้อทองทั้งสองสาขาค่ะ เซ็นทรัล ภูเก็ต ฟลอเรสต้า ชั้น 3 เปิด 10:00-20:00 น. และตลาดนาคา เปิด 09:00-19:30 น. เปิดทุกวันค่ะ\"; if(contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"ราคา\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"เท่าไหร่\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"เท่าไร\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"กี่บาท\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"ประเมิน\"); \"ราคารับซื้อขึ้นกับชนิดทอง เปอร์เซ็นต์ และน้ำหนักค่ะ ส่งรูปชิ้นงานให้เห็นตราประทับไว้ได้เลย ทางร้านจะช่วยประเมินราคาเบื้องต้นให้นะคะ ราคาจริงต้องตรวจชิ้นงานที่สาขาค่ะ\"; if(contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"รับซื้อ\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"ขายได้\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"ขายทอง\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"อยากขาย\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"สนใจขาย\"); \"รับซื้อค่ะ ทางร้านรับซื้อทองคำทุกเปอร์เซ็นต์ทั้งสองสาขาเลยค่ะ หากสะดวก ส่งรูปชิ้นงานไว้ได้เลยนะคะ ทางร้านจะช่วยประเมินราคาเบื้องต้นให้ค่ะ\"; \"\"))))}}\"} }"
+          "key": "{{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}",
+          "overwrite": true,
+          "data": {
+            "record_key": "{{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}",
+            "page_id": "{{ifempty(get(266.entry; \"1.id\"); \"\")}}",
+            "status": "{{ifempty(3.status; \"new\")}}",
+            "item_id": "{{3.item_id}}",
+            "request_id": "{{3.request_id}}",
+            "handover_reason": "{{3.handover_reason}}",
+            "photo_url": "{{3.photo_url}}",
+            "photo_url_2": "{{3.photo_url_2}}",
+            "photo_url_3": "{{3.photo_url_3}}",
+            "photo_mid": "{{3.photo_mid}}",
+            "last_mid": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+            "seen_mids": "|{{substring(sha256(ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\"); \"hex\"; \"seen\"); 0; 12)}}{{substring(ifempty(3.seen_mids; \"\"); 0; 767)}}",
+            "item_ts": "{{3.item_ts}}",
+            "attempts": "{{3.attempts}}",
+            "weight_grams": "{{3.weight_grams}}",
+            "declared_metal": "{{3.declared_metal}}",
+            "declared_grade": "{{3.declared_grade}}",
+            "declared_doubt": "{{3.declared_doubt}}",
+            "v_object": "{{3.v_object}}",
+            "v_metal": "{{3.v_metal}}",
+            "v_stamp": "{{3.v_stamp}}",
+            "v_condition": "{{3.v_condition}}",
+            "v_confidence": "{{3.v_confidence}}",
+            "v_metal_confidence": "{{3.v_metal_confidence}}",
+            "v_flags": "{{3.v_flags}}",
+            "v_notes": "{{3.v_notes}}",
+            "v_checks": "{{3.v_checks}}",
+            "v_grade_read": "{{3.v_grade_read}}",
+            "v_est_grade": "{{3.v_est_grade}}",
+            "v_est_confidence": "{{3.v_est_confidence}}",
+            "v_est_basis": "{{3.v_est_basis}}",
+            "ai_model": "{{3.ai_model}}",
+            "ai_tokens_in": "{{3.ai_tokens_in}}",
+            "ai_tokens_out": "{{3.ai_tokens_out}}",
+            "purity_status": "{{3.purity_status}}",
+            "offer_id": "{{3.offer_id}}",
+            "offer_metal": "{{3.offer_metal}}",
+            "offer_grade": "{{3.offer_grade}}",
+            "offer_price": "{{3.offer_price}}",
+            "offer_price_record": "{{3.offer_price_record}}",
+            "offer_text": "{{3.offer_text}}",
+            "offer_source": "{{3.offer_source}}",
+            "offer_weight": "{{3.offer_weight}}",
+            "offer_amount": "{{3.offer_amount}}",
+            "offer_snapshot": "{{3.offer_snapshot}}",
+            "offer_hash": "{{3.offer_hash}}",
+            "alert_text": "{{3.alert_text}}",
+            "expires_ts": "{{ifempty(3.expires_ts; 0)}}",
+            "human_until_ts": "{{3.human_until_ts}}",
+            "day_ts": "{{3.day_ts}}",
+            "day_count": "{{3.day_count}}",
+            "created_at": "{{ifempty(3.created_at; now)}}"
+          }
         }
       },
-      "module": "http:MakeRequest",
-      "id": 264,
-      "label": "ตอบคำถามรับซื้อทอง (ข้อความคงที่)",
+      "module": "datastore:AddRecord",
+      "id": 288,
+      "label": "บันทึก last_mid (กันซ้ำ) ก่อนตอบคำถามทอง",
       "parent": {
         "moduleId": 5,
         "kind": "route",
@@ -9154,6 +10029,11 @@
               "a": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
               "o": "text:notequal",
               "b": "{{ifempty(3.last_mid; \"-\")}}"
+            },
+            {
+              "a": "{{if((ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\") != \"\") & contains(ifempty(3.seen_mids; \"\"); substring(sha256(ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\"); \"hex\"; \"seen\"); 0; 12)); \"true\"; \"false\")}}",
+              "o": "text:equal",
+              "b": "false"
             },
             {
               "a": "{{ifempty(3.human_until_ts; 0)}}",
@@ -9193,6 +10073,110 @@
           ]
         ]
       }
+    },
+    {
+      "version": 1,
+      "config": {
+        "parameters": {
+          "__IMTCONN__": "__STAFF_TELEGRAM_CONNECTION_ID__"
+        },
+        "mapper": {
+          "chatId": "__STAFF_CHAT_ID__",
+          "text": "[PRECIOUS AI] บันทึกข้อความล่าสุดไม่สำเร็จ บอทตอบคำถามรับซื้อทองตามปกติ แต่อาจตอบซ้ำถ้า Meta ส่งข้อความเดิมมาอีก\nPSID: {{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}",
+          "parseMode": "",
+          "disableWebPagePreview": true
+        }
+      },
+      "module": "telegram:SendReplyMessage",
+      "id": 815,
+      "label": "แจ้งพนักงาน: บันทึกไม่สำเร็จ",
+      "parent": {
+        "moduleId": 288,
+        "kind": "errorHandler"
+      }
+    },
+    {
+      "version": 1,
+      "config": {
+        "parameters": {
+          "datastore": "__DS_STATE__"
+        },
+        "mapper": {
+          "key": "alert:{{parseNumber(formatDate(now; \"X\"))}}:815:{{substring(sha256(ifempty(1.value; \"\"); \"hex\"; \"alert\"); 0; 12)}}",
+          "overwrite": true,
+          "data": {
+            "record_key": "alert:{{parseNumber(formatDate(now; \"X\"))}}:815:{{substring(sha256(ifempty(1.value; \"\"); \"hex\"; \"alert\"); 0; 12)}}",
+            "page_id": "__PAGE_ID__",
+            "status": "alert_failed",
+            "alert_text": "[PRECIOUS AI] บันทึกข้อความล่าสุดไม่สำเร็จ บอทตอบคำถามรับซื้อทองตามปกติ แต่อาจตอบซ้ำถ้า Meta ส่งข้อความเดิมมาอีก\nPSID: {{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}",
+            "expires_ts": 0,
+            "created_at": "{{now}}"
+          }
+        }
+      },
+      "module": "datastore:AddRecord",
+      "id": 817,
+      "label": "เก็บการแจ้งเตือนที่ส่งไม่สำเร็จ",
+      "parent": {
+        "moduleId": 815,
+        "kind": "errorHandler"
+      }
+    },
+    {
+      "version": 1,
+      "config": {
+        "mapper": {}
+      },
+      "id": 818,
+      "module": "builtin:Resume",
+      "parent": {
+        "moduleId": 817,
+        "kind": "errorHandler"
+      }
+    },
+    {
+      "version": 1,
+      "config": {
+        "mapper": {}
+      },
+      "id": 816,
+      "module": "builtin:Resume",
+      "follows": 817
+    },
+    {
+      "version": 1,
+      "config": {
+        "mapper": {}
+      },
+      "id": 289,
+      "module": "builtin:Resume",
+      "follows": 815
+    },
+    {
+      "version": 4,
+      "config": {
+        "parameters": {
+          "authenticationType": "apiKeyConnection",
+          "apiKeyAccount": "__PAGE_TOKEN_HTTP_CONNECTION_ID__"
+        },
+        "mapper": {
+          "parseResponse": true,
+          "stopOnHttpError": true,
+          "allowRedirects": false,
+          "shareCookies": false,
+          "requestCompressedContent": true,
+          "timeout": 20,
+          "url": "https://graph.facebook.com/__GRAPH_VERSION__/me/messages",
+          "method": "post",
+          "contentType": "json",
+          "inputMethod": "jsonString",
+          "jsonStringBodyContent": "{\"recipient\":{\"id\":\"{{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}\"},\"messaging_type\":\"RESPONSE\",\"message\":{\"text\":\"{{if(contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"xray\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"x-ray\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"x ray\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"เอกซเรย์\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"ตรวจทอง\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"เช็กทอง\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"เช็คทอง\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"ตรวจเปอร์เซ็น\"); \"ฟรี 3 ชิ้นแรกต่อลูกค้า 1 คนค่ะ ชิ้นที่ 4 เป็นต้นไปชิ้นละ 100 บาท ให้บริการตรวจ X-Ray ทั้งสองสาขานะคะ\"; if(contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"สาขาไหน\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"ที่ไหน\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"ตรงไหน\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"กี่โมง\"); \"รับซื้อทองทั้งสองสาขาค่ะ เซ็นทรัล ภูเก็ต ฟลอเรสต้า ชั้น 3 เปิด 10:00-20:00 น. และตลาดนาคา เปิด 09:00-19:30 น. เปิดทุกวันค่ะ\"; if(contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"ราคา\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"เท่าไหร่\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"เท่าไร\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"กี่บาท\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"ประเมิน\"); \"ราคารับซื้อขึ้นกับชนิดทอง เปอร์เซ็นต์ และน้ำหนักค่ะ ส่งรูปชิ้นงานให้เห็นตราประทับไว้ได้เลย ทางร้านจะช่วยประเมินราคาเบื้องต้นให้นะคะ ราคาจริงต้องตรวจชิ้นงานที่สาขาค่ะ\"; if(contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"รับซื้อ\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"ขายได้\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"ขายทอง\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"อยากขาย\") | contains(lower(ifempty(get(266.entry; \"1.messaging.1.message.text\"); \"\")); \"สนใจขาย\"); \"รับซื้อค่ะ ทางร้านรับซื้อทองคำทุกเปอร์เซ็นต์ทั้งสองสาขาเลยค่ะ หากสะดวก ส่งรูปชิ้นงานไว้ได้เลยนะคะ ทางร้านจะช่วยประเมินราคาเบื้องต้นให้ค่ะ\"; \"\"))))}}\"} }"
+        }
+      },
+      "module": "http:MakeRequest",
+      "id": 264,
+      "label": "ตอบคำถามรับซื้อทอง (ข้อความคงที่)",
+      "follows": 288
     },
     {
       "version": 1,
@@ -9287,7 +10271,7 @@
       "parent": {
         "moduleId": 2,
         "kind": "route",
-        "index": 5
+        "index": 7
       },
       "filter": {
         "name": "ปุ่มอนุมัติจากกลุ่มพนักงาน",
@@ -9407,6 +10391,7 @@
             "page_id": "{{265.page_id}}",
             "status": "done",
             "last_mid": "{{265.last_mid}}",
+            "seen_mids": "{{265.seen_mids}}",
             "day_ts": "{{265.day_ts}}",
             "day_count": "{{265.day_count}}",
             "expires_ts": 0,
