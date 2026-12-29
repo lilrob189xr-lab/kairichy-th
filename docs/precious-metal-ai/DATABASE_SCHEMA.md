@@ -30,10 +30,14 @@
 | `ai_day`, `ai_day_count`, `ai_month`, `ai_month_count` | ตัวนับ ระบบเขียนเอง |
 | `ai_month_thb`, `ai_month_left_thb` | ยอดเดือนนี้ (ใช้จริง + ที่จองค้าง) และยอดคงเหลือ ระบบเขียนเอง |
 | `ai_items`, `ai_items_prev` | คำขอ AI ของเดือนนี้และเดือนก่อน แบบ `\|item_id:request_id:สถานะ\|` ระบบเขียนเอง |
-| `ai_hold` | มีข้อความ = หยุดใช้ AI เพราะราคาหรือโมเดลผิดคาด ระบบเขียน **เจ้าของลบเองหลังตรวจ** |
-| `ai_job_item`, `ai_job_request`, `ai_job_psid`, `ai_job_at`, `ai_job_status`, `ai_job_reserved_thb`, `ai_job_actual_thb` | การจองล่าสุด สถานะ `RESERVED`, `DONE`, `FAILED` หรือ `LOST` ระบบเขียนเอง |
+| `ai_hold` | `OK` หรือว่าง = ใช้ AI ได้ ข้อความอื่น = หยุดใช้ AI ระบบเขียนก่อนเรียก AI ทุกครั้ง และเปลี่ยนเป็น `OK` เมื่อยืนยันต้นทุนจริงได้เท่านั้น นอกนั้น**เจ้าของลบเองหลังตรวจ** |
+| `ai_job_item`, `ai_job_request`, `ai_job_psid`, `ai_job_at`, `ai_job_status`, `ai_job_reserved_thb`, `ai_job_actual_thb` | การจองล่าสุด สถานะ `RESERVED`, `DONE`, `FAILED` หรือ `LOST` ระบบเขียนเอง (`ai_job_actual_thb` = 0 คือไม่รู้ต้นทุนจริง) |
 
 `request_id` อยู่ทั้งในสถานะสนทนาและประวัติ ส่วน `handover_reason` ในสถานะสนทนาคือเหตุผลที่รายการไม่ได้ประเมิน
+
+Data Store สถานะสนทนามี record อีกสองชนิดที่ไม่ใช่การสนทนา:
+- `ai_lock:YYYY-MM:n` (`status` = `ai_lock`) ลำดับการเรียก AI ไม่เกิน 100 รายการต่อเดือน ลบของเดือนเก่าได้ ห้ามลบของเดือนนี้ยกเว้นตามขั้นตอนใน `DEPLOYMENT_GUIDE.md`
+- `alert:...` (`status` = `alert_failed`) การแจ้งเตือนที่ส่ง Telegram ไม่สำเร็จ ข้อความอยู่ใน `alert_text` มี PSID ของลูกค้า ตรวจแล้วลบ
 
 ## ข้อมูลที่แยกที่มาในประวัติ
 `obs_*` = AI เห็นจากภาพ, `est_*` = AI คาดการณ์, `cus_*` = ลูกค้าแจ้ง, `ai_estimate_thb` = ราคาประเมินภายใน (ไม่ใช่ราคาเสนอซื้อ), `offer_snapshot` และ `offer_hash` = ฉบับที่ผนึก, `decision`, `approved_by`, `approved_at`, `approved_offer_id`, `approval_hash` = การอนุมัติ, `ai_model`, `ai_tokens_*` = การใช้ AI

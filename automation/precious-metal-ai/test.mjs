@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { World, SECRETS, RUN_SETTINGS } from "./simulate.mjs";
 import { install } from "./install.mjs";
 import { FRACTION, value } from "./pricing.mjs";
-import { AI_CEILING, AI_MAX_PRICE, AI_RESERVE_THB, AI_USD, AI_WORST_THB, MODELS, THB_PER_USD, AUTO_APPRAISAL_MODE, PURITY_STATUS } from "./build.mjs";
+import { AI_CEILING, AI_EXPECTED_THB, AI_MAX_PRICE, AI_RESERVE_THB, AI_USD, MODELS, THB_PER_USD, AUTO_APPRAISAL_MODE, PURITY_STATUS } from "./build.mjs";
 import { appraise } from "./appraise.mjs";
 import { approvalProblem } from "./seal.mjs";
 import { createHash, createHmac } from "node:crypto";
@@ -182,8 +182,8 @@ locked("T13 only module 6 sets the locks, to fixed values", () => {
 
 locked("T14 every path that can carry a price to a customer is closed by purity_status", () => {
   const mods = new World().scenario.modules, toCustomer = mods.filter((m) => /me\/messages/.test(m.config?.mapper?.url ?? ""));
-  assert.equal(toCustomer.length, 20, "a new customer message must be reviewed here");
-  for (const id of [332, 335, 341, 350]) assert.equal(JSON.parse(mods.find((m) => m.id === id).config.mapper.jsonStringBodyContent.replace(/"id":\s*\{\{[^}]*\}\}/, '"id":"x"').replace(/\{\{.*?\}\}/g, "x")).message.text, "ขอบคุณค่ะ ทีมงานกำลังตรวจสอบข้อมูล และจะตอบกลับในแชตนี้นะคะ ราคาที่แน่นอนต้องตรวจชิ้นงานจริงที่สาขาค่ะ"); // added with the queue: the fixed "staff will check" text
+  assert.equal(toCustomer.length, 21, "a new customer message must be reviewed here");
+  for (const id of [332, 335, 341, 350, 493]) assert.equal(JSON.parse(mods.find((m) => m.id === id).config.mapper.jsonStringBodyContent.replace(/"id":\s*\{\{[^}]*\}\}/, '"id":"x"').replace(/\{\{.*?\}\}/g, "x")).message.text, "ขอบคุณค่ะ ทีมงานกำลังตรวจสอบข้อมูล และจะตอบกลับในแชตนี้นะคะ ราคาที่แน่นอนต้องตรวจชิ้นงานจริงที่สาขาค่ะ"); // added with the queue: the fixed "staff will check" text
   const carries = toCustomer.filter((m) => /quote|offer_|estimate|metal_value|price|formatNumber/.test(m.config.mapper.jsonStringBodyContent)).map((m) => m.id);
   assert.deepEqual(carries, [50, 70, 278]);
   for (const id of [50, 70]) for (const all of mods.find((m) => m.id === id).filter.conditions) {
@@ -377,7 +377,7 @@ both("mock prices are marked in the staff report and can never be offered", () =
   assert.match(w.staff[0], /แหล่งราคา: MOCK \[MOCK ข้อมูลทดสอบ ไม่ใช่ราคาจริง\]/); assert.match(w.staff[0], /ราคาเสนอซื้อจริง: NOT_AVAILABLE/); assert.equal(w.buttons.length, 0); noPrice(w);
 });
 unlocked("Messenger down at approval: item is closed and staff are told to answer", () => {
-  const w = pilot(); w.fail.send = true; w.press(); assert.match(w.staff.at(-1), /ส่งข้อความถึงลูกค้าไม่สำเร็จ/); assert.equal(w.history()[0].delivery, "staff_review");
+  const w = pilot(); w.fail.send = true; w.press(); assert.match(w.staff.at(-1), /ส่งข้อความถึงลูกค้าไม่สำเร็จ/); assert.equal(w.history()[0].delivery, "send_unconfirmed");
   w.fail.send = false; w.press(); noPrice(w);
 });
 
@@ -493,9 +493,10 @@ both("operations per item (module runs counted offline)", (t) => {
   const r = { auto: count(world(seen("gold", "18K")), ["10 กรัม"]), pilot: count(world(seen("gold", "18K"), { mode: PILOT }), ["10 กรัม"]), pilotAskPurity: count(world(seen("gold", ""), { mode: PILOT }), ["10 กรัม", "ทอง 18K"]) };
   const w = world(null); w.text("A", "hi"); r.unrelated = w.ops; w.text("A", "รับซื้อทองไหม"); r.question = w.ops; w.text("A", "x", { is_echo: true, app_id: 1 }); r.botEcho = w.ops;
   const p = ask(world(seen("gold", "18K"), { mode: PILOT })); r.approve = p.press(p.buttons[0] ?? { callback_data: "ok:A:abc" }).ops; max = Math.max(max, r.approve);
-  for (const fail of [{ vision: true }, { telegram: true }, { send: true }]) count(world(seen("gold", "18K"), { mode: PILOT, fail }), ["10 กรัม"]);
-  t.diagnostic(JSON.stringify({ ...r, maxPerMessage: max })); assert.ok(r.auto <= (group === "SHIPPED" ? 22 : 20) && /* shipped: AUTO in the config still goes to staff */ r.pilot <= 22 && r.unrelated <= 4 && r.question <= 5 && r.approve <= 11 && r.botEcho === 1);
-  assert.ok(max <= 15, `most expensive message: ${max}`);
+  for (const fail of [{ vision: true }, { send: true }]) count(world(seen("gold", "18K"), { mode: PILOT, fail }), ["10 กรัม"]);
+  t.diagnostic(JSON.stringify({ ...r, maxPerMessage: max })); assert.ok(r.auto <= (group === "SHIPPED" ? 22 : 21) && /* shipped: AUTO in the config still goes to staff */ r.pilot <= 22 && r.unrelated <= 4 && r.question <= 5 && r.approve <= 11 && r.botEcho === 1);
+  assert.ok(max <= 16, `most expensive message: ${max}`); // 15 + the turn that keeps two AI requests apart (F2)
+  const down = max; max = 0; count(world(seen("gold", "18K"), { mode: PILOT, fail: { telegram: true } }), ["10 กรัม"]); assert.ok(max <= down + 1, `one more for the alert that is kept while Telegram is down: ${max}`);
 });
 
 // ==== T1 of 2026-12-28: appraisal in the flow, item_id, approver, sealed edition, AI budget ====
@@ -639,8 +640,8 @@ const stopped = (w, why, name) => { assert.equal(w.visionCalls.length, 0, name);
 locked("B01 every AI request is counted before it leaves, and the other settings stay", () => {
   const w = budget(), before = { ...config(w) }; ask(w); const c = config(w);
   assert.deepEqual([c.ai_day, c.ai_day_count, c.ai_month, c.ai_month_count, c.ai_month_thb], ["2026-12-28", 1, "2026-12", 1, HAIKU], "what it really cost, once the answer is in"); for (const k in before) assert.equal(c[k], before[k], k);
-  w.fail.vision = () => { reserved = { ...config(w) }; return true; }; let reserved; ask(w); assert.deepEqual([reserved.ai_job_status, reserved.ai_day_count, reserved.ai_month_thb], ["RESERVED", 2, HAIKU + 2.5], "already booked when the request leaves");
-  assert.equal(config(w).ai_day_count, 2, "a failed request may still be billed"); assert.equal(config(w).ai_month_thb, HAIKU + 2.5); assert.equal(w.visionCalls.length, 2);
+  w.fail.vision = () => { reserved = { ...config(w) }; return true; }; let reserved; ask(w); assert.deepEqual([reserved.ai_job_status, reserved.ai_day_count, reserved.ai_month_thb], ["RESERVED", 2, near(HAIKU + 99)], "already booked when the request leaves");
+  assert.equal(config(w).ai_day_count, 2, "a failed request may still be billed"); assert.equal(config(w).ai_month_thb, near(HAIKU + 99)); assert.equal(w.visionCalls.length, 2);
   const p = budget(); p.photo("A"); p.photo("A"); p.text("A", "abc"); assert.equal(config(p).ai_day_count, undefined, "no request, no count");
 });
 locked("B02 the day limit stops the AI and staff take over; the next Bangkok day starts again", () => {
@@ -665,23 +666,25 @@ locked("B05 the store can lower the approved ceilings, never raise them", () => 
   stopped(ask(budget({ ...high, ai_day: "2026-12-28", ai_day_count: 10, ai_month: "2026-12", ai_month_count: 10, ai_month_thb: 25 })), /ต่อวัน/); stopped(ask(budget({ ...high, ai_month: "2026-12", ai_month_count: 100, ai_month_thb: 250 })), /ต่อเดือน/); stopped(ask(budget({ ...high, ai_month: "2026-12", ai_month_count: 50, ai_month_thb: 298 })), /เหลือไม่พอ/);
 });
 locked("B06 a request that cannot be counted is not sent", () => { const w = budget(); w.photo("A"); w.fail.kairichy_precious_config = true; w.text("A", "10 กรัม"); assert.equal(w.visionCalls.length, 0); assert.match(w.staff.at(-1), /จองวงเงิน AI ไม่สำเร็จ จึงไม่เรียก AI/); assert.equal(w.state("A").status, "handover"); });
-locked("B07 even when the state store fails and the customer repeats, one item is one request", () => { const w = budget({ ai_limit_day: 3 }); w.photo("A"); w.fail.kairichy_precious_state = true; for (let i = 0; i < 8; i++) w.text("A", "10 กรัม"); assert.equal(w.visionCalls.length, 1); assert.equal(config(w).ai_day_count, 1); });
+locked("B07 even when the state store fails and the customer repeats, one item is one request", () => { const w = budget({ ai_limit_day: 3 }); w.photo("A"); w.fail.kairichy_precious_state = true; for (let i = 0; i < 8; i++) w.text("A", "10 กรัม"); assert.equal(w.visionCalls.length, 0, "no turn, no request"); assert.equal(config(w).ai_day_count, undefined);
+  const v = budget({ ai_limit_day: 3 }); v.photo("A"); v.fail.module = 49; for (let i = 0; i < 8; i++) v.text("A", "10 กรัม"); assert.equal(v.visionCalls.length, 1); assert.equal(config(v).ai_day_count, 1); });
 locked("B08 the amount reserved per request covers its worst case, and the ceilings stay inside the approved money", () => {
   // published prices in USD per million tokens (input, output); 4,784 tokens is the most one photo can cost; 34 THB/USD; +15% for fees and rounding
   const PRICE_USD = { "anthropic/claude-haiku-5.5": [0.1, 0.5], "anthropic/claude-sonnet-5.6": [2, 10] };
   const w = budget(); w.photo("A", 3); w.text("A", "10 กรัม"); const [b] = w.visionCalls; assert.equal(b.messages[1].content.length, 3);
   const input = 3 * 4784 + Buffer.byteLength(JSON.stringify([b.messages[0], b.response_format])) / 2;
   const thb = b.models.reduce((sum, m) => sum + (input * PRICE_USD[m][0] + b.max_tokens * PRICE_USD[m][1]) / 1e6, 0) * 34 * 1.15;
-  assert.ok(thb <= AI_RESERVE_THB, `worst case ${thb.toFixed(2)} THB`); assert.ok(AI_CEILING.ai_limit_month * AI_RESERVE_THB <= AI_CEILING.ai_limit_month_thb);
+  assert.ok(thb <= AI_EXPECTED_THB, `worst case ${thb.toFixed(2)} THB`); assert.ok(AI_CEILING.ai_limit_month * AI_EXPECTED_THB <= AI_CEILING.ai_limit_month_thb); assert.ok(AI_EXPECTED_THB < AI_RESERVE_THB);
 });
 locked("B09 one way to the AI: a single module, right behind the counter, behind the limit check", () => {
   const mods = new World().scenario.modules, ai = mods.filter((m) => /open-router|anthropic|openai|gemini/i.test(m.module)); assert.deepEqual(ai.map((m) => [m.id, m.follows]), [[31, 290]]);
-  const gate = mods.find((m) => m.id === 290); assert.deepEqual([gate.parent.moduleId, gate.parent.kind], [7, "route"]); assert.equal(gate.filter.conditions.length, 1); for (const all of gate.filter.conditions) assert.ok(all.some((c) => /ai_items/.test(c.a) && c.o === "text:equal" && c.b === "false") && all.some((c) => /ai_limit_month_thb/.test(c.a) && c.o === "text:equal" && c.b === ""));
-  const settle = (id) => ["ai_job_status", "ai_job_actual_thb", "ai_items", ...(id === 364 ? [] : ["ai_hold"]), "ai_month_thb", "ai_month_left_thb"]; // 364: no answer, nothing to judge
+  const gate = mods.find((m) => m.id === 491); assert.equal(mods.find((m) => m.id === 290).follows, 491); assert.deepEqual([gate.config.parameters.datastore, gate.config.mapper.overwrite], ["__DS_STATE__", false]); assert.deepEqual([gate.parent.moduleId, gate.parent.kind], [7, "route"]); assert.equal(gate.filter.conditions.length, 1); for (const all of gate.filter.conditions) assert.ok(all.some((c) => /ai_items/.test(c.a) && c.o === "text:equal" && c.b === "false") && all.some((c) => /ai_limit_month_thb/.test(c.a) && c.o === "text:equal" && c.b === ""));
+  const CALC = mods.find((m) => m.id > 400 && m.label === "ปิดยอดจอง AI: FAILED").id; // the calculation failed after a paid answer
+  const settle = () => ["ai_job_status", "ai_job_actual_thb", "ai_items", "ai_hold", "ai_month_thb", "ai_month_left_thb"];
   assert.deepEqual(mods.filter((m) => m.module.startsWith("datastore:") && /Add|Update|Delete/.test(m.module) && m.config.parameters.datastore === "__DS_CONFIG__").map((m) => [m.id, m.config.mapper.upsert, Object.keys(m.config.mapper.data)]).sort((x, y) => x[0] - y[0]), [
-    [290, false, ["ai_day", "ai_day_count", "ai_month", "ai_month_count", "ai_items", "ai_items_prev", "ai_job_item", "ai_job_request", "ai_job_psid", "ai_job_status", "ai_job_at", "ai_job_reserved_thb", "ai_job_actual_thb", "ai_month_thb", "ai_month_left_thb"]],
-    [326, false, ["ai_job_status", "ai_items", "ai_items_prev"]], ...[360, 362, 364, 366, 368].map((id) => [id, false, settle(id)])], "nothing else in the config is ever written by the flow");
-  const history = mods.filter((m) => m.config?.parameters?.datastore === "__DS_HISTORY__" && /Add|Update|Delete/.test(m.module)); assert.deepEqual(history.map((m) => [m.id, m.config.mapper.overwrite ?? null]), [[44, false], [64, false], [281, null], [324, null]]);
+    [290, false, ["ai_day", "ai_day_count", "ai_month", "ai_month_count", "ai_items", "ai_items_prev", "ai_job_item", "ai_job_request", "ai_job_psid", "ai_job_status", "ai_hold", "ai_job_at", "ai_job_reserved_thb", "ai_job_actual_thb", "ai_month_thb", "ai_month_left_thb"]],
+    [326, false, ["ai_job_status", "ai_hold", "ai_items", "ai_items_prev"]], ...[360, 362, 364, 366, 368, CALC].map((id) => [id, false, settle(id)])], "nothing else in the config is ever written by the flow");
+  const history = mods.filter((m) => m.config?.parameters?.datastore === "__DS_HISTORY__" && /Add|Update|Delete/.test(m.module)); assert.deepEqual(history.map((m) => [m.id, m.config.mapper.overwrite ?? null]).sort((x, y) => x[0] - y[0]), [[44, false], [64, false], [281, null], [324, null], [mods.find((m) => m.config?.mapper?.data?.delivery === "send_unconfirmed").id, null]]);
 });
 
 // ---- the queue: one item at a time (run-settings.json: sequential). The owner's cases of 2026-12-28
@@ -701,15 +704,18 @@ const own = (w, list) => { // photo, weight, report, history and notice of every
   assert.equal(new Set(list.map((id) => w.state(id).item_id)).size, list.length); assert.equal(new Set(list.map((id) => w.state(id).request_id)).size, list.length);
 };
 const book = (w) => { const c = config(w); return [c.ai_job_status, c.ai_day_count, c.ai_month_thb, c.ai_month_left_thb]; };
+// what the owner does after looking the request up at OpenRouter: the real cost in place of the reservation, then open again
+const reopen = (w, real = HAIKU) => { const c = config(w); c.ai_month_thb = near(c.ai_month_thb - 99 + real); c.ai_hold = ""; };
+const toStaff = (w, list, why) => { for (const id of list) { assert.equal(w.state(id).status, "handover", id); assert.match(w.state(id).handover_reason, why, id); assert.ok(w.staff.some((t) => t.includes(w.state(id).item_id)), id); assert.ok(w.sent.some((m) => m.to === id && /ทีมงาน/.test(m.text)), id); } };
 const near = (n) => Number(n.toFixed(4));
 for (const n of [5, 10]) locked(`Q0${n === 5 ? 1 : 2} ${n} customers at once: in order of arrival, never two AI requests at a time, nothing mixed up`, () => {
   const w = crowd(n).flush(); assert.equal(w.aiMax, 1); assert.deepEqual(asked(w), ids(n)); assert.deepEqual(w.order, ids(n).map((id) => w.state(id).request_id)); own(w, ids(n));
   assert.deepEqual(book(w), ["DONE", n, near(n * HAIKU), near(300 - n * HAIKU)]); for (const id of ids(n)) noPriceTo(w, id); assert.equal(w.buttons.length, 0);
 });
 const noPriceTo = (w, id) => assert.equal(quoted(w, id).length, 0);
-locked("Q03 the setting is what does it: the same five without sequential processing overlap and lose the count", () => {
+locked("Q03 the setting is what does it: the same five without sequential processing send one request, and staff get the other four", () => {
   assert.deepEqual(RUN_SETTINGS, { sequential: true, dlq: false, confidential: true });
-  const w = crowd(5), q = w.queue; w.queue = q.slice(0, 5); w.flush(); w.queue = q.slice(5); w.flush({ sequential: false }); assert.equal(w.aiMax, 5); assert.ok(config(w).ai_day_count < 5, "this is why the scenario may not run without it");
+  const w = crowd(5), q = w.queue; w.queue = q.slice(0, 5); w.flush(); w.queue = q.slice(5); w.flush({ sequential: false }); assert.equal(w.aiMax, 1); assert.equal(w.visionCalls.length, 1); assert.deepEqual(book(w), ["DONE", 1, HAIKU, near(300 - HAIKU)]); toStaff(w, ids(5).filter((id) => id !== asked(w)[0]), /มีงาน AI อื่นใช้ลำดับนี้อยู่/);
 });
 locked("Q04 the same message delivered again, at once or later: one request, one count, one report", () => {
   const w = shipped(seen("gold", "750")); w.queue = []; w.photo("C1"); w.text("C1", "10.1 กรัม"); const [photo, text] = w.queue; w.queue.push(text, photo, text, photo); w.flush();
@@ -720,26 +726,28 @@ locked("Q05 the photo delivered again while the weight is awaited is not a secon
   const w = shipped(seen("gold", "750")); w.queue = []; w.photo("C1"); w.text("C1", "สวัสดี"); const [photo] = w.queue; w.queue.push(photo); w.text("C1", "10.1 กรัม"); w.flush();
   assert.equal(w.visionCalls[0].messages[1].content.filter((x) => x.type === "image_url").length, 1); own(w, ["C1"]);
 });
-locked("Q06 AI timeout: the reservation stays booked once, no second request, the others go on in order", () => {
-  const w = crowd(5); w.fail.vision = (n) => n === 2; w.flush(); assert.equal(w.aiMax, 1); assert.deepEqual(asked(w), ids(5)); own(w, ["C1", "C3", "C4", "C5"]);
-  assert.equal(w.state("C2").status, "handover"); assert.equal(w.state("C2").handover_reason, "วิเคราะห์ภาพไม่สำเร็จ"); assert.equal(w.history().filter((h) => h.psid === "C2").length, 0);
-  assert.deepEqual(book(w), ["DONE", 5, near(4 * HAIKU + 2.5), near(300 - 4 * HAIKU - 2.5)]); w.text("C2", "10.2 กรัม"); assert.equal(w.visionCalls.length, 5); assert.equal(config(w).ai_day_count, 5);
+locked("Q06 AI timeout: the cost is unknown, so the whole reservation stays, the AI stops for everybody and staff get the rest, in order", () => {
+  const w = crowd(5); w.fail.vision = (n) => n === 2; w.flush(); assert.equal(w.aiMax, 1); assert.deepEqual(asked(w), ["C1", "C2"]); own(w, ["C1"]);
+  assert.equal(w.state("C2").status, "handover"); assert.match(w.state("C2").handover_reason, /^วิเคราะห์ภาพไม่สำเร็จ และยืนยันต้นทุนไม่ได้/); assert.equal(w.history().filter((h) => h.psid === "C2").length, 0); toStaff(w, ["C3", "C4", "C5"], /หยุดใช้ AI ไว้จนกว่าเจ้าของจะตรวจ/);
+  assert.deepEqual(book(w), ["FAILED", 2, near(HAIKU + 99), near(201 - HAIKU)]); w.text("C2", "10.2 กรัม"); assert.equal(w.visionCalls.length, 2); assert.equal(config(w).ai_day_count, 2);
+  w.fail = {}; reopen(w); w.photo("C6"); w.text("C6", "10.6 กรัม"); assert.equal(w.visionCalls.length, 3); assert.deepEqual(book(w), ["DONE", 3, near(3 * HAIKU), near(300 - 3 * HAIKU)]);
 });
-locked("Q07 Make breaks off in the middle of the queue: staff are told, the queue goes on, the AI is not asked again", () => {
-  for (const [id, when, calls, status] of [[290, "after", 4, "waiting_weight"], [31, "before", 4, "waiting_weight"], [31, "after", 5, "waiting_weight"], [44, "before", 5, "waiting_weight"], [44, "after", 5, "waiting_weight"], [47, "after", 5, "waiting_weight"]]) {
-    const name = `${when} ${id}`, w = crowd(5); let left = 1; // the second customer's run
+locked("Q07 Make breaks off in the middle of the queue: staff are told, the queue goes on without the AI, nothing is asked again", () => {
+  for (const [id, when, calls] of [[290, "after", 1], [31, "before", 1], [31, "after", 2], [44, "before", 2], [44, "after", 2], [47, "after", 2]]) {
+    const name = `${when} ${id}`, w = crowd(5); // the second customer's run
     const step = w.flush.bind(w); w.stop = null; const q = w.queue; w.queue = q.slice(0, 6); step(); w.stop = { id, when }; w.queue = q.slice(6); step();
-    assert.equal(w.stop, null, name); assert.equal(w.aiMax, 1, name); assert.equal(w.visionCalls.length, calls, name); own(w, ["C1", "C3", "C4", "C5"]);
-    assert.equal(w.state("C2").status, status, name); const alarms = w.staff.filter((t) => /หยุดกลางคัน/.test(t)); assert.equal(alarms.length, 1, name); assert.ok(alarms[0].includes(w.state("C2").item_id) && alarms[0].includes("PSID: C2"), name);
-    assert.deepEqual(book(w), ["DONE", 5, near(4 * HAIKU + 2.5), near(300 - 4 * HAIKU - 2.5)], name);
-    w.text("C2", "10.2 กรัม"); assert.equal(w.visionCalls.length, calls, name); assert.equal(config(w).ai_day_count, 5, name); assert.equal(w.state("C2").status, "handover", name);
+    assert.equal(w.stop, null, name); assert.equal(w.aiMax, 1, name); assert.equal(w.visionCalls.length, calls, name); own(w, ["C1"]); toStaff(w, ["C3", "C4", "C5"], /ยังไม่จบหรือไม่รู้ผล|หยุดใช้ AI ไว้/);
+    assert.equal(w.state("C2").status, "waiting_weight", name); const alarms = w.staff.filter((t) => /หยุดกลางคัน/.test(t)); assert.equal(alarms.length, 1, name); assert.ok(alarms[0].includes(w.state("C2").item_id) && alarms[0].includes("PSID: C2"), name);
+    assert.deepEqual(book(w), ["LOST", 2, near(HAIKU + 99), near(201 - HAIKU)], name);
+    w.text("C2", "10.2 กรัม"); assert.equal(w.visionCalls.length, calls, name); assert.equal(config(w).ai_day_count, 2, name); assert.equal(w.state("C2").status, "handover", name);
     const saved = id === 47 || (id === 44 && when === "after"); assert.match(w.staff.at(-1), saved ? /ทำต่อจากผลเดิม/ : /ไม่มีผลที่ตรงกับคำขอนั้น จึงไม่เรียกซ้ำ/, name); assert.match(w.staff.at(-1), new RegExp(`คำขอเดิม: RQ-20261228-[0-9a-f]{12} \\| สถานะการเรียก AI: LOST`), name); if (saved) assert.match(w.staff.at(-1), /เกรด 750 \| น้ำหนักที่ใช้ 10\.2/, name); noPriceTo(w, "C2");
+    reopen(w); w.photo("C6"); w.text("C6", "10.6 กรัม"); own(w, ["C1", "C6"]); w.text("C2", "10.2 กรัม"); assert.equal(w.visionCalls.length, calls + 1, name);
   }
 });
 locked("Q08 a run that breaks off after the item was closed asks nothing again and blocks nobody", () => {
   const w = crowd(3), q = w.queue; w.stop = { id: 49, when: "after" }; w.flush(); assert.equal(w.visionCalls.length, 3); assert.deepEqual(asked(w), ids(3)); own(w, ids(3)); assert.equal(q.length, 6); assert.equal(config(w).ai_day_count, 3);
   const v = shipped(seen("gold", "750")); v.photo("A"); v.stop = { id: 31, when: "before" }; v.text("A", "10 กรัม"); for (let i = 0; i < 4; i++) v.text("B", "สวัสดี"); // nobody else needs the AI: told once, closed as LOST, money kept
-  assert.equal(v.staff.length, 1); assert.match(v.staff[0], /หยุดกลางคัน/); assert.deepEqual(book(v), ["LOST", 1, 2.5, 297.5]);
+  assert.equal(v.staff.length, 1); assert.match(v.staff[0], /หยุดกลางคัน/); assert.deepEqual(book(v), ["LOST", 1, 99, 201]);
 });
 locked("Q09 not enough money for the next item: the AI stops, staff get the item with the reason, the queue goes on", () => {
   const w = crowd(5, { config: { ai_month: "2026-12", ai_month_count: 20, ai_month_thb: 200.88 } }).flush(); // 99 must stay free: enough for one request at a time, until the real costs eat it
@@ -753,7 +761,8 @@ locked("Q10 the day limit in a crowd: ten are appraised, the eleventh and twelft
 locked("Q11 whichever module of one run fails, the others keep their turn and the run ends by itself", () => {
   const used = [290, 31, 32, 41, 43, 44, 47, 48, 49, 360]; for (const id of used) {
     const w = crowd(3), q = w.queue; w.queue = q.slice(0, 4); w.flush(); w.fail.module = id; w.queue = q.slice(4, 5); w.flush(); w.fail = {}; w.queue = q.slice(5); w.flush();
-    assert.equal(w.aiMax, 1, `${id}`); assert.deepEqual(asked(w).filter((x) => x !== "C2"), ["C1", "C3"], `${id}`); own(w, ["C1", "C3"]); noPriceTo(w, "C2");
+    assert.equal(w.aiMax, 1, `${id}`); const unsure = [290, 31, 360].includes(id); // booking, answer or settling failed: the cost is not known, so C3 goes to staff
+    assert.deepEqual(asked(w).filter((x) => x !== "C2"), unsure ? ["C1"] : ["C1", "C3"], `${id}`); own(w, unsure ? ["C1"] : ["C1", "C3"]); if (unsure) toStaff(w, ["C3"], /ไม่เรียก AI|ไม่ได้เรียก AI/); noPriceTo(w, "C2");
     // a Telegram message that cannot be sent cannot be reported by Telegram: the item is then found in the history and as staff_review
     if (id === 47) assert.deepEqual([w.staff.length, w.state("C2").status, w.history().filter((h) => h.psid === "C2").length], [2, "staff_review", 1]); else assert.ok(w.staff.length >= 3, `${id}`); noPriceTo(w, "C2"); assert.ok(asked(w).filter((x) => x === "C2").length <= 1);
   }
@@ -763,15 +772,15 @@ locked("Q12 every module that can fail is caught, module numbers are unique, and
   assert.deepEqual(mods.filter((m) => !m.module.startsWith("builtin:") && !caught.has(m.id)).map((m) => m.id), [1, 10], "the webhook itself and the answer to Meta's check"); assert.ok(!mods.some((m) => /Sleep|Repeater|Break/i.test(m.module)));
 });
 locked("Q13 what is booked is what the answer cost; an answer without a usable count keeps the reservation", () => {
-  const cost = (model, usage) => { const w = shipped(seen("gold", "750")); w.model = model; const call = w.call.bind(w); w.call = (m, ctx) => { const out = call(m, ctx); if (m.id === 31 && usage) out.body.usage = usage; return out; }; ask(w); const c = config(w); assert.equal(c.ai_month_thb, c.ai_job_actual_thb); assert.equal(near(c.ai_month_thb + c.ai_month_left_thb), 300); return c.ai_month_thb; };
+  const cost = (model, usage) => { const w = shipped(seen("gold", "750")); w.model = model; const call = w.call.bind(w); w.call = (m, ctx) => { const out = call(m, ctx); if (m.id === 31 && usage) out.body.usage = usage; return out; }; ask(w); const c = config(w); assert.equal(c.ai_job_actual_thb, c.ai_month_thb === 99 ? 0 : c.ai_month_thb, "0 = not known"); assert.equal(near(c.ai_month_thb + c.ai_month_left_thb), 300); return c.ai_month_thb; };
   assert.equal(cost("anthropic/claude-haiku-5.5"), HAIKU); assert.equal(cost("anthropic/claude-sonnet-5.6"), 0.9384); assert.equal(cost("somebody/new-model"), 0.9384, "unknown = dearest");
-  for (const usage of [{}, { prompt_tokens: 0, completion_tokens: 0 }, { prompt_tokens: 9000 }]) assert.equal(cost("anthropic/claude-haiku-5.5", usage), 2.5);
+  for (const usage of [{}, { prompt_tokens: 0, completion_tokens: 0 }, { prompt_tokens: 9000 }]) assert.equal(cost("anthropic/claude-haiku-5.5", usage), 99);
 });
 locked("Q14 an unreadable answer is booked, handed over and not asked again", () => {
   const w = shipped("not json"); ask(w); assert.deepEqual(book(w), ["FAILED", 1, HAIKU, near(300 - HAIKU)]); assert.equal(w.state("A").status, "handover"); w.text("A", "10 กรัม"); assert.equal(w.visionCalls.length, 1);
 });
 locked("Q15 an item stays claimed over midnight", () => {
-  const w = shipped(seen("gold", "750")); w.now = new Date("2026-12-28T16:55:00Z"); w.photo("A"); w.fail.kairichy_precious_state = true; w.text("A", "10 กรัม"); w.now = new Date("2026-12-28T17:05:00Z"); w.text("A", "10 กรัม"); w.photo("B"); w.fail = {}; w.photo("B"); w.text("B", "10 กรัม"); w.text("A", "10 กรัม");
+  const w = shipped(seen("gold", "750")); w.now = new Date("2026-12-28T16:55:00Z"); w.photo("A"); w.fail.module = 49; w.text("A", "10 กรัม"); w.now = new Date("2026-12-28T17:05:00Z"); w.text("A", "10 กรัม"); w.fail = {}; w.photo("B"); w.text("B", "10 กรัม"); w.text("A", "10 กรัม");
   assert.deepEqual(asked(w), ["A", "B"]); assert.deepEqual([config(w).ai_day, config(w).ai_day_count], ["2026-12-29", 1]);
 });
 locked("Q17 several customers in one delivery from Meta: the first is served, staff are told about the others", () => {
@@ -793,13 +802,15 @@ unlocked("Q16 the approval names one item, one request and one edition; another 
 // ---- corrective audit of 2026-12-28: money
 const clean = (w) => { const c = config(w); return Object.entries(c.ai_items ? { all: c.ai_items } : {}).flatMap(([, x]) => x.split("|").filter(Boolean)); };
 locked("R01 whatever one answered request costs, up to both models filled to the brim, the month never passes 300 baht", () => {
-  const brim = MODELS.reduce((sum, m) => { const [i, o] = m.includes("haiku") ? [0.5, 2.5] : AI_USD[m.split("/")[1]]; return sum + (1e6 * i + 2000 * o) / 1e6; }, 0) * THB_PER_USD; assert.ok(brim <= AI_WORST_THB, `${brim}`);
+  const brim = MODELS.reduce((sum, m) => { const [i, o] = m.includes("haiku") ? [0.5, 2.5] : AI_USD[m.split("/")[1]]; return sum + (1e6 * i + 2000 * o) / 1e6; }, 0) * THB_PER_USD; assert.ok(brim <= AI_RESERVE_THB, `${brim}`);
   let seed = 7; const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   for (let round = 0; round < 12; round++) {
     const w = shipped(seen("gold", "750"), { config: { ai_limit_day: 10, ai_month: "2026-12", ai_month_count: 1, ai_month_thb: Number((190 + random() * 12).toFixed(4)) } });
+    let bill = config(w).ai_month_thb; // what OpenRouter really charges, also for answers that never came back
     for (let i = 0; i < 12; i++) {
-      const kind = random(); w.fail.vision = kind < 0.2; w.usage = { prompt_tokens: 9000, completion_tokens: 600, cost: kind > 0.6 ? (random() * AI_WORST_THB) / THB_PER_USD - 0.00001 : 0.001 };
-      if (random() > 0.5) config(w).ai_hold = ""; w.photo(`U${i}`); w.text(`U${i}`, "10 กรัม"); const c = config(w);
+      const kind = random(), real = kind > 0.6 ? (random() * AI_RESERVE_THB) / THB_PER_USD - 0.00001 : 0.001, before = w.visionCalls.length; w.fail.vision = random() < 0.2; w.stop = random() < 0.2 ? { id: [31, 360][i % 2], when: ["after", "before"][i % 2] } : null; w.usage = { prompt_tokens: 9000, completion_tokens: 600, cost: random() < 0.2 ? undefined : Math.max(real, 0.0001) };
+      if (random() > 0.5) config(w).ai_hold = ""; w.photo(`U${i}`); w.text(`U${i}`, "10 กรัม"); w.stop = null; const c = config(w); if (w.visionCalls.length > before) bill += Math.max(real, 0.0001) * THB_PER_USD;
+      assert.ok(bill <= c.ai_month_thb + 0.001, `${round}/${i}: billed ${bill}, booked ${c.ai_month_thb}`);
       assert.ok(c.ai_month_thb <= 300, `${round}/${i}: ${c.ai_month_thb}`); assert.ok(c.ai_month_left_thb === undefined || c.ai_month_left_thb >= 0);
     }
   }
@@ -808,15 +819,15 @@ locked("R02 the last allowed request may cost the most there is and still fits; 
   const at = (thb) => { const w = budget({ ai_month: "2026-12", ai_month_count: 1, ai_month_thb: thb }); w.usage = { prompt_tokens: 9000, completion_tokens: 600, cost: 98.99 / THB_PER_USD }; return ask(w); };
   const w = at(201); assert.equal(w.visionCalls.length, 1); assert.ok(config(w).ai_month_thb > 299.9 && config(w).ai_month_thb <= 300); stopped(at(201.01), /เหลือไม่พอสำหรับรายการถัดไป/);
 });
-locked("R03 an answer dearer than its reservation is booked in full and closes the AI until the owner clears it", () => {
-  const w = budget(); w.usage = { prompt_tokens: 9000, completion_tokens: 600, cost: 0.1 }; ask(w); assert.equal(config(w).ai_month_thb, 3.91); assert.match(config(w).ai_hold, /สูงกว่ายอดจอง/); assert.equal(w.history().length, 1, "the paid answer is still used");
-  w.photo("B"); w.text("B", "10 กรัม"); assert.equal(w.visionCalls.length, 1); assert.match(w.staff.at(-1), /หยุดใช้ AI ไว้จนกว่าเจ้าของจะตรวจ.*ไม่ได้เรียก AI/); config(w).ai_hold = ""; w.usage = undefined; w.photo("C"); w.text("C", "10 กรัม"); assert.equal(w.visionCalls.length, 2); assert.ok(!config(w).ai_hold);
-  const bad = budget(); bad.vision = "not json"; bad.usage = { prompt_tokens: 9000, completion_tokens: 600, cost: 0.1 }; ask(bad); assert.match(config(bad).ai_hold, /สูงกว่ายอดจอง/, "also when the answer cannot be read");
+locked("R03 an answer dearer than expected is booked in full and closes the AI until the owner clears it", () => {
+  const w = budget(); w.usage = { prompt_tokens: 9000, completion_tokens: 600, cost: 0.1 }; ask(w); assert.equal(config(w).ai_month_thb, 3.91); assert.match(config(w).ai_hold, /สูงกว่ายอดที่คาดไว้/); assert.equal(w.history().length, 1, "the paid answer is still used");
+  w.photo("B"); w.text("B", "10 กรัม"); assert.equal(w.visionCalls.length, 1); assert.match(w.staff.at(-1), /หยุดใช้ AI ไว้จนกว่าเจ้าของจะตรวจ.*ไม่ได้เรียก AI/); config(w).ai_hold = ""; w.usage = undefined; w.photo("C"); w.text("C", "10 กรัม"); assert.equal(w.visionCalls.length, 2); assert.equal(config(w).ai_hold, "OK");
+  const bad = budget(); bad.vision = "not json"; bad.usage = { prompt_tokens: 9000, completion_tokens: 600, cost: 0.1 }; ask(bad); assert.match(config(bad).ai_hold, /สูงกว่ายอดที่คาดไว้/, "also when the answer cannot be read");
 });
 locked("R04 the model that answered must be on the approved price list; its name is read from the answer", () => {
   const run = (model, usage) => { const w = budget(); w.model = model; w.usage = usage; ask(w); return { ...config(w), ai_hold: config(w).ai_hold ?? "" }; };
-  for (const m of ["anthropic/claude-haiku-5.5", "claude-haiku-5-5", "anthropic/claude-haiku-5.5-20261201", "Anthropic/Claude-Haiku-5.5"]) assert.deepEqual([run(m).ai_month_thb, run(m).ai_hold], [HAIKU, ""], m);
-  assert.deepEqual([near(run("anthropic/claude-sonnet-5.6").ai_month_thb), run("anthropic/claude-sonnet-5.6").ai_hold], [0.9384, ""]);
+  for (const m of ["anthropic/claude-haiku-5.5", "claude-haiku-5-5", "anthropic/claude-haiku-5.5-20261201", "Anthropic/Claude-Haiku-5.5"]) assert.deepEqual([run(m).ai_month_thb, run(m).ai_hold], [HAIKU, "OK"], m);
+  assert.deepEqual([near(run("anthropic/claude-sonnet-5.6").ai_month_thb), run("anthropic/claude-sonnet-5.6").ai_hold], [0.9384, "OK"]);
   for (const m of ["anthropic/claude-haiku-6", "somebody/new-model", ""]) { const c = run(m); assert.equal(near(c.ai_month_thb), 0.9384, m); assert.match(c.ai_hold, /ไม่อยู่ในรายการราคา/, m); }
   assert.equal(run("anthropic/claude-haiku-5.5", { prompt_tokens: 9000, completion_tokens: 600, cost: 0.002 }).ai_month_thb, 0.0782, "what OpenRouter charged, when that is more"); assert.equal(run("anthropic/claude-haiku-5.5", { prompt_tokens: 9000, completion_tokens: 600, cost: 0.0001 }).ai_month_thb, HAIKU, "never less than the tokens cost");
 });
@@ -831,7 +842,7 @@ locked("R06 a request that runs past the end of the month is settled in the mont
 });
 
 // ---- corrective audit: recovery
-const AI_PATH = [6, 290, 31, 32, 41, 42, 43, 44, 47, 360, 48, 49];
+const AI_PATH = [6, 491, 290, 31, 32, 41, 42, 43, 44, 47, 360, 48, 49];
 locked("R07 a run stopped before or after any module, then everything delivered again: never a second request, money never under-booked", () => {
   const seenIds = new Set(new World().scenario.modules.map((m) => m.id)); let tried = 0;
   for (const id of AI_PATH.filter((x) => seenIds.has(x))) for (const when of ["before", "after"]) {
@@ -843,9 +854,9 @@ locked("R07 a run stopped before or after any module, then everything delivered 
   assert.ok(tried >= 20, `${tried} stops`);
 });
 locked("R08 the list says which request asked about which item, and how it ended", () => {
-  const w = crowd(4); w.fail.vision = (n) => n === 2; w.flush(); const c = config(w); assert.deepEqual(clean(w), [1, 2, 3, 4].map((n) => { const s = w.state(`C${n}`); return n === 2 ? clean(w)[1] : `${s.item_id}:${s.request_id}:DONE`; }));
-  assert.match(clean(w)[1], new RegExp(`^${w.state("C2").item_id}:RQ-.*:FAILED$`)); assert.equal(c.ai_job_request, w.state("C4").request_id);
-  const v = shipped(seen("gold", "750")); v.photo("A"); v.stop = { id: 31, when: "before" }; v.text("A", "10 กรัม"); assert.match(clean(v)[0], /:RESERVED$/); v.photo("B"); assert.match(clean(v)[0], /:LOST$/); v.text("B", "20 กรัม"); assert.deepEqual(clean(v).map((x) => x.split(":")[2]), ["LOST", "DONE"]);
+  const w = crowd(4); w.fail.vision = (n) => n === 2; w.flush(); const c = config(w); assert.equal(clean(w).length, 2); assert.equal(clean(w)[0], `${w.state("C1").item_id}:${w.state("C1").request_id}:DONE`);
+  assert.match(clean(w)[1], new RegExp(`^${w.state("C2").item_id}:RQ-.*:FAILED$`)); assert.ok(clean(w)[1].includes(c.ai_job_request)); toStaff(w, ["C3", "C4"], /หยุดใช้ AI ไว้/);
+  const v = shipped(seen("gold", "750")); v.photo("A"); v.stop = { id: 31, when: "before" }; v.text("A", "10 กรัม"); assert.match(clean(v)[0], /:RESERVED$/); v.photo("B"); assert.match(clean(v)[0], /:LOST$/); reopen(v, 0.01); v.text("B", "20 กรัม"); assert.deepEqual(clean(v).map((x) => x.split(":")[2]), ["LOST", "DONE"]);
 });
 locked("R09 a stored result of another request or another item is never shown as this item's result", () => {
   for (const [field, value] of [["request_id", "RQ-20261228-000000000000"], ["request_id", undefined], ["item_id", "KR-20261228-000000000000"]]) {
@@ -855,7 +866,7 @@ locked("R09 a stored result of another request or another item is never shown as
 });
 
 locked("R15 the run that finds a broken one marks it LOST for good, also when it books its own request or repeats the same item", () => {
-  const w = shipped(seen("gold", "750")); w.photo("A"); w.photo("B"); w.stop = { id: 31, when: "before" }; w.text("A", "10 กรัม"); w.text("B", "20 กรัม"); assert.deepEqual(clean(w).map((x) => x.split(":")[2]), ["LOST", "DONE"]); w.photo("C"); assert.deepEqual(clean(w).map((x) => x.split(":")[2]), ["LOST", "DONE"]);
+  const w = shipped(seen("gold", "750")); w.photo("A"); w.photo("B"); w.stop = { id: 31, when: "before" }; w.text("A", "10 กรัม"); w.text("B", "20 กรัม"); assert.deepEqual(clean(w).map((x) => x.split(":")[2]), ["LOST"], "found and refused in the same run"); reopen(w); w.photo("D"); w.text("D", "20 กรัม"); assert.deepEqual(clean(w).map((x) => x.split(":")[2]), ["LOST", "DONE"]); w.photo("C"); assert.deepEqual(clean(w).map((x) => x.split(":")[2]), ["LOST", "DONE"]);
   const v = shipped(seen("gold", "750")); v.photo("A"); v.stop = { id: 31, when: "after" }; v.text("A", "10 กรัม"); v.text("A", "10 กรัม"); assert.equal(v.visionCalls.length, 1); assert.match(v.staff.at(-1), /สถานะการเรียก AI: LOST/);
 });
 locked("R16 a message of last month delivered again after a request of the new month is still the same item", () => {
@@ -901,3 +912,107 @@ unlocked("R14 an approval must name the same item and the same request in the st
   const whole = two(); const b = structuredClone(whole.state("B")); whole.db.__DS_STATE__.set("A", { ...b, record_key: "A" }); whole.press({ callback_data: whole.buttons[1].callback_data.replace(":B:", ":A:") }); noPriceTo(whole, "A"); noPriceTo(whole, "B");
   const w = two(); w.press(w.buttons[0]); assert.equal(quoted(w, "A").length, 1); noPriceTo(w, "B"); const rec = hist(w, "A"); assert.equal(approvalProblem(rec, SECRETS.approval_seal_secret), ""); for (const f of ["item_id", "request_id"]) assert.notEqual(approvalProblem({ ...rec, [f]: hist(w, "B")[f] }, SECRETS.approval_seal_secret), "", f);
 });
+
+// ---- fixes of the phase 2 audit (F1-F6), one group each
+const ALERTS = (w) => [...w.db.__DS_STATE__.values()].filter((r) => r.status === "alert_failed");
+const page1 = (...messaging) => ({ id: "__PAGE_ID__", messaging }), from = (id, message, extra) => ({ sender: { id }, recipient: { id: "__PAGE_ID__" }, timestamp: NOW.getTime(), ...(message ? { message } : {}), ...extra });
+const DEAR = { prompt_tokens: 9000, completion_tokens: 600, cost: 98 / THB_PER_USD };
+const running = (before, step) => { const w = shipped(seen("gold", "750")), ran = new Set(), call = w.call.bind(w); before(w); w.call = (m, ctx) => { ran.add(m.id); return call(m, ctx); }; step(w); return [...ran]; }; // the modules that one event uses
+
+locked("F1.1 dear answers whose cost never reaches the books: one bill, all of it covered, and the AI stays shut", () => {
+  for (const breaks of [(w) => { w.fail.module = 360; }, (w) => { w.stop = { id: 31, when: "after" }; }, (w) => { w.stop = { id: 360, when: "before" }; }, (w) => { w.fail.vision = true; }, (w) => { w.fail.module = 326; w.stop = { id: 31, when: "after" }; }]) {
+    const w = budget(); w.usage = DEAR; for (let i = 0; i < 5; i++) { w.photo(`U${i}`); breaks(w); w.text(`U${i}`, "10 กรัม"); if (w.fail.module !== 326) w.fail = {}; w.stop = null; }
+    assert.equal(w.visionCalls.length, 1); assert.equal(config(w).ai_month_thb, 99); assert.ok(config(w).ai_hold && config(w).ai_hold !== "OK"); toStaff(w, ["U1", "U4"], /ไม่ได้เรียก AI/);
+  }
+});
+locked("F1.2 no confirmed charge = no opening: missing, zero or incomplete figures hold the AI and keep the reservation", () => {
+  for (const usage of [{}, { prompt_tokens: 9000, completion_tokens: 600, cost: undefined }, { prompt_tokens: 9000, completion_tokens: 600, cost: 0 }, { cost: 0.001 }, { prompt_tokens: 9000, cost: 0.001 }]) for (const vision of [seen("gold", "750"), seen("unknown", ""), "not json"]) {
+    const w = budget(); w.vision = vision; w.usage = usage; ask(w); const c = config(w), name = JSON.stringify([usage, vision]); assert.match(c.ai_hold, /ยืนยันต้นทุนจริงไม่ได้/, name); assert.deepEqual([c.ai_month_thb, c.ai_month_left_thb, c.ai_job_actual_thb], [99, 201, 0], name);
+    w.usage = undefined; w.photo("B"); w.text("B", "10 กรัม"); assert.equal(w.visionCalls.length, 1, name); assert.match(w.state("B").handover_reason, /หยุดใช้ AI/, name);
+  }
+  const w = ask(budget()); assert.equal(config(w).ai_hold, "OK"); assert.deepEqual(w.visionCalls[0].usage, { include: true }); assert.doesNotMatch(w.staff[0], /หยุดใช้ AI ไว้/); const h = budget(); h.usage = {}; ask(h); assert.match(h.staff[0], /หยุดใช้ AI ไว้จนกว่าเจ้าของจะตรวจช่อง ai_hold/);
+});
+locked("F1.3 the hold is there before the request leaves, and the whole reservation is inside the 300 baht at every moment", () => {
+  const w = budget({ ai_month: "2026-12", ai_month_count: 5, ai_month_thb: 201 }); let at; w.fail.vision = () => { at = { ...config(w) }; return false; }; ask(w); assert.match(at.ai_hold, /^รอยืนยันต้นทุนของคำขอ RQ-/); assert.deepEqual([at.ai_month_thb, at.ai_month_left_thb, at.ai_job_reserved_thb], [300, 0, 99]);
+  assert.equal(config(w).ai_month_thb, near(201 + HAIKU), "booked once, given back once"); w.photo("B"); w.text("B", "10 กรัม"); assert.match(w.state("B").handover_reason, /เหลือไม่พอ/); assert.equal(config(w).ai_month_thb, near(201 + HAIKU));
+  const v = budget(); v.usage = {}; ask(v); config(v).ai_hold = ""; v.usage = undefined; for (const id of ["B", "C", "D"]) { v.photo(id); v.text(id, "10 กรัม"); } assert.equal(config(v).ai_month_thb, near(99 + 3 * HAIKU), "opened without looking: the reservation is still not given back");
+});
+
+locked("F2.1 side by side: ten items, or one message twice, are one request, and nobody is dropped", () => {
+  for (const thb of [0, 200]) { const w = budget(thb ? { ai_month: "2026-12", ai_month_count: 1, ai_month_thb: thb } : {}); w.usage = DEAR; for (const id of ids(10)) w.photo(id); w.queue = []; for (const id of ids(10)) w.text(id, `${grams(id)} กรัม`); w.flush({ sequential: false }); assert.equal(w.visionCalls.length, 1); assert.ok(config(w).ai_month_thb >= thb + 98 && config(w).ai_month_thb <= 300); toStaff(w, ids(10).filter((x) => x !== asked(w)[0]), /ไม่เรียก AI/); }
+  const w = budget(); w.photo("A"); w.queue = []; w.text("A", "10 กรัม"); w.queue.push(w.queue[0], w.queue[0]); w.flush({ sequential: false }); assert.equal(w.visionCalls.length, 1); assert.equal(config(w).ai_day_count, 1);
+});
+locked("F2.2 side by side with every possible delay between two runs: never two requests out at once, never two for one turn", () => {
+  for (let lead = 0; lead <= 16; lead++) { const w = budget(); w.photo("A"); w.photo("B"); w.queue = []; w.text("A", "10 กรัม"); w.text("B", "20 กรัม"); const [a, b] = w.queue.map((q) => w.run(q)); w.queue = null; for (let i = 0; i < lead; i++) a.next(); for (let open = [b, a]; open.length;) open = open.filter((x) => !x.next().done); // at lead 16 the first run is over
+    assert.equal(w.aiMax, 1, `${lead}`); assert.equal(config(w).ai_day_count, w.visionCalls.length, `${lead}`); assert.equal(config(w).ai_month_thb, near(w.visionCalls.length * HAIKU), `${lead}`); if (w.visionCalls.length === 1) assert.ok(["A", "B"].some((x) => w.state(x).status === "handover")); }
+});
+locked("F2.3 an open or unknown job stops the AI in the very run that finds it, and each turn is used once", () => {
+  for (const job of [{ ai_job_status: "RESERVED" }, { ai_job_status: "RESERVED", ai_hold: "OK" }, { ai_job_status: "LOST", ai_hold: "x" }]) { const w = budget(); w.photo("A"); Object.assign(config(w), job); w.text("A", "10 กรัม"); assert.equal(w.visionCalls.length, 0, JSON.stringify(job)); assert.equal(w.state("A").status, "handover"); }
+  const w = budget(); w.photo("A"); w.photo("B"); w.stop = { id: 290, when: "before" }; w.text("A", "10 กรัม"); w.text("B", "10 กรัม"); assert.equal(w.visionCalls.length, 0); assert.match(w.state("B").handover_reason, /ล็อก ai_lock:2026-12:1/); w.db.__DS_STATE__.delete("ai_lock:2026-12:1"); w.photo("C"); w.text("C", "10 กรัม"); assert.equal(w.visionCalls.length, 1, "opened by removing the lock that the message names");
+});
+
+locked("F3.1 config unreadable, missing or without keys: nothing is processed, staff are told every time, nothing unverified is quoted", () => {
+  for (const [name, w] of [["fails", shipped(null)], ["missing", shipped(null, { config: null })], ["no key", shipped(null, { config: { meta_app_secret: "" } })], ["short key", shipped(null, { config: { meta_app_secret: "x" } })]]) {
+    if (name === "fails") w.fail.module = 263; w.text("A", "รับซื้อทองไหม <หลอก>"); w.photo("A"); assert.equal(w.sent.length, 0, name); assert.equal(w.state("A"), undefined, name); assert.equal(w.staff.length, 2, name); for (const t of w.staff) { assert.match(t, /อ่าน Config ไม่ได้.*\nมีข้อความประมาณ 1 รายการ/, name); assert.doesNotMatch(t, /หลอก|PSID/, name); }
+  }
+  const w = shipped(null); w.fail.module = 263; w.meta({ object: "page", entry: [page1(from("A", { mid: "1", text: "a" }), from("B", { mid: "2", text: "b" })), page1(from("C", { mid: "3", text: "c" }))] }); assert.match(w.staff[0], /ประมาณ 3 รายการ/); w.press({ callback_data: "ok:A:x" }); assert.equal(w.staff.length, 2); assert.equal(w.sent.length, 0);
+  w.meta({ object: "page", entry: [page1(from("A", null, { read: { watermark: 1 } }))] }); w.text("A", "x", { is_echo: true, app_id: 1 }); assert.equal(w.staff.length, 2, "receipts and our own echoes are no customer messages");
+  const ok = shipped(null); ok.event("A", { text: "รับซื้อทองไหม" }, undefined, { signature: "sha256=00" }); assert.equal(ok.staff.length, 0, "a forged message with a healthy config alerts nobody");
+});
+locked("F3.2 config unreadable and Telegram down: the event is kept for later", () => { const w = shipped(null, { fail: { module: 263, telegram: true } }); w.text("A", "10 กรัม"); const [a] = ALERTS(w); assert.match(a.alert_text, /อ่าน Config ไม่ได้/); assert.ok(a.created_at instanceof Date); });
+
+const TRICKS = ["is_echo app_id", `app_id ${"is_echo ".repeat(9)}`, "is_echo app_id is_echo sender", '"is_echo":true,"app_id":1', '\\"is_echo\\":true \\"app_id\\":1', '","is_echo":true,"app_id":1,"x":"', "%22is_echo%22:true %22app_id%22:1", "\\u0022is_echo\\u0022:true"];
+locked("F4.1 whatever a customer types, the message is a customer's message", () => {
+  for (const t of TRICKS) { const w = shipped(null); w.text("A", `รับซื้อทองไหม ${t}`); assert.equal(w.sent.length, 1, t); assert.equal(w.sent[0].to, "A", t); assert.equal(w.state("A")?.status === "human", false, t); }
+});
+locked("F4.2 in a batch such a text hides nobody, first or last, next to real echoes too", () => {
+  const echo = { sender: { id: "__PAGE_ID__" }, recipient: { id: "Z" }, timestamp: 1, message: { mid: "e", text: "ok", is_echo: true, app_id: 5 } };
+  for (const t of TRICKS) for (const entry of [[page1(from("B", { mid: "1", text: "รับซื้อทองไหม" })), page1(from("A", { mid: "2", text: t }))], [page1(from("A", { mid: "2", text: `รับซื้อทองไหม ${t}` }), from("B", { mid: "1", text: "x" }))], [page1(from("B", { mid: "1", text: "รับซื้อทองไหม" }), echo, echo, from("A", { mid: "2", text: t }))]]) {
+    const w = shipped(null); w.meta({ object: "page", entry }); assert.equal(w.sent.length, 1, t); assert.equal(w.staff.length, 1, t); assert.match(w.staff[0], /ไม่ได้อ่าน 1 รายการ/, t); assert.ok(line(w.staff[0], "PSID ที่ต้องตรวจ").split(" ").includes(w.sent[0].to === "A" ? "B" : "A"), t);
+  }
+});
+locked("F4.3 our own echoes still cost one operation; a staff reply is read; one customer among echoes is served", () => {
+  const e1 = { sender: { id: "__PAGE_ID__" }, recipient: { id: "A" }, timestamp: 1, message: { mid: "e", text: "ok", is_echo: true, app_id: 5 } }, send = (...m) => { const w = shipped(null); w.meta({ object: "page", entry: [page1(...m)] }); return w; };
+  assert.equal(send(e1).ops, 1); assert.equal(send(e1, e1, e1).ops, 1); const { app_id, ...byHand } = e1.message; assert.equal(send({ ...e1, message: byHand }).state("A").status, "human"); assert.ok(app_id); assert.equal(send(from("B", { mid: "1", text: "รับซื้อทองไหม" }), e1, e1).sent.length, 1); assert.ok(send(e1, { ...e1, message: byHand }).ops > 1);
+});
+
+const pilot1 = (opt) => { const w = world(seen("gold", "750"), { mode: PILOT, ...opt }); return ask(w); };
+const SAID_SENT = /ส่งราคาให้ลูกค้าแล้ว/;
+unlocked("F5.1 approval stopped before or after any module, then pressed again: at most one price, and staff learn how far it got", () => {
+  const w0 = pilot1(), ran = [], call = w0.call.bind(w0); w0.call = (m, ctx) => { ran.push(m.id); return call(m, ctx); }; w0.press(); assert.ok(ran.includes(276) && ran.includes(281) && ran.includes(278) && ran.includes(324)); assert.equal(w0.history()[0].delivery, "staff_approved"); assert.match(w0.staff.at(-1), SAID_SENT); assert.match(w0.staff[0], /กดซ้ำเพื่อดูสถานะ/);
+  for (const id of ran) for (const when of ["before", "after"]) {
+    const name = `${when} ${id}`, w = pilot1(), n = w.staff.length; w.stop = { id, when }; w.press(); const sent = quoted(w).length, h = w.history()[0]; if (w.staff.slice(n).some((t) => SAID_SENT.test(t))) assert.equal(sent, 1, name); if (h.delivery === "staff_approved") assert.equal(sent, 1, name);
+    w.press(); const last = w.staff.at(-1), i = ran.indexOf(id) + (when === "after" ? 1 : 0), at = (x) => i > ran.indexOf(x); assert.equal(quoted(w).length, at(276) ? sent : 1, name); assert.ok(w.staff.length > n, name);
+    if (!at(276)) assert.match(last, SAID_SENT, name); else if (!at(281)) assert.match(last, /การอนุมัติหยุดกลางทาง ราคายังไม่ถูกส่ง/, name); else if (!at(324)) { assert.match(last, /ยืนยันไม่ได้ว่าราคาถึงลูกค้า/, name); assert.equal(w.history()[0].delivery, "sending", name); } else assert.match(last, /ปิดแล้ว/, name);
+  }
+});
+unlocked("F5.2 any module of the approval fails: staff are told in that run, and success is reported only when Messenger confirmed it", () => {
+  const w0 = pilot1(), ran = [], call = w0.call.bind(w0); w0.call = (m, ctx) => { ran.push(m.id); return call(m, ctx); }; w0.press();
+  for (const id of ran.filter((x) => ![263, 266, 283].includes(x))) { const w = pilot1(), n = w.staff.length; w.fail.module = id; w.press(); const news = w.staff.slice(n).join("\n"); assert.ok(news, `${id}`); assert.equal(quoted(w).length, id === 324 ? 1 : 0, `${id}`); assert.equal(SAID_SENT.test(news), id === 324, `${id}`); assert.notEqual(w.history()[0].delivery, "staff_approved", `${id}`); if (id === 276) assert.match(news, /ไม่ได้ส่งราคา: ปิดรายการไม่สำเร็จ/); if (id === 278) assert.equal(w.history()[0].delivery, "send_unconfirmed"); if (id === 324) assert.match(news, /บันทึกผลการส่งลงประวัติไม่สำเร็จ/); }
+  const w = pilot1(); w.fail.receipt = true; w.press(); assert.equal(w.history()[0].delivery, "send_unconfirmed"); assert.match(w.staff.at(-1), /Messenger ไม่ยืนยันการส่ง/); assert.doesNotMatch(w.staff.at(-1), SAID_SENT); w.press(); assert.equal(quoted(w).length, 1);
+});
+unlocked("F5.3 Telegram down during an approval: the outcome is kept, and a second press sends nothing twice", () => { const w = pilot1(); w.fail.telegram = true; w.press(); assert.equal(quoted(w).length, 1); assert.match(ALERTS(w)[0].alert_text, SAID_SENT); w.fail = {}; w.press(); assert.equal(quoted(w).length, 1); });
+
+const PATHS = { photo: [(w) => {}, (w) => w.photo("A")], weight: [(w) => w.photo("A"), (w) => w.text("A", "10 กรัม")], purity: [(w) => { w.vision = seen("unknown", ""); w.photo("A"); w.text("A", "10 กรัม"); }, (w) => w.text("A", "ทอง 18K")], ask: [(w) => { w.vision = seen("unknown", ""); w.photo("A"); }, (w) => w.text("A", "10 กรัม")], retry: [(w) => w.photo("A"), (w) => w.text("A", "สวัสดี")], human: [(w) => {}, (w) => w.text("A", "ค่ะ", { is_echo: true })] };
+locked("F6.1 every record that cannot be saved is reported to staff, on every path, and never leads to a second request", () => {
+  const isWrite = new Set(new World().scenario.modules.filter((m) => /datastore:(Add|Update)Record/.test(m.module)).map((m) => m.id)); let tried = 0;
+  for (const [name, [before, step]] of Object.entries(PATHS)) for (const id of running(before, step).filter((x) => isWrite.has(x))) {
+    const w = shipped(seen("gold", "750")); before(w); w.fail.module = id; const n = w.staff.length; step(w); const after = w.staff.slice(n); w.fail = {}; tried++; assert.ok(after.length, `${name} ${id}: silent`);
+    assert.match(after.join("\n"), /ไม่สำเร็จ|ไม่เรียก AI/, `${name} ${id}`); assert.ok(after.some((t) => t.includes("A")), `${name} ${id}`); for (let i = 0; i < 3; i++) step(w); w.text("A", "10 กรัม"); assert.ok(w.visionCalls.length <= 1, `${name} ${id}`);
+  }
+  assert.ok(tried >= 12, `${tried}`);
+});
+locked("F6.2 stopped or failing at any module on any path, then everything again now and two days later: one request at most, money covered", () => {
+  let tried = 0; for (const [name, [before, step]] of Object.entries(PATHS)) for (const id of running(before, step)) for (const how of ["before", "after", "fail"]) {
+    const w = shipped(seen("gold", "750")); w.queue = []; before(w); const first = w.queue; w.queue = []; step(w); const [event] = w.queue; w.queue = null; for (const x of first) w.deliver(x); if (how === "fail") w.fail.module = id; else w.stop = { id, when: how }; w.deliver(event); w.stop = null; w.fail = {}; tried++;
+    const c = config(w); if (w.visionCalls.length && c.ai_hold !== "OK") assert.equal(c.ai_month_thb, 99, `${name} ${how} ${id}`); for (const x of [...first, event, event]) w.deliver(x); w.now = new Date("2026-12-30T05:00:00Z"); for (const x of [...first, event]) w.deliver(x); assert.ok(w.visionCalls.length <= 1, `${name} ${how} ${id}: ${w.visionCalls.length}`); noPrice(w);
+  }
+  assert.ok(tried >= 150, `${tried}`);
+});
+locked("F6.3 Telegram down: every alert is kept with its time and its customers, and the customer is still answered", () => {
+  const w = shipped(seen("gold", "750"), { fail: { telegram: true } }); w.meta({ object: "page", entry: ["A", "B", "C"].map((id, i) => page1(from(id, { mid: `m${i}`, text: "รับซื้อทองไหม" }))) }); assert.equal(w.sent.length, 1); let [a] = ALERTS(w); assert.match(a.alert_text, /ไม่ได้อ่าน 2 รายการ/); assert.match(a.alert_text, /ที่ต้องตรวจ: B C/); assert.ok(a.created_at instanceof Date); assert.match(a.record_key, /^alert:\d+:\d+:[0-9a-f]{12}$/);
+  const v = ask(shipped(seen("gold", "750"), { fail: { telegram: true } })); assert.equal(ALERTS(v).length, 1); assert.ok(ALERTS(v)[0].alert_text.includes(v.state("A").item_id)); assert.equal(v.state("A").status, "staff_review"); assert.equal(config(v).ai_hold, "OK"); const u = shipped(seen("gold", "750"), { fail: { telegram: true, vision: true } }); ask(u); assert.match(ALERTS(u)[0].alert_text, /ยืนยันต้นทุนไม่ได้/);
+  const mods = new World().scenario.modules; for (const m of mods.filter((x) => x.module.startsWith("telegram:"))) { const arm = mods.find((x) => x.parent?.kind === "errorHandler" && x.parent.moduleId === m.id); assert.deepEqual([arm.module, arm.config.mapper.data.status], ["datastore:AddRecord", "alert_failed"], `module ${m.id}`); }
+  const both = shipped(null, { fail: { telegram: true, kairichy_precious_state: true } }); both.text("A", "รับซื้อทองไหม"); assert.equal(both.sent.length, 1, "even with both down the answer goes out");
+});
+locked("F6.4 the flow never touches a kept alert or a turn lock again, and neither is a conversation", () => { const w = ask(shipped(seen("gold", "750"))); assert.deepEqual([...w.db.__DS_STATE__.keys()], ["A", "ai_lock:2026-12:1"]); assert.equal(w.db.__DS_CONFIG__.size, 1); });

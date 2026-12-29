@@ -22,20 +22,20 @@ const PENDING_SEC = 7200; // staff approval window; gold questions stay quiet me
 const MAX_PER_DAY = 5; // new appraisals per customer per 24 h
 const MAX_TOKENS = 2000;
 // ---- AI budget. Ceilings approved by the owner: the config store may set lower limits, never higher ones,
-// and a missing limit means no AI at all. One item reserves AI_RESERVE_THB, the worst case of its single
-// request (3 full-size photos, every model tried once; see workings in test.mjs), before anything is sent.
+// and a missing limit means no AI at all.
 export const AI_CEILING = { ai_limit_day: 10, ai_limit_month: 100, ai_limit_month_thb: 300 };
-export const AI_RESERVE_THB = 2.5;
 // Published USD prices per million tokens [input, output], used to book what a request really cost. A model that is
-// not named here is booked at the dearest rate; a request without token counts keeps its whole reservation.
+// not named here is booked at the dearest rate; a request without a confirmed cost keeps its whole reservation.
 // Read on OpenRouter's and Anthropic's price pages on 2026-12-28; both agree. Haiku costs [0.5, 2.5] above 100,000 prompt tokens.
 export const AI_USD = { "claude-haiku-5.5": [0.1, 0.5], "claude-sonnet-5.6": [2, 10] };
 export const THB_PER_USD = 39.1; // 34 baht (market rate, December 2026) + 15% for the 5.5% credit fee and exchange
 // Sent with the request: OpenRouter refuses an endpoint that costs more (USD per million tokens) instead of using it.
 export const AI_MAX_PRICE = { prompt: 2, completion: 10 };
-// The most one request could cost if every estimate above were wrong: both models filled to their whole context window
-// (1,000,000 tokens) at their highest price. Nothing is sent unless this much is still free, so even that bill fits.
-export const AI_WORST_THB = 99;
+// One item reserves the most a single request could cost: both models filled to their whole context window (1,000,000
+// tokens) at their highest price. So spent + reserved never passes the ceiling, whatever the request turns out to cost.
+export const AI_RESERVE_THB = 99;
+// What the dearest honest request costs (3 full-size photos, every model tried once; workings in test.mjs). More = stop and check.
+export const AI_EXPECTED_THB = 2.5;
 // ---- how the scenario must run in Make. scenario_create cannot set these: they go in with scenario_patch
 // (settings_set) and are written to run-settings.json. One run at a time, in order of arrival. "dlq" (store
 // incomplete executions) stays off: together with sequential it would hold the whole queue behind one failed run.
@@ -139,6 +139,7 @@ const vision = (() => {
   const body = JSON.stringify({
     models: MODELS,
     max_tokens: MAX_TOKENS,
+    usage: { include: true }, // the charged cost must come back with the answer
     provider: { data_collection: "deny", require_parameters: true, max_price: AI_MAX_PRICE },
     response_format: { type: "json_schema", json_schema: { name: "metal_photo", strict: true, schema } },
     messages: [
@@ -213,6 +214,9 @@ let extra = 200;
 // Make numbers modules itself, so a change must not shift the ids already in use.
 const useIds = (ids, build) => { const keep = extra; extra = null; const real = nextId; let i = 0; nextId = () => ids[i++]; build(); nextId = real; extra = keep; };
 let nextId = () => extra++;
+// modules added later take numbers from 400 up, for the same reason
+let late = 400;
+const lateIds = (build) => { const keep = nextId; nextId = () => late++; const out = build(); nextId = keep; return out; };
 const handler = (id, directive) => add({ id: nextId(), module: `builtin:${directive}`, parent: { moduleId: id, kind: "errorHandler" }, config: directive === "Resume" ? { mapper: {} } : {} });
 const route = (moduleId, index, name, conditions) => ({ parent: { moduleId, kind: "route", index }, filter: { name, conditions } });
 const setVars = (at, vars) => add({ module: "util:SetVariables", ...at, config: { mapper: { variables: Object.entries(vars).map(([name, value]) => ({ name, value })) } } });
@@ -223,9 +227,22 @@ const getRecord = (at, store, key) => {
 const putRecord = (at, store, key, data, overwrite = true) => {
   add({ module: "datastore:AddRecord", ...at, config: { parameters: { datastore: `__DS_${store}__` }, mapper: { key, overwrite, data } } });
 };
-const staff = (at, text, more = {}) => {
+const ALERT_KEY = (id) => `alert:${e(NOW)}:${id}:${e(`substring(sha256(${empty("1.value")}; "hex"; "alert"); 0; 12)`)}`;
+const staff = (at, text, more = {}, record = text) => {
   add({ module: "telegram:SendReplyMessage", ...at, config: { parameters: { __IMTCONN__: "__STAFF_TELEGRAM_CONNECTION_ID__" }, mapper: { chatId: "__STAFF_CHAT_ID__", text, parseMode: "", disableWebPagePreview: true, ...more } } });
-  handler(at.id, "Resume"); // never lose the customer's reply because Telegram is down
+  // never lose the customer's reply because Telegram is down: the alert is kept in the state store, then the flow goes on
+  const end = nextId();
+  lateIds(() => {
+    const kept = nextId();
+    putRecord({ id: kept, label: "เก็บการแจ้งเตือนที่ส่งไม่สำเร็จ", parent: { moduleId: at.id, kind: "errorHandler" } }, "STATE", ALERT_KEY(at.id), { record_key: ALERT_KEY(at.id), page_id: "__PAGE_ID__", status: "alert_failed", alert_text: record, expires_ts: 0, created_at: "{{now}}" });
+    handler(kept, "Resume");
+    add({ id: end, module: "builtin:Resume", follows: kept, config: { mapper: {} } });
+  });
+};
+// what runs when a module fails: staff are told first, then the directive
+const failAlert = (id, directive, text) => {
+  const end = nextId();
+  lateIds(() => { const a = nextId(); staff({ id: a, label: "แจ้งพนักงาน: บันทึกไม่สำเร็จ", parent: { moduleId: id, kind: "errorHandler" } }, text); add({ id: end, module: `builtin:${directive}`, follows: a, config: directive === "Resume" ? { mapper: {} } : {} }); });
 };
 const graph = (at, mapper) => add({
   module: "http:MakeRequest", version: 4, ...at,
@@ -236,18 +253,18 @@ const graph = (at, mapper) => add({
 });
 // Customer text holds only fixed words, numbers and table labels, so it needs no JSON escaping at run time.
 const jsonText = (text) => text.split(/(\{\{.*?\}\})/).map((p, i) => (i % 2 ? p : JSON.stringify(p).slice(1, -1))).join("");
-const customer = (at, text, to = SENDER) => {
+const customer = (at, text, to = SENDER, onFail = (last) => last) => {
   graph(at, { url: `${GRAPH}/me/messages`, method: "post", contentType: "json", inputMethod: "jsonString",
     jsonStringBodyContent: `{"recipient":{"id":"${e(to)}"},"messaging_type":"RESPONSE","message":{"text":"${jsonText(text)}"} }` });
   const a = nextId();
   staff({ id: a, label: "แจ้งพนักงาน: ส่งลูกค้าไม่สำเร็จ", parent: { moduleId: at.id, kind: "errorHandler" } }, `[PRECIOUS AI] ส่งข้อความถึงลูกค้าไม่สำเร็จ กรุณาตอบเองใน Messenger\nPSID: ${e(to)}`);
-  add({ id: nextId(), module: "builtin:Ignore", follows: a });
+  add({ id: nextId(), module: "builtin:Ignore", follows: onFail(a) });
 };
 const STATE_FIELDS = ["item_id", "photo_url", "photo_url_2", "photo_url_3", "photo_mid", "attempts", "weight_grams", "declared_metal", "declared_grade", "declared_doubt", "request_id", "v_object", "v_metal", "v_stamp", "v_condition", "v_confidence", "v_metal_confidence", "v_flags", "v_notes", "v_checks", "v_grade_read", "v_est_grade", "v_est_confidence", "v_est_basis", "ai_model", "ai_tokens_in", "ai_tokens_out", "expires_ts", "human_until_ts", "day_ts", "day_count", "created_at"]; // offer_* fields live only until the item is closed
 const QUOTA_FIELDS = ["day_ts", "day_count"];
-const saveState = (at, over, keep = QUOTA_FIELDS, who = SENDER, from = 3) => {
+const saveState = (at, over, keep = QUOTA_FIELDS, who = SENDER, from = 3, then = "กรุณาดูแลลูกค้ารายนี้เองในกล่องข้อความเพจ ระบบจะไม่เรียก AI ซ้ำ") => {
   putRecord(at, "STATE", e(who), { record_key: e(who), page_id: e(PAGE), status: `{{${from}.status}}`, last_mid: e(MID), ...Object.fromEntries(keep.map((f) => [f, `{{${from}.${f}}}`])), expires_ts: 0, created_at: "{{now}}", ...over });
-  handler(at.id, "Ignore");
+  failAlert(at.id, "Ignore", `[PRECIOUS AI] บันทึกสถานะไม่สำเร็จ: ${at.label}\nรายการ: ${over.item_id ?? `{{${from}.item_id}}`}\nPSID: ${e(who)}\n${then}`);
 };
 
 // ==== 1. trigger and entry gate
@@ -255,11 +272,28 @@ add({ id: 1, module: "gateway:CustomWebHook", label: "Webhook ใหม่ขอ
 // Meta's one-time GET check has no body: a body here would be an unsigned message trying to get in
 const HANDSHAKE = [is(empty("1.value"), ""), cond(e(empty("1.`hub.challenge`")), "text:notequal", ""), cond(e(empty("1.`hub.verify_token`")), "text:equal", "__VERIFY_TOKEN__")];
 // our own bot's echoes stop here, before anything is read
-// (only when the delivery holds nothing else: a customer's message may share it with an echo)
-const OWN_ECHO = `if((${times(empty("1.value"), "is_echo")} >= ${times(empty("1.value"), "sender")}) & contains(${empty("1.value")}; "is_echo") & contains(${empty("1.value")}; "app_id") & (contains(${empty("1.value")}; "__PAGE_INBOX_APP_ID__") = false); "true"; "false")`;
+// (only when the delivery holds nothing else: a customer's message may share it with an echo). This looks at the raw
+// JSON, so it matches whole keys with their quotes: a quote that a customer types arrives as \" and can never form one.
+// decodeURL makes the quotes, which a Make formula cannot hold in its own text.
+const RAW = empty("1.value");
+const jsonKey = (k, v = "") => `decodeURL("%22${k}%22:${v}")`;
+const keys = (k, v) => `(length(split(${RAW}; ${jsonKey(k, v)})) - 1)`;
+const OWN_ECHO = `if((${keys("is_echo", "true")} > 0) & (${keys("is_echo", "true")} >= ${keys("sender")}) & (${keys("is_echo", "true")} >= ${keys("timestamp")}) & (${keys("app_id")} >= ${keys("is_echo", "true")}) & (contains(${RAW}; "__PAGE_INBOX_APP_ID__") = false); "true"; "false")`;
 useIds([267], () => getRecord({ id: CONFIG, label: "Config: โหมด เพดานราคา และกุญแจตรวจลายเซ็น", follows: 1, filter: { name: "ไม่ใช่ echo ของบอทเอง", conditions: [[is(OWN_ECHO, "false")]] } }, "CONFIG", "precious_ai"));
+// no config, no keys: nothing can be checked, so nothing is read or answered. Staff are told that something is waiting.
+// The delivery is unverified at this point, so none of its text goes into the alert.
+const GATE = lateIds(() => {
+  const gate = nextId(), alert = nextId(), unset = (f) => cond(e(`length(${empty(`${CONFIG}.${f}`)})`), "number:less", "32");
+  const has = (...k) => k.map((x) => `contains(${RAW}; ${jsonKey(x)})`).join(" | ");
+  add({ id: gate, module: "builtin:BasicRouter", label: "อ่าน Config ได้ไหม", follows: CONFIG });
+  staff({ id: alert, label: "แจ้งว่าอ่าน Config ไม่ได้", ...route(gate, 0, "ไม่มีกุญแจตรวจลายเซ็น", [
+    [unset("meta_app_secret"), is(`if(contains(${RAW}; ${jsonKey("messaging")}) & (${has("message", "postback")}); "true"; "false")`, "true")],
+    [unset("telegram_webhook_secret"), is(`if(${has("callback_query")}; "true"; "false")`, "true")],
+  ]) }, `[PRECIOUS AI] อ่าน Config ไม่ได้ ระบบหยุดทำงานและไม่ได้ตอบลูกค้า\nมีข้อความประมาณ ${e(keys("message"))} รายการ หรือการกดปุ่มอนุมัติ ที่ยังไม่ได้อ่าน (ยังไม่ได้ตรวจลายเซ็น)\nเวลา: ${e(`formatDate(now; "DD/MM/YYYY HH:mm"; "Asia/Bangkok")`)}\nกรุณาเปิดกล่องข้อความเพจและตอบเอง แล้วตรวจ Data Store config`);
+  return gate;
+});
 add({
-  id: EVENT, module: "json:ParseJSON", label: "ลายเซ็นถูกต้อง → อ่านข้อความ", follows: CONFIG,
+  id: EVENT, module: "json:ParseJSON", label: "ลายเซ็นถูกต้อง → อ่านข้อความ", parent: { moduleId: GATE, kind: "route", index: 1 },
   filter: { name: "ลายเซ็น Meta / กุญแจ Telegram / ยืนยัน Webhook", conditions: [GENUINE.meta, GENUINE.telegram, HANDSHAKE] },
   config: { mapper: { json: e(`ifempty(1.value; "{}")`) } },
 });
@@ -268,9 +302,9 @@ add({ id: 2, module: "builtin:BasicRouter", label: "ทางเข้า", foll
 const lost = (list) => `replace(${list}; ":RESERVED|"; ":LOST|")`;
 // a reservation that is still open when the next event starts belongs to a run that broke off (or sequential
 // processing is off). Staff are told once; its money stays booked; the queue goes on.
-useIds([327], () => staff({ id: 325, label: "แจ้งรายการที่ค้าง", ...route(2, 0, "มีรายการ AI ค้างจากรอบก่อน", [[is(empty(`${CONFIG}.ai_job_status`), "RESERVED")]]) }, `[PRECIOUS AI] รายการก่อนหน้าหยุดกลางคัน หรือ Sequential processing ปิดอยู่\nรายการ: ${e(empty(`${CONFIG}.ai_job_item`))}\nคำขอ: ${e(empty(`${CONFIG}.ai_job_request`))}\nPSID: ${e(empty(`${CONFIG}.ai_job_psid`))}\nไม่เรียก AI ซ้ำ กรุณาตรวจและตอบลูกค้าเองในกล่องข้อความเพจ`));
-add({ id: 326, module: "datastore:UpdateRecord", label: "ปิดรายการที่ค้าง (ยอดจองคงไว้)", follows: 325, config: { parameters: { datastore: "__DS_CONFIG__" }, mapper: { key: "precious_ai", upsert: false, data: { ai_job_status: "LOST", ai_items: e(lost(empty(`${CONFIG}.ai_items`))), ai_items_prev: e(lost(empty(`${CONFIG}.ai_items_prev`))) } } } });
-useIds([328], () => handler(326, "Ignore"));
+useIds([327], () => staff({ id: 325, label: "แจ้งรายการที่ค้าง", ...route(2, 0, "มีรายการ AI ค้างจากรอบก่อน", [[is(empty(`${CONFIG}.ai_job_status`), "RESERVED")]]) }, `[PRECIOUS AI] รายการก่อนหน้าหยุดกลางคัน หรือ Sequential processing ปิดอยู่\nรายการ: ${e(empty(`${CONFIG}.ai_job_item`))}\nคำขอ: ${e(empty(`${CONFIG}.ai_job_request`))}\nPSID: ${e(empty(`${CONFIG}.ai_job_psid`))}\nไม่เรียก AI ซ้ำ และหยุดใช้ AI ทุกรายการจนกว่าเจ้าของจะตรวจยอด (ช่อง ai_hold)\nกรุณาตรวจและตอบลูกค้าเองในกล่องข้อความเพจ`));
+add({ id: 326, module: "datastore:UpdateRecord", label: "ปิดรายการที่ค้าง (ยอดจองคงไว้)", follows: 325, config: { parameters: { datastore: "__DS_CONFIG__" }, mapper: { key: "precious_ai", upsert: false, data: { ai_job_status: "LOST", ai_hold: "รายการหยุดกลางคัน ยืนยันต้นทุนจริงไม่ได้ ต้องตรวจยอดที่ OpenRouter ก่อนใช้ต่อ", ai_items: e(lost(empty(`${CONFIG}.ai_items`))), ai_items_prev: e(lost(empty(`${CONFIG}.ai_items_prev`))) } } } });
+useIds([328], () => failAlert(326, "Ignore", `[PRECIOUS AI] ปิดรายการ AI ที่ค้างไม่สำเร็จ ระบบไม่เรียก AI จนกว่าจะปิดได้\nรายการ: ${e(empty(`${CONFIG}.ai_job_item`))}`));
 // Meta may put many events in one delivery, and the flow reads the first. Everything else a customer sent, and a
 // first event of a kind the flow cannot read, is reported to staff. This comes before the first event is worked on,
 // so a run that breaks off cannot take the others with it. Echoes need no report; anything unclear is reported.
@@ -460,7 +494,8 @@ const pipeline = (base, at, v, weight, afterReport = (id) => id) => {
     button: `[{"text":"อนุมัติ ส่งราคานี้ให้ลูกค้า","callback_data":"ok:${e(SENDER)}:${offerId}"}]`,
     offer_snapshot: snapshot({ offer_id: offerId, item_id: "{{3.item_id}}", request_id: e(empty(v.request)), psid: e(SENDER), page_id: e(PAGE), metal: e(METAL), grade: e(GRADE), purity_source: e(SOURCE), purity_status: "{{6.purity_status}}", weight_grams: e(zero(weight)), amount: e(NET) }, record, policy.record, jsonText(QUOTE)),
   });
-  useIds(base === 40 ? [344, 345, 346, 347, 348] : [353, 354, 355, 356, 357], () => failed(K, base === 40 ? 340 : 349, "คำนวณไม่สำเร็จ"));
+  useIds(base === 40 ? [344, 345, 346, 347, 348] : [353, 354, 355, 356, 357], () => failed(K, base === 40 ? 340 : 349, "คำนวณไม่สำเร็จ", undefined, undefined, undefined,
+    base === 40 ? (last) => { const id = late; late += 2; return settle(id, last, "FAILED"); } : undefined)); // the AI was paid: its cost is known all the same
   const AUTO = "AUTO_APPRAISAL_MODE";
   // Automatic price: every condition must hold. Anything else goes to staff.
   const autoRule = [is(`${K}.reason`, ""), is("6.purity_status", "CONFIRMED"), is("6.auto_enabled", "true"), is(empty(`${C}.mode`), AUTO), is(`${K}.source`, "stamp"), is(empty(v.confidence), "high"), is(empty(v.metalConfidence), "high"), cond(e(zero(`${C}.auto_max_estimate_thb`)), "number:greaterorequal", `{{${K}.estimate}}`)];
@@ -490,7 +525,7 @@ const pipeline = (base, at, v, weight, afterReport = (id) => id) => {
     mode: e(MODE), delivery: e(`if(${isAuto}; "auto"; "staff_review")`),
     prompt_version: PROMPT_VERSION, created_at: "{{now}}",
   }, false);
-  handler(H, "Resume");
+  failAlert(H, "Resume", `[PRECIOUS AI] บันทึกประวัติไม่สำเร็จ รายการนี้จะกดอนุมัติไม่ได้\nรายการ: {{3.item_id}}\nPSID: ${e(SENDER)}`);
   add({ id: D, module: "builtin:BasicRouter", label: "PILOT หรือ AUTO", follows: H });
 
   // -- staff review (PILOT_MODE, and every uncertain case in AUTO)
@@ -536,6 +571,7 @@ ${BAR}
 ทดสอบความบริสุทธิ์และชั่งน้ำหนักของชิ้นงานจริง
 AI แนะนำให้ตรวจ: ${e(said(v.checks, 160))}
 ${BAR}`;
+  const TAIL = e(`if(${K}.reason = ""; newline + "ถ้ากดอนุมัติแล้วไม่มีข้อความยืนยันใน 2 นาที ให้กดซ้ำเพื่อดูสถานะ (ไม่ส่งราคาซ้ำ)"; "")`) + (base === 40 ? e(`if(${HOLD} = "OK"; ""; newline + "[หยุดใช้ AI ไว้จนกว่าเจ้าของจะตรวจช่อง ai_hold]")`) : "");
   // Wording and order fixed by the owner (2026-12-28). A price for the item appears only when reason is empty.
   staff({ id: base + 7, label: "ส่งรายงานให้พนักงานตรวจ", ...route(D, 0, "พนักงานตรวจก่อน", staffRule) }, `KAI RICHY PRECIOUS METAL AI
 ${BAR}
@@ -567,8 +603,9 @@ PSID: ${e(SENDER)}
 [หมายเหตุ]
 ข้อมูลนี้เป็นการวิเคราะห์เบื้องต้น ไม่ใช่การรับรองความบริสุทธิ์
 ต้องผ่านการตรวจสอบและอนุมัติจากพนักงานก่อนเสนอราคา
-${BAR}${APPRAISAL}`,
-    { replyMarkupAssembleType: "reply_markup_enter", replyMarkup: `{"inline_keyboard":[${e(`if(${K}.reason = ""; ${K}.button; "")`)}]}` });
+${BAR}${APPRAISAL}${TAIL}`,
+    { replyMarkupAssembleType: "reply_markup_enter", replyMarkup: `{"inline_keyboard":[${e(`if(${K}.reason = ""; ${K}.button; "")`)}]}` },
+    `[PRECIOUS AI] ส่งรายงานให้พนักงานไม่สำเร็จ\nรายการ: {{3.item_id}}\nPSID: ${e(SENDER)}\nดูผลใน Data Store ประวัติด้วยรหัสรายการ`);
   customer({ id: base + 8, label: "แจ้งลูกค้าว่ากำลังตรวจ (ไม่มีราคา)", follows: afterReport(base + 7, 0) }, PLEASE_CHECK);
   saveState({ id: base + 9, label: "ปิดรายการ: รอพนักงาน", follows: base + 8 }, {
     status: e(`if(${K}.reason = ""; "awaiting_approval"; "staff_review")`), expires_ts: e(`${NOW} + ${PENDING_SEC}`), photo_mid: "{{3.photo_mid}}", item_id: "{{3.item_id}}", request_id: e(empty(v.request)),
@@ -598,20 +635,29 @@ const dearest = Object.values(AI_USD).sort((a, b) => b[1] - a[1])[0];
 const ANSWERED = `replace(lower(${empty("31.body.model")}); "."; "-")`;
 const byModel = (each, other) => Object.entries(AI_USD).reduceRight((rest, [m, usd]) => `if(contains(${ANSWERED}; "${m.replaceAll(".", "-")}"); ${each(usd)}; ${rest})`, other);
 const NO_USAGE = `((${IN} <= 0) | (${OUT} <= 0))`;
-// the dearer of two figures: tokens x price, and what OpenRouter says it charged (usage.cost, in USD)
-const ACTUAL_THB = `max(if(${NO_USAGE}; ${AI_RESERVE_THB}; ${byModel(costAt, costAt(dearest))}); ${up(`${zero("31.body.usage.cost")} * ${THB_PER_USD}`)})`;
-// an answer that does not fit the approved prices closes the AI until the owner empties ai_hold
-const HOLD = `if(${ACTUAL_THB} > ${AI_RESERVE_THB}; "ต้นทุนจริงสูงกว่ายอดจอง ต้องตรวจราคาก่อนใช้ต่อ"; if((${NO_USAGE} = false) & (${byModel(() => "false", "true")}); "โมเดลที่ตอบไม่อยู่ในรายการราคาที่อนุมัติ"; ""))`;
+// confirmed = OpenRouter named the charge (usage.cost, in USD) and the tokens. Then the dearer of two figures is booked:
+// that charge, and tokens x price. Without a confirmed charge nothing is estimated: the whole reservation stays booked.
+const COST = zero("31.body.usage.cost");
+const KNOWN = `((${COST} > 0) & (${NO_USAGE} = false))`;
+const CHARGED = up(`${COST} * ${THB_PER_USD}`);
+const BOOKED_THB = `if(${KNOWN}; max(${byModel(costAt, costAt(dearest))}; ${CHARGED}); max(${AI_RESERVE_THB}; ${CHARGED}))`;
+// The reservation itself sets ai_hold. Only a confirmed, expected cost opens the AI again ("OK"): a crash, a timeout or a
+// failed write leaves it closed. After that only the owner opens it, by correcting ai_month_thb and emptying ai_hold.
+const HOLD = `if(${KNOWN} = false; "ยืนยันต้นทุนจริงไม่ได้ ต้องตรวจยอดที่ OpenRouter ก่อนใช้ต่อ"; if(${BOOKED_THB} > ${AI_EXPECTED_THB}; "ต้นทุนจริงสูงกว่ายอดที่คาดไว้ ต้องตรวจราคาก่อนใช้ต่อ"; if(${byModel(() => "false", "true")}; "โมเดลที่ตอบไม่อยู่ในรายการราคาที่อนุมัติ"; "OK")))`;
 const ledger = (id, at, label, data, more, onError) => {
   add({ id, module: "datastore:UpdateRecord", label, ...at, config: { parameters: { datastore: "__DS_CONFIG__" }, mapper: { key: "precious_ai", upsert: false, data: { ...data, ...more } } } });
-  if (onError) useIds([id + 1], () => handler(id, onError));
+  if (onError) useIds([id + 1], () => failAlert(id, onError, `[PRECIOUS AI] ปิดยอดจอง AI ไม่สำเร็จ ระบบหยุดใช้ AI จนกว่าเจ้าของจะตรวจ (ช่อง ai_hold)\nรายการ: {{3.item_id}}\nคำขอ: {{6.request_id}}\nPSID: ${e(SENDER)}`));
   return id;
 };
 const booked = (thb) => ({ ai_month_thb: e(satang(`${usedThb} + ${thb}`)), ai_month_left_thb: e(satang(`${limitThb} - ${usedThb} - ${thb}`)) });
 // the requests of this month and the month before, each as |item:request:status|. A new entry replaces nothing.
 const sameMonth = `${empty(`${CONFIG}.ai_month`)} = ${MONTH}`;
 const claims = (status) => `${e(lost(`if(${sameMonth}; ${empty(`${CONFIG}.ai_items`)}; "")`))}|{{3.item_id}}:{{6.request_id}}:${status}|`;
-const settle = (id, after, status, thb) => ledger(id, { follows: after }, `ปิดยอดจอง AI: ${status}`, { ai_job_status: status, ai_job_actual_thb: e(thb), ai_items: claims(status), ...(thb === ACTUAL_THB ? { ai_hold: e(HOLD) } : {}) }, booked(thb), "Resume");
+// answered: is there an answer to read the cost from?
+const settle = (id, after, status, answered = true) => ledger(id, typeof after === "object" ? after : { follows: after }, `ปิดยอดจอง AI: ${status}`, {
+  ai_job_status: status, ai_job_actual_thb: answered ? e(`if(${KNOWN}; ${BOOKED_THB}; 0)`) : 0, ai_items: claims(status), // 0 = not known
+  ai_hold: answered ? e(HOLD) : "ไม่ได้รับคำตอบจาก AI ยืนยันต้นทุนจริงไม่ได้ ต้องตรวจยอดที่ OpenRouter ก่อนใช้ต่อ",
+}, booked(answered ? BOOKED_THB : String(AI_RESERVE_THB)), "Resume");
 const CLAIMS = `(${empty(`${CONFIG}.ai_items`)} + ${empty(`${CONFIG}.ai_items_prev`)})`;
 const claimMark = `("|" + ${empty("3.item_id")} + ":")`;
 const CLAIMED = `if(contains(${CLAIMS}; ${claimMark}); "true"; "false")`;
@@ -619,10 +665,11 @@ const CLAIM = `split(first(split(last(split(${CLAIMS}; ${claimMark})); "|")); ":
 const AI_STOP = firstProblem([
   [`(${limitDay} <= 0) | (${limitMonth} <= 0) | (${limitThb} <= 0)`, "ยังไม่ได้ตั้งวงเงิน AI หรือปิดการใช้ AI ไว้"],
   [`(${usedDay} < 0) | (${usedMonth} < 0) | (${usedThb} < 0) | ((${usedMonth} > 0) & (${usedThb} <= 0))`, "ตัวนับการใช้ AI ผิดปกติ"],
-  [`${empty(`${CONFIG}.ai_hold`)} != ""`, "หยุดใช้ AI ไว้จนกว่าเจ้าของจะตรวจ (ช่อง ai_hold)"],
+  [`${empty(`${CONFIG}.ai_job_status`)} = "RESERVED"`, "มีงาน AI ก่อนหน้าที่ยังไม่จบหรือไม่รู้ผล"],
+  [`(${empty(`${CONFIG}.ai_hold`)} != "") & (${empty(`${CONFIG}.ai_hold`)} != "OK")`, "หยุดใช้ AI ไว้จนกว่าเจ้าของจะตรวจ (ช่อง ai_hold)"],
   [`${usedDay} >= ${limitDay}`, "ใช้ AI ครบจำนวนต่อวันแล้ว"],
   [`${usedMonth} >= ${limitMonth}`, "ใช้ AI ครบจำนวนต่อเดือนแล้ว"],
-  [`(${usedThb} + ${AI_WORST_THB}) > ${limitThb}`, "วงเงิน AI ของเดือนนี้เหลือไม่พอสำหรับรายการถัดไป"],
+  [`(${usedThb} + ${AI_RESERVE_THB}) > ${limitThb}`, "วงเงิน AI ของเดือนนี้เหลือไม่พอสำหรับรายการถัดไป"],
 ]);
 const readyForAi = [...waiting("waiting_weight"), is("6.wants_human", "false"), ...goodWeight, not(empty("3.item_id"), "")];
 useIds([303, 304, 305, 306, 307], () => handover(300, route(7, 5, "ครบข้อมูล แต่เกินวงเงิน AI", [[...readyForAi, is(CLAIMED, "false"), not(AI_STOP, "")]]), `${e(AI_STOP)} (ไม่ได้เรียก AI)`));
@@ -639,22 +686,33 @@ useIds([374, 375, 376, 377, 378], () => handover(331, { follows: OLD }, `${e(`if
 
 // fresh photo analysis. The webhook needs no answer of its own here: with sequential processing Make has already
 // answered 200 when the event joined the queue.
-const visionFailed = (id, first, job, thb) => failed(id, first, "วิเคราะห์ภาพไม่สำเร็จ", {}, undefined, undefined, (last) => settle(job, last, "FAILED", thb));
+const visionFailed = (id, first, job, answered, why = "") => failed(id, first, `วิเคราะห์ภาพไม่สำเร็จ${why}`, {}, undefined, undefined, (last) => settle(job, last, "FAILED", answered));
 // reserved before the request; not reserved = not sent. The item is written into the list in the same step, so a
 // retry, a repeated message or a restart can neither send it again nor count it twice.
-ledger(290, route(7, 3, "น้ำหนักถูกต้อง และอยู่ในวงเงิน AI", [[...readyForAi, is(CLAIMED, "false"), is(AI_STOP, "")]]), "จองวงเงินและจองรายการก่อนเรียก AI", {
+// First the turn itself: a record that can be created only once. Two runs side by side (sequential processing off) read
+// the same counter and want the same turn, so the second one fails here and sends nothing.
+const TURN = lateIds(() => {
+  const turn = nextId(), key = `ai_lock:${e(MONTH)}:${e(`${usedMonth} + 1`)}`;
+  putRecord({ id: turn, label: "จองลำดับ AI (สร้างได้ครั้งเดียว)", ...route(7, 3, "น้ำหนักถูกต้อง และอยู่ในวงเงิน AI", [[...readyForAi, is(CLAIMED, "false"), is(AI_STOP, "")]]) }, "STATE", key, { record_key: key, page_id: e(PAGE), status: "ai_lock", item_id: "{{3.item_id}}", request_id: "{{6.request_id}}", expires_ts: 0, created_at: "{{now}}" }, false);
+  const first = late; late += 4;
+  failed(turn, first, `มีงาน AI อื่นใช้ลำดับนี้อยู่ หรือสถานะไม่แน่นอน จึงไม่เรียก AI (ล็อก ${key})`);
+  return turn;
+});
+ledger(290, { follows: TURN }, "จองวงเงินและจองรายการก่อนเรียก AI", {
   ai_day: e(DAY), ai_day_count: e(`${usedDay} + 1`), ai_month: e(MONTH), ai_month_count: e(`${usedMonth} + 1`),
   ai_items: claims("RESERVED"), ai_items_prev: e(lost(`if(${sameMonth}; ${empty(`${CONFIG}.ai_items_prev`)}; ${empty(`${CONFIG}.ai_items`)})`)),
-  ai_job_item: "{{3.item_id}}", ai_job_request: "{{6.request_id}}", ai_job_psid: e(SENDER), ai_job_status: "RESERVED", ai_job_at: e(NOW), ai_job_reserved_thb: AI_RESERVE_THB, ai_job_actual_thb: 0,
+  ai_job_item: "{{3.item_id}}", ai_job_request: "{{6.request_id}}", ai_job_psid: e(SENDER), ai_job_status: "RESERVED", ai_hold: "รอยืนยันต้นทุนของคำขอ {{6.request_id}}", ai_job_at: e(NOW), ai_job_reserved_thb: AI_RESERVE_THB, ai_job_actual_thb: 0,
 }, booked(AI_RESERVE_THB));
 useIds([295, 296, 297, 298, 299], () => failed(290, 291, "จองวงเงิน AI ไม่สำเร็จ จึงไม่เรียก AI"));
 add({ id: 31, module: "open-router:makeAnApiCall", label: `Vision AI (${MODELS[0]}, prompt ${PROMPT_VERSION})`, follows: 290, config: { parameters: { __IMTCONN__: "__OPENROUTER_CONNECTION_ID__" }, mapper: { url: "/v1/chat/completions", method: "POST", headers: [{ key: "Content-Type", value: "application/json" }], body: vision } } });
-visionFailed(31, 80, 364, String(AI_RESERVE_THB)); // no answer: it may still be billed
+visionFailed(31, 80, 364, false, " และยืนยันต้นทุนไม่ได้ ระบบหยุดใช้ AI จนกว่าเจ้าของจะตรวจ (ช่อง ai_hold)"); // no answer: it may still be billed
 add({ id: 32, module: "json:ParseJSON", label: "อ่านผล JSON", follows: 31, config: { mapper: { json: e(`ifempty(31.body.choices[1].message.content; "invalid")`) } } });
-visionFailed(32, 84, 366, ACTUAL_THB);
+visionFailed(32, 84, 366, true);
 add({ id: 33, module: "builtin:BasicRouter", label: "ข้อมูลพอไหม", follows: 32 });
 const needInfo = `if((${empty("32.visual_condition")} != "blurry") & (((${stampGrade("32.visible_stamp")} = "") & (${empty("6.d_grade")} = "")) | ((ifempty(32.metal_type; "unknown") = "unknown") & (${empty("6.d_metal")} = ""))); "true"; "false")`;
-customer({ id: 34, label: "ถามชนิดและความบริสุทธิ์", ...route(33, 0, "ยังไม่ทราบชนิดหรือความบริสุทธิ์", [[is(needInfo, "true")]]) }, "ยังอ่านตราประทับจากรูปไม่ได้ค่ะ รบกวนแจ้งชนิดโลหะและตราประทับหรือเปอร์เซ็นต์นะคะ เช่น ทอง 18K หรือ เงินแท้ 925\nถ้าไม่ทราบ พิมพ์ว่า ไม่ทราบ ได้เลยค่ะ");
+// settled first: a message that cannot be sent must not leave a known cost open
+settle(368, route(33, 0, "ยังไม่ทราบชนิดหรือความบริสุทธิ์", [[is(needInfo, "true")]]), "DONE");
+customer({ id: 34, label: "ถามชนิดและความบริสุทธิ์", follows: 368 }, "ยังอ่านตราประทับจากรูปไม่ได้ค่ะ รบกวนแจ้งชนิดโลหะและตราประทับหรือเปอร์เซ็นต์นะคะ เช่น ทอง 18K หรือ เงินแท้ 925\nถ้าไม่ทราบ พิมพ์ว่า ไม่ทราบ ได้เลยค่ะ");
 saveState({ id: 35, label: "เก็บผลวิเคราะห์ ไม่เรียก AI ซ้ำ", follows: 34 }, {
   status: "waiting_purity", weight_grams: "{{6.weight}}", declared_metal: "{{6.d_metal}}", declared_grade: "{{6.d_grade}}", declared_doubt: "{{6.doubt}}",
   v_object: e(`substring(${empty("32.object_type")}; 0; 60)`), v_metal: "{{32.metal_type}}", v_stamp: e(`substring(${empty("32.visible_stamp")}; 0; 40)`), v_condition: "{{32.visual_condition}}", v_confidence: "{{32.confidence}}", v_metal_confidence: "{{32.metal_confidence}}",
@@ -662,12 +720,11 @@ saveState({ id: 35, label: "เก็บผลวิเคราะห์ ไม
   v_grade_read: e(`substring(${empty("32.purity_grade")}; 0; 20)`), v_est_grade: e(empty("32.purity_estimate.grade")), v_est_confidence: e(empty("32.purity_estimate.confidence")), v_est_basis: e(`substring(${empty("32.purity_estimate.basis")}; 0; 120)`),
   request_id: "{{6.request_id}}", ai_model: e(`substring(${empty("31.body.model")}; 0; 60)`), ai_tokens_in: e(zero("31.body.usage.prompt_tokens")), ai_tokens_out: e(zero("31.body.usage.completion_tokens")), expires_ts: e(`${NOW} + ${SESSION_SEC}`),
 }, STATE_FIELDS);
-settle(368, 35, "DONE", ACTUAL_THB);
 pipeline(40, route(33, 1, "ข้อมูลพอ", [[is(needInfo, "false")]]),
   { object: "32.object_type", metal: "32.metal_type", stamp: "32.visible_stamp", condition: "32.visual_condition", confidence: "32.confidence", metalConfidence: "32.metal_confidence", flags: `join(32.uncertainties; ",")`,
     gradeRead: "32.purity_grade", estGrade: "32.purity_estimate.grade", estConfidence: "32.purity_estimate.confidence", estBasis: "32.purity_estimate.basis", notes: `join(32.condition_notes; ", ")`, checks: `join(32.check_points; ", ")`,
     model: "31.body.model", tokensIn: "31.body.usage.prompt_tokens", tokensOut: "31.body.usage.completion_tokens", request: "6.request_id" }, "6.weight",
-  (id, arm) => settle([360, 362][arm], id, "DONE", ACTUAL_THB));
+  (id, arm) => settle([360, 362][arm], id, "DONE"));
 // customer answered metal/purity: reuse the saved analysis
 pipeline(60, route(7, 4, "ตอบชนิด/ความบริสุทธิ์แล้ว", [waiting("waiting_purity")]),
   { object: "3.v_object", metal: "3.v_metal", stamp: "3.v_stamp", condition: "3.v_condition", confidence: "3.v_confidence", metalConfidence: "3.v_metal_confidence", flags: empty("3.v_flags"),
@@ -691,8 +748,12 @@ const NOT_APPROVER = `(${PRESSER} = "") | (${chain(PRESSER, [..."0123456789"])} 
 // every price rule again on the record as it is now; the first true line refuses
 const NOW_PRICE = priceRules(PRICE, empty(`${ITEM}.offer_metal`), empty(`${ITEM}.offer_grade`));
 const NOW_FEE = policyRules(CONFIG);
+const PRESSED = `(contains(${empty(`${HIST}.offer_snapshot`)}; "v1|" + get(split(${DATA}; ":"); 3) + "|"))`;
 const REFUSED = firstProblem([
   [NOT_APPROVER, "ผู้กดปุ่มไม่มีสิทธิ์อนุมัติ"],
+  // this very offer was approved before, or its approval broke off half way: say how far it got
+  [`${PRESSED} & (${empty(`${ITEM}.status`)} = "done") & (${empty(`${HIST}.decision`)} = "APPROVED") & (${empty(`${HIST}.delivery`)} != "staff_approved")`, "อนุมัติไว้แล้ว แต่ยืนยันไม่ได้ว่าราคาถึงลูกค้า กรุณาดูในกล่องข้อความเพจก่อนส่งเอง"],
+  [`${PRESSED} & (${empty(`${ITEM}.status`)} = "done") & (${empty(`${HIST}.decision`)} = "")`, "รายการถูกปิดแล้ว แต่การอนุมัติหยุดกลางทาง ราคายังไม่ถูกส่ง"],
   [`(${empty(`${ITEM}.status`)} != "awaiting_approval") | (${empty(`${ITEM}.offer_id`)} != get(split(${DATA}; ":"); 3))`, "รายการนี้ปิดแล้วหรือมีรายการใหม่แทน"],
   [`${zero(`${ITEM}.expires_ts`)} < ${NOW}`, "เกินเวลาอนุมัติ 2 ชั่วโมง"],
   [`${empty(`${ITEM}.purity_status`)} != "CONFIRMED"`, "ยังไม่ยืนยันความบริสุทธิ์ (UNCONFIRMED)"],
@@ -712,10 +773,11 @@ const SAME_EDITION = [snapshot({ offer_id: `{{${ITEM}.offer_id}}`, item_id: `{{$
   NOW_PRICE.record, NOW_FEE.record, `{{${ITEM}.offer_text}}`), `{{${ITEM}.offer_snapshot}}`];
 add({ id: 274, module: "builtin:BasicRouter", label: "อนุมัติได้ไหม", follows: HIST });
 // closed before sending: a second press can never send the price twice
-useIds([279], () => saveState({ id: 276, label: "ปิดรายการก่อนส่ง (กันส่งซ้ำ)", ...route(274, 0, "อนุมัติได้", [[is(REFUSED, ""), cond(SAME_RECORD[0], "text:equal", SAME_RECORD[1]), cond(SAME_EDITION[0], "text:equal", SAME_EDITION[1])]]) }, { status: "done", item_id: `{{${ITEM}.item_id}}`, page_id: `{{${ITEM}.page_id}}`, last_mid: `{{${ITEM}.last_mid}}` }, QUOTA_FIELDS, WHO, ITEM));
+useIds([279], () => saveState({ id: 276, label: "ปิดรายการก่อนส่ง (กันส่งซ้ำ)", ...route(274, 0, "อนุมัติได้", [[is(REFUSED, ""), cond(SAME_RECORD[0], "text:equal", SAME_RECORD[1]), cond(SAME_EDITION[0], "text:equal", SAME_EDITION[1])]]) }, { status: "done", item_id: `{{${ITEM}.item_id}}`, page_id: `{{${ITEM}.page_id}}`, last_mid: `{{${ITEM}.last_mid}}` }, QUOTA_FIELDS, WHO, ITEM, "ไม่ได้ส่งราคา: ปิดรายการไม่สำเร็จ กรุณาตอบเองในกล่องข้อความเพจ"));
 // locked before sending: an approval that could not be recorded sends nothing
 const history = (at, data) => add({ module: "datastore:UpdateRecord", ...at, config: { parameters: { datastore: "__DS_HISTORY__" }, mapper: { key: `{{${ITEM}.item_id}}`, upsert: false, data } } });
 history({ id: 281, label: "ล็อกฉบับที่อนุมัติ และผู้อนุมัติ", follows: 276 }, {
+  delivery: "sending", // approved is not sent: only a confirmed send changes this to staff_approved
   decision: "APPROVED", approved_by: e(PRESSER), approved_at: "{{now}}", approved_offer_id: `{{${ITEM}.offer_id}}`,
   approval_hash: e(seal(fmt("@offer|APPROVED|@who", { offer: `${ITEM}.offer_hash`, who: PRESSER }))), // checked by seal.mjs
 });
@@ -723,10 +785,14 @@ useIds([321, 323], () => {
   staff({ id: 320, label: "แจ้งว่าบันทึกอนุมัติไม่ได้", parent: { moduleId: 281, kind: "errorHandler" } }, `[PRECIOUS AI] ไม่ได้ส่งราคา: บันทึกการอนุมัติไม่สำเร็จ\nรายการ: {{${ITEM}.item_id}}\nPSID: ${e(WHO)}\nกรุณาตอบเองในกล่องข้อความเพจ`);
   add({ id: 322, module: "builtin:Ignore", follows: 320 });
 });
-useIds([282, 285, 286], () => customer({ id: 278, label: "ส่งราคาที่พนักงานอนุมัติ", follows: 281 }, `{{${ITEM}.offer_text}}`, WHO));
-history({ id: 324, label: "บันทึกว่าส่งแล้ว", follows: 278 }, { delivery: "staff_approved" });
-useIds([284], () => handler(324, "Resume"));
-useIds([287], () => staff({ id: 283, label: "ยืนยันว่าส่งแล้ว", follows: 324 }, `[PRECIOUS AI] ส่งราคาให้ลูกค้าแล้ว\nรายการ: {{${ITEM}.item_id}}\nPSID: ${e(WHO)}`));
+useIds([282, 285, 286], () => customer({ id: 278, label: "ส่งราคาที่พนักงานอนุมัติ", follows: 281 }, `{{${ITEM}.offer_text}}`, WHO, (last) => lateIds(() => {
+  const id = nextId(); history({ id, label: "บันทึกว่ายืนยันการส่งไม่ได้", follows: last }, { delivery: "send_unconfirmed" }); handler(id, "Resume"); return id;
+})));
+const SENT = `(${empty("278.data.message_id")} != "")`; // Messenger names the message it accepted
+const RESULT = e(`if(${SENT}; "ส่งราคาให้ลูกค้าแล้ว"; "อนุมัติแล้ว แต่ Messenger ไม่ยืนยันการส่ง กรุณาดูในกล่องข้อความเพจ")`);
+history({ id: 324, label: "บันทึกผลการส่ง", follows: 278 }, { delivery: e(`if(${SENT}; "staff_approved"; "send_unconfirmed")`) });
+useIds([284], () => failAlert(324, "Ignore", `[PRECIOUS AI] ${RESULT}\nแต่บันทึกผลการส่งลงประวัติไม่สำเร็จ (ประวัติยังเป็น sending)\nรายการ: {{${ITEM}.item_id}}\nPSID: ${e(WHO)}`));
+useIds([287], () => staff({ id: 283, label: "แจ้งผลการส่ง", follows: 324 }, `[PRECIOUS AI] ${RESULT}\nรายการ: {{${ITEM}.item_id}}\nPSID: ${e(WHO)}`));
 useIds([280], () => staff({ id: 277, label: "แจ้งว่าอนุมัติไม่ได้", ...route(274, 1, "อนุมัติไม่ได้", [[not(REFUSED, "")], [cond(SAME_RECORD[0], "text:notequal", SAME_RECORD[1])], [cond(SAME_EDITION[0], "text:notequal", SAME_EDITION[1])]]) }, `[PRECIOUS AI] ไม่ได้ส่งราคา: ${e(`ifempty(${REFUSED}; "ข้อมูลราคาหรือส่วนหักถูกแก้หลังออกรายงาน")`)}\nรายการ: ${e(`ifempty(${ITEM}.item_id; "ไม่มี")`)}\nPSID: ${e(WHO)}\nผู้กด (Telegram ID): ${e(PRESSER)}\nกรุณาตอบเองในกล่องข้อความเพจ`));
 
 export const scenario = {

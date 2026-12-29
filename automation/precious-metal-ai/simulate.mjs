@@ -64,6 +64,7 @@ const FN = {
   map: (a, key, by, values) => (blank(a) ? [] : a.filter((x) => by === undefined || str(values).split(",").includes(str(x[by]))).map((x) => x?.[key])),
   flatten: (a) => (a ?? []).flat(), slice: (a, from, to) => (a ?? []).slice(num(from), to === undefined ? undefined : num(to)), max: (...a) => Math.max(...a.map(num)), ceil: (a) => Math.ceil(num(a)),
   parseDate: (a, f) => { if (f !== "X") throw new Error("format not simulated"); const d = new Date(num(a) * 1000); if (Number.isNaN(d.getTime())) throw new Error("bad date"); return d; },
+  decodeURL: (a) => decodeURIComponent(str(a)),
   trim: (a) => str(a).trim(), lower: (a) => str(a).toLowerCase(), upper: (a) => str(a).toUpperCase(),
   length: (a) => (Array.isArray(a) ? a.length : str(a).length), replace: (a, b, c) => str(a).split(str(b)).join(str(c)),
   substring: (a, b, c) => str(a).slice(Math.max(0, b), Math.max(0, c)), split: (a, b) => str(a).split(str(b)),
@@ -142,6 +143,9 @@ const passes = (f, ctx) => !f || f.conditions.some((all) => all.every((c) => {
   return OPS[c.o](render(c.a, ctx), render(c.b, ctx));
 }));
 
+// OpenRouter names the charge with every answer; a test that sets "cost" itself (also to undefined) keeps its own
+const charged = (model, u) => { const [i, o] = /haiku/i.test(model) ? [0.1, 0.5] : [2, 10]; return "cost" in u || !u.prompt_tokens || !u.completion_tokens ? u : { ...u, cost: (u.prompt_tokens * i + u.completion_tokens * o) / 1e6 }; };
+
 // ---------- world ----------
 export const SECRETS = { meta_app_secret: "offline-test-app-secret-0123456789ab", telegram_webhook_secret: "offline-test-telegram-secret-0123456789", approval_seal_secret: "offline-test-approval-seal-0123456789" };
 // what the owner must set before anything works: who may approve, the deductions, the AI limits
@@ -194,12 +198,12 @@ export class World {
       case "open-router:makeAnApiCall": {
         this.visionCalls.push(JSON.parse(map.body));
         if (typeof this.fail.vision === "function" ? this.fail.vision(this.visionCalls.length) : this.fail.vision) throw new Error("openrouter down");
-        return { body: { model: this.model ?? "anthropic/claude-haiku-5.5", usage: this.usage ?? { prompt_tokens: 9000, completion_tokens: 600 }, choices: [{ message: { content: typeof this.vision === "string" ? this.vision : JSON.stringify(this.vision) } }] } };
+        return { body: { model: this.model ?? "anthropic/claude-haiku-5.5", usage: charged(this.model ?? "claude-haiku-5.5", this.usage ?? { prompt_tokens: 9000, completion_tokens: 600 }), choices: [{ message: { content: typeof this.vision === "string" ? this.vision : JSON.stringify(this.vision) } }] } };
       }
       case "json:ParseJSON": return JSON.parse(map.json);
       case "http:MakeRequest":
         if (this.fail.send) throw new Error("graph down");
-        { const b = JSON.parse(map.jsonStringBodyContent); this.sent.push({ to: b.recipient.id, text: b.message.text }); } return { data: {} };
+        { const b = JSON.parse(map.jsonStringBodyContent); this.sent.push({ to: b.recipient.id, text: b.message.text }); } return { data: this.fail.receipt ? {} : { message_id: `out${this.sent.length}` } };
       case "gateway:WebhookRespond": this.response ??= map; return {};
       default: throw new Error(`module ${m.module} is not simulated`);
     }

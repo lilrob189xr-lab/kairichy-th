@@ -44,6 +44,7 @@
     { "name": "offer_amount", "type": "number" },
     { "name": "offer_snapshot", "type": "text" },
     { "name": "offer_hash", "type": "text" },
+    { "name": "alert_text", "type": "text" },
     { "name": "expires_ts", "type": "number", "required": true },
     { "name": "human_until_ts", "type": "number" },
     { "name": "day_ts", "type": "number" },
