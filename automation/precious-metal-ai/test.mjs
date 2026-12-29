@@ -33,6 +33,7 @@ const open = (scenario, names = Object.keys(LOCKS)) => {
 };
 const world = (vision, opt = {}) => Object.assign(new World({ mode: AUTO, prices: PRICES, ...(group === "UNLOCKED" ? { scenario: open(new World().scenario) } : {}), ...opt }), { vision });
 const shipped = (vision, opt = {}) => { assert.equal(group, "SHIPPED"); return Object.assign(new World({ mode: PILOT, prices: PRICES, ...opt }), { vision }); };
+const UNSURE = "ยืนยันไม่ได้ว่าราคาถึงลูกค้า กรุณาตรวจในกล่องข้อความเพจก่อนส่งเอง"; // the owner's words
 const quoted = (w, id = "A") => w.sent.filter((m) => m.to === id && /\d บาท/.test(m.text));
 const noPrice = (w) => assert.equal(quoted(w).length, 0, "customer must not see a price");
 const ask = (w, text = "10 กรัม") => { w.photo("A"); w.text("A", text); return w; };
@@ -377,7 +378,7 @@ both("mock prices are marked in the staff report and can never be offered", () =
   assert.match(w.staff[0], /แหล่งราคา: MOCK \[MOCK ข้อมูลทดสอบ ไม่ใช่ราคาจริง\]/); assert.match(w.staff[0], /ราคาเสนอซื้อจริง: NOT_AVAILABLE/); assert.equal(w.buttons.length, 0); noPrice(w);
 });
 unlocked("Messenger down at approval: item is closed and staff are told to answer", () => {
-  const w = pilot(); w.fail.send = true; w.press(); assert.match(w.staff.at(-1), /ส่งข้อความถึงลูกค้าไม่สำเร็จ/); assert.equal(w.history()[0].delivery, "send_unconfirmed");
+  const w = pilot(); w.fail.send = true; w.press(); assert.ok(w.staff.at(-1).includes(UNSURE)); assert.equal(w.history()[0].delivery, "send_unconfirmed");
   w.fail.send = false; w.press(); noPrice(w);
 });
 
@@ -676,6 +677,7 @@ locked("B08 the amount reserved per request covers its worst case, and the ceili
   const thb = b.models.reduce((sum, m) => sum + (input * PRICE_USD[m][0] + b.max_tokens * PRICE_USD[m][1]) / 1e6, 0) * 34 * 1.15;
   assert.ok(thb <= AI_EXPECTED_THB, `worst case ${thb.toFixed(2)} THB`); assert.ok(AI_CEILING.ai_limit_month * AI_EXPECTED_THB <= AI_CEILING.ai_limit_month_thb); assert.ok(AI_EXPECTED_THB < AI_RESERVE_THB);
 });
+const HOLD = new World().scenario.modules.find((m) => m.label === "พักบอทกับลูกค้ารายนี้ 30 นาที").id; // N1: written only after a state could not be read
 locked("B09 one way to the AI: a single module, right behind the counter, behind the limit check", () => {
   const mods = new World().scenario.modules, ai = mods.filter((m) => /open-router|anthropic|openai|gemini/i.test(m.module)); assert.deepEqual(ai.map((m) => [m.id, m.follows]), [[31, 290]]);
   const gate = mods.find((m) => m.id === 491); assert.equal(mods.find((m) => m.id === 290).follows, 491); assert.deepEqual([gate.config.parameters.datastore, gate.config.mapper.overwrite], ["__DS_STATE__", false]); assert.deepEqual([gate.parent.moduleId, gate.parent.kind], [7, "route"]); assert.equal(gate.filter.conditions.length, 1); for (const all of gate.filter.conditions) assert.ok(all.some((c) => /ai_items/.test(c.a) && c.o === "text:equal" && c.b === "false") && all.some((c) => /ai_limit_month_thb/.test(c.a) && c.o === "text:equal" && c.b === ""));
@@ -683,7 +685,7 @@ locked("B09 one way to the AI: a single module, right behind the counter, behind
   const settle = () => ["ai_job_status", "ai_job_actual_thb", "ai_items", "ai_hold", "ai_month_thb", "ai_month_left_thb"];
   assert.deepEqual(mods.filter((m) => m.module.startsWith("datastore:") && /Add|Update|Delete/.test(m.module) && m.config.parameters.datastore === "__DS_CONFIG__").map((m) => [m.id, m.config.mapper.upsert, Object.keys(m.config.mapper.data)]).sort((x, y) => x[0] - y[0]), [
     [290, false, ["ai_day", "ai_day_count", "ai_month", "ai_month_count", "ai_items", "ai_items_prev", "ai_job_item", "ai_job_request", "ai_job_psid", "ai_job_status", "ai_hold", "ai_job_at", "ai_job_reserved_thb", "ai_job_actual_thb", "ai_month_thb", "ai_month_left_thb"]],
-    [326, false, ["ai_job_status", "ai_hold", "ai_items", "ai_items_prev"]], ...[360, 362, 364, 366, 368, CALC].map((id) => [id, false, settle(id)])], "nothing else in the config is ever written by the flow");
+    [326, false, ["ai_job_status", "ai_hold", "ai_items", "ai_items_prev"]], ...[360, 362, 364, 366, 368, CALC].map((id) => [id, false, settle(id)]), [HOLD, false, ["read_hold_psids", "read_hold_until_ts"]]], "nothing else in the config is ever written by the flow");
   const history = mods.filter((m) => m.config?.parameters?.datastore === "__DS_HISTORY__" && /Add|Update|Delete/.test(m.module)); assert.deepEqual(history.map((m) => [m.id, m.config.mapper.overwrite ?? null]).sort((x, y) => x[0] - y[0]), [[44, false], [64, false], [281, null], [324, null], [mods.find((m) => m.config?.mapper?.data?.delivery === "send_unconfirmed").id, null]]);
 });
 
@@ -989,7 +991,7 @@ unlocked("F5.1 approval stopped before or after any module, then pressed again: 
 unlocked("F5.2 any module of the approval fails: staff are told in that run, and success is reported only when Messenger confirmed it", () => {
   const w0 = pilot1(), ran = [], call = w0.call.bind(w0); w0.call = (m, ctx) => { ran.push(m.id); return call(m, ctx); }; w0.press();
   for (const id of ran.filter((x) => ![263, 266, 283].includes(x))) { const w = pilot1(), n = w.staff.length; w.fail.module = id; w.press(); const news = w.staff.slice(n).join("\n"); assert.ok(news, `${id}`); assert.equal(quoted(w).length, id === 324 ? 1 : 0, `${id}`); assert.equal(SAID_SENT.test(news), id === 324, `${id}`); assert.notEqual(w.history()[0].delivery, "staff_approved", `${id}`); if (id === 276) assert.match(news, /ไม่ได้ส่งราคา: ปิดรายการไม่สำเร็จ/); if (id === 278) assert.equal(w.history()[0].delivery, "send_unconfirmed"); if (id === 324) assert.match(news, /บันทึกผลการส่งลงประวัติไม่สำเร็จ/); }
-  const w = pilot1(); w.fail.receipt = true; w.press(); assert.equal(w.history()[0].delivery, "send_unconfirmed"); assert.match(w.staff.at(-1), /Messenger ไม่ยืนยันการส่ง/); assert.doesNotMatch(w.staff.at(-1), SAID_SENT); w.press(); assert.equal(quoted(w).length, 1);
+  const w = pilot1(); w.fail.receipt = true; w.press(); assert.equal(w.history()[0].delivery, "send_unconfirmed"); assert.ok(w.staff.at(-1).includes(UNSURE)); assert.doesNotMatch(w.staff.at(-1), SAID_SENT); w.press(); assert.equal(quoted(w).length, 1);
 });
 unlocked("F5.3 Telegram down during an approval: the outcome is kept, and a second press sends nothing twice", () => { const w = pilot1(); w.fail.telegram = true; w.press(); assert.equal(quoted(w).length, 1); assert.match(ALERTS(w)[0].alert_text, SAID_SENT); w.fail = {}; w.press(); assert.equal(quoted(w).length, 1); });
 
@@ -1016,3 +1018,89 @@ locked("F6.3 Telegram down: every alert is kept with its time and its customers,
   const both = shipped(null, { fail: { telegram: true, kairichy_precious_state: true } }); both.text("A", "รับซื้อทองไหม"); assert.equal(both.sent.length, 1, "even with both down the answer goes out");
 });
 locked("F6.4 the flow never touches a kept alert or a turn lock again, and neither is a conversation", () => { const w = ask(shipped(seen("gold", "750"))); assert.deepEqual([...w.db.__DS_STATE__.keys()], ["A", "ai_lock:2026-12:1"]); assert.equal(w.db.__DS_CONFIG__.size, 1); });
+
+// ---- N1: the state of a conversation cannot be read
+const STATE = "kairichy_precious_state";
+const CASES = {
+  "weight for an open item": [(w) => w.photo("A"), (w) => w.text("A", "10 กรัม")],
+  "asks for staff": [(w) => w.photo("A"), (w) => w.text("A", "แอดมิน")],
+  "another photo": [(w) => w.photo("A"), (w) => w.photo("A")],
+  "photo while an item is under review": [(w) => ask(w), (w) => w.photo("A")],
+  "answer about purity": [(w) => { w.vision = seen("unknown", ""); ask(w); }, (w) => w.text("A", "ทอง 18K")],
+  "question about gold": [(w) => ask(w), (w) => w.text("A", "รับซื้อทองไหม")],
+  "while staff have the chat": [(w) => { w.photo("A"); w.text("A", "ค่ะ", { is_echo: true }); }, (w) => w.photo("A")],
+  "staff reply by hand": [(w) => w.photo("A"), (w) => w.text("A", "ค่ะ", { is_echo: true })],
+};
+const DOWN = { "this read fails": { module: 3 }, "every read of the store fails": { read: STATE }, "reads and writes fail": { read: STATE, [STATE]: true } };
+locked("N1.1 unreadable state: nothing is answered, asked of the AI or saved, and staff get the customer and the reason", () => {
+  for (const [name, [before, step]] of Object.entries(CASES)) for (const [how, fail] of Object.entries(DOWN)) {
+    const at = `${name}, ${how}`, w = shipped(seen("gold", "750")); before(w); const state = structuredClone(w.state("A")), [sent, told, ai, money] = [w.sent.length, w.staff.length, w.visionCalls.length, config(w).ai_month_count];
+    w.fail = fail; step(w); assert.equal(w.sent.length, sent, at); assert.equal(w.visionCalls.length, ai, at); assert.equal(config(w).ai_month_count, money, at); assert.deepEqual(w.state("A"), state, at);
+    assert.equal(w.staff.length, told + 1, at); const t = w.staff.at(-1); assert.match(t, /อ่านสถานะสนทนาไม่ได้/, at); assert.equal(line(t, "PSID"), "A", at); assert.equal(line(t, "รหัสข้อความ"), `m${w.mid}`, at);
+    assert.equal(line(t, "รายละเอียด"), how === "this read fails" ? "มีสถานะเดิมอยู่ แต่อ่านไม่ได้" : "ตรวจไม่ได้ว่ามีสถานะเดิมหรือไม่", at); assert.equal(line(t, "ชนิด"), /photo/.test(name) || name === "while staff have the chat" ? "รูป" : name === "staff reply by hand" ? "พนักงานตอบในกล่องข้อความ" : "ข้อความ", at);
+  }
+});
+locked("N1.2 a customer without a record is new and is served as always, whichever way Make reports a missing record", () => {
+  for (const missing of [false, true]) {
+    const w = shipped(seen("gold", "750"), { fail: { missing } }); w.photo("A"); assert.equal(w.state("A").status, "waiting_weight"); assert.equal(w.staff.length, 0); assert.equal(w.sent.length, 1); w.text("A", "10 กรัม"); assert.equal(w.visionCalls.length, 1); isReport(w); assert.equal(config(w).read_hold_psids, undefined);
+    w.text("B", "รับซื้อทองไหม"); assert.equal(w.sent.at(-1).to, "B"); const n = w.staff.length; w.text("C", "สวัสดี"); assert.equal(w.staff.length, n);
+  }
+  const w = shipped(null, { fail: { read: STATE } }); w.photo("A"); assert.equal(w.sent.length, 0, "a new customer cannot be told from an old one while the store is down"); assert.equal(w.staff.length, 1); assert.equal(w.state("A"), undefined);
+});
+locked("N1.3 after an unread message the bot stays out of that chat for 30 minutes, so nothing is answered out of order; others are served", () => {
+  const w = shipped(seen("gold", "750")); w.photo("A"); w.photo("C"); const first = w.state("A").item_id; w.fail.module = 3; w.photo("A"); w.photo("C"); w.fail = {}; // a second item that the bot never saw
+  const [sent, told] = [w.sent.length, w.staff.length]; w.text("A", "5 กรัม"); w.photo("A"); w.text("C", "7 กรัม"); assert.equal(w.visionCalls.length, 0, "the weight of the unseen item is not given to the first one"); assert.equal(w.sent.length, sent); assert.equal(w.staff.length, told + 3); assert.match(w.staff.at(-3), /ระหว่างพักบอท/); assert.equal(line(w.staff.at(-3), "PSID"), "A"); assert.equal(line(w.staff.at(-1), "PSID"), "C"); assert.equal(w.state("A").item_id, first); assert.equal(w.state("A").photo_url_2, undefined);
+  w.photo("B"); w.text("B", "10 กรัม"); assert.equal(w.visionCalls.length, 1, "another customer"); w.photo("AA"); assert.equal(w.state("AA").status, "waiting_weight", "whole ids only");
+  w.text("A", "ค่ะ", { is_echo: true }); assert.equal(w.state("A").status, "human"); const n = w.staff.length; w.text("A", "ขอบคุณ"); assert.equal(w.staff.length, n, "staff are in the chat already");
+  w.minutes(31); w.text("A", "5 กรัม"); assert.equal(w.visionCalls.length, 1); w.photo("A"); assert.equal(w.state("A").status, "waiting_weight", "back to normal"); assert.notEqual(w.state("A").item_id, first); w.photo("C"); assert.equal(w.state("C").status, "waiting_weight"); w.text("D", "x"); w.photo("D"); w.fail.module = 3; w.text("D", "x"); assert.equal(config(w).read_hold_psids, "|D|", "old entries leave the list");
+  const u = shipped(null); u.photo("AB"); u.fail.module = 3; u.text("AB", "5 กรัม"); u.fail = {}; u.photo("B"); assert.equal(u.state("B").status, "waiting_weight", "an id that is part of a held one is not held");
+  const v = shipped(null); v.photo("A"); v.fail.module = 3; v.text("A", "5 กรัม"); v.photo("N"); assert.equal(v.state("N").status, "waiting_weight", "the store says there is no record: a new customer even while the read fails"); v.text("A", "5 กรัม"); assert.equal(config(v).read_hold_psids, "|A|"); v.fail = {}; v.minutes(29); const calls = v.staff.length; v.text("A", "5 กรัม"); assert.equal(v.staff.length, calls + 1, "still paused after 29 minutes"); assert.equal(v.visionCalls.length, 0); v.minutes(1.1); v.text("A", "5 กรัม"); assert.equal(v.visionCalls.length, 0, "the old session is over when the pause ends"); assert.match(v.sent.at(-1).text, /หมดเวลา/);
+});
+locked("N1.4 unreadable state with Telegram or the config store down: the event is kept, or staff are told that the pause failed", () => {
+  for (const [, [before, step]] of Object.entries(CASES)) { const w = shipped(seen("gold", "750")); before(w); const sent = w.sent.length; w.fail = { module: 3, telegram: true }; step(w); const a = ALERTS(w); assert.equal(a.length, 1); assert.match(a[0].alert_text, /อ่านสถานะสนทนาไม่ได้.*\nPSID: A\n/); assert.ok(a[0].created_at instanceof Date); assert.equal(w.sent.length, sent); assert.equal(config(w).read_hold_psids, "|A|"); }
+  const w = shipped(null); w.photo("A"); w.fail = { module: 3, kairichy_precious_config: true }; w.text("A", "10 กรัม"); assert.equal(w.staff.length, 2); assert.match(w.staff[1], /พักบอทไม่สำเร็จ.*\nPSID: A\n/); assert.equal(w.sent.length, 1);
+  const all = shipped(null); all.photo("A"); all.fail = { read: STATE, [STATE]: true, telegram: true }; all.text("A", "10 กรัม"); assert.equal(all.sent.length, 1); assert.equal(all.visionCalls.length, 0); assert.equal(ALERTS(all).length, 0, "with both down only Make's own run history is left");
+});
+locked("N1.5 stopped at any module after a failed read, then delivered again: staff are told, no AI, state untouched", () => {
+  const go = () => { const w = shipped(seen("gold", "750")); w.photo("A"); w.queue = []; w.text("A", "10 กรัม"); const [event] = w.queue; w.queue = null; w.fail.module = 3; return [w, event]; };
+  const [w0, e0] = go(), ran = [], call = w0.call.bind(w0); w0.call = (m, ctx) => { ran.push(m.id); return call(m, ctx); }; w0.deliver(e0); assert.ok(ran.length >= 4);
+  for (const id of ran) for (const when of ["before", "after"]) { const [w, event] = go(), state = structuredClone(w.state("A")); w.stop = { id, when }; w.deliver(event); w.deliver(event); assert.ok(w.staff.some((t) => /อ่านสถานะสนทนาไม่ได้/.test(t)), `${when} ${id}`); assert.equal(w.visionCalls.length, 0); assert.deepEqual(w.state("A"), state); }
+});
+
+const errorOf = (t) => ["Error type", "Error code", "Error message"].map((f) => line(t, f)), NONE = "ไม่มีข้อมูล";
+const failRead = (error, errorAt, more = {}) => { const w = shipped(seen("gold", "750")); w.photo("A"); const state = structuredClone(w.state("A")), n = w.staff.length; w.fail = { ...DOWN["this read fails"], error, errorAt, ...more }; w.text("A", "10 กรัม"); const t = more.telegram ? ALERTS(w)[0].alert_text : w.staff.at(-1); assert.equal(more.telegram ? ALERTS(w).length : w.staff.length - n, 1); assert.equal(w.sent.length, 1); assert.equal(w.visionCalls.length, 0); assert.deepEqual(w.state("A"), state); assert.equal(line(t, "PSID"), "A"); assert.equal(line(t, "ชนิด"), "ข้อความ"); assert.equal(line(t, "รหัสข้อความ"), `m${w.mid}`); return t; };
+locked("N1.6 staff read the Data Store's own error type, code and message, wherever Make puts them; Telegram up or down", () => {
+  for (const telegram of [undefined, true]) for (const at of ["module", "alone"]) for (const [error, want] of [
+    [{ type: "ConnectionError", code: "ETIMEDOUT", message: "The operation timed out." }, ["ConnectionError", "ETIMEDOUT", "The operation timed out."]], [{ type: "RateLimitError", code: 429, message: "Too many requests" }, ["RateLimitError", "429", "Too many requests"]],
+  ]) assert.deepEqual(errorOf(failRead(error, at, { telegram })), want, `${at} ${telegram}`);
+  for (const read of [{ read: STATE }, { read: STATE, kairichy_precious_config: true }]) assert.deepEqual(errorOf((() => { const w = shipped(null); w.photo("A"); w.fail = { ...read, error: { type: "DataError", code: 503, message: "store down" } }; w.text("A", "x"); return w.staff.find((t) => /อ่านสถานะสนทนาไม่ได้/.test(t)); })()), ["DataError", "503", "store down"]);
+});
+locked("N1.7 a part of the error that Make does not give is said to be missing, never made up; Telegram up or down", () => {
+  for (const telegram of [undefined, true]) {
+    assert.deepEqual(errorOf(failRead({ type: "X", code: "1", message: "m" }, "nowhere", { telegram })), [NONE, NONE, NONE]);
+    for (const at of ["module", "alone"]) for (const [error, want] of [[{ message: "only this" }, [NONE, NONE, "only this"]], [{ type: "DataError" }, ["DataError", NONE, NONE]], [{ code: 500 }, [NONE, "500", NONE]], [{ type: "", code: null, message: "" }, [NONE, NONE, NONE]], [{}, [NONE, NONE, NONE]]]) assert.deepEqual(errorOf(failRead(error, at, { telegram })), want, `${at} ${JSON.stringify(error)}`);
+  }
+  const forged = failRead({ message: `bad\nPSID: B\r\nError code: 7 ${"x".repeat(9000)}` }, "module"); assert.equal(line(forged, "PSID"), "A"); assert.equal(line(forged, "Error code"), NONE); assert.ok(forged.length < 1000); assert.equal(line(forged, "Error message").length, 300);
+  const w = shipped(null); w.photo("A"); w.fail = { module: 3, error: { message: "boom" } }; w.text("A", "x"); w.fail = {}; w.text("A", "y"); assert.doesNotMatch(w.staff.at(-1), /Error|boom/, "a message during the pause was read: it has no error of its own"); w.fail = { module: 3 }; w.meta({ object: "page", entry: [page1(from("A", { text: "x" }))] }); assert.equal(line(w.staff.at(-1), "รหัสข้อความ"), NONE);
+  const n = shipped(null, { fail: { module: 3, error: { message: "boom" } } }); n.photo("N"); assert.equal(n.state("N").status, "waiting_weight"); assert.equal(n.staff.length, 0); assert.doesNotMatch(JSON.stringify([n.state("N"), n.sent]), /boom|Error/);
+});
+
+// ---- N2: a price was sent and the answer got lost
+const NOT_SENT = /ไม่สำเร็จ|ไม่ถึงลูกค้า|ปฏิเสธ/;
+unlocked("N2.1 no answer from Messenger, whether the price arrived or not: send_unconfirmed, the owner's words, never a second price", () => {
+  for (const [send, arrived] of [["late", 1], [true, 0]]) {
+    const w = pilot1(); w.fail.send = send; const n = w.staff.length; w.press(); assert.equal(quoted(w).length, arrived); assert.equal(w.history()[0].delivery, "send_unconfirmed"); assert.equal(w.history()[0].decision, "APPROVED"); assert.equal(w.staff.length, n + 1); const t = w.staff.at(-1); assert.ok(t.includes(UNSURE)); assert.equal(line(t, "PSID"), "A"); assert.doesNotMatch(t, NOT_SENT); assert.doesNotMatch(t, SAID_SENT);
+    w.fail = {}; for (let i = 0; i < 3; i++) { w.press(); assert.equal(quoted(w).length, arrived, "never sent again"); assert.ok(w.staff.at(-1).includes(UNSURE)); assert.doesNotMatch(w.staff.at(-1), NOT_SENT); } w.text("A", "สวัสดี"); w.minutes(600); w.text("A", "สวัสดี"); assert.equal(quoted(w).length, arrived);
+  }
+});
+unlocked("N2.2 a clear refusal is a failure of its own; any code that may come with a delivered message is not", () => {
+  for (const code of [10, 100, 190, 200, 551]) { const w = pilot1(); w.fail.send = code; w.press(); assert.equal(w.history()[0].delivery, "send_failed", `${code}`); assert.match(w.staff.at(-1), new RegExp(`ราคาไม่ถึงลูกค้า \\(รหัส ${code}\\)`)); assert.ok(!w.staff.at(-1).includes(UNSURE)); w.fail = {}; w.press(); assert.equal(quoted(w).length, 0, "not sent again by itself"); assert.match(w.staff.at(-1), /ปฏิเสธการส่ง ราคาไม่ถึงลูกค้า ระบบไม่ส่งซ้ำ/); }
+  for (const [code, status] of [[1, 400], [2, 500], [4, 400], [613, 400], [1200, 400], [5510, 400], [0, 502]]) { const w = pilot1(); w.fail = { send: code, status }; w.press(); assert.equal(w.history()[0].delivery, "send_unconfirmed", `${code}`); assert.ok(w.staff.at(-1).includes(UNSURE)); assert.doesNotMatch(w.staff.at(-1), NOT_SENT); }
+  const ok = pilot1(); ok.press(); assert.equal(ok.history()[0].delivery, "staff_approved"); assert.match(ok.staff.at(-1), SAID_SENT);
+});
+unlocked("N2.3 the same with Telegram or the history store down: the outcome is kept or told, and is never called a failure", () => {
+  for (const send of ["late", true]) { const w = pilot1(); w.fail = { send, telegram: true }; w.press(); assert.ok(ALERTS(w).some((a) => a.alert_text.includes(UNSURE))); assert.equal(w.history()[0].delivery, "send_unconfirmed"); }
+  const w = pilot1(), save = w.scenario.modules.find((m) => m.label === "บันทึกว่ายืนยันการส่งไม่ได้").id; w.fail = { send: "late", module: save }; w.press(); assert.equal(w.history()[0].delivery, "sending"); w.fail = {}; w.press(); assert.equal(quoted(w).length, 1); assert.ok(w.staff.at(-1).includes(UNSURE));
+  for (const [send, says] of [[551, /ราคาไม่ถึงลูกค้า/], [1, /ยืนยันไม่ได้ว่าราคาถึงลูกค้า/]]) { const v = pilot1(); v.fail = { send, module: 324 }; v.press(); assert.match(v.staff.at(-1), says); assert.match(v.staff.at(-1), /ลงประวัติไม่สำเร็จ/); }
+});
+unlocked("N2.4 automatic replies: a lost answer is not called a failure either", () => { const w = world(seen("gold", "750")); w.photo("A"); w.fail.send = "late"; w.text("A", "10 กรัม"); assert.equal(quoted(w).length, 1); assert.ok(w.staff.at(-1).includes(UNSURE)); assert.doesNotMatch(w.staff.at(-1), NOT_SENT); });

@@ -22,6 +22,8 @@ function lex(src) {
     // module reference such as 1.entry, 31.body.choices[1].message.content, 1.`hub.challenge`
     const ref = /^\s*(\d+)((?:\.(?:[A-Za-z_]\w*|`[^`]+`)|\[\d+\])+)/.exec(src.slice(at));
     if (ref) { out.push({ t: "ref", id: ref[1], path: [...ref[2].matchAll(/\.([A-Za-z_]\w*)|\.`([^`]+)`|\[(\d+)\]/g)].map((m) => m[1] ?? m[2] ?? Number(m[3])) }); LEX.lastIndex = at + ref[0].length; continue; }
+    const err = /^\s*error((?:\.[A-Za-z_]\w*)+)/.exec(src.slice(at)); // the error, inside an error handler
+    if (err) { out.push({ t: "ref", id: "error", path: err[1].slice(1).split(".") }); LEX.lastIndex = at + err[0].length; continue; }
     const m = LEX.exec(src);
     if (!m) throw new Error(`IML syntax at "${src.slice(at, at + 30)}"`);
     out.push(m[1] ? { t: "str", v: m[1].slice(1, -1) } : m[2] ? { t: "num", v: Number(m[2]) } : m[3] ? { t: "id", v: m[3] } : { t: "op", v: m[4] });
@@ -85,11 +87,12 @@ function run(n, ctx) {
   switch (n.t) {
     case "str": case "num": return n.v;
     case "ref": {
+      if (n.id === "error" && !ctx.out.error) return undefined;
       if (!(n.id in ctx.out)) throw new Error(`module ${n.id} is not upstream`);
       return n.path.reduce((x, p) => (blank(x) ? undefined : typeof p === "number" ? x[p - 1] : x[p]), ctx.out[n.id]);
     }
     case "id": {
-      const c = { now: ctx.now, true: true, false: false, ignore: IGNORE, emptystring: "", newline: "\n" };
+      const c = { now: ctx.now, true: true, false: false, ignore: IGNORE, emptystring: "", newline: "\n", carriagereturn: "\r" };
       if (!(n.v in c)) throw new Error(`IML: unknown keyword ${n.v}`);
       return c[n.v];
     }
@@ -146,6 +149,7 @@ const passes = (f, ctx) => !f || f.conditions.some((all) => all.every((c) => {
 // OpenRouter names the charge with every answer; a test that sets "cost" itself (also to undefined) keeps its own
 const charged = (model, u) => { const [i, o] = /haiku/i.test(model) ? [0.1, 0.5] : [2, 10]; return "cost" in u || !u.prompt_tokens || !u.completion_tokens ? u : { ...u, cost: (u.prompt_tokens * i + u.completion_tokens * o) / 1e6 }; };
 
+const lastOf = (mods, m) => { for (let n; (n = mods.find((x) => x.follows === m.id)); m = n); return m; };
 // ---------- world ----------
 export const SECRETS = { meta_app_secret: "offline-test-app-secret-0123456789ab", telegram_webhook_secret: "offline-test-telegram-secret-0123456789", approval_seal_secret: "offline-test-approval-seal-0123456789" };
 // what the owner must set before anything works: who may approve, the deductions, the AI limits
@@ -169,9 +173,15 @@ export class World {
     switch (m.module) {
       case "util:SetVariables": return Object.fromEntries(map.variables.map((v) => [v.name, v.value === IGNORE ? undefined : v.value]));
       case "datastore:GetRecord": {
+        if (this.fail.read === STORES[id(par.datastore)]) throw new Error("data store down");
         const rec = this.db[id(par.datastore)].get(str(map.key));
-        if (!rec) throw new Error("record not found");
-        return structuredClone(rec);
+        // Make users report that a missing key gives nothing, not an error; tests run both ways
+        if (!rec && this.fail.missing) throw new Error("record not found");
+        return structuredClone(rec ?? {});
+      }
+      case "datastore:ExistRecord": {
+        if (this.fail.read === STORES[id(par.datastore)]) throw new Error("data store down");
+        return { exist: this.db[id(par.datastore)].has(str(map.key)) };
       }
       case "datastore:UpdateRecord":
       case "datastore:AddRecord": {
@@ -202,8 +212,10 @@ export class World {
       }
       case "json:ParseJSON": return JSON.parse(map.json);
       case "http:MakeRequest":
-        if (this.fail.send) throw new Error("graph down");
-        { const b = JSON.parse(map.jsonStringBodyContent); this.sent.push({ to: b.recipient.id, text: b.message.text }); } return { data: this.fail.receipt ? {} : { message_id: `out${this.sent.length}` } };
+        // fail.send: true = nothing arrived and no answer; "late" = it arrived, the answer did not; a number = that error code
+        if (this.fail.send === true) throw new Error("graph down");
+        if (typeof this.fail.send === "number") { if (map.stopOnHttpError) throw new Error("graph said no"); return { statusCode: this.fail.status ?? 400, data: { error: { message: "no", code: this.fail.send } } }; }
+        { const b = JSON.parse(map.jsonStringBodyContent); this.sent.push({ to: b.recipient.id, text: b.message.text }); } if (this.fail.send === "late") throw new Error("timeout"); return { data: this.fail.receipt ? {} : { message_id: `out${this.sent.length}` } };
       case "gateway:WebhookRespond": this.response ??= map; return {};
       default: throw new Error(`module ${m.module} is not simulated`);
     }
@@ -260,9 +272,13 @@ export class World {
           const arm = mods.find((x) => x.parent?.kind === "errorHandler" && x.parent.moduleId === m.id);
           if (!arm) throw new Error(`module ${m.id} failed without a handler: ${err.message}`);
           if (ai) this.aiNow--;
+          // where a handler finds the error in Make is not documented: tests put it under the module, alone, or nowhere
+          const said = this.fail.error ?? { type: "RuntimeError", message: err.message }, where = this.fail.errorAt ?? "module", outer = ctx.out.error;
+          ctx.out[m.id] = where === "module" ? { error: said } : {}; ctx.out.error = where === "alone" ? said : undefined;
           const directive = yield* exec(arm);
           if (directive !== "builtin:Resume") return directive;
-          ctx.out[m.id] = {}; continue;
+          const end = mods.find((x) => x.module === directive && (x.parent?.moduleId === m.id || x === lastOf(mods, arm)));
+          ctx.out[m.id] = render(end?.config.mapper ?? {}, ctx); ctx.out.error = outer; continue;
         }
         if (ai) this.aiNow--;
       }

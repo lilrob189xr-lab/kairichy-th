@@ -1,6 +1,6 @@
 # โมดูลใน Make
 
-Scenario `[TEST] KAI RICHY - Precious AI (Messenger)` มี 464 โมดูลในโค้ดรุ่นนี้ (ยังไม่ได้ติดตั้ง) รวมตัวจัดการข้อผิดพลาด หนึ่งข้อความใช้เพียงบางเส้นทาง
+Scenario `[TEST] KAI RICHY - Precious AI (Messenger)` มี 476 โมดูลในโค้ดรุ่นนี้ (ยังไม่ได้ติดตั้ง) รวมตัวจัดการข้อผิดพลาด หนึ่งข้อความใช้เพียงบางเส้นทาง
 
 | ID | โมดูล | หน้าที่ |
 |---|---|---|
@@ -28,6 +28,7 @@ Scenario `[TEST] KAI RICHY - Precious AI (Messenger)` มี 464 โมดูล
 | 80-87 | Telegram, HTTP, Data Store | AI ล้มเหลว → ส่งต่อพนักงาน |
 | 200+ | Resume, Ignore, แจ้งพนักงาน | ตัวจัดการข้อผิดพลาด |
 | 400+ | Router, Telegram, Data Store, Resume | โมดูลที่เพิ่มหลัง Phase 2 Audit: แจ้งเมื่ออ่าน Config ไม่ได้, แจ้งเมื่อบันทึกไม่สำเร็จ, เก็บการแจ้งเตือนที่ Telegram รับไม่ได้, ผลการส่งราคา |
+| 700-711 | Data Store Exist, Resume, Telegram, Data Store | อ่านสถานะสนทนาไม่ได้: ตรวจว่ามี record ไหม → แจ้งพนักงาน → พักบอทกับลูกค้ารายนั้น |
 
 ## ค่าที่ต้องใส่ตอนติดตั้ง
 `__TEAM_ID__`, `__PAGE_ID__`, `__VERIFY_TOKEN__`, `__GRAPH_VERSION__`, `__PAGE_INBOX_APP_ID__`, `__PAGE_TOKEN_HTTP_CONNECTION_ID__`, `__OPENROUTER_CONNECTION_ID__`, `__STAFF_TELEGRAM_CONNECTION_ID__`, `__STAFF_CHAT_ID__`, `__DS_STATE__`, `__DS_CONFIG__`, `__DS_PRICING__`, `__DS_HISTORY__`
@@ -49,6 +50,7 @@ Scenario `[TEST] KAI RICHY - Precious AI (Messenger)` มี 464 โมดูล
 | AI timeout | 18 ต่อรายการ |
 | ถึงเพดานวงเงิน | 14 ต่อรายการ |
 | รอบก่อนหยุดกลางคัน | +2 หนึ่งครั้ง ในข้อความถัดไป |
+| อ่านสถานะสนทนาไม่ได้ | 7 (ข้อความถัดไประหว่างพักบอท 5) |
 | ลูกค้าส่งซ้ำหลังหยุดกลางคัน | 9 |
 | **ข้อความที่ใช้มากที่สุด** | **16** |
 

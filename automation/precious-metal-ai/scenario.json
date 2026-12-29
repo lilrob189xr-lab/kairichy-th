@@ -1137,14 +1137,44 @@
     {
       "version": 1,
       "config": {
-        "mapper": {}
+        "parameters": {
+          "datastore": "__DS_STATE__"
+        },
+        "mapper": {
+          "key": "{{if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\"))}}"
+        }
       },
-      "id": 200,
-      "module": "builtin:Resume",
+      "id": 700,
+      "module": "datastore:ExistRecord",
+      "label": "มีสถานะเดิมไหม",
       "parent": {
         "moduleId": 3,
         "kind": "errorHandler"
       }
+    },
+    {
+      "version": 1,
+      "config": {
+        "mapper": {}
+      },
+      "id": 701,
+      "module": "builtin:Resume",
+      "parent": {
+        "moduleId": 700,
+        "kind": "errorHandler"
+      }
+    },
+    {
+      "version": 1,
+      "config": {
+        "mapper": {
+          "status": "{{if(ifempty(700.exist; \"unknown\") = false; \"\"; \"unreadable\")}}",
+          "handover_reason": "{{if(ifempty(700.exist; \"unknown\") = true; \"มีสถานะเดิมอยู่ แต่อ่านไม่ได้\"; \"ตรวจไม่ได้ว่ามีสถานะเดิมหรือไม่\") + newline + \"Error type: \" + substring(replace(replace(ifempty(ifempty(3.error.type; error.type); \"ไม่มีข้อมูล\"); newline; \" \"); carriagereturn; \" \"); 0; 60) + newline + \"Error code: \" + substring(replace(replace(ifempty(ifempty(3.error.code; error.code); \"ไม่มีข้อมูล\"); newline; \" \"); carriagereturn; \" \"); 0; 60) + newline + \"Error message: \" + substring(replace(replace(ifempty(ifempty(3.error.message; error.message); \"ไม่มีข้อมูล\"); newline; \" \"); carriagereturn; \" \"); 0; 300)}}"
+        }
+      },
+      "id": 200,
+      "module": "builtin:Resume",
+      "follows": 700
     },
     {
       "version": 1,
@@ -1192,6 +1222,11 @@
               "a": "{{if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\")}}",
               "o": "text:equal",
               "b": "true"
+            },
+            {
+              "a": "{{ifempty(3.status; \"\")}}",
+              "o": "text:notequal",
+              "b": "unreadable"
             }
           ]
         ]
@@ -1274,6 +1309,223 @@
       "follows": 425
     },
     {
+      "version": 1,
+      "config": {
+        "parameters": {
+          "__IMTCONN__": "__STAFF_TELEGRAM_CONNECTION_ID__"
+        },
+        "mapper": {
+          "chatId": "__STAFF_CHAT_ID__",
+          "text": "[PRECIOUS AI] {{if(ifempty(3.status; \"\") = \"unreadable\"; \"อ่านสถานะสนทนาไม่ได้ ระบบไม่ได้ประมวลผลข้อความนี้\"; \"ลูกค้าส่งข้อความเพิ่มระหว่างพักบอท (อ่านสถานะสนทนาไม่ได้ก่อนหน้านี้)\")}}\nPSID: {{if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\"))}}\nชนิด: {{if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; \"พนักงานตอบในกล่องข้อความ\"; if(if((ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.type\"); \"\") = \"image\") & (ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.payload.sticker_id\"); \"\") = \"\"); ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.payload.url\"); \"\"); \"\") != \"\"; \"รูป\"; \"ข้อความ\"))}}\nรหัสข้อความ: {{ifempty(ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\"); \"ไม่มีข้อมูล\")}}\nรายละเอียด: {{if(ifempty(3.status; \"\") = \"unreadable\"; 3.handover_reason; \"อ่านสถานะได้แล้ว แต่ข้อความก่อนหน้ายังไม่ได้ประมวลผล\")}}\nเวลา: {{formatDate(now; \"DD/MM/YYYY HH:mm\"; \"Asia/Bangkok\")}}\nยังไม่ได้ตอบลูกค้า ไม่ได้เรียก AI และไม่ได้แก้สถานะเดิม\nกรุณาตอบลูกค้ารายนี้เองในกล่องข้อความเพจ",
+          "parseMode": "",
+          "disableWebPagePreview": true
+        }
+      },
+      "module": "telegram:SendReplyMessage",
+      "id": 702,
+      "label": "แจ้งว่าอ่านสถานะสนทนาไม่ได้",
+      "parent": {
+        "moduleId": 5,
+        "kind": "route",
+        "index": 6
+      },
+      "filter": {
+        "name": "อ่านสถานะไม่ได้ หรือพักบอทไว้เพราะอ่านไม่ได้",
+        "conditions": [
+          [
+            {
+              "a": "{{ifempty(3.status; \"\")}}",
+              "o": "text:equal",
+              "b": "unreadable"
+            }
+          ],
+          [
+            {
+              "a": "{{ifempty(3.status; \"\")}}",
+              "o": "text:notequal",
+              "b": "unreadable"
+            },
+            {
+              "a": "{{if(contains(if(ifempty(263.read_hold_until_ts; 0) > parseNumber(formatDate(now; \"X\")); ifempty(263.read_hold_psids; \"\"); \"\"); replace(\"|@id|\"; \"@id\"; if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")))); \"true\"; \"false\")}}",
+              "o": "text:equal",
+              "b": "true"
+            },
+            {
+              "a": "{{if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\")}}",
+              "o": "text:equal",
+              "b": "false"
+            },
+            {
+              "a": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+              "o": "text:notequal",
+              "b": "{{ifempty(3.last_mid; \"-\")}}"
+            },
+            {
+              "a": "{{ifempty(3.human_until_ts; 0)}}",
+              "o": "number:less",
+              "b": "{{parseNumber(formatDate(now; \"X\"))}}"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "version": 1,
+      "config": {
+        "parameters": {
+          "datastore": "__DS_STATE__"
+        },
+        "mapper": {
+          "key": "alert:{{parseNumber(formatDate(now; \"X\"))}}:702:{{substring(sha256(ifempty(1.value; \"\"); \"hex\"; \"alert\"); 0; 12)}}",
+          "overwrite": true,
+          "data": {
+            "record_key": "alert:{{parseNumber(formatDate(now; \"X\"))}}:702:{{substring(sha256(ifempty(1.value; \"\"); \"hex\"; \"alert\"); 0; 12)}}",
+            "page_id": "__PAGE_ID__",
+            "status": "alert_failed",
+            "alert_text": "[PRECIOUS AI] {{if(ifempty(3.status; \"\") = \"unreadable\"; \"อ่านสถานะสนทนาไม่ได้ ระบบไม่ได้ประมวลผลข้อความนี้\"; \"ลูกค้าส่งข้อความเพิ่มระหว่างพักบอท (อ่านสถานะสนทนาไม่ได้ก่อนหน้านี้)\")}}\nPSID: {{if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\"))}}\nชนิด: {{if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; \"พนักงานตอบในกล่องข้อความ\"; if(if((ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.type\"); \"\") = \"image\") & (ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.payload.sticker_id\"); \"\") = \"\"); ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.payload.url\"); \"\"); \"\") != \"\"; \"รูป\"; \"ข้อความ\"))}}\nรหัสข้อความ: {{ifempty(ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\"); \"ไม่มีข้อมูล\")}}\nรายละเอียด: {{if(ifempty(3.status; \"\") = \"unreadable\"; 3.handover_reason; \"อ่านสถานะได้แล้ว แต่ข้อความก่อนหน้ายังไม่ได้ประมวลผล\")}}\nเวลา: {{formatDate(now; \"DD/MM/YYYY HH:mm\"; \"Asia/Bangkok\")}}\nยังไม่ได้ตอบลูกค้า ไม่ได้เรียก AI และไม่ได้แก้สถานะเดิม\nกรุณาตอบลูกค้ารายนี้เองในกล่องข้อความเพจ",
+            "expires_ts": 0,
+            "created_at": "{{now}}"
+          }
+        }
+      },
+      "module": "datastore:AddRecord",
+      "id": 705,
+      "label": "เก็บการแจ้งเตือนที่ส่งไม่สำเร็จ",
+      "parent": {
+        "moduleId": 702,
+        "kind": "errorHandler"
+      }
+    },
+    {
+      "version": 1,
+      "config": {
+        "mapper": {}
+      },
+      "id": 706,
+      "module": "builtin:Resume",
+      "parent": {
+        "moduleId": 705,
+        "kind": "errorHandler"
+      }
+    },
+    {
+      "version": 1,
+      "config": {
+        "mapper": {}
+      },
+      "id": 704,
+      "module": "builtin:Resume",
+      "follows": 705
+    },
+    {
+      "version": 1,
+      "config": {
+        "parameters": {
+          "datastore": "__DS_CONFIG__"
+        },
+        "mapper": {
+          "key": "precious_ai",
+          "upsert": false,
+          "data": {
+            "read_hold_psids": "{{if(if(contains(if(ifempty(263.read_hold_until_ts; 0) > parseNumber(formatDate(now; \"X\")); ifempty(263.read_hold_psids; \"\"); \"\"); replace(\"|@id|\"; \"@id\"; if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")))); \"true\"; \"false\") = \"true\"; if(ifempty(263.read_hold_until_ts; 0) > parseNumber(formatDate(now; \"X\")); ifempty(263.read_hold_psids; \"\"); \"\"); if(ifempty(263.read_hold_until_ts; 0) > parseNumber(formatDate(now; \"X\")); ifempty(263.read_hold_psids; \"\"); \"\") + replace(\"|@id|\"; \"@id\"; if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\"))))}}",
+            "read_hold_until_ts": "{{parseNumber(formatDate(now; \"X\")) + 1800}}"
+          }
+        }
+      },
+      "id": 703,
+      "module": "datastore:UpdateRecord",
+      "label": "พักบอทกับลูกค้ารายนี้ 30 นาที",
+      "follows": 702,
+      "filter": {
+        "name": "อ่านสถานะไม่ได้",
+        "conditions": [
+          [
+            {
+              "a": "{{ifempty(3.status; \"\")}}",
+              "o": "text:equal",
+              "b": "unreadable"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "version": 1,
+      "config": {
+        "parameters": {
+          "__IMTCONN__": "__STAFF_TELEGRAM_CONNECTION_ID__"
+        },
+        "mapper": {
+          "chatId": "__STAFF_CHAT_ID__",
+          "text": "[PRECIOUS AI] พักบอทไม่สำเร็จ บอทอาจตอบข้อความถัดไปของลูกค้ารายนี้\nPSID: {{if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\"))}}\nกรุณาตอบในกล่องข้อความเพจทันที บอทจะพักเองเมื่อพนักงานตอบ",
+          "parseMode": "",
+          "disableWebPagePreview": true
+        }
+      },
+      "module": "telegram:SendReplyMessage",
+      "id": 708,
+      "label": "แจ้งพนักงาน: บันทึกไม่สำเร็จ",
+      "parent": {
+        "moduleId": 703,
+        "kind": "errorHandler"
+      }
+    },
+    {
+      "version": 1,
+      "config": {
+        "parameters": {
+          "datastore": "__DS_STATE__"
+        },
+        "mapper": {
+          "key": "alert:{{parseNumber(formatDate(now; \"X\"))}}:708:{{substring(sha256(ifempty(1.value; \"\"); \"hex\"; \"alert\"); 0; 12)}}",
+          "overwrite": true,
+          "data": {
+            "record_key": "alert:{{parseNumber(formatDate(now; \"X\"))}}:708:{{substring(sha256(ifempty(1.value; \"\"); \"hex\"; \"alert\"); 0; 12)}}",
+            "page_id": "__PAGE_ID__",
+            "status": "alert_failed",
+            "alert_text": "[PRECIOUS AI] พักบอทไม่สำเร็จ บอทอาจตอบข้อความถัดไปของลูกค้ารายนี้\nPSID: {{if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\"))}}\nกรุณาตอบในกล่องข้อความเพจทันที บอทจะพักเองเมื่อพนักงานตอบ",
+            "expires_ts": 0,
+            "created_at": "{{now}}"
+          }
+        }
+      },
+      "module": "datastore:AddRecord",
+      "id": 710,
+      "label": "เก็บการแจ้งเตือนที่ส่งไม่สำเร็จ",
+      "parent": {
+        "moduleId": 708,
+        "kind": "errorHandler"
+      }
+    },
+    {
+      "version": 1,
+      "config": {
+        "mapper": {}
+      },
+      "id": 711,
+      "module": "builtin:Resume",
+      "parent": {
+        "moduleId": 710,
+        "kind": "errorHandler"
+      }
+    },
+    {
+      "version": 1,
+      "config": {
+        "mapper": {}
+      },
+      "id": 709,
+      "module": "builtin:Resume",
+      "follows": 710
+    },
+    {
+      "version": 1,
+      "config": {},
+      "id": 707,
+      "module": "builtin:Ignore",
+      "follows": 708
+    },
+    {
       "version": 4,
       "config": {
         "parameters": {
@@ -1306,6 +1558,16 @@
         "name": "รูปใหม่",
         "conditions": [
           [
+            {
+              "a": "{{ifempty(3.status; \"\")}}",
+              "o": "text:notequal",
+              "b": "unreadable"
+            },
+            {
+              "a": "{{if(contains(if(ifempty(263.read_hold_until_ts; 0) > parseNumber(formatDate(now; \"X\")); ifempty(263.read_hold_psids; \"\"); \"\"); replace(\"|@id|\"; \"@id\"; if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")))); \"true\"; \"false\")}}",
+              "o": "text:equal",
+              "b": "false"
+            },
             {
               "a": "{{if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\")}}",
               "o": "text:equal",
@@ -1591,6 +1853,16 @@
         "conditions": [
           [
             {
+              "a": "{{ifempty(3.status; \"\")}}",
+              "o": "text:notequal",
+              "b": "unreadable"
+            },
+            {
+              "a": "{{if(contains(if(ifempty(263.read_hold_until_ts; 0) > parseNumber(formatDate(now; \"X\")); ifempty(263.read_hold_psids; \"\"); \"\"); replace(\"|@id|\"; \"@id\"; if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")))); \"true\"; \"false\")}}",
+              "o": "text:equal",
+              "b": "false"
+            },
+            {
               "a": "{{if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\")}}",
               "o": "text:equal",
               "b": "false"
@@ -1730,6 +2002,16 @@
         "name": "เกินโควตารายวัน (แจ้งครั้งเดียว)",
         "conditions": [
           [
+            {
+              "a": "{{ifempty(3.status; \"\")}}",
+              "o": "text:notequal",
+              "b": "unreadable"
+            },
+            {
+              "a": "{{if(contains(if(ifempty(263.read_hold_until_ts; 0) > parseNumber(formatDate(now; \"X\")); ifempty(263.read_hold_psids; \"\"); \"\"); replace(\"|@id|\"; \"@id\"; if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")))); \"true\"; \"false\")}}",
+              "o": "text:equal",
+              "b": "false"
+            },
             {
               "a": "{{if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\")}}",
               "o": "text:equal",
@@ -2086,6 +2368,16 @@
         "conditions": [
           [
             {
+              "a": "{{ifempty(3.status; \"\")}}",
+              "o": "text:notequal",
+              "b": "unreadable"
+            },
+            {
+              "a": "{{if(contains(if(ifempty(263.read_hold_until_ts; 0) > parseNumber(formatDate(now; \"X\")); ifempty(263.read_hold_psids; \"\"); \"\"); replace(\"|@id|\"; \"@id\"; if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")))); \"true\"; \"false\")}}",
+              "o": "text:equal",
+              "b": "false"
+            },
+            {
               "a": "{{if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\")}}",
               "o": "text:equal",
               "b": "false"
@@ -2117,6 +2409,16 @@
             }
           ],
           [
+            {
+              "a": "{{ifempty(3.status; \"\")}}",
+              "o": "text:notequal",
+              "b": "unreadable"
+            },
+            {
+              "a": "{{if(contains(if(ifempty(263.read_hold_until_ts; 0) > parseNumber(formatDate(now; \"X\")); ifempty(263.read_hold_psids; \"\"); \"\"); replace(\"|@id|\"; \"@id\"; if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")))); \"true\"; \"false\")}}",
+              "o": "text:equal",
+              "b": "false"
+            },
             {
               "a": "{{if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\")}}",
               "o": "text:equal",
@@ -7036,7 +7338,7 @@
         },
         "mapper": {
           "chatId": "__STAFF_CHAT_ID__",
-          "text": "[PRECIOUS AI] ส่งข้อความถึงลูกค้าไม่สำเร็จ กรุณาตอบเองใน Messenger\nPSID: {{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}",
+          "text": "[PRECIOUS AI] ยืนยันไม่ได้ว่าราคาถึงลูกค้า กรุณาตรวจในกล่องข้อความเพจก่อนส่งเอง\nPSID: {{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}",
           "parseMode": "",
           "disableWebPagePreview": true
         }
@@ -7062,7 +7364,7 @@
             "record_key": "alert:{{parseNumber(formatDate(now; \"X\"))}}:247:{{substring(sha256(ifempty(1.value; \"\"); \"hex\"; \"alert\"); 0; 12)}}",
             "page_id": "__PAGE_ID__",
             "status": "alert_failed",
-            "alert_text": "[PRECIOUS AI] ส่งข้อความถึงลูกค้าไม่สำเร็จ กรุณาตอบเองใน Messenger\nPSID: {{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}",
+            "alert_text": "[PRECIOUS AI] ยืนยันไม่ได้ว่าราคาถึงลูกค้า กรุณาตรวจในกล่องข้อความเพจก่อนส่งเอง\nPSID: {{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}",
             "expires_ts": 0,
             "created_at": "{{now}}"
           }
@@ -8302,7 +8604,7 @@
         },
         "mapper": {
           "chatId": "__STAFF_CHAT_ID__",
-          "text": "[PRECIOUS AI] ส่งข้อความถึงลูกค้าไม่สำเร็จ กรุณาตอบเองใน Messenger\nPSID: {{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}",
+          "text": "[PRECIOUS AI] ยืนยันไม่ได้ว่าราคาถึงลูกค้า กรุณาตรวจในกล่องข้อความเพจก่อนส่งเอง\nPSID: {{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}",
           "parseMode": "",
           "disableWebPagePreview": true
         }
@@ -8328,7 +8630,7 @@
             "record_key": "alert:{{parseNumber(formatDate(now; \"X\"))}}:259:{{substring(sha256(ifempty(1.value; \"\"); \"hex\"; \"alert\"); 0; 12)}}",
             "page_id": "__PAGE_ID__",
             "status": "alert_failed",
-            "alert_text": "[PRECIOUS AI] ส่งข้อความถึงลูกค้าไม่สำเร็จ กรุณาตอบเองใน Messenger\nPSID: {{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}",
+            "alert_text": "[PRECIOUS AI] ยืนยันไม่ได้ว่าราคาถึงลูกค้า กรุณาตรวจในกล่องข้อความเพจก่อนส่งเอง\nPSID: {{ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")}}",
             "expires_ts": 0,
             "created_at": "{{now}}"
           }
@@ -8506,6 +8808,16 @@
         "name": "คำถามรับซื้อทอง",
         "conditions": [
           [
+            {
+              "a": "{{ifempty(3.status; \"\")}}",
+              "o": "text:notequal",
+              "b": "unreadable"
+            },
+            {
+              "a": "{{if(contains(if(ifempty(263.read_hold_until_ts; 0) > parseNumber(formatDate(now; \"X\")); ifempty(263.read_hold_psids; \"\"); \"\"); replace(\"|@id|\"; \"@id\"; if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")))); \"true\"; \"false\")}}",
+              "o": "text:equal",
+              "b": "false"
+            },
             {
               "a": "{{if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\")}}",
               "o": "text:equal",
@@ -8789,7 +9101,7 @@
         "conditions": [
           [
             {
-              "a": "{{if((ifempty(266.callback_query.from.id; \"\") = \"\") | (replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(ifempty(266.callback_query.from.id; \"\"); \"0\"; \"\"); \"1\"; \"\"); \"2\"; \"\"); \"3\"; \"\"); \"4\"; \"\"); \"5\"; \"\"); \"6\"; \"\"); \"7\"; \"\"); \"8\"; \"\"); \"9\"; \"\") != \"\") | (contains(replace(\",@list,\"; \"@list\"; replace(ifempty(263.approver_ids; \"\"); \" \"; \"\")); replace(\",@id,\"; \"@id\"; ifempty(266.callback_query.from.id; \"\"))) = false); \"ผู้กดปุ่มไม่มีสิทธิ์อนุมัติ\"; if((contains(ifempty(318.offer_snapshot; \"\"); \"v1|\" + get(split(ifempty(266.callback_query.data; \"\"); \":\"); 3) + \"|\")) & (ifempty(265.status; \"\") = \"done\") & (ifempty(318.decision; \"\") = \"APPROVED\") & (ifempty(318.delivery; \"\") != \"staff_approved\"); \"อนุมัติไว้แล้ว แต่ยืนยันไม่ได้ว่าราคาถึงลูกค้า กรุณาดูในกล่องข้อความเพจก่อนส่งเอง\"; if((contains(ifempty(318.offer_snapshot; \"\"); \"v1|\" + get(split(ifempty(266.callback_query.data; \"\"); \":\"); 3) + \"|\")) & (ifempty(265.status; \"\") = \"done\") & (ifempty(318.decision; \"\") = \"\"); \"รายการถูกปิดแล้ว แต่การอนุมัติหยุดกลางทาง ราคายังไม่ถูกส่ง\"; if((ifempty(265.status; \"\") != \"awaiting_approval\") | (ifempty(265.offer_id; \"\") != get(split(ifempty(266.callback_query.data; \"\"); \":\"); 3)); \"รายการนี้ปิดแล้วหรือมีรายการใหม่แทน\"; if(ifempty(265.expires_ts; 0) < parseNumber(formatDate(now; \"X\")); \"เกินเวลาอนุมัติ 2 ชั่วโมง\"; if(ifempty(265.purity_status; \"\") != \"CONFIRMED\"; \"ยังไม่ยืนยันความบริสุทธิ์ (UNCONFIRMED)\"; if(length(ifempty(263.approval_seal_secret; \"\")) < 32; \"ยังไม่ได้ตั้งกุญแจผนึกข้อมูลอนุมัติ\"; if((ifempty(265.offer_hash; \"\") = \"\") | (sha256(ifempty(265.offer_snapshot; \"\"); \"hex\"; 263.approval_seal_secret) != ifempty(265.offer_hash; \"\")); \"ข้อมูลของรายการถูกแก้หลังออกรายงาน\"; if(ifempty(318.item_id; \"\") = \"\"; \"ไม่พบประวัติของรายการนี้\"; if((ifempty(318.decision; \"\") != \"\") | (ifempty(318.approval_hash; \"\") != \"\"); \"รายการนี้มีผลอนุมัติแล้ว\"; if((ifempty(318.item_id; \"\") != ifempty(265.item_id; \"\")) | (ifempty(318.request_id; \"\") != ifempty(265.request_id; \"\")) | (ifempty(318.offer_hash; \"\") != ifempty(265.offer_hash; \"\")) | (ifempty(318.offer_snapshot; \"\") != ifempty(265.offer_snapshot; \"\")) | (ifempty(318.psid; \"\") != get(split(ifempty(266.callback_query.data; \"\"); \":\"); 2)) | (ifempty(318.weight_grams; \"\") != ifempty(265.offer_weight; \"\")) | (ifempty(318.metal_type; \"\") != ifempty(265.offer_metal; \"\")) | (ifempty(318.purity_grade; \"\") != ifempty(265.offer_grade; \"\")) | (ifempty(318.estimated_value; \"\") != ifempty(265.offer_amount; \"\")) | (ifempty(318.purity_status; \"\") != ifempty(265.purity_status; \"\")); \"ประวัติของรายการไม่ตรงกับข้อมูลที่ออกรายงาน\"; if(ifempty(269.metal_type; \"\") = \"\"; \"ไม่มีราคาสำหรับโลหะและความบริสุทธิ์นี้\"; if((269.metal_type != ifempty(265.offer_metal; \"\")) | (ifempty(269.purity_grade; \"\") != ifempty(265.offer_grade; \"\")); \"ข้อมูลในตารางราคาไม่ตรงกับโลหะหรือเกรดนี้\"; if(ifempty(269.active; false) != true; \"ราคานี้ถูกปิดใช้งาน\"; if(ifempty(269.currency; \"\") != \"THB\"; \"สกุลเงินของราคาไม่ใช่บาท\"; if(ifempty(269.price_source; \"\") = \"\"; \"ราคาไม่มีแหล่งที่มา\"; if((contains(lower(ifempty(269.price_source; \"\")); \"mock\") | contains(lower(ifempty(269.price_source; \"\")); \"test\") | contains(lower(ifempty(269.price_source; \"\")); \"demo\") | contains(lower(ifempty(269.price_source; \"\")); \"sample\") | contains(lower(ifempty(269.price_source; \"\")); \"ทดสอบ\") | contains(lower(ifempty(269.price_source; \"\")); \"สมมติ\") | contains(lower(ifempty(269.price_source; \"\")); \"จำลอง\") | contains(lower(ifempty(269.price_source; \"\")); \"ตัวอย่าง\")); \"ราคาเป็นข้อมูลทดสอบ (MOCK) ห้ามใช้เสนอราคา\"; if(ifempty(269.approved_by; \"\") = \"\"; \"ราคานี้ร้านยังไม่อนุมัติ\"; if(((parseNumber(formatDate(now; \"X\")) - parseNumber(formatDate(ifempty(269.updated_at; addDays(now; -999)); \"X\"))) > 86400) | ((parseNumber(formatDate(now; \"X\")) - parseNumber(formatDate(ifempty(269.updated_at; addDays(now; -999)); \"X\"))) < -300); \"ราคาไม่เป็นปัจจุบัน (เกิน 24 ชั่วโมง หรือเป็นเวลาอนาคต)\"; if((ifempty(269.purity_fraction; 0) <= 0) | (ifempty(269.purity_fraction; 0) > 1) | (ifempty(269.pure_price_per_gram; 0) <= 0) | (ifempty(269.buy_price_per_gram; 0) <= 0) | (ifempty(269.buy_price_per_gram; 0) > (ifempty(269.purity_fraction; 0) * ifempty(269.pure_price_per_gram; 0))); \"ข้อมูลราคาผิดปกติ\"; if(ifempty(269.purity_fraction; 0) != switch(ifempty(265.offer_grade; \"\"); \"375\"; 0.375; \"585\"; 0.585; \"750\"; 0.75; \"900\"; 0.9; \"916\"; 0.916; \"925\"; 0.925; \"950\"; 0.95; \"965\"; 0.965; \"990\"; 0.99; \"999\"; 0.999; \"9999\"; 0.9999; 0); \"ค่าความบริสุทธิ์ในตารางราคาไม่ตรงกับเกรด\"; if((ifempty(263.fee_percent; \"\") = \"\") | (ifempty(263.fee_thb; \"\") = \"\"); \"ร้านยังไม่กำหนดนโยบายส่วนหัก (ถ้าไม่หักให้ระบุ 0)\"; if((ifempty(263.fee_source; \"\") = \"\") | (ifempty(263.fee_approved_by; \"\") = \"\") | ((contains(lower(ifempty(263.fee_source; \"\")); \"mock\") | contains(lower(ifempty(263.fee_source; \"\")); \"test\") | contains(lower(ifempty(263.fee_source; \"\")); \"demo\") | contains(lower(ifempty(263.fee_source; \"\")); \"sample\") | contains(lower(ifempty(263.fee_source; \"\")); \"ทดสอบ\") | contains(lower(ifempty(263.fee_source; \"\")); \"สมมติ\") | contains(lower(ifempty(263.fee_source; \"\")); \"จำลอง\") | contains(lower(ifempty(263.fee_source; \"\")); \"ตัวอย่าง\"))); \"นโยบายส่วนหักไม่มีแหล่งที่มาหรือผู้อนุมัติ\"; if((ifempty(263.fee_updated_at; \"\") = \"\") | ((parseNumber(formatDate(now; \"X\")) - parseNumber(formatDate(ifempty(263.fee_updated_at; now); \"X\"))) < -300); \"นโยบายส่วนหักไม่มีวันที่ หรือวันที่ไม่ถูกต้อง\"; if((ifempty(263.fee_percent; 0) < 0) | (ifempty(263.fee_percent; 0) >= 100) | (ifempty(263.fee_thb; 0) < 0); \"ค่าส่วนหักผิดปกติ\"; if(ifempty(269.buy_price_per_gram; 0) != ifempty(265.offer_price; 0); \"ราคารับซื้อถูกแก้หลังออกรายงาน\"; \"\"))))))))))))))))))))))))))}}",
+              "a": "{{if((ifempty(266.callback_query.from.id; \"\") = \"\") | (replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(ifempty(266.callback_query.from.id; \"\"); \"0\"; \"\"); \"1\"; \"\"); \"2\"; \"\"); \"3\"; \"\"); \"4\"; \"\"); \"5\"; \"\"); \"6\"; \"\"); \"7\"; \"\"); \"8\"; \"\"); \"9\"; \"\") != \"\") | (contains(replace(\",@list,\"; \"@list\"; replace(ifempty(263.approver_ids; \"\"); \" \"; \"\")); replace(\",@id,\"; \"@id\"; ifempty(266.callback_query.from.id; \"\"))) = false); \"ผู้กดปุ่มไม่มีสิทธิ์อนุมัติ\"; if((contains(ifempty(318.offer_snapshot; \"\"); \"v1|\" + get(split(ifempty(266.callback_query.data; \"\"); \":\"); 3) + \"|\")) & (ifempty(265.status; \"\") = \"done\") & (ifempty(318.decision; \"\") = \"APPROVED\") & (ifempty(318.delivery; \"\") = \"send_failed\"); \"ครั้งก่อน Messenger ปฏิเสธการส่ง ราคาไม่ถึงลูกค้า ระบบไม่ส่งซ้ำ\"; if((contains(ifempty(318.offer_snapshot; \"\"); \"v1|\" + get(split(ifempty(266.callback_query.data; \"\"); \":\"); 3) + \"|\")) & (ifempty(265.status; \"\") = \"done\") & (ifempty(318.decision; \"\") = \"APPROVED\") & (ifempty(318.delivery; \"\") != \"staff_approved\"); \"การกดครั้งนี้ไม่ส่งซ้ำ ผลครั้งก่อน: ยืนยันไม่ได้ว่าราคาถึงลูกค้า กรุณาตรวจในกล่องข้อความเพจก่อนส่งเอง\"; if((contains(ifempty(318.offer_snapshot; \"\"); \"v1|\" + get(split(ifempty(266.callback_query.data; \"\"); \":\"); 3) + \"|\")) & (ifempty(265.status; \"\") = \"done\") & (ifempty(318.decision; \"\") = \"\"); \"รายการถูกปิดแล้ว แต่การอนุมัติหยุดกลางทาง ราคายังไม่ถูกส่ง\"; if((ifempty(265.status; \"\") != \"awaiting_approval\") | (ifempty(265.offer_id; \"\") != get(split(ifempty(266.callback_query.data; \"\"); \":\"); 3)); \"รายการนี้ปิดแล้วหรือมีรายการใหม่แทน\"; if(ifempty(265.expires_ts; 0) < parseNumber(formatDate(now; \"X\")); \"เกินเวลาอนุมัติ 2 ชั่วโมง\"; if(ifempty(265.purity_status; \"\") != \"CONFIRMED\"; \"ยังไม่ยืนยันความบริสุทธิ์ (UNCONFIRMED)\"; if(length(ifempty(263.approval_seal_secret; \"\")) < 32; \"ยังไม่ได้ตั้งกุญแจผนึกข้อมูลอนุมัติ\"; if((ifempty(265.offer_hash; \"\") = \"\") | (sha256(ifempty(265.offer_snapshot; \"\"); \"hex\"; 263.approval_seal_secret) != ifempty(265.offer_hash; \"\")); \"ข้อมูลของรายการถูกแก้หลังออกรายงาน\"; if(ifempty(318.item_id; \"\") = \"\"; \"ไม่พบประวัติของรายการนี้\"; if((ifempty(318.decision; \"\") != \"\") | (ifempty(318.approval_hash; \"\") != \"\"); \"รายการนี้มีผลอนุมัติแล้ว\"; if((ifempty(318.item_id; \"\") != ifempty(265.item_id; \"\")) | (ifempty(318.request_id; \"\") != ifempty(265.request_id; \"\")) | (ifempty(318.offer_hash; \"\") != ifempty(265.offer_hash; \"\")) | (ifempty(318.offer_snapshot; \"\") != ifempty(265.offer_snapshot; \"\")) | (ifempty(318.psid; \"\") != get(split(ifempty(266.callback_query.data; \"\"); \":\"); 2)) | (ifempty(318.weight_grams; \"\") != ifempty(265.offer_weight; \"\")) | (ifempty(318.metal_type; \"\") != ifempty(265.offer_metal; \"\")) | (ifempty(318.purity_grade; \"\") != ifempty(265.offer_grade; \"\")) | (ifempty(318.estimated_value; \"\") != ifempty(265.offer_amount; \"\")) | (ifempty(318.purity_status; \"\") != ifempty(265.purity_status; \"\")); \"ประวัติของรายการไม่ตรงกับข้อมูลที่ออกรายงาน\"; if(ifempty(269.metal_type; \"\") = \"\"; \"ไม่มีราคาสำหรับโลหะและความบริสุทธิ์นี้\"; if((269.metal_type != ifempty(265.offer_metal; \"\")) | (ifempty(269.purity_grade; \"\") != ifempty(265.offer_grade; \"\")); \"ข้อมูลในตารางราคาไม่ตรงกับโลหะหรือเกรดนี้\"; if(ifempty(269.active; false) != true; \"ราคานี้ถูกปิดใช้งาน\"; if(ifempty(269.currency; \"\") != \"THB\"; \"สกุลเงินของราคาไม่ใช่บาท\"; if(ifempty(269.price_source; \"\") = \"\"; \"ราคาไม่มีแหล่งที่มา\"; if((contains(lower(ifempty(269.price_source; \"\")); \"mock\") | contains(lower(ifempty(269.price_source; \"\")); \"test\") | contains(lower(ifempty(269.price_source; \"\")); \"demo\") | contains(lower(ifempty(269.price_source; \"\")); \"sample\") | contains(lower(ifempty(269.price_source; \"\")); \"ทดสอบ\") | contains(lower(ifempty(269.price_source; \"\")); \"สมมติ\") | contains(lower(ifempty(269.price_source; \"\")); \"จำลอง\") | contains(lower(ifempty(269.price_source; \"\")); \"ตัวอย่าง\")); \"ราคาเป็นข้อมูลทดสอบ (MOCK) ห้ามใช้เสนอราคา\"; if(ifempty(269.approved_by; \"\") = \"\"; \"ราคานี้ร้านยังไม่อนุมัติ\"; if(((parseNumber(formatDate(now; \"X\")) - parseNumber(formatDate(ifempty(269.updated_at; addDays(now; -999)); \"X\"))) > 86400) | ((parseNumber(formatDate(now; \"X\")) - parseNumber(formatDate(ifempty(269.updated_at; addDays(now; -999)); \"X\"))) < -300); \"ราคาไม่เป็นปัจจุบัน (เกิน 24 ชั่วโมง หรือเป็นเวลาอนาคต)\"; if((ifempty(269.purity_fraction; 0) <= 0) | (ifempty(269.purity_fraction; 0) > 1) | (ifempty(269.pure_price_per_gram; 0) <= 0) | (ifempty(269.buy_price_per_gram; 0) <= 0) | (ifempty(269.buy_price_per_gram; 0) > (ifempty(269.purity_fraction; 0) * ifempty(269.pure_price_per_gram; 0))); \"ข้อมูลราคาผิดปกติ\"; if(ifempty(269.purity_fraction; 0) != switch(ifempty(265.offer_grade; \"\"); \"375\"; 0.375; \"585\"; 0.585; \"750\"; 0.75; \"900\"; 0.9; \"916\"; 0.916; \"925\"; 0.925; \"950\"; 0.95; \"965\"; 0.965; \"990\"; 0.99; \"999\"; 0.999; \"9999\"; 0.9999; 0); \"ค่าความบริสุทธิ์ในตารางราคาไม่ตรงกับเกรด\"; if((ifempty(263.fee_percent; \"\") = \"\") | (ifempty(263.fee_thb; \"\") = \"\"); \"ร้านยังไม่กำหนดนโยบายส่วนหัก (ถ้าไม่หักให้ระบุ 0)\"; if((ifempty(263.fee_source; \"\") = \"\") | (ifempty(263.fee_approved_by; \"\") = \"\") | ((contains(lower(ifempty(263.fee_source; \"\")); \"mock\") | contains(lower(ifempty(263.fee_source; \"\")); \"test\") | contains(lower(ifempty(263.fee_source; \"\")); \"demo\") | contains(lower(ifempty(263.fee_source; \"\")); \"sample\") | contains(lower(ifempty(263.fee_source; \"\")); \"ทดสอบ\") | contains(lower(ifempty(263.fee_source; \"\")); \"สมมติ\") | contains(lower(ifempty(263.fee_source; \"\")); \"จำลอง\") | contains(lower(ifempty(263.fee_source; \"\")); \"ตัวอย่าง\"))); \"นโยบายส่วนหักไม่มีแหล่งที่มาหรือผู้อนุมัติ\"; if((ifempty(263.fee_updated_at; \"\") = \"\") | ((parseNumber(formatDate(now; \"X\")) - parseNumber(formatDate(ifempty(263.fee_updated_at; now); \"X\"))) < -300); \"นโยบายส่วนหักไม่มีวันที่ หรือวันที่ไม่ถูกต้อง\"; if((ifempty(263.fee_percent; 0) < 0) | (ifempty(263.fee_percent; 0) >= 100) | (ifempty(263.fee_thb; 0) < 0); \"ค่าส่วนหักผิดปกติ\"; if(ifempty(269.buy_price_per_gram; 0) != ifempty(265.offer_price; 0); \"ราคารับซื้อถูกแก้หลังออกรายงาน\"; \"\")))))))))))))))))))))))))))}}",
               "o": "text:equal",
               "b": ""
             },
@@ -8992,7 +9304,7 @@
         },
         "mapper": {
           "parseResponse": true,
-          "stopOnHttpError": true,
+          "stopOnHttpError": false,
           "allowRedirects": false,
           "shareCookies": false,
           "requestCompressedContent": true,
@@ -9017,7 +9329,7 @@
         },
         "mapper": {
           "chatId": "__STAFF_CHAT_ID__",
-          "text": "[PRECIOUS AI] ส่งข้อความถึงลูกค้าไม่สำเร็จ กรุณาตอบเองใน Messenger\nPSID: {{get(split(ifempty(266.callback_query.data; \"\"); \":\"); 2)}}",
+          "text": "[PRECIOUS AI] ยืนยันไม่ได้ว่าราคาถึงลูกค้า กรุณาตรวจในกล่องข้อความเพจก่อนส่งเอง\nPSID: {{get(split(ifempty(266.callback_query.data; \"\"); \":\"); 2)}}",
           "parseMode": "",
           "disableWebPagePreview": true
         }
@@ -9043,7 +9355,7 @@
             "record_key": "alert:{{parseNumber(formatDate(now; \"X\"))}}:282:{{substring(sha256(ifempty(1.value; \"\"); \"hex\"; \"alert\"); 0; 12)}}",
             "page_id": "__PAGE_ID__",
             "status": "alert_failed",
-            "alert_text": "[PRECIOUS AI] ส่งข้อความถึงลูกค้าไม่สำเร็จ กรุณาตอบเองใน Messenger\nPSID: {{get(split(ifempty(266.callback_query.data; \"\"); \":\"); 2)}}",
+            "alert_text": "[PRECIOUS AI] ยืนยันไม่ได้ว่าราคาถึงลูกค้า กรุณาตรวจในกล่องข้อความเพจก่อนส่งเอง\nPSID: {{get(split(ifempty(266.callback_query.data; \"\"); \":\"); 2)}}",
             "expires_ts": 0,
             "created_at": "{{now}}"
           }
@@ -9126,7 +9438,7 @@
           "key": "{{265.item_id}}",
           "upsert": false,
           "data": {
-            "delivery": "{{if((ifempty(278.data.message_id; \"\") != \"\"); \"staff_approved\"; \"send_unconfirmed\")}}"
+            "delivery": "{{if((ifempty(278.data.message_id; \"\") != \"\"); \"staff_approved\"; if((((ifempty(278.data.message_id; \"\") != \"\")) = false) & (switch(ifempty(278.data.error.code; \"\"); \"10\"; \"yes\"; \"100\"; \"yes\"; \"190\"; \"yes\"; \"200\"; \"yes\"; \"551\"; \"yes\"; \"no\") = \"yes\"); \"send_failed\"; \"send_unconfirmed\"))}}"
           }
         }
       },
@@ -9143,7 +9455,7 @@
         },
         "mapper": {
           "chatId": "__STAFF_CHAT_ID__",
-          "text": "[PRECIOUS AI] {{if((ifempty(278.data.message_id; \"\") != \"\"); \"ส่งราคาให้ลูกค้าแล้ว\"; \"อนุมัติแล้ว แต่ Messenger ไม่ยืนยันการส่ง กรุณาดูในกล่องข้อความเพจ\")}}\nแต่บันทึกผลการส่งลงประวัติไม่สำเร็จ (ประวัติยังเป็น sending)\nรายการ: {{265.item_id}}\nPSID: {{get(split(ifempty(266.callback_query.data; \"\"); \":\"); 2)}}",
+          "text": "[PRECIOUS AI] {{if((ifempty(278.data.message_id; \"\") != \"\"); \"ส่งราคาให้ลูกค้าแล้ว\"; if((((ifempty(278.data.message_id; \"\") != \"\")) = false) & (switch(ifempty(278.data.error.code; \"\"); \"10\"; \"yes\"; \"100\"; \"yes\"; \"190\"; \"yes\"; \"200\"; \"yes\"; \"551\"; \"yes\"; \"no\") = \"yes\"); \"Messenger ปฏิเสธการส่ง ราคาไม่ถึงลูกค้า (รหัส \" + ifempty(278.data.error.code; \"\") + \") กรุณาตอบเองในกล่องข้อความเพจ\"; \"ยืนยันไม่ได้ว่าราคาถึงลูกค้า กรุณาตรวจในกล่องข้อความเพจก่อนส่งเอง\"))}}\nแต่บันทึกผลการส่งลงประวัติไม่สำเร็จ (ประวัติยังเป็น sending)\nรายการ: {{265.item_id}}\nPSID: {{get(split(ifempty(266.callback_query.data; \"\"); \":\"); 2)}}",
           "parseMode": "",
           "disableWebPagePreview": true
         }
@@ -9169,7 +9481,7 @@
             "record_key": "alert:{{parseNumber(formatDate(now; \"X\"))}}:629:{{substring(sha256(ifempty(1.value; \"\"); \"hex\"; \"alert\"); 0; 12)}}",
             "page_id": "__PAGE_ID__",
             "status": "alert_failed",
-            "alert_text": "[PRECIOUS AI] {{if((ifempty(278.data.message_id; \"\") != \"\"); \"ส่งราคาให้ลูกค้าแล้ว\"; \"อนุมัติแล้ว แต่ Messenger ไม่ยืนยันการส่ง กรุณาดูในกล่องข้อความเพจ\")}}\nแต่บันทึกผลการส่งลงประวัติไม่สำเร็จ (ประวัติยังเป็น sending)\nรายการ: {{265.item_id}}\nPSID: {{get(split(ifempty(266.callback_query.data; \"\"); \":\"); 2)}}",
+            "alert_text": "[PRECIOUS AI] {{if((ifempty(278.data.message_id; \"\") != \"\"); \"ส่งราคาให้ลูกค้าแล้ว\"; if((((ifempty(278.data.message_id; \"\") != \"\")) = false) & (switch(ifempty(278.data.error.code; \"\"); \"10\"; \"yes\"; \"100\"; \"yes\"; \"190\"; \"yes\"; \"200\"; \"yes\"; \"551\"; \"yes\"; \"no\") = \"yes\"); \"Messenger ปฏิเสธการส่ง ราคาไม่ถึงลูกค้า (รหัส \" + ifempty(278.data.error.code; \"\") + \") กรุณาตอบเองในกล่องข้อความเพจ\"; \"ยืนยันไม่ได้ว่าราคาถึงลูกค้า กรุณาตรวจในกล่องข้อความเพจก่อนส่งเอง\"))}}\nแต่บันทึกผลการส่งลงประวัติไม่สำเร็จ (ประวัติยังเป็น sending)\nรายการ: {{265.item_id}}\nPSID: {{get(split(ifempty(266.callback_query.data; \"\"); \":\"); 2)}}",
             "expires_ts": 0,
             "created_at": "{{now}}"
           }
@@ -9219,7 +9531,7 @@
         },
         "mapper": {
           "chatId": "__STAFF_CHAT_ID__",
-          "text": "[PRECIOUS AI] {{if((ifempty(278.data.message_id; \"\") != \"\"); \"ส่งราคาให้ลูกค้าแล้ว\"; \"อนุมัติแล้ว แต่ Messenger ไม่ยืนยันการส่ง กรุณาดูในกล่องข้อความเพจ\")}}\nรายการ: {{265.item_id}}\nPSID: {{get(split(ifempty(266.callback_query.data; \"\"); \":\"); 2)}}",
+          "text": "[PRECIOUS AI] {{if((ifempty(278.data.message_id; \"\") != \"\"); \"ส่งราคาให้ลูกค้าแล้ว\"; if((((ifempty(278.data.message_id; \"\") != \"\")) = false) & (switch(ifempty(278.data.error.code; \"\"); \"10\"; \"yes\"; \"100\"; \"yes\"; \"190\"; \"yes\"; \"200\"; \"yes\"; \"551\"; \"yes\"; \"no\") = \"yes\"); \"Messenger ปฏิเสธการส่ง ราคาไม่ถึงลูกค้า (รหัส \" + ifempty(278.data.error.code; \"\") + \") กรุณาตอบเองในกล่องข้อความเพจ\"; \"ยืนยันไม่ได้ว่าราคาถึงลูกค้า กรุณาตรวจในกล่องข้อความเพจก่อนส่งเอง\"))}}\nรายการ: {{265.item_id}}\nPSID: {{get(split(ifempty(266.callback_query.data; \"\"); \":\"); 2)}}",
           "parseMode": "",
           "disableWebPagePreview": true
         }
@@ -9242,7 +9554,7 @@
             "record_key": "alert:{{parseNumber(formatDate(now; \"X\"))}}:283:{{substring(sha256(ifempty(1.value; \"\"); \"hex\"; \"alert\"); 0; 12)}}",
             "page_id": "__PAGE_ID__",
             "status": "alert_failed",
-            "alert_text": "[PRECIOUS AI] {{if((ifempty(278.data.message_id; \"\") != \"\"); \"ส่งราคาให้ลูกค้าแล้ว\"; \"อนุมัติแล้ว แต่ Messenger ไม่ยืนยันการส่ง กรุณาดูในกล่องข้อความเพจ\")}}\nรายการ: {{265.item_id}}\nPSID: {{get(split(ifempty(266.callback_query.data; \"\"); \":\"); 2)}}",
+            "alert_text": "[PRECIOUS AI] {{if((ifempty(278.data.message_id; \"\") != \"\"); \"ส่งราคาให้ลูกค้าแล้ว\"; if((((ifempty(278.data.message_id; \"\") != \"\")) = false) & (switch(ifempty(278.data.error.code; \"\"); \"10\"; \"yes\"; \"100\"; \"yes\"; \"190\"; \"yes\"; \"200\"; \"yes\"; \"551\"; \"yes\"; \"no\") = \"yes\"); \"Messenger ปฏิเสธการส่ง ราคาไม่ถึงลูกค้า (รหัส \" + ifempty(278.data.error.code; \"\") + \") กรุณาตอบเองในกล่องข้อความเพจ\"; \"ยืนยันไม่ได้ว่าราคาถึงลูกค้า กรุณาตรวจในกล่องข้อความเพจก่อนส่งเอง\"))}}\nรายการ: {{265.item_id}}\nPSID: {{get(split(ifempty(266.callback_query.data; \"\"); \":\"); 2)}}",
             "expires_ts": 0,
             "created_at": "{{now}}"
           }
@@ -9285,7 +9597,7 @@
         },
         "mapper": {
           "chatId": "__STAFF_CHAT_ID__",
-          "text": "[PRECIOUS AI] ไม่ได้ส่งราคา: {{ifempty(if((ifempty(266.callback_query.from.id; \"\") = \"\") | (replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(ifempty(266.callback_query.from.id; \"\"); \"0\"; \"\"); \"1\"; \"\"); \"2\"; \"\"); \"3\"; \"\"); \"4\"; \"\"); \"5\"; \"\"); \"6\"; \"\"); \"7\"; \"\"); \"8\"; \"\"); \"9\"; \"\") != \"\") | (contains(replace(\",@list,\"; \"@list\"; replace(ifempty(263.approver_ids; \"\"); \" \"; \"\")); replace(\",@id,\"; \"@id\"; ifempty(266.callback_query.from.id; \"\"))) = false); \"ผู้กดปุ่มไม่มีสิทธิ์อนุมัติ\"; if((contains(ifempty(318.offer_snapshot; \"\"); \"v1|\" + get(split(ifempty(266.callback_query.data; \"\"); \":\"); 3) + \"|\")) & (ifempty(265.status; \"\") = \"done\") & (ifempty(318.decision; \"\") = \"APPROVED\") & (ifempty(318.delivery; \"\") != \"staff_approved\"); \"อนุมัติไว้แล้ว แต่ยืนยันไม่ได้ว่าราคาถึงลูกค้า กรุณาดูในกล่องข้อความเพจก่อนส่งเอง\"; if((contains(ifempty(318.offer_snapshot; \"\"); \"v1|\" + get(split(ifempty(266.callback_query.data; \"\"); \":\"); 3) + \"|\")) & (ifempty(265.status; \"\") = \"done\") & (ifempty(318.decision; \"\") = \"\"); \"รายการถูกปิดแล้ว แต่การอนุมัติหยุดกลางทาง ราคายังไม่ถูกส่ง\"; if((ifempty(265.status; \"\") != \"awaiting_approval\") | (ifempty(265.offer_id; \"\") != get(split(ifempty(266.callback_query.data; \"\"); \":\"); 3)); \"รายการนี้ปิดแล้วหรือมีรายการใหม่แทน\"; if(ifempty(265.expires_ts; 0) < parseNumber(formatDate(now; \"X\")); \"เกินเวลาอนุมัติ 2 ชั่วโมง\"; if(ifempty(265.purity_status; \"\") != \"CONFIRMED\"; \"ยังไม่ยืนยันความบริสุทธิ์ (UNCONFIRMED)\"; if(length(ifempty(263.approval_seal_secret; \"\")) < 32; \"ยังไม่ได้ตั้งกุญแจผนึกข้อมูลอนุมัติ\"; if((ifempty(265.offer_hash; \"\") = \"\") | (sha256(ifempty(265.offer_snapshot; \"\"); \"hex\"; 263.approval_seal_secret) != ifempty(265.offer_hash; \"\")); \"ข้อมูลของรายการถูกแก้หลังออกรายงาน\"; if(ifempty(318.item_id; \"\") = \"\"; \"ไม่พบประวัติของรายการนี้\"; if((ifempty(318.decision; \"\") != \"\") | (ifempty(318.approval_hash; \"\") != \"\"); \"รายการนี้มีผลอนุมัติแล้ว\"; if((ifempty(318.item_id; \"\") != ifempty(265.item_id; \"\")) | (ifempty(318.request_id; \"\") != ifempty(265.request_id; \"\")) | (ifempty(318.offer_hash; \"\") != ifempty(265.offer_hash; \"\")) | (ifempty(318.offer_snapshot; \"\") != ifempty(265.offer_snapshot; \"\")) | (ifempty(318.psid; \"\") != get(split(ifempty(266.callback_query.data; \"\"); \":\"); 2)) | (ifempty(318.weight_grams; \"\") != ifempty(265.offer_weight; \"\")) | (ifempty(318.metal_type; \"\") != ifempty(265.offer_metal; \"\")) | (ifempty(318.purity_grade; \"\") != ifempty(265.offer_grade; \"\")) | (ifempty(318.estimated_value; \"\") != ifempty(265.offer_amount; \"\")) | (ifempty(318.purity_status; \"\") != ifempty(265.purity_status; \"\")); \"ประวัติของรายการไม่ตรงกับข้อมูลที่ออกรายงาน\"; if(ifempty(269.metal_type; \"\") = \"\"; \"ไม่มีราคาสำหรับโลหะและความบริสุทธิ์นี้\"; if((269.metal_type != ifempty(265.offer_metal; \"\")) | (ifempty(269.purity_grade; \"\") != ifempty(265.offer_grade; \"\")); \"ข้อมูลในตารางราคาไม่ตรงกับโลหะหรือเกรดนี้\"; if(ifempty(269.active; false) != true; \"ราคานี้ถูกปิดใช้งาน\"; if(ifempty(269.currency; \"\") != \"THB\"; \"สกุลเงินของราคาไม่ใช่บาท\"; if(ifempty(269.price_source; \"\") = \"\"; \"ราคาไม่มีแหล่งที่มา\"; if((contains(lower(ifempty(269.price_source; \"\")); \"mock\") | contains(lower(ifempty(269.price_source; \"\")); \"test\") | contains(lower(ifempty(269.price_source; \"\")); \"demo\") | contains(lower(ifempty(269.price_source; \"\")); \"sample\") | contains(lower(ifempty(269.price_source; \"\")); \"ทดสอบ\") | contains(lower(ifempty(269.price_source; \"\")); \"สมมติ\") | contains(lower(ifempty(269.price_source; \"\")); \"จำลอง\") | contains(lower(ifempty(269.price_source; \"\")); \"ตัวอย่าง\")); \"ราคาเป็นข้อมูลทดสอบ (MOCK) ห้ามใช้เสนอราคา\"; if(ifempty(269.approved_by; \"\") = \"\"; \"ราคานี้ร้านยังไม่อนุมัติ\"; if(((parseNumber(formatDate(now; \"X\")) - parseNumber(formatDate(ifempty(269.updated_at; addDays(now; -999)); \"X\"))) > 86400) | ((parseNumber(formatDate(now; \"X\")) - parseNumber(formatDate(ifempty(269.updated_at; addDays(now; -999)); \"X\"))) < -300); \"ราคาไม่เป็นปัจจุบัน (เกิน 24 ชั่วโมง หรือเป็นเวลาอนาคต)\"; if((ifempty(269.purity_fraction; 0) <= 0) | (ifempty(269.purity_fraction; 0) > 1) | (ifempty(269.pure_price_per_gram; 0) <= 0) | (ifempty(269.buy_price_per_gram; 0) <= 0) | (ifempty(269.buy_price_per_gram; 0) > (ifempty(269.purity_fraction; 0) * ifempty(269.pure_price_per_gram; 0))); \"ข้อมูลราคาผิดปกติ\"; if(ifempty(269.purity_fraction; 0) != switch(ifempty(265.offer_grade; \"\"); \"375\"; 0.375; \"585\"; 0.585; \"750\"; 0.75; \"900\"; 0.9; \"916\"; 0.916; \"925\"; 0.925; \"950\"; 0.95; \"965\"; 0.965; \"990\"; 0.99; \"999\"; 0.999; \"9999\"; 0.9999; 0); \"ค่าความบริสุทธิ์ในตารางราคาไม่ตรงกับเกรด\"; if((ifempty(263.fee_percent; \"\") = \"\") | (ifempty(263.fee_thb; \"\") = \"\"); \"ร้านยังไม่กำหนดนโยบายส่วนหัก (ถ้าไม่หักให้ระบุ 0)\"; if((ifempty(263.fee_source; \"\") = \"\") | (ifempty(263.fee_approved_by; \"\") = \"\") | ((contains(lower(ifempty(263.fee_source; \"\")); \"mock\") | contains(lower(ifempty(263.fee_source; \"\")); \"test\") | contains(lower(ifempty(263.fee_source; \"\")); \"demo\") | contains(lower(ifempty(263.fee_source; \"\")); \"sample\") | contains(lower(ifempty(263.fee_source; \"\")); \"ทดสอบ\") | contains(lower(ifempty(263.fee_source; \"\")); \"สมมติ\") | contains(lower(ifempty(263.fee_source; \"\")); \"จำลอง\") | contains(lower(ifempty(263.fee_source; \"\")); \"ตัวอย่าง\"))); \"นโยบายส่วนหักไม่มีแหล่งที่มาหรือผู้อนุมัติ\"; if((ifempty(263.fee_updated_at; \"\") = \"\") | ((parseNumber(formatDate(now; \"X\")) - parseNumber(formatDate(ifempty(263.fee_updated_at; now); \"X\"))) < -300); \"นโยบายส่วนหักไม่มีวันที่ หรือวันที่ไม่ถูกต้อง\"; if((ifempty(263.fee_percent; 0) < 0) | (ifempty(263.fee_percent; 0) >= 100) | (ifempty(263.fee_thb; 0) < 0); \"ค่าส่วนหักผิดปกติ\"; if(ifempty(269.buy_price_per_gram; 0) != ifempty(265.offer_price; 0); \"ราคารับซื้อถูกแก้หลังออกรายงาน\"; \"\")))))))))))))))))))))))))); \"ข้อมูลราคาหรือส่วนหักถูกแก้หลังออกรายงาน\")}}\nรายการ: {{ifempty(265.item_id; \"ไม่มี\")}}\nPSID: {{get(split(ifempty(266.callback_query.data; \"\"); \":\"); 2)}}\nผู้กด (Telegram ID): {{ifempty(266.callback_query.from.id; \"\")}}\nกรุณาตอบเองในกล่องข้อความเพจ",
+          "text": "[PRECIOUS AI] ไม่ได้ส่งราคา: {{ifempty(if((ifempty(266.callback_query.from.id; \"\") = \"\") | (replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(ifempty(266.callback_query.from.id; \"\"); \"0\"; \"\"); \"1\"; \"\"); \"2\"; \"\"); \"3\"; \"\"); \"4\"; \"\"); \"5\"; \"\"); \"6\"; \"\"); \"7\"; \"\"); \"8\"; \"\"); \"9\"; \"\") != \"\") | (contains(replace(\",@list,\"; \"@list\"; replace(ifempty(263.approver_ids; \"\"); \" \"; \"\")); replace(\",@id,\"; \"@id\"; ifempty(266.callback_query.from.id; \"\"))) = false); \"ผู้กดปุ่มไม่มีสิทธิ์อนุมัติ\"; if((contains(ifempty(318.offer_snapshot; \"\"); \"v1|\" + get(split(ifempty(266.callback_query.data; \"\"); \":\"); 3) + \"|\")) & (ifempty(265.status; \"\") = \"done\") & (ifempty(318.decision; \"\") = \"APPROVED\") & (ifempty(318.delivery; \"\") = \"send_failed\"); \"ครั้งก่อน Messenger ปฏิเสธการส่ง ราคาไม่ถึงลูกค้า ระบบไม่ส่งซ้ำ\"; if((contains(ifempty(318.offer_snapshot; \"\"); \"v1|\" + get(split(ifempty(266.callback_query.data; \"\"); \":\"); 3) + \"|\")) & (ifempty(265.status; \"\") = \"done\") & (ifempty(318.decision; \"\") = \"APPROVED\") & (ifempty(318.delivery; \"\") != \"staff_approved\"); \"การกดครั้งนี้ไม่ส่งซ้ำ ผลครั้งก่อน: ยืนยันไม่ได้ว่าราคาถึงลูกค้า กรุณาตรวจในกล่องข้อความเพจก่อนส่งเอง\"; if((contains(ifempty(318.offer_snapshot; \"\"); \"v1|\" + get(split(ifempty(266.callback_query.data; \"\"); \":\"); 3) + \"|\")) & (ifempty(265.status; \"\") = \"done\") & (ifempty(318.decision; \"\") = \"\"); \"รายการถูกปิดแล้ว แต่การอนุมัติหยุดกลางทาง ราคายังไม่ถูกส่ง\"; if((ifempty(265.status; \"\") != \"awaiting_approval\") | (ifempty(265.offer_id; \"\") != get(split(ifempty(266.callback_query.data; \"\"); \":\"); 3)); \"รายการนี้ปิดแล้วหรือมีรายการใหม่แทน\"; if(ifempty(265.expires_ts; 0) < parseNumber(formatDate(now; \"X\")); \"เกินเวลาอนุมัติ 2 ชั่วโมง\"; if(ifempty(265.purity_status; \"\") != \"CONFIRMED\"; \"ยังไม่ยืนยันความบริสุทธิ์ (UNCONFIRMED)\"; if(length(ifempty(263.approval_seal_secret; \"\")) < 32; \"ยังไม่ได้ตั้งกุญแจผนึกข้อมูลอนุมัติ\"; if((ifempty(265.offer_hash; \"\") = \"\") | (sha256(ifempty(265.offer_snapshot; \"\"); \"hex\"; 263.approval_seal_secret) != ifempty(265.offer_hash; \"\")); \"ข้อมูลของรายการถูกแก้หลังออกรายงาน\"; if(ifempty(318.item_id; \"\") = \"\"; \"ไม่พบประวัติของรายการนี้\"; if((ifempty(318.decision; \"\") != \"\") | (ifempty(318.approval_hash; \"\") != \"\"); \"รายการนี้มีผลอนุมัติแล้ว\"; if((ifempty(318.item_id; \"\") != ifempty(265.item_id; \"\")) | (ifempty(318.request_id; \"\") != ifempty(265.request_id; \"\")) | (ifempty(318.offer_hash; \"\") != ifempty(265.offer_hash; \"\")) | (ifempty(318.offer_snapshot; \"\") != ifempty(265.offer_snapshot; \"\")) | (ifempty(318.psid; \"\") != get(split(ifempty(266.callback_query.data; \"\"); \":\"); 2)) | (ifempty(318.weight_grams; \"\") != ifempty(265.offer_weight; \"\")) | (ifempty(318.metal_type; \"\") != ifempty(265.offer_metal; \"\")) | (ifempty(318.purity_grade; \"\") != ifempty(265.offer_grade; \"\")) | (ifempty(318.estimated_value; \"\") != ifempty(265.offer_amount; \"\")) | (ifempty(318.purity_status; \"\") != ifempty(265.purity_status; \"\")); \"ประวัติของรายการไม่ตรงกับข้อมูลที่ออกรายงาน\"; if(ifempty(269.metal_type; \"\") = \"\"; \"ไม่มีราคาสำหรับโลหะและความบริสุทธิ์นี้\"; if((269.metal_type != ifempty(265.offer_metal; \"\")) | (ifempty(269.purity_grade; \"\") != ifempty(265.offer_grade; \"\")); \"ข้อมูลในตารางราคาไม่ตรงกับโลหะหรือเกรดนี้\"; if(ifempty(269.active; false) != true; \"ราคานี้ถูกปิดใช้งาน\"; if(ifempty(269.currency; \"\") != \"THB\"; \"สกุลเงินของราคาไม่ใช่บาท\"; if(ifempty(269.price_source; \"\") = \"\"; \"ราคาไม่มีแหล่งที่มา\"; if((contains(lower(ifempty(269.price_source; \"\")); \"mock\") | contains(lower(ifempty(269.price_source; \"\")); \"test\") | contains(lower(ifempty(269.price_source; \"\")); \"demo\") | contains(lower(ifempty(269.price_source; \"\")); \"sample\") | contains(lower(ifempty(269.price_source; \"\")); \"ทดสอบ\") | contains(lower(ifempty(269.price_source; \"\")); \"สมมติ\") | contains(lower(ifempty(269.price_source; \"\")); \"จำลอง\") | contains(lower(ifempty(269.price_source; \"\")); \"ตัวอย่าง\")); \"ราคาเป็นข้อมูลทดสอบ (MOCK) ห้ามใช้เสนอราคา\"; if(ifempty(269.approved_by; \"\") = \"\"; \"ราคานี้ร้านยังไม่อนุมัติ\"; if(((parseNumber(formatDate(now; \"X\")) - parseNumber(formatDate(ifempty(269.updated_at; addDays(now; -999)); \"X\"))) > 86400) | ((parseNumber(formatDate(now; \"X\")) - parseNumber(formatDate(ifempty(269.updated_at; addDays(now; -999)); \"X\"))) < -300); \"ราคาไม่เป็นปัจจุบัน (เกิน 24 ชั่วโมง หรือเป็นเวลาอนาคต)\"; if((ifempty(269.purity_fraction; 0) <= 0) | (ifempty(269.purity_fraction; 0) > 1) | (ifempty(269.pure_price_per_gram; 0) <= 0) | (ifempty(269.buy_price_per_gram; 0) <= 0) | (ifempty(269.buy_price_per_gram; 0) > (ifempty(269.purity_fraction; 0) * ifempty(269.pure_price_per_gram; 0))); \"ข้อมูลราคาผิดปกติ\"; if(ifempty(269.purity_fraction; 0) != switch(ifempty(265.offer_grade; \"\"); \"375\"; 0.375; \"585\"; 0.585; \"750\"; 0.75; \"900\"; 0.9; \"916\"; 0.916; \"925\"; 0.925; \"950\"; 0.95; \"965\"; 0.965; \"990\"; 0.99; \"999\"; 0.999; \"9999\"; 0.9999; 0); \"ค่าความบริสุทธิ์ในตารางราคาไม่ตรงกับเกรด\"; if((ifempty(263.fee_percent; \"\") = \"\") | (ifempty(263.fee_thb; \"\") = \"\"); \"ร้านยังไม่กำหนดนโยบายส่วนหัก (ถ้าไม่หักให้ระบุ 0)\"; if((ifempty(263.fee_source; \"\") = \"\") | (ifempty(263.fee_approved_by; \"\") = \"\") | ((contains(lower(ifempty(263.fee_source; \"\")); \"mock\") | contains(lower(ifempty(263.fee_source; \"\")); \"test\") | contains(lower(ifempty(263.fee_source; \"\")); \"demo\") | contains(lower(ifempty(263.fee_source; \"\")); \"sample\") | contains(lower(ifempty(263.fee_source; \"\")); \"ทดสอบ\") | contains(lower(ifempty(263.fee_source; \"\")); \"สมมติ\") | contains(lower(ifempty(263.fee_source; \"\")); \"จำลอง\") | contains(lower(ifempty(263.fee_source; \"\")); \"ตัวอย่าง\"))); \"นโยบายส่วนหักไม่มีแหล่งที่มาหรือผู้อนุมัติ\"; if((ifempty(263.fee_updated_at; \"\") = \"\") | ((parseNumber(formatDate(now; \"X\")) - parseNumber(formatDate(ifempty(263.fee_updated_at; now); \"X\"))) < -300); \"นโยบายส่วนหักไม่มีวันที่ หรือวันที่ไม่ถูกต้อง\"; if((ifempty(263.fee_percent; 0) < 0) | (ifempty(263.fee_percent; 0) >= 100) | (ifempty(263.fee_thb; 0) < 0); \"ค่าส่วนหักผิดปกติ\"; if(ifempty(269.buy_price_per_gram; 0) != ifempty(265.offer_price; 0); \"ราคารับซื้อถูกแก้หลังออกรายงาน\"; \"\"))))))))))))))))))))))))))); \"ข้อมูลราคาหรือส่วนหักถูกแก้หลังออกรายงาน\")}}\nรายการ: {{ifempty(265.item_id; \"ไม่มี\")}}\nPSID: {{get(split(ifempty(266.callback_query.data; \"\"); \":\"); 2)}}\nผู้กด (Telegram ID): {{ifempty(266.callback_query.from.id; \"\")}}\nกรุณาตรวจและตอบเองในกล่องข้อความเพจ",
           "parseMode": "",
           "disableWebPagePreview": true
         }
@@ -9303,7 +9615,7 @@
         "conditions": [
           [
             {
-              "a": "{{if((ifempty(266.callback_query.from.id; \"\") = \"\") | (replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(ifempty(266.callback_query.from.id; \"\"); \"0\"; \"\"); \"1\"; \"\"); \"2\"; \"\"); \"3\"; \"\"); \"4\"; \"\"); \"5\"; \"\"); \"6\"; \"\"); \"7\"; \"\"); \"8\"; \"\"); \"9\"; \"\") != \"\") | (contains(replace(\",@list,\"; \"@list\"; replace(ifempty(263.approver_ids; \"\"); \" \"; \"\")); replace(\",@id,\"; \"@id\"; ifempty(266.callback_query.from.id; \"\"))) = false); \"ผู้กดปุ่มไม่มีสิทธิ์อนุมัติ\"; if((contains(ifempty(318.offer_snapshot; \"\"); \"v1|\" + get(split(ifempty(266.callback_query.data; \"\"); \":\"); 3) + \"|\")) & (ifempty(265.status; \"\") = \"done\") & (ifempty(318.decision; \"\") = \"APPROVED\") & (ifempty(318.delivery; \"\") != \"staff_approved\"); \"อนุมัติไว้แล้ว แต่ยืนยันไม่ได้ว่าราคาถึงลูกค้า กรุณาดูในกล่องข้อความเพจก่อนส่งเอง\"; if((contains(ifempty(318.offer_snapshot; \"\"); \"v1|\" + get(split(ifempty(266.callback_query.data; \"\"); \":\"); 3) + \"|\")) & (ifempty(265.status; \"\") = \"done\") & (ifempty(318.decision; \"\") = \"\"); \"รายการถูกปิดแล้ว แต่การอนุมัติหยุดกลางทาง ราคายังไม่ถูกส่ง\"; if((ifempty(265.status; \"\") != \"awaiting_approval\") | (ifempty(265.offer_id; \"\") != get(split(ifempty(266.callback_query.data; \"\"); \":\"); 3)); \"รายการนี้ปิดแล้วหรือมีรายการใหม่แทน\"; if(ifempty(265.expires_ts; 0) < parseNumber(formatDate(now; \"X\")); \"เกินเวลาอนุมัติ 2 ชั่วโมง\"; if(ifempty(265.purity_status; \"\") != \"CONFIRMED\"; \"ยังไม่ยืนยันความบริสุทธิ์ (UNCONFIRMED)\"; if(length(ifempty(263.approval_seal_secret; \"\")) < 32; \"ยังไม่ได้ตั้งกุญแจผนึกข้อมูลอนุมัติ\"; if((ifempty(265.offer_hash; \"\") = \"\") | (sha256(ifempty(265.offer_snapshot; \"\"); \"hex\"; 263.approval_seal_secret) != ifempty(265.offer_hash; \"\")); \"ข้อมูลของรายการถูกแก้หลังออกรายงาน\"; if(ifempty(318.item_id; \"\") = \"\"; \"ไม่พบประวัติของรายการนี้\"; if((ifempty(318.decision; \"\") != \"\") | (ifempty(318.approval_hash; \"\") != \"\"); \"รายการนี้มีผลอนุมัติแล้ว\"; if((ifempty(318.item_id; \"\") != ifempty(265.item_id; \"\")) | (ifempty(318.request_id; \"\") != ifempty(265.request_id; \"\")) | (ifempty(318.offer_hash; \"\") != ifempty(265.offer_hash; \"\")) | (ifempty(318.offer_snapshot; \"\") != ifempty(265.offer_snapshot; \"\")) | (ifempty(318.psid; \"\") != get(split(ifempty(266.callback_query.data; \"\"); \":\"); 2)) | (ifempty(318.weight_grams; \"\") != ifempty(265.offer_weight; \"\")) | (ifempty(318.metal_type; \"\") != ifempty(265.offer_metal; \"\")) | (ifempty(318.purity_grade; \"\") != ifempty(265.offer_grade; \"\")) | (ifempty(318.estimated_value; \"\") != ifempty(265.offer_amount; \"\")) | (ifempty(318.purity_status; \"\") != ifempty(265.purity_status; \"\")); \"ประวัติของรายการไม่ตรงกับข้อมูลที่ออกรายงาน\"; if(ifempty(269.metal_type; \"\") = \"\"; \"ไม่มีราคาสำหรับโลหะและความบริสุทธิ์นี้\"; if((269.metal_type != ifempty(265.offer_metal; \"\")) | (ifempty(269.purity_grade; \"\") != ifempty(265.offer_grade; \"\")); \"ข้อมูลในตารางราคาไม่ตรงกับโลหะหรือเกรดนี้\"; if(ifempty(269.active; false) != true; \"ราคานี้ถูกปิดใช้งาน\"; if(ifempty(269.currency; \"\") != \"THB\"; \"สกุลเงินของราคาไม่ใช่บาท\"; if(ifempty(269.price_source; \"\") = \"\"; \"ราคาไม่มีแหล่งที่มา\"; if((contains(lower(ifempty(269.price_source; \"\")); \"mock\") | contains(lower(ifempty(269.price_source; \"\")); \"test\") | contains(lower(ifempty(269.price_source; \"\")); \"demo\") | contains(lower(ifempty(269.price_source; \"\")); \"sample\") | contains(lower(ifempty(269.price_source; \"\")); \"ทดสอบ\") | contains(lower(ifempty(269.price_source; \"\")); \"สมมติ\") | contains(lower(ifempty(269.price_source; \"\")); \"จำลอง\") | contains(lower(ifempty(269.price_source; \"\")); \"ตัวอย่าง\")); \"ราคาเป็นข้อมูลทดสอบ (MOCK) ห้ามใช้เสนอราคา\"; if(ifempty(269.approved_by; \"\") = \"\"; \"ราคานี้ร้านยังไม่อนุมัติ\"; if(((parseNumber(formatDate(now; \"X\")) - parseNumber(formatDate(ifempty(269.updated_at; addDays(now; -999)); \"X\"))) > 86400) | ((parseNumber(formatDate(now; \"X\")) - parseNumber(formatDate(ifempty(269.updated_at; addDays(now; -999)); \"X\"))) < -300); \"ราคาไม่เป็นปัจจุบัน (เกิน 24 ชั่วโมง หรือเป็นเวลาอนาคต)\"; if((ifempty(269.purity_fraction; 0) <= 0) | (ifempty(269.purity_fraction; 0) > 1) | (ifempty(269.pure_price_per_gram; 0) <= 0) | (ifempty(269.buy_price_per_gram; 0) <= 0) | (ifempty(269.buy_price_per_gram; 0) > (ifempty(269.purity_fraction; 0) * ifempty(269.pure_price_per_gram; 0))); \"ข้อมูลราคาผิดปกติ\"; if(ifempty(269.purity_fraction; 0) != switch(ifempty(265.offer_grade; \"\"); \"375\"; 0.375; \"585\"; 0.585; \"750\"; 0.75; \"900\"; 0.9; \"916\"; 0.916; \"925\"; 0.925; \"950\"; 0.95; \"965\"; 0.965; \"990\"; 0.99; \"999\"; 0.999; \"9999\"; 0.9999; 0); \"ค่าความบริสุทธิ์ในตารางราคาไม่ตรงกับเกรด\"; if((ifempty(263.fee_percent; \"\") = \"\") | (ifempty(263.fee_thb; \"\") = \"\"); \"ร้านยังไม่กำหนดนโยบายส่วนหัก (ถ้าไม่หักให้ระบุ 0)\"; if((ifempty(263.fee_source; \"\") = \"\") | (ifempty(263.fee_approved_by; \"\") = \"\") | ((contains(lower(ifempty(263.fee_source; \"\")); \"mock\") | contains(lower(ifempty(263.fee_source; \"\")); \"test\") | contains(lower(ifempty(263.fee_source; \"\")); \"demo\") | contains(lower(ifempty(263.fee_source; \"\")); \"sample\") | contains(lower(ifempty(263.fee_source; \"\")); \"ทดสอบ\") | contains(lower(ifempty(263.fee_source; \"\")); \"สมมติ\") | contains(lower(ifempty(263.fee_source; \"\")); \"จำลอง\") | contains(lower(ifempty(263.fee_source; \"\")); \"ตัวอย่าง\"))); \"นโยบายส่วนหักไม่มีแหล่งที่มาหรือผู้อนุมัติ\"; if((ifempty(263.fee_updated_at; \"\") = \"\") | ((parseNumber(formatDate(now; \"X\")) - parseNumber(formatDate(ifempty(263.fee_updated_at; now); \"X\"))) < -300); \"นโยบายส่วนหักไม่มีวันที่ หรือวันที่ไม่ถูกต้อง\"; if((ifempty(263.fee_percent; 0) < 0) | (ifempty(263.fee_percent; 0) >= 100) | (ifempty(263.fee_thb; 0) < 0); \"ค่าส่วนหักผิดปกติ\"; if(ifempty(269.buy_price_per_gram; 0) != ifempty(265.offer_price; 0); \"ราคารับซื้อถูกแก้หลังออกรายงาน\"; \"\"))))))))))))))))))))))))))}}",
+              "a": "{{if((ifempty(266.callback_query.from.id; \"\") = \"\") | (replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(ifempty(266.callback_query.from.id; \"\"); \"0\"; \"\"); \"1\"; \"\"); \"2\"; \"\"); \"3\"; \"\"); \"4\"; \"\"); \"5\"; \"\"); \"6\"; \"\"); \"7\"; \"\"); \"8\"; \"\"); \"9\"; \"\") != \"\") | (contains(replace(\",@list,\"; \"@list\"; replace(ifempty(263.approver_ids; \"\"); \" \"; \"\")); replace(\",@id,\"; \"@id\"; ifempty(266.callback_query.from.id; \"\"))) = false); \"ผู้กดปุ่มไม่มีสิทธิ์อนุมัติ\"; if((contains(ifempty(318.offer_snapshot; \"\"); \"v1|\" + get(split(ifempty(266.callback_query.data; \"\"); \":\"); 3) + \"|\")) & (ifempty(265.status; \"\") = \"done\") & (ifempty(318.decision; \"\") = \"APPROVED\") & (ifempty(318.delivery; \"\") = \"send_failed\"); \"ครั้งก่อน Messenger ปฏิเสธการส่ง ราคาไม่ถึงลูกค้า ระบบไม่ส่งซ้ำ\"; if((contains(ifempty(318.offer_snapshot; \"\"); \"v1|\" + get(split(ifempty(266.callback_query.data; \"\"); \":\"); 3) + \"|\")) & (ifempty(265.status; \"\") = \"done\") & (ifempty(318.decision; \"\") = \"APPROVED\") & (ifempty(318.delivery; \"\") != \"staff_approved\"); \"การกดครั้งนี้ไม่ส่งซ้ำ ผลครั้งก่อน: ยืนยันไม่ได้ว่าราคาถึงลูกค้า กรุณาตรวจในกล่องข้อความเพจก่อนส่งเอง\"; if((contains(ifempty(318.offer_snapshot; \"\"); \"v1|\" + get(split(ifempty(266.callback_query.data; \"\"); \":\"); 3) + \"|\")) & (ifempty(265.status; \"\") = \"done\") & (ifempty(318.decision; \"\") = \"\"); \"รายการถูกปิดแล้ว แต่การอนุมัติหยุดกลางทาง ราคายังไม่ถูกส่ง\"; if((ifempty(265.status; \"\") != \"awaiting_approval\") | (ifempty(265.offer_id; \"\") != get(split(ifempty(266.callback_query.data; \"\"); \":\"); 3)); \"รายการนี้ปิดแล้วหรือมีรายการใหม่แทน\"; if(ifempty(265.expires_ts; 0) < parseNumber(formatDate(now; \"X\")); \"เกินเวลาอนุมัติ 2 ชั่วโมง\"; if(ifempty(265.purity_status; \"\") != \"CONFIRMED\"; \"ยังไม่ยืนยันความบริสุทธิ์ (UNCONFIRMED)\"; if(length(ifempty(263.approval_seal_secret; \"\")) < 32; \"ยังไม่ได้ตั้งกุญแจผนึกข้อมูลอนุมัติ\"; if((ifempty(265.offer_hash; \"\") = \"\") | (sha256(ifempty(265.offer_snapshot; \"\"); \"hex\"; 263.approval_seal_secret) != ifempty(265.offer_hash; \"\")); \"ข้อมูลของรายการถูกแก้หลังออกรายงาน\"; if(ifempty(318.item_id; \"\") = \"\"; \"ไม่พบประวัติของรายการนี้\"; if((ifempty(318.decision; \"\") != \"\") | (ifempty(318.approval_hash; \"\") != \"\"); \"รายการนี้มีผลอนุมัติแล้ว\"; if((ifempty(318.item_id; \"\") != ifempty(265.item_id; \"\")) | (ifempty(318.request_id; \"\") != ifempty(265.request_id; \"\")) | (ifempty(318.offer_hash; \"\") != ifempty(265.offer_hash; \"\")) | (ifempty(318.offer_snapshot; \"\") != ifempty(265.offer_snapshot; \"\")) | (ifempty(318.psid; \"\") != get(split(ifempty(266.callback_query.data; \"\"); \":\"); 2)) | (ifempty(318.weight_grams; \"\") != ifempty(265.offer_weight; \"\")) | (ifempty(318.metal_type; \"\") != ifempty(265.offer_metal; \"\")) | (ifempty(318.purity_grade; \"\") != ifempty(265.offer_grade; \"\")) | (ifempty(318.estimated_value; \"\") != ifempty(265.offer_amount; \"\")) | (ifempty(318.purity_status; \"\") != ifempty(265.purity_status; \"\")); \"ประวัติของรายการไม่ตรงกับข้อมูลที่ออกรายงาน\"; if(ifempty(269.metal_type; \"\") = \"\"; \"ไม่มีราคาสำหรับโลหะและความบริสุทธิ์นี้\"; if((269.metal_type != ifempty(265.offer_metal; \"\")) | (ifempty(269.purity_grade; \"\") != ifempty(265.offer_grade; \"\")); \"ข้อมูลในตารางราคาไม่ตรงกับโลหะหรือเกรดนี้\"; if(ifempty(269.active; false) != true; \"ราคานี้ถูกปิดใช้งาน\"; if(ifempty(269.currency; \"\") != \"THB\"; \"สกุลเงินของราคาไม่ใช่บาท\"; if(ifempty(269.price_source; \"\") = \"\"; \"ราคาไม่มีแหล่งที่มา\"; if((contains(lower(ifempty(269.price_source; \"\")); \"mock\") | contains(lower(ifempty(269.price_source; \"\")); \"test\") | contains(lower(ifempty(269.price_source; \"\")); \"demo\") | contains(lower(ifempty(269.price_source; \"\")); \"sample\") | contains(lower(ifempty(269.price_source; \"\")); \"ทดสอบ\") | contains(lower(ifempty(269.price_source; \"\")); \"สมมติ\") | contains(lower(ifempty(269.price_source; \"\")); \"จำลอง\") | contains(lower(ifempty(269.price_source; \"\")); \"ตัวอย่าง\")); \"ราคาเป็นข้อมูลทดสอบ (MOCK) ห้ามใช้เสนอราคา\"; if(ifempty(269.approved_by; \"\") = \"\"; \"ราคานี้ร้านยังไม่อนุมัติ\"; if(((parseNumber(formatDate(now; \"X\")) - parseNumber(formatDate(ifempty(269.updated_at; addDays(now; -999)); \"X\"))) > 86400) | ((parseNumber(formatDate(now; \"X\")) - parseNumber(formatDate(ifempty(269.updated_at; addDays(now; -999)); \"X\"))) < -300); \"ราคาไม่เป็นปัจจุบัน (เกิน 24 ชั่วโมง หรือเป็นเวลาอนาคต)\"; if((ifempty(269.purity_fraction; 0) <= 0) | (ifempty(269.purity_fraction; 0) > 1) | (ifempty(269.pure_price_per_gram; 0) <= 0) | (ifempty(269.buy_price_per_gram; 0) <= 0) | (ifempty(269.buy_price_per_gram; 0) > (ifempty(269.purity_fraction; 0) * ifempty(269.pure_price_per_gram; 0))); \"ข้อมูลราคาผิดปกติ\"; if(ifempty(269.purity_fraction; 0) != switch(ifempty(265.offer_grade; \"\"); \"375\"; 0.375; \"585\"; 0.585; \"750\"; 0.75; \"900\"; 0.9; \"916\"; 0.916; \"925\"; 0.925; \"950\"; 0.95; \"965\"; 0.965; \"990\"; 0.99; \"999\"; 0.999; \"9999\"; 0.9999; 0); \"ค่าความบริสุทธิ์ในตารางราคาไม่ตรงกับเกรด\"; if((ifempty(263.fee_percent; \"\") = \"\") | (ifempty(263.fee_thb; \"\") = \"\"); \"ร้านยังไม่กำหนดนโยบายส่วนหัก (ถ้าไม่หักให้ระบุ 0)\"; if((ifempty(263.fee_source; \"\") = \"\") | (ifempty(263.fee_approved_by; \"\") = \"\") | ((contains(lower(ifempty(263.fee_source; \"\")); \"mock\") | contains(lower(ifempty(263.fee_source; \"\")); \"test\") | contains(lower(ifempty(263.fee_source; \"\")); \"demo\") | contains(lower(ifempty(263.fee_source; \"\")); \"sample\") | contains(lower(ifempty(263.fee_source; \"\")); \"ทดสอบ\") | contains(lower(ifempty(263.fee_source; \"\")); \"สมมติ\") | contains(lower(ifempty(263.fee_source; \"\")); \"จำลอง\") | contains(lower(ifempty(263.fee_source; \"\")); \"ตัวอย่าง\"))); \"นโยบายส่วนหักไม่มีแหล่งที่มาหรือผู้อนุมัติ\"; if((ifempty(263.fee_updated_at; \"\") = \"\") | ((parseNumber(formatDate(now; \"X\")) - parseNumber(formatDate(ifempty(263.fee_updated_at; now); \"X\"))) < -300); \"นโยบายส่วนหักไม่มีวันที่ หรือวันที่ไม่ถูกต้อง\"; if((ifempty(263.fee_percent; 0) < 0) | (ifempty(263.fee_percent; 0) >= 100) | (ifempty(263.fee_thb; 0) < 0); \"ค่าส่วนหักผิดปกติ\"; if(ifempty(269.buy_price_per_gram; 0) != ifempty(265.offer_price; 0); \"ราคารับซื้อถูกแก้หลังออกรายงาน\"; \"\")))))))))))))))))))))))))))}}",
               "o": "text:notequal",
               "b": ""
             }
@@ -9338,7 +9650,7 @@
             "record_key": "alert:{{parseNumber(formatDate(now; \"X\"))}}:277:{{substring(sha256(ifempty(1.value; \"\"); \"hex\"; \"alert\"); 0; 12)}}",
             "page_id": "__PAGE_ID__",
             "status": "alert_failed",
-            "alert_text": "[PRECIOUS AI] ไม่ได้ส่งราคา: {{ifempty(if((ifempty(266.callback_query.from.id; \"\") = \"\") | (replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(ifempty(266.callback_query.from.id; \"\"); \"0\"; \"\"); \"1\"; \"\"); \"2\"; \"\"); \"3\"; \"\"); \"4\"; \"\"); \"5\"; \"\"); \"6\"; \"\"); \"7\"; \"\"); \"8\"; \"\"); \"9\"; \"\") != \"\") | (contains(replace(\",@list,\"; \"@list\"; replace(ifempty(263.approver_ids; \"\"); \" \"; \"\")); replace(\",@id,\"; \"@id\"; ifempty(266.callback_query.from.id; \"\"))) = false); \"ผู้กดปุ่มไม่มีสิทธิ์อนุมัติ\"; if((contains(ifempty(318.offer_snapshot; \"\"); \"v1|\" + get(split(ifempty(266.callback_query.data; \"\"); \":\"); 3) + \"|\")) & (ifempty(265.status; \"\") = \"done\") & (ifempty(318.decision; \"\") = \"APPROVED\") & (ifempty(318.delivery; \"\") != \"staff_approved\"); \"อนุมัติไว้แล้ว แต่ยืนยันไม่ได้ว่าราคาถึงลูกค้า กรุณาดูในกล่องข้อความเพจก่อนส่งเอง\"; if((contains(ifempty(318.offer_snapshot; \"\"); \"v1|\" + get(split(ifempty(266.callback_query.data; \"\"); \":\"); 3) + \"|\")) & (ifempty(265.status; \"\") = \"done\") & (ifempty(318.decision; \"\") = \"\"); \"รายการถูกปิดแล้ว แต่การอนุมัติหยุดกลางทาง ราคายังไม่ถูกส่ง\"; if((ifempty(265.status; \"\") != \"awaiting_approval\") | (ifempty(265.offer_id; \"\") != get(split(ifempty(266.callback_query.data; \"\"); \":\"); 3)); \"รายการนี้ปิดแล้วหรือมีรายการใหม่แทน\"; if(ifempty(265.expires_ts; 0) < parseNumber(formatDate(now; \"X\")); \"เกินเวลาอนุมัติ 2 ชั่วโมง\"; if(ifempty(265.purity_status; \"\") != \"CONFIRMED\"; \"ยังไม่ยืนยันความบริสุทธิ์ (UNCONFIRMED)\"; if(length(ifempty(263.approval_seal_secret; \"\")) < 32; \"ยังไม่ได้ตั้งกุญแจผนึกข้อมูลอนุมัติ\"; if((ifempty(265.offer_hash; \"\") = \"\") | (sha256(ifempty(265.offer_snapshot; \"\"); \"hex\"; 263.approval_seal_secret) != ifempty(265.offer_hash; \"\")); \"ข้อมูลของรายการถูกแก้หลังออกรายงาน\"; if(ifempty(318.item_id; \"\") = \"\"; \"ไม่พบประวัติของรายการนี้\"; if((ifempty(318.decision; \"\") != \"\") | (ifempty(318.approval_hash; \"\") != \"\"); \"รายการนี้มีผลอนุมัติแล้ว\"; if((ifempty(318.item_id; \"\") != ifempty(265.item_id; \"\")) | (ifempty(318.request_id; \"\") != ifempty(265.request_id; \"\")) | (ifempty(318.offer_hash; \"\") != ifempty(265.offer_hash; \"\")) | (ifempty(318.offer_snapshot; \"\") != ifempty(265.offer_snapshot; \"\")) | (ifempty(318.psid; \"\") != get(split(ifempty(266.callback_query.data; \"\"); \":\"); 2)) | (ifempty(318.weight_grams; \"\") != ifempty(265.offer_weight; \"\")) | (ifempty(318.metal_type; \"\") != ifempty(265.offer_metal; \"\")) | (ifempty(318.purity_grade; \"\") != ifempty(265.offer_grade; \"\")) | (ifempty(318.estimated_value; \"\") != ifempty(265.offer_amount; \"\")) | (ifempty(318.purity_status; \"\") != ifempty(265.purity_status; \"\")); \"ประวัติของรายการไม่ตรงกับข้อมูลที่ออกรายงาน\"; if(ifempty(269.metal_type; \"\") = \"\"; \"ไม่มีราคาสำหรับโลหะและความบริสุทธิ์นี้\"; if((269.metal_type != ifempty(265.offer_metal; \"\")) | (ifempty(269.purity_grade; \"\") != ifempty(265.offer_grade; \"\")); \"ข้อมูลในตารางราคาไม่ตรงกับโลหะหรือเกรดนี้\"; if(ifempty(269.active; false) != true; \"ราคานี้ถูกปิดใช้งาน\"; if(ifempty(269.currency; \"\") != \"THB\"; \"สกุลเงินของราคาไม่ใช่บาท\"; if(ifempty(269.price_source; \"\") = \"\"; \"ราคาไม่มีแหล่งที่มา\"; if((contains(lower(ifempty(269.price_source; \"\")); \"mock\") | contains(lower(ifempty(269.price_source; \"\")); \"test\") | contains(lower(ifempty(269.price_source; \"\")); \"demo\") | contains(lower(ifempty(269.price_source; \"\")); \"sample\") | contains(lower(ifempty(269.price_source; \"\")); \"ทดสอบ\") | contains(lower(ifempty(269.price_source; \"\")); \"สมมติ\") | contains(lower(ifempty(269.price_source; \"\")); \"จำลอง\") | contains(lower(ifempty(269.price_source; \"\")); \"ตัวอย่าง\")); \"ราคาเป็นข้อมูลทดสอบ (MOCK) ห้ามใช้เสนอราคา\"; if(ifempty(269.approved_by; \"\") = \"\"; \"ราคานี้ร้านยังไม่อนุมัติ\"; if(((parseNumber(formatDate(now; \"X\")) - parseNumber(formatDate(ifempty(269.updated_at; addDays(now; -999)); \"X\"))) > 86400) | ((parseNumber(formatDate(now; \"X\")) - parseNumber(formatDate(ifempty(269.updated_at; addDays(now; -999)); \"X\"))) < -300); \"ราคาไม่เป็นปัจจุบัน (เกิน 24 ชั่วโมง หรือเป็นเวลาอนาคต)\"; if((ifempty(269.purity_fraction; 0) <= 0) | (ifempty(269.purity_fraction; 0) > 1) | (ifempty(269.pure_price_per_gram; 0) <= 0) | (ifempty(269.buy_price_per_gram; 0) <= 0) | (ifempty(269.buy_price_per_gram; 0) > (ifempty(269.purity_fraction; 0) * ifempty(269.pure_price_per_gram; 0))); \"ข้อมูลราคาผิดปกติ\"; if(ifempty(269.purity_fraction; 0) != switch(ifempty(265.offer_grade; \"\"); \"375\"; 0.375; \"585\"; 0.585; \"750\"; 0.75; \"900\"; 0.9; \"916\"; 0.916; \"925\"; 0.925; \"950\"; 0.95; \"965\"; 0.965; \"990\"; 0.99; \"999\"; 0.999; \"9999\"; 0.9999; 0); \"ค่าความบริสุทธิ์ในตารางราคาไม่ตรงกับเกรด\"; if((ifempty(263.fee_percent; \"\") = \"\") | (ifempty(263.fee_thb; \"\") = \"\"); \"ร้านยังไม่กำหนดนโยบายส่วนหัก (ถ้าไม่หักให้ระบุ 0)\"; if((ifempty(263.fee_source; \"\") = \"\") | (ifempty(263.fee_approved_by; \"\") = \"\") | ((contains(lower(ifempty(263.fee_source; \"\")); \"mock\") | contains(lower(ifempty(263.fee_source; \"\")); \"test\") | contains(lower(ifempty(263.fee_source; \"\")); \"demo\") | contains(lower(ifempty(263.fee_source; \"\")); \"sample\") | contains(lower(ifempty(263.fee_source; \"\")); \"ทดสอบ\") | contains(lower(ifempty(263.fee_source; \"\")); \"สมมติ\") | contains(lower(ifempty(263.fee_source; \"\")); \"จำลอง\") | contains(lower(ifempty(263.fee_source; \"\")); \"ตัวอย่าง\"))); \"นโยบายส่วนหักไม่มีแหล่งที่มาหรือผู้อนุมัติ\"; if((ifempty(263.fee_updated_at; \"\") = \"\") | ((parseNumber(formatDate(now; \"X\")) - parseNumber(formatDate(ifempty(263.fee_updated_at; now); \"X\"))) < -300); \"นโยบายส่วนหักไม่มีวันที่ หรือวันที่ไม่ถูกต้อง\"; if((ifempty(263.fee_percent; 0) < 0) | (ifempty(263.fee_percent; 0) >= 100) | (ifempty(263.fee_thb; 0) < 0); \"ค่าส่วนหักผิดปกติ\"; if(ifempty(269.buy_price_per_gram; 0) != ifempty(265.offer_price; 0); \"ราคารับซื้อถูกแก้หลังออกรายงาน\"; \"\")))))))))))))))))))))))))); \"ข้อมูลราคาหรือส่วนหักถูกแก้หลังออกรายงาน\")}}\nรายการ: {{ifempty(265.item_id; \"ไม่มี\")}}\nPSID: {{get(split(ifempty(266.callback_query.data; \"\"); \":\"); 2)}}\nผู้กด (Telegram ID): {{ifempty(266.callback_query.from.id; \"\")}}\nกรุณาตอบเองในกล่องข้อความเพจ",
+            "alert_text": "[PRECIOUS AI] ไม่ได้ส่งราคา: {{ifempty(if((ifempty(266.callback_query.from.id; \"\") = \"\") | (replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(ifempty(266.callback_query.from.id; \"\"); \"0\"; \"\"); \"1\"; \"\"); \"2\"; \"\"); \"3\"; \"\"); \"4\"; \"\"); \"5\"; \"\"); \"6\"; \"\"); \"7\"; \"\"); \"8\"; \"\"); \"9\"; \"\") != \"\") | (contains(replace(\",@list,\"; \"@list\"; replace(ifempty(263.approver_ids; \"\"); \" \"; \"\")); replace(\",@id,\"; \"@id\"; ifempty(266.callback_query.from.id; \"\"))) = false); \"ผู้กดปุ่มไม่มีสิทธิ์อนุมัติ\"; if((contains(ifempty(318.offer_snapshot; \"\"); \"v1|\" + get(split(ifempty(266.callback_query.data; \"\"); \":\"); 3) + \"|\")) & (ifempty(265.status; \"\") = \"done\") & (ifempty(318.decision; \"\") = \"APPROVED\") & (ifempty(318.delivery; \"\") = \"send_failed\"); \"ครั้งก่อน Messenger ปฏิเสธการส่ง ราคาไม่ถึงลูกค้า ระบบไม่ส่งซ้ำ\"; if((contains(ifempty(318.offer_snapshot; \"\"); \"v1|\" + get(split(ifempty(266.callback_query.data; \"\"); \":\"); 3) + \"|\")) & (ifempty(265.status; \"\") = \"done\") & (ifempty(318.decision; \"\") = \"APPROVED\") & (ifempty(318.delivery; \"\") != \"staff_approved\"); \"การกดครั้งนี้ไม่ส่งซ้ำ ผลครั้งก่อน: ยืนยันไม่ได้ว่าราคาถึงลูกค้า กรุณาตรวจในกล่องข้อความเพจก่อนส่งเอง\"; if((contains(ifempty(318.offer_snapshot; \"\"); \"v1|\" + get(split(ifempty(266.callback_query.data; \"\"); \":\"); 3) + \"|\")) & (ifempty(265.status; \"\") = \"done\") & (ifempty(318.decision; \"\") = \"\"); \"รายการถูกปิดแล้ว แต่การอนุมัติหยุดกลางทาง ราคายังไม่ถูกส่ง\"; if((ifempty(265.status; \"\") != \"awaiting_approval\") | (ifempty(265.offer_id; \"\") != get(split(ifempty(266.callback_query.data; \"\"); \":\"); 3)); \"รายการนี้ปิดแล้วหรือมีรายการใหม่แทน\"; if(ifempty(265.expires_ts; 0) < parseNumber(formatDate(now; \"X\")); \"เกินเวลาอนุมัติ 2 ชั่วโมง\"; if(ifempty(265.purity_status; \"\") != \"CONFIRMED\"; \"ยังไม่ยืนยันความบริสุทธิ์ (UNCONFIRMED)\"; if(length(ifempty(263.approval_seal_secret; \"\")) < 32; \"ยังไม่ได้ตั้งกุญแจผนึกข้อมูลอนุมัติ\"; if((ifempty(265.offer_hash; \"\") = \"\") | (sha256(ifempty(265.offer_snapshot; \"\"); \"hex\"; 263.approval_seal_secret) != ifempty(265.offer_hash; \"\")); \"ข้อมูลของรายการถูกแก้หลังออกรายงาน\"; if(ifempty(318.item_id; \"\") = \"\"; \"ไม่พบประวัติของรายการนี้\"; if((ifempty(318.decision; \"\") != \"\") | (ifempty(318.approval_hash; \"\") != \"\"); \"รายการนี้มีผลอนุมัติแล้ว\"; if((ifempty(318.item_id; \"\") != ifempty(265.item_id; \"\")) | (ifempty(318.request_id; \"\") != ifempty(265.request_id; \"\")) | (ifempty(318.offer_hash; \"\") != ifempty(265.offer_hash; \"\")) | (ifempty(318.offer_snapshot; \"\") != ifempty(265.offer_snapshot; \"\")) | (ifempty(318.psid; \"\") != get(split(ifempty(266.callback_query.data; \"\"); \":\"); 2)) | (ifempty(318.weight_grams; \"\") != ifempty(265.offer_weight; \"\")) | (ifempty(318.metal_type; \"\") != ifempty(265.offer_metal; \"\")) | (ifempty(318.purity_grade; \"\") != ifempty(265.offer_grade; \"\")) | (ifempty(318.estimated_value; \"\") != ifempty(265.offer_amount; \"\")) | (ifempty(318.purity_status; \"\") != ifempty(265.purity_status; \"\")); \"ประวัติของรายการไม่ตรงกับข้อมูลที่ออกรายงาน\"; if(ifempty(269.metal_type; \"\") = \"\"; \"ไม่มีราคาสำหรับโลหะและความบริสุทธิ์นี้\"; if((269.metal_type != ifempty(265.offer_metal; \"\")) | (ifempty(269.purity_grade; \"\") != ifempty(265.offer_grade; \"\")); \"ข้อมูลในตารางราคาไม่ตรงกับโลหะหรือเกรดนี้\"; if(ifempty(269.active; false) != true; \"ราคานี้ถูกปิดใช้งาน\"; if(ifempty(269.currency; \"\") != \"THB\"; \"สกุลเงินของราคาไม่ใช่บาท\"; if(ifempty(269.price_source; \"\") = \"\"; \"ราคาไม่มีแหล่งที่มา\"; if((contains(lower(ifempty(269.price_source; \"\")); \"mock\") | contains(lower(ifempty(269.price_source; \"\")); \"test\") | contains(lower(ifempty(269.price_source; \"\")); \"demo\") | contains(lower(ifempty(269.price_source; \"\")); \"sample\") | contains(lower(ifempty(269.price_source; \"\")); \"ทดสอบ\") | contains(lower(ifempty(269.price_source; \"\")); \"สมมติ\") | contains(lower(ifempty(269.price_source; \"\")); \"จำลอง\") | contains(lower(ifempty(269.price_source; \"\")); \"ตัวอย่าง\")); \"ราคาเป็นข้อมูลทดสอบ (MOCK) ห้ามใช้เสนอราคา\"; if(ifempty(269.approved_by; \"\") = \"\"; \"ราคานี้ร้านยังไม่อนุมัติ\"; if(((parseNumber(formatDate(now; \"X\")) - parseNumber(formatDate(ifempty(269.updated_at; addDays(now; -999)); \"X\"))) > 86400) | ((parseNumber(formatDate(now; \"X\")) - parseNumber(formatDate(ifempty(269.updated_at; addDays(now; -999)); \"X\"))) < -300); \"ราคาไม่เป็นปัจจุบัน (เกิน 24 ชั่วโมง หรือเป็นเวลาอนาคต)\"; if((ifempty(269.purity_fraction; 0) <= 0) | (ifempty(269.purity_fraction; 0) > 1) | (ifempty(269.pure_price_per_gram; 0) <= 0) | (ifempty(269.buy_price_per_gram; 0) <= 0) | (ifempty(269.buy_price_per_gram; 0) > (ifempty(269.purity_fraction; 0) * ifempty(269.pure_price_per_gram; 0))); \"ข้อมูลราคาผิดปกติ\"; if(ifempty(269.purity_fraction; 0) != switch(ifempty(265.offer_grade; \"\"); \"375\"; 0.375; \"585\"; 0.585; \"750\"; 0.75; \"900\"; 0.9; \"916\"; 0.916; \"925\"; 0.925; \"950\"; 0.95; \"965\"; 0.965; \"990\"; 0.99; \"999\"; 0.999; \"9999\"; 0.9999; 0); \"ค่าความบริสุทธิ์ในตารางราคาไม่ตรงกับเกรด\"; if((ifempty(263.fee_percent; \"\") = \"\") | (ifempty(263.fee_thb; \"\") = \"\"); \"ร้านยังไม่กำหนดนโยบายส่วนหัก (ถ้าไม่หักให้ระบุ 0)\"; if((ifempty(263.fee_source; \"\") = \"\") | (ifempty(263.fee_approved_by; \"\") = \"\") | ((contains(lower(ifempty(263.fee_source; \"\")); \"mock\") | contains(lower(ifempty(263.fee_source; \"\")); \"test\") | contains(lower(ifempty(263.fee_source; \"\")); \"demo\") | contains(lower(ifempty(263.fee_source; \"\")); \"sample\") | contains(lower(ifempty(263.fee_source; \"\")); \"ทดสอบ\") | contains(lower(ifempty(263.fee_source; \"\")); \"สมมติ\") | contains(lower(ifempty(263.fee_source; \"\")); \"จำลอง\") | contains(lower(ifempty(263.fee_source; \"\")); \"ตัวอย่าง\"))); \"นโยบายส่วนหักไม่มีแหล่งที่มาหรือผู้อนุมัติ\"; if((ifempty(263.fee_updated_at; \"\") = \"\") | ((parseNumber(formatDate(now; \"X\")) - parseNumber(formatDate(ifempty(263.fee_updated_at; now); \"X\"))) < -300); \"นโยบายส่วนหักไม่มีวันที่ หรือวันที่ไม่ถูกต้อง\"; if((ifempty(263.fee_percent; 0) < 0) | (ifempty(263.fee_percent; 0) >= 100) | (ifempty(263.fee_thb; 0) < 0); \"ค่าส่วนหักผิดปกติ\"; if(ifempty(269.buy_price_per_gram; 0) != ifempty(265.offer_price; 0); \"ราคารับซื้อถูกแก้หลังออกรายงาน\"; \"\"))))))))))))))))))))))))))); \"ข้อมูลราคาหรือส่วนหักถูกแก้หลังออกรายงาน\")}}\nรายการ: {{ifempty(265.item_id; \"ไม่มี\")}}\nPSID: {{get(split(ifempty(266.callback_query.data; \"\"); \":\"); 2)}}\nผู้กด (Telegram ID): {{ifempty(266.callback_query.from.id; \"\")}}\nกรุณาตรวจและตอบเองในกล่องข้อความเพจ",
             "expires_ts": 0,
             "created_at": "{{now}}"
           }

@@ -84,6 +84,8 @@
     { "name": "ai_job_at", "type": "number" },
     { "name": "ai_job_reserved_thb", "type": "number" },
     { "name": "ai_job_actual_thb", "type": "number" },
+    { "name": "read_hold_psids", "type": "text" },
+    { "name": "read_hold_until_ts", "type": "number" },
     { "name": "updated_at", "type": "date" }
   ],
   "kairichy_metal_pricing": [

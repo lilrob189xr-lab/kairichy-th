@@ -216,6 +216,9 @@ const useIds = (ids, build) => { const keep = extra; extra = null; const real = 
 let nextId = () => extra++;
 // modules added later take numbers from 400 up, for the same reason
 let late = 400;
+// the same for the modules of 2026-12-29 (unreadable state): numbers from 700 up
+let later = 700;
+const laterIds = (build) => { const keep = late; late = later; const out = lateIds(build); later = late; late = keep; return out; };
 const lateIds = (build) => { const keep = nextId; nextId = () => late++; const out = build(); nextId = keep; return out; };
 const handler = (id, directive) => add({ id: nextId(), module: `builtin:${directive}`, parent: { moduleId: id, kind: "errorHandler" }, config: directive === "Resume" ? { mapper: {} } : {} });
 const route = (moduleId, index, name, conditions) => ({ parent: { moduleId, kind: "route", index }, filter: { name, conditions } });
@@ -253,13 +256,17 @@ const graph = (at, mapper) => add({
 });
 // Customer text holds only fixed words, numbers and table labels, so it needs no JSON escaping at run time.
 const jsonText = (text) => text.split(/(\{\{.*?\}\})/).map((p, i) => (i % 2 ? p : JSON.stringify(p).slice(1, -1))).join("");
-const customer = (at, text, to = SENDER, onFail = (last) => last) => {
-  graph(at, { url: `${GRAPH}/me/messages`, method: "post", contentType: "json", inputMethod: "jsonString",
+// "more" goes to the HTTP module; "problem" is what staff read when it fails
+const SEND_PROBLEM = "ส่งข้อความถึงลูกค้าไม่สำเร็จ กรุณาตอบเองใน Messenger";
+const customer = (at, text, to = SENDER, onFail = (last) => last, problem = SEND_PROBLEM, more = {}) => {
+  graph(at, { ...more, url: `${GRAPH}/me/messages`, method: "post", contentType: "json", inputMethod: "jsonString",
     jsonStringBodyContent: `{"recipient":{"id":"${e(to)}"},"messaging_type":"RESPONSE","message":{"text":"${jsonText(text)}"} }` });
   const a = nextId();
-  staff({ id: a, label: "แจ้งพนักงาน: ส่งลูกค้าไม่สำเร็จ", parent: { moduleId: at.id, kind: "errorHandler" } }, `[PRECIOUS AI] ส่งข้อความถึงลูกค้าไม่สำเร็จ กรุณาตอบเองใน Messenger\nPSID: ${e(to)}`);
+  staff({ id: a, label: "แจ้งพนักงาน: ส่งลูกค้าไม่สำเร็จ", parent: { moduleId: at.id, kind: "errorHandler" } }, `[PRECIOUS AI] ${problem}\nPSID: ${e(to)}`);
   add({ id: nextId(), module: "builtin:Ignore", follows: onFail(a) });
 };
+// a price was sent and no clear answer came back: it may have arrived, so nobody may be told that it did not
+const UNSURE = "ยืนยันไม่ได้ว่าราคาถึงลูกค้า กรุณาตรวจในกล่องข้อความเพจก่อนส่งเอง";
 const STATE_FIELDS = ["item_id", "photo_url", "photo_url_2", "photo_url_3", "photo_mid", "attempts", "weight_grams", "declared_metal", "declared_grade", "declared_doubt", "request_id", "v_object", "v_metal", "v_stamp", "v_condition", "v_confidence", "v_metal_confidence", "v_flags", "v_notes", "v_checks", "v_grade_read", "v_est_grade", "v_est_confidence", "v_est_basis", "ai_model", "ai_tokens_in", "ai_tokens_out", "expires_ts", "human_until_ts", "day_ts", "day_count", "created_at"]; // offer_* fields live only until the item is closed
 const QUOTA_FIELDS = ["day_ts", "day_count"];
 const saveState = (at, over, keep = QUOTA_FIELDS, who = SENDER, from = 3, then = "กรุณาดูแลลูกค้ารายนี้เองในกล่องข้อความเพจ ระบบจะไม่เรียก AI ซ้ำ") => {
@@ -325,7 +332,27 @@ add({
   config: { mapper: { status: 200, body: e("1.`hub.challenge`"), headers: [{ key: "Content-Type", value: "text/plain" }] } },
 });
 const ourPage = is(PAGE, "__PAGE_ID__");
-getRecord({
+// A customer without a record is new: Make answers that read with nothing. A read that fails is something else: the
+// customer may be half way through an item, so nothing is answered, asked of the AI or saved, and staff take over.
+// In case Make reports a missing record as an error too, the key is looked up once: only a clear "no" makes a new customer.
+const UNREADABLE = "unreadable";
+// What Make itself says about the failure, for staff. An error handler may find it under the failed module or under
+// "error" alone, so both are read. A part that Make does not give is reported as missing, never filled in.
+const NO_DATA = "ไม่มีข้อมูล";
+const errorPart = (id, field, max) => `substring(replace(replace(ifempty(ifempty(${id}.error.${field}; error.${field}); "${NO_DATA}"); newline; " "); carriagereturn; " "); 0; ${max})`;
+const errorLines = (id) => [["Error type", "type", 60], ["Error code", "code", 60], ["Error message", "message", 300]].map(([name, f, max]) => ` + newline + "${name}: " + ${errorPart(id, f, max)}`).join("");
+const readState = (at, key) => {
+  add({ module: "datastore:GetRecord", ...at, config: { parameters: { datastore: "__DS_STATE__" }, mapper: { key, returnWrapped: false } } });
+  const end = nextId();
+  laterIds(() => {
+    const look = nextId();
+    add({ id: look, module: "datastore:ExistRecord", label: "มีสถานะเดิมไหม", parent: { moduleId: at.id, kind: "errorHandler" }, config: { parameters: { datastore: "__DS_STATE__" }, mapper: { key } } });
+    handler(look, "Resume");
+    const found = `ifempty(${look}.exist; "unknown")`;
+    add({ id: end, module: "builtin:Resume", follows: look, config: { mapper: { status: e(`if(${found} = false; ""; "${UNREADABLE}")`), handover_reason: e(`if(${found} = true; "มีสถานะเดิมอยู่ แต่อ่านไม่ได้"; "ตรวจไม่ได้ว่ามีสถานะเดิมหรือไม่")${errorLines(at.id)}`) } } });
+  });
+};
+readState({
   id: 3, label: "อ่านสถานะสนทนา (key = PSID)",
   ...route(2, 3, "เพจนี้เท่านั้น: รูป/ข้อความลูกค้า หรือพนักงานตอบเอง", [
     [ourPage, is(ECHO, "false"), not(PSID, ""), not(image(1), "")],
@@ -333,16 +360,32 @@ getRecord({
     [ourPage, is(ECHO, "true"), not(PSID, ""), is(ECHO_APP, "")],
     [ourPage, is(ECHO, "true"), not(PSID, ""), is(ECHO_APP, "__PAGE_INBOX_APP_ID__")],
   ]),
-}, "STATE", e(PSID));
+}, e(PSID));
 add({ id: 5, module: "builtin:BasicRouter", label: "รูป / ข้อความ / พนักงาน", follows: 3 });
 
-const fromCustomer = [is(ECHO, "false"), not(MID, e(`ifempty(3.last_mid; "-")`)), cond(e(zero("3.human_until_ts")), "number:less", e(NOW))];
 const status = empty("3.status");
+const isReadable = not(status, UNREADABLE);
+// After a message that could not be read, the bot keeps out of that conversation for as long as a session lasts. An
+// answer to the next message could otherwise rest on an item, a photo or a weight that the bot never saw.
+const HOLD_LIST = `if(${zero(`${CONFIG}.read_hold_until_ts`)} > ${NOW}; ${empty(`${CONFIG}.read_hold_psids`)}; "")`;
+const HELD = `if(contains(${HOLD_LIST}; ${fmt("|@id|", { id: PSID })}); "true"; "false")`;
+const fresh = [is(ECHO, "false"), not(MID, e(`ifempty(3.last_mid; "-")`)), cond(e(zero("3.human_until_ts")), "number:less", e(NOW))];
+const fromCustomer = [isReadable, is(HELD, "false"), ...fresh]; // not(MID, e(`ifempty(3.last_mid; "-")`)), cond(e(zero("3.human_until_ts")), "number:less", e(NOW))];
 const LIVE_SESSION = `if((${status} = "waiting_weight") & (${zero("3.expires_ts")} > ${NOW}); "true"; "false")`;
 const dayOver = `(${NOW} - ${zero("3.day_ts")}) > 86400`;
 
-saveState({ id: 11, label: "พนักงานตอบเอง → บอทพัก 30 นาที", ...route(5, 0, "ข้อความจากพนักงานในกล่องเพจ", [[is(ECHO, "true")]]) },
+saveState({ id: 11, label: "พนักงานตอบเอง → บอทพัก 30 นาที", ...route(5, 0, "ข้อความจากพนักงานในกล่องเพจ", [[is(ECHO, "true"), isReadable]]) },
   { status: "human", human_until_ts: e(`${NOW} + ${HUMAN_PAUSE_SEC}`) }, QUOTA_FIELDS, PSID);
+
+laterIds(() => {
+  const [alert, hold] = [nextId(), nextId()], kind = `if(${ECHO} = "true"; "พนักงานตอบในกล่องข้อความ"; if(${image(1)} != ""; "รูป"; "ข้อความ"))`;
+  staff({ id: alert, label: "แจ้งว่าอ่านสถานะสนทนาไม่ได้", ...route(5, 6, "อ่านสถานะไม่ได้ หรือพักบอทไว้เพราะอ่านไม่ได้", [[is(status, UNREADABLE)], [isReadable, is(HELD, "true"), ...fresh]]) },
+    `[PRECIOUS AI] ${e(`if(${status} = "${UNREADABLE}"; "อ่านสถานะสนทนาไม่ได้ ระบบไม่ได้ประมวลผลข้อความนี้"; "ลูกค้าส่งข้อความเพิ่มระหว่างพักบอท (อ่านสถานะสนทนาไม่ได้ก่อนหน้านี้)")`)}\nPSID: ${e(PSID)}\nชนิด: ${e(kind)}\nรหัสข้อความ: ${e(`ifempty(${MID}; "${NO_DATA}")`)}\nรายละเอียด: ${e(`if(${status} = "${UNREADABLE}"; 3.handover_reason; "อ่านสถานะได้แล้ว แต่ข้อความก่อนหน้ายังไม่ได้ประมวลผล")`)}\nเวลา: ${e(`formatDate(now; "DD/MM/YYYY HH:mm"; "Asia/Bangkok")`)}\nยังไม่ได้ตอบลูกค้า ไม่ได้เรียก AI และไม่ได้แก้สถานะเดิม\nกรุณาตอบลูกค้ารายนี้เองในกล่องข้อความเพจ`);
+  add({ id: hold, module: "datastore:UpdateRecord", label: "พักบอทกับลูกค้ารายนี้ 30 นาที", follows: alert, filter: { name: "อ่านสถานะไม่ได้", conditions: [[is(status, UNREADABLE)]] }, config: { parameters: { datastore: "__DS_CONFIG__" }, mapper: { key: "precious_ai", upsert: false, data: {
+    read_hold_psids: e(`if(${HELD} = "true"; ${HOLD_LIST}; ${HOLD_LIST} + ${fmt("|@id|", { id: PSID })})`), read_hold_until_ts: e(`${NOW} + ${SESSION_SEC}`),
+  } } } });
+  failAlert(hold, "Ignore", `[PRECIOUS AI] พักบอทไม่สำเร็จ บอทอาจตอบข้อความถัดไปของลูกค้ารายนี้\nPSID: ${e(PSID)}\nกรุณาตอบในกล่องข้อความเพจทันที บอทจะพักเองเมื่อพนักงานตอบ`);
+});
 
 const PLEASE_CHECK = "ขอบคุณค่ะ ทีมงานกำลังตรวจสอบข้อมูล และจะตอบกลับในแชตนี้นะคะ ราคาที่แน่นอนต้องตรวจชิ้นงานจริงที่สาขาค่ะ";
 const handover = (id, at, why, over = {}, weight = `if(6.weight > 0; 6.weight; "ไม่มี")`, item = "3.item_id") => {
@@ -616,7 +659,7 @@ ${BAR}${APPRAISAL}${TAIL}`,
   });
 
   // -- automatic reply (AUTO_APPRAISAL_MODE)
-  customer({ id: base + 10, label: "ส่งผลประเมินเบื้องต้นให้ลูกค้า", ...route(D, 1, "AUTO: ผ่านทุกเงื่อนไข", [autoRule]) }, `{{${K}.quote}}`);
+  customer({ id: base + 10, label: "ส่งผลประเมินเบื้องต้นให้ลูกค้า", ...route(D, 1, "AUTO: ผ่านทุกเงื่อนไข", [autoRule]) }, `{{${K}.quote}}`, SENDER, undefined, UNSURE);
   saveState({ id: base + 11, label: "ปิดรายการ: ตอบอัตโนมัติ", follows: afterReport(base + 10, 1) }, { status: "done", item_id: "{{3.item_id}}" });
 };
 
@@ -752,7 +795,8 @@ const PRESSED = `(contains(${empty(`${HIST}.offer_snapshot`)}; "v1|" + get(split
 const REFUSED = firstProblem([
   [NOT_APPROVER, "ผู้กดปุ่มไม่มีสิทธิ์อนุมัติ"],
   // this very offer was approved before, or its approval broke off half way: say how far it got
-  [`${PRESSED} & (${empty(`${ITEM}.status`)} = "done") & (${empty(`${HIST}.decision`)} = "APPROVED") & (${empty(`${HIST}.delivery`)} != "staff_approved")`, "อนุมัติไว้แล้ว แต่ยืนยันไม่ได้ว่าราคาถึงลูกค้า กรุณาดูในกล่องข้อความเพจก่อนส่งเอง"],
+  [`${PRESSED} & (${empty(`${ITEM}.status`)} = "done") & (${empty(`${HIST}.decision`)} = "APPROVED") & (${empty(`${HIST}.delivery`)} = "send_failed")`, "ครั้งก่อน Messenger ปฏิเสธการส่ง ราคาไม่ถึงลูกค้า ระบบไม่ส่งซ้ำ"],
+  [`${PRESSED} & (${empty(`${ITEM}.status`)} = "done") & (${empty(`${HIST}.decision`)} = "APPROVED") & (${empty(`${HIST}.delivery`)} != "staff_approved")`, `การกดครั้งนี้ไม่ส่งซ้ำ ผลครั้งก่อน: ${UNSURE}`],
   [`${PRESSED} & (${empty(`${ITEM}.status`)} = "done") & (${empty(`${HIST}.decision`)} = "")`, "รายการถูกปิดแล้ว แต่การอนุมัติหยุดกลางทาง ราคายังไม่ถูกส่ง"],
   [`(${empty(`${ITEM}.status`)} != "awaiting_approval") | (${empty(`${ITEM}.offer_id`)} != get(split(${DATA}; ":"); 3))`, "รายการนี้ปิดแล้วหรือมีรายการใหม่แทน"],
   [`${zero(`${ITEM}.expires_ts`)} < ${NOW}`, "เกินเวลาอนุมัติ 2 ชั่วโมง"],
@@ -787,13 +831,19 @@ useIds([321, 323], () => {
 });
 useIds([282, 285, 286], () => customer({ id: 278, label: "ส่งราคาที่พนักงานอนุมัติ", follows: 281 }, `{{${ITEM}.offer_text}}`, WHO, (last) => lateIds(() => {
   const id = nextId(); history({ id, label: "บันทึกว่ายืนยันการส่งไม่ได้", follows: last }, { delivery: "send_unconfirmed" }); handler(id, "Resume"); return id;
-})));
+}), UNSURE, { stopOnHttpError: false })); // a refusal must come back as an answer: only a lost answer counts as an error
+// Messenger says no before it sends in these cases (its list of error codes, read on 2026-12-29): 10 not allowed or
+// outside the window, 100 wrong recipient or parameter, 190 token, 200 permission, 551 the customer cannot be reached.
+// Every other code, 1 and 2 above all, can come with a message that did arrive.
+const REFUSAL_CODES = [10, 100, 190, 200, 551];
+const SEND_CODE = empty("278.data.error.code");
 const SENT = `(${empty("278.data.message_id")} != "")`; // Messenger names the message it accepted
-const RESULT = e(`if(${SENT}; "ส่งราคาให้ลูกค้าแล้ว"; "อนุมัติแล้ว แต่ Messenger ไม่ยืนยันการส่ง กรุณาดูในกล่องข้อความเพจ")`);
-history({ id: 324, label: "บันทึกผลการส่ง", follows: 278 }, { delivery: e(`if(${SENT}; "staff_approved"; "send_unconfirmed")`) });
+const NOT_SENT = `((${SENT}) = false) & (switch(${SEND_CODE}; ${REFUSAL_CODES.map((c) => `"${c}"; "yes"`).join("; ")}; "no") = "yes")`;
+const RESULT = e(`if(${SENT}; "ส่งราคาให้ลูกค้าแล้ว"; if(${NOT_SENT}; "Messenger ปฏิเสธการส่ง ราคาไม่ถึงลูกค้า (รหัส " + ${SEND_CODE} + ") กรุณาตอบเองในกล่องข้อความเพจ"; "${UNSURE}"))`);
+history({ id: 324, label: "บันทึกผลการส่ง", follows: 278 }, { delivery: e(`if(${SENT}; "staff_approved"; if(${NOT_SENT}; "send_failed"; "send_unconfirmed"))`) });
 useIds([284], () => failAlert(324, "Ignore", `[PRECIOUS AI] ${RESULT}\nแต่บันทึกผลการส่งลงประวัติไม่สำเร็จ (ประวัติยังเป็น sending)\nรายการ: {{${ITEM}.item_id}}\nPSID: ${e(WHO)}`));
 useIds([287], () => staff({ id: 283, label: "แจ้งผลการส่ง", follows: 324 }, `[PRECIOUS AI] ${RESULT}\nรายการ: {{${ITEM}.item_id}}\nPSID: ${e(WHO)}`));
-useIds([280], () => staff({ id: 277, label: "แจ้งว่าอนุมัติไม่ได้", ...route(274, 1, "อนุมัติไม่ได้", [[not(REFUSED, "")], [cond(SAME_RECORD[0], "text:notequal", SAME_RECORD[1])], [cond(SAME_EDITION[0], "text:notequal", SAME_EDITION[1])]]) }, `[PRECIOUS AI] ไม่ได้ส่งราคา: ${e(`ifempty(${REFUSED}; "ข้อมูลราคาหรือส่วนหักถูกแก้หลังออกรายงาน")`)}\nรายการ: ${e(`ifempty(${ITEM}.item_id; "ไม่มี")`)}\nPSID: ${e(WHO)}\nผู้กด (Telegram ID): ${e(PRESSER)}\nกรุณาตอบเองในกล่องข้อความเพจ`));
+useIds([280], () => staff({ id: 277, label: "แจ้งว่าอนุมัติไม่ได้", ...route(274, 1, "อนุมัติไม่ได้", [[not(REFUSED, "")], [cond(SAME_RECORD[0], "text:notequal", SAME_RECORD[1])], [cond(SAME_EDITION[0], "text:notequal", SAME_EDITION[1])]]) }, `[PRECIOUS AI] ไม่ได้ส่งราคา: ${e(`ifempty(${REFUSED}; "ข้อมูลราคาหรือส่วนหักถูกแก้หลังออกรายงาน")`)}\nรายการ: ${e(`ifempty(${ITEM}.item_id; "ไม่มี")`)}\nPSID: ${e(WHO)}\nผู้กด (Telegram ID): ${e(PRESSER)}\nกรุณาตรวจและตอบเองในกล่องข้อความเพจ`));
 
 export const scenario = {
   teamId: "__TEAM_ID__",
