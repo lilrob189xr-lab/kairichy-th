@@ -980,6 +980,193 @@
       "version": 1,
       "config": {
         "mapper": {
+          "array": "{{flatten(map(266.entry; \"messaging\"))}}"
+        }
+      },
+      "id": 800,
+      "module": "builtin:BasicFeeder",
+      "label": "ดูทุกเหตุการณ์ในชุด หาคำตอบของพนักงาน",
+      "parent": {
+        "moduleId": 2,
+        "kind": "route",
+        "index": 2
+      },
+      "filter": {
+        "name": "หลายเหตุการณ์ และมี echo",
+        "conditions": [
+          [
+            {
+              "a": "{{ifempty(266.object; \"\")}}",
+              "o": "text:equal",
+              "b": "page"
+            },
+            {
+              "a": "{{length(flatten(map(266.entry; \"messaging\")))}}",
+              "o": "number:greater",
+              "b": "1"
+            },
+            {
+              "a": "{{(length(split(join(map(map(flatten(map(266.entry; \"messaging\")); \"message\"); \"is_echo\"); \",\"); \"true\")) - 1)}}",
+              "o": "number:greater",
+              "b": "0"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "version": 1,
+      "config": {
+        "parameters": {
+          "datastore": "__DS_STATE__"
+        },
+        "mapper": {
+          "key": "{{800.recipient.id}}",
+          "upsert": true,
+          "data": {
+            "record_key": "{{800.recipient.id}}",
+            "page_id": "__PAGE_ID__",
+            "status": "human",
+            "human_until_ts": "{{parseNumber(formatDate(now; \"X\")) + 1800}}",
+            "expires_ts": 0,
+            "created_at": "{{now}}"
+          }
+        }
+      },
+      "id": 801,
+      "module": "datastore:UpdateRecord",
+      "label": "พนักงานตอบเองในชุดเดียวกัน → บอทพัก 30 นาที",
+      "follows": 800,
+      "filter": {
+        "name": "คำตอบของพนักงาน ไม่ใช่ของบอท",
+        "conditions": [
+          [
+            {
+              "a": "{{ifempty(800.sender.id; \"\")}}",
+              "o": "text:equal",
+              "b": "__PAGE_ID__"
+            },
+            {
+              "a": "{{ifempty(800.recipient.id; \"\")}}",
+              "o": "text:notequal",
+              "b": ""
+            },
+            {
+              "a": "{{if(ifempty(800.message.is_echo; false) = true; \"true\"; \"false\")}}",
+              "o": "text:equal",
+              "b": "true"
+            },
+            {
+              "a": "{{ifempty(800.message.app_id; \"\")}}",
+              "o": "text:equal",
+              "b": ""
+            }
+          ],
+          [
+            {
+              "a": "{{ifempty(800.sender.id; \"\")}}",
+              "o": "text:equal",
+              "b": "__PAGE_ID__"
+            },
+            {
+              "a": "{{ifempty(800.recipient.id; \"\")}}",
+              "o": "text:notequal",
+              "b": ""
+            },
+            {
+              "a": "{{if(ifempty(800.message.is_echo; false) = true; \"true\"; \"false\")}}",
+              "o": "text:equal",
+              "b": "true"
+            },
+            {
+              "a": "{{ifempty(800.message.app_id; \"\")}}",
+              "o": "text:equal",
+              "b": "__PAGE_INBOX_APP_ID__"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "version": 1,
+      "config": {
+        "parameters": {
+          "__IMTCONN__": "__STAFF_TELEGRAM_CONNECTION_ID__"
+        },
+        "mapper": {
+          "chatId": "__STAFF_CHAT_ID__",
+          "text": "[PRECIOUS AI] พนักงานตอบลูกค้าแล้ว แต่พักบอทไม่สำเร็จ บอทอาจตอบข้อความถัดไปของลูกค้ารายนี้\nPSID: {{800.recipient.id}}\nกรุณาดูแลลูกค้ารายนี้เองในกล่องข้อความเพจ",
+          "parseMode": "",
+          "disableWebPagePreview": true
+        }
+      },
+      "module": "telegram:SendReplyMessage",
+      "id": 803,
+      "label": "แจ้งพนักงาน: บันทึกไม่สำเร็จ",
+      "parent": {
+        "moduleId": 801,
+        "kind": "errorHandler"
+      }
+    },
+    {
+      "version": 1,
+      "config": {
+        "parameters": {
+          "datastore": "__DS_STATE__"
+        },
+        "mapper": {
+          "key": "alert:{{parseNumber(formatDate(now; \"X\"))}}:803:{{substring(sha256(ifempty(1.value; \"\"); \"hex\"; \"alert\"); 0; 12)}}",
+          "overwrite": true,
+          "data": {
+            "record_key": "alert:{{parseNumber(formatDate(now; \"X\"))}}:803:{{substring(sha256(ifempty(1.value; \"\"); \"hex\"; \"alert\"); 0; 12)}}",
+            "page_id": "__PAGE_ID__",
+            "status": "alert_failed",
+            "alert_text": "[PRECIOUS AI] พนักงานตอบลูกค้าแล้ว แต่พักบอทไม่สำเร็จ บอทอาจตอบข้อความถัดไปของลูกค้ารายนี้\nPSID: {{800.recipient.id}}\nกรุณาดูแลลูกค้ารายนี้เองในกล่องข้อความเพจ",
+            "expires_ts": 0,
+            "created_at": "{{now}}"
+          }
+        }
+      },
+      "module": "datastore:AddRecord",
+      "id": 805,
+      "label": "เก็บการแจ้งเตือนที่ส่งไม่สำเร็จ",
+      "parent": {
+        "moduleId": 803,
+        "kind": "errorHandler"
+      }
+    },
+    {
+      "version": 1,
+      "config": {
+        "mapper": {}
+      },
+      "id": 806,
+      "module": "builtin:Resume",
+      "parent": {
+        "moduleId": 805,
+        "kind": "errorHandler"
+      }
+    },
+    {
+      "version": 1,
+      "config": {
+        "mapper": {}
+      },
+      "id": 804,
+      "module": "builtin:Resume",
+      "follows": 805
+    },
+    {
+      "version": 1,
+      "config": {},
+      "id": 802,
+      "module": "builtin:Ignore",
+      "follows": 803
+    },
+    {
+      "version": 1,
+      "config": {
+        "mapper": {
           "status": 200,
           "body": "{{1.`hub.challenge`}}",
           "headers": [
@@ -996,7 +1183,7 @@
       "parent": {
         "moduleId": 2,
         "kind": "route",
-        "index": 2
+        "index": 3
       },
       "filter": {
         "name": "Meta verify (token ต้องตรง)",
@@ -1038,7 +1225,7 @@
       "parent": {
         "moduleId": 2,
         "kind": "route",
-        "index": 3
+        "index": 4
       },
       "filter": {
         "name": "เพจนี้เท่านั้น: รูป/ข้อความลูกค้า หรือพนักงานตอบเอง",
@@ -1166,18 +1353,6 @@
     },
     {
       "version": 1,
-      "config": {
-        "mapper": {
-          "status": "{{if(ifempty(700.exist; \"unknown\") = false; \"\"; \"unreadable\")}}",
-          "handover_reason": "{{if(ifempty(700.exist; \"unknown\") = true; \"มีสถานะเดิมอยู่ แต่อ่านไม่ได้\"; \"ตรวจไม่ได้ว่ามีสถานะเดิมหรือไม่\") + newline + \"Error type: \" + substring(replace(replace(ifempty(ifempty(3.error.type; error.type); \"ไม่มีข้อมูล\"); newline; \" \"); carriagereturn; \" \"); 0; 60) + newline + \"Error code: \" + substring(replace(replace(ifempty(ifempty(3.error.code; error.code); \"ไม่มีข้อมูล\"); newline; \" \"); carriagereturn; \" \"); 0; 60) + newline + \"Error message: \" + substring(replace(replace(ifempty(ifempty(3.error.message; error.message); \"ไม่มีข้อมูล\"); newline; \" \"); carriagereturn; \" \"); 0; 300)}}"
-        }
-      },
-      "id": 200,
-      "module": "builtin:Resume",
-      "follows": 700
-    },
-    {
-      "version": 1,
       "config": {},
       "id": 5,
       "module": "builtin:BasicRouter",
@@ -1222,11 +1397,6 @@
               "a": "{{if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\")}}",
               "o": "text:equal",
               "b": "true"
-            },
-            {
-              "a": "{{ifempty(3.status; \"\")}}",
-              "o": "text:notequal",
-              "b": "unreadable"
             }
           ]
         ]
@@ -1316,37 +1486,47 @@
         },
         "mapper": {
           "chatId": "__STAFF_CHAT_ID__",
-          "text": "[PRECIOUS AI] {{if(ifempty(3.status; \"\") = \"unreadable\"; \"อ่านสถานะสนทนาไม่ได้ ระบบไม่ได้ประมวลผลข้อความนี้\"; \"ลูกค้าส่งข้อความเพิ่มระหว่างพักบอท (อ่านสถานะสนทนาไม่ได้ก่อนหน้านี้)\")}}\nPSID: {{if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\"))}}\nชนิด: {{if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; \"พนักงานตอบในกล่องข้อความ\"; if(if((ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.type\"); \"\") = \"image\") & (ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.payload.sticker_id\"); \"\") = \"\"); ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.payload.url\"); \"\"); \"\") != \"\"; \"รูป\"; \"ข้อความ\"))}}\nรหัสข้อความ: {{ifempty(ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\"); \"ไม่มีข้อมูล\")}}\nรายละเอียด: {{if(ifempty(3.status; \"\") = \"unreadable\"; 3.handover_reason; \"อ่านสถานะได้แล้ว แต่ข้อความก่อนหน้ายังไม่ได้ประมวลผล\")}}\nเวลา: {{formatDate(now; \"DD/MM/YYYY HH:mm\"; \"Asia/Bangkok\")}}\nยังไม่ได้ตอบลูกค้า ไม่ได้เรียก AI และไม่ได้แก้สถานะเดิม\nกรุณาตอบลูกค้ารายนี้เองในกล่องข้อความเพจ",
+          "text": "[PRECIOUS AI] {{if(if(contains(if(ifempty(263.read_hold_until_ts; 0) > parseNumber(formatDate(now; \"X\")); ifempty(263.read_hold_psids; \"\"); \"\"); replace(\"|@id|\"; \"@id\"; if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")))); \"true\"; \"false\") = \"true\"; \"ลูกค้าส่งข้อความเพิ่มระหว่างพักบอท (อ่านสถานะสนทนาไม่ได้ก่อนหน้านี้)\"; \"พนักงานตอบในกล่องข้อความพร้อมกับข้อความนี้ บอทจึงไม่ตอบ\")}}\nPSID: {{if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\"))}}\nชนิด: {{if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; \"พนักงานตอบในกล่องข้อความ\"; if(if((ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.type\"); \"\") = \"image\") & (ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.payload.sticker_id\"); \"\") = \"\"); ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.payload.url\"); \"\"); \"\") != \"\"; \"รูป\"; \"ข้อความ\"))}}\nรหัสข้อความ: {{ifempty(ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\"); \"ไม่มีข้อมูล\")}}\nรายละเอียด: {{if(if(contains(if(ifempty(263.read_hold_until_ts; 0) > parseNumber(formatDate(now; \"X\")); ifempty(263.read_hold_psids; \"\"); \"\"); replace(\"|@id|\"; \"@id\"; if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")))); \"true\"; \"false\") = \"true\"; \"อ่านสถานะได้แล้ว แต่ข้อความก่อนหน้ายังไม่ได้ประมวลผล\"; \"ยืนยันไม่ได้ว่าพักบอทกับลูกค้ารายนี้แล้ว\")}}\nเวลา: {{formatDate(now; \"DD/MM/YYYY HH:mm\"; \"Asia/Bangkok\")}}\nยังไม่ได้ตอบลูกค้า ไม่ได้เรียก AI และไม่ได้แก้สถานะเดิม\nกรุณาตอบลูกค้ารายนี้เองในกล่องข้อความเพจ",
           "parseMode": "",
           "disableWebPagePreview": true
         }
       },
       "module": "telegram:SendReplyMessage",
       "id": 702,
-      "label": "แจ้งว่าอ่านสถานะสนทนาไม่ได้",
+      "label": "แจ้งว่าบอทไม่ตอบระหว่างพัก",
       "parent": {
         "moduleId": 5,
         "kind": "route",
         "index": 6
       },
       "filter": {
-        "name": "อ่านสถานะไม่ได้ หรือพักบอทไว้เพราะอ่านไม่ได้",
+        "name": "พักบอทไว้ หรือพนักงานตอบในชุดเดียวกัน",
         "conditions": [
           [
             {
-              "a": "{{ifempty(3.status; \"\")}}",
+              "a": "{{if(contains(if(ifempty(263.read_hold_until_ts; 0) > parseNumber(formatDate(now; \"X\")); ifempty(263.read_hold_psids; \"\"); \"\"); replace(\"|@id|\"; \"@id\"; if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")))); \"true\"; \"false\")}}",
               "o": "text:equal",
-              "b": "unreadable"
+              "b": "true"
+            },
+            {
+              "a": "{{if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\")}}",
+              "o": "text:equal",
+              "b": "false"
+            },
+            {
+              "a": "{{ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\")}}",
+              "o": "text:notequal",
+              "b": "{{ifempty(3.last_mid; \"-\")}}"
+            },
+            {
+              "a": "{{ifempty(3.human_until_ts; 0)}}",
+              "o": "number:less",
+              "b": "{{parseNumber(formatDate(now; \"X\"))}}"
             }
           ],
           [
             {
-              "a": "{{ifempty(3.status; \"\")}}",
-              "o": "text:notequal",
-              "b": "unreadable"
-            },
-            {
-              "a": "{{if(contains(if(ifempty(263.read_hold_until_ts; 0) > parseNumber(formatDate(now; \"X\")); ifempty(263.read_hold_psids; \"\"); \"\"); replace(\"|@id|\"; \"@id\"; if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")))); \"true\"; \"false\")}}",
+              "a": "{{if((if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"false\") & (((length(split(join(map(map(flatten(map(266.entry; \"messaging\")); \"message\"); \"is_echo\"); \",\"); \"true\")) - 1) > (length(split(ifempty(1.value; \"\"); decodeURL(\"%22app_id%22:\"))) - 1)) | contains(ifempty(1.value; \"\"); \"__PAGE_INBOX_APP_ID__\")) & contains(\"|\" + join(map(map(flatten(map(266.entry; \"messaging\")); \"recipient\"); \"id\"); \"|\") + \"|\"; \"|\" + if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")) + \"|\"); \"true\"; \"false\")}}",
               "o": "text:equal",
               "b": "true"
             },
@@ -1382,7 +1562,7 @@
             "record_key": "alert:{{parseNumber(formatDate(now; \"X\"))}}:702:{{substring(sha256(ifempty(1.value; \"\"); \"hex\"; \"alert\"); 0; 12)}}",
             "page_id": "__PAGE_ID__",
             "status": "alert_failed",
-            "alert_text": "[PRECIOUS AI] {{if(ifempty(3.status; \"\") = \"unreadable\"; \"อ่านสถานะสนทนาไม่ได้ ระบบไม่ได้ประมวลผลข้อความนี้\"; \"ลูกค้าส่งข้อความเพิ่มระหว่างพักบอท (อ่านสถานะสนทนาไม่ได้ก่อนหน้านี้)\")}}\nPSID: {{if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\"))}}\nชนิด: {{if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; \"พนักงานตอบในกล่องข้อความ\"; if(if((ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.type\"); \"\") = \"image\") & (ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.payload.sticker_id\"); \"\") = \"\"); ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.payload.url\"); \"\"); \"\") != \"\"; \"รูป\"; \"ข้อความ\"))}}\nรหัสข้อความ: {{ifempty(ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\"); \"ไม่มีข้อมูล\")}}\nรายละเอียด: {{if(ifempty(3.status; \"\") = \"unreadable\"; 3.handover_reason; \"อ่านสถานะได้แล้ว แต่ข้อความก่อนหน้ายังไม่ได้ประมวลผล\")}}\nเวลา: {{formatDate(now; \"DD/MM/YYYY HH:mm\"; \"Asia/Bangkok\")}}\nยังไม่ได้ตอบลูกค้า ไม่ได้เรียก AI และไม่ได้แก้สถานะเดิม\nกรุณาตอบลูกค้ารายนี้เองในกล่องข้อความเพจ",
+            "alert_text": "[PRECIOUS AI] {{if(if(contains(if(ifempty(263.read_hold_until_ts; 0) > parseNumber(formatDate(now; \"X\")); ifempty(263.read_hold_psids; \"\"); \"\"); replace(\"|@id|\"; \"@id\"; if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")))); \"true\"; \"false\") = \"true\"; \"ลูกค้าส่งข้อความเพิ่มระหว่างพักบอท (อ่านสถานะสนทนาไม่ได้ก่อนหน้านี้)\"; \"พนักงานตอบในกล่องข้อความพร้อมกับข้อความนี้ บอทจึงไม่ตอบ\")}}\nPSID: {{if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\"))}}\nชนิด: {{if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; \"พนักงานตอบในกล่องข้อความ\"; if(if((ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.type\"); \"\") = \"image\") & (ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.payload.sticker_id\"); \"\") = \"\"); ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.payload.url\"); \"\"); \"\") != \"\"; \"รูป\"; \"ข้อความ\"))}}\nรหัสข้อความ: {{ifempty(ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\"); \"ไม่มีข้อมูล\")}}\nรายละเอียด: {{if(if(contains(if(ifempty(263.read_hold_until_ts; 0) > parseNumber(formatDate(now; \"X\")); ifempty(263.read_hold_psids; \"\"); \"\"); replace(\"|@id|\"; \"@id\"; if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")))); \"true\"; \"false\") = \"true\"; \"อ่านสถานะได้แล้ว แต่ข้อความก่อนหน้ายังไม่ได้ประมวลผล\"; \"ยืนยันไม่ได้ว่าพักบอทกับลูกค้ารายนี้แล้ว\")}}\nเวลา: {{formatDate(now; \"DD/MM/YYYY HH:mm\"; \"Asia/Bangkok\")}}\nยังไม่ได้ตอบลูกค้า ไม่ได้เรียก AI และไม่ได้แก้สถานะเดิม\nกรุณาตอบลูกค้ารายนี้เองในกล่องข้อความเพจ",
             "expires_ts": 0,
             "created_at": "{{now}}"
           }
@@ -1419,6 +1599,158 @@
     },
     {
       "version": 1,
+      "config": {},
+      "id": 807,
+      "module": "builtin:BasicRouter",
+      "label": "ลูกค้าใหม่ หรืออ่านสถานะไม่ได้",
+      "follows": 700
+    },
+    {
+      "version": 1,
+      "config": {
+        "mapper": {}
+      },
+      "id": 200,
+      "module": "builtin:Resume",
+      "parent": {
+        "moduleId": 807,
+        "kind": "route",
+        "index": 0
+      },
+      "filter": {
+        "name": "ยืนยันแล้วว่าไม่มีสถานะเดิม",
+        "conditions": [
+          [
+            {
+              "a": "{{if(ifempty(700.exist; \"unknown\") = false; \"true\"; \"false\")}}",
+              "o": "text:equal",
+              "b": "true"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "version": 1,
+      "config": {
+        "mapper": {
+          "variables": [
+            {
+              "name": "error_type",
+              "value": "{{substring(replace(replace(ifempty(ifempty(3.error.type; error.type); \"ไม่มีข้อมูล\"); newline; \" \"); carriagereturn; \" \"); 0; 60)}}"
+            },
+            {
+              "name": "error_code",
+              "value": "{{substring(replace(replace(ifempty(ifempty(3.error.code; error.code); \"ไม่มีข้อมูล\"); newline; \" \"); carriagereturn; \" \"); 0; 60)}}"
+            },
+            {
+              "name": "error_message",
+              "value": "{{substring(replace(replace(ifempty(ifempty(3.error.message; error.message); \"ไม่มีข้อมูล\"); newline; \" \"); carriagereturn; \" \"); 0; 300)}}"
+            }
+          ]
+        }
+      },
+      "module": "util:SetVariables",
+      "id": 808,
+      "label": "อ่านรายละเอียด Error",
+      "parent": {
+        "moduleId": 807,
+        "kind": "route",
+        "index": 1
+      },
+      "filter": {
+        "name": "อ่านสถานะไม่ได้",
+        "conditions": [
+          [
+            {
+              "a": "{{if(ifempty(700.exist; \"unknown\") = false; \"true\"; \"false\")}}",
+              "o": "text:equal",
+              "b": "false"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "version": 1,
+      "config": {
+        "mapper": {}
+      },
+      "id": 811,
+      "module": "builtin:Resume",
+      "parent": {
+        "moduleId": 808,
+        "kind": "errorHandler"
+      }
+    },
+    {
+      "version": 1,
+      "config": {
+        "parameters": {
+          "__IMTCONN__": "__STAFF_TELEGRAM_CONNECTION_ID__"
+        },
+        "mapper": {
+          "chatId": "__STAFF_CHAT_ID__",
+          "text": "[PRECIOUS AI] อ่านสถานะสนทนาไม่ได้ ระบบไม่ได้ประมวลผลข้อความนี้\nPSID: {{if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\"))}}\nชนิด: {{if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; \"พนักงานตอบในกล่องข้อความ\"; if(if((ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.type\"); \"\") = \"image\") & (ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.payload.sticker_id\"); \"\") = \"\"); ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.payload.url\"); \"\"); \"\") != \"\"; \"รูป\"; \"ข้อความ\"))}}\nรหัสข้อความ: {{ifempty(ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\"); \"ไม่มีข้อมูล\")}}\nรายละเอียด: {{if(ifempty(700.exist; \"unknown\") = true; \"มีสถานะเดิมอยู่ แต่อ่านไม่ได้\"; \"ตรวจไม่ได้ว่ามีสถานะเดิมหรือไม่\")}}\nError type: {{ifempty(808.error_type; \"ไม่มีข้อมูล\")}}\nError code: {{ifempty(808.error_code; \"ไม่มีข้อมูล\")}}\nError message: {{ifempty(808.error_message; \"ไม่มีข้อมูล\")}}\nเวลา: {{formatDate(now; \"DD/MM/YYYY HH:mm\"; \"Asia/Bangkok\")}}\nยังไม่ได้ตอบลูกค้า ไม่ได้เรียก AI และไม่ได้แก้สถานะเดิม\nกรุณาตอบลูกค้ารายนี้เองในกล่องข้อความเพจ",
+          "parseMode": "",
+          "disableWebPagePreview": true
+        }
+      },
+      "module": "telegram:SendReplyMessage",
+      "id": 809,
+      "label": "แจ้งว่าอ่านสถานะสนทนาไม่ได้",
+      "follows": 808
+    },
+    {
+      "version": 1,
+      "config": {
+        "parameters": {
+          "datastore": "__DS_STATE__"
+        },
+        "mapper": {
+          "key": "alert:{{parseNumber(formatDate(now; \"X\"))}}:809:{{substring(sha256(ifempty(1.value; \"\"); \"hex\"; \"alert\"); 0; 12)}}",
+          "overwrite": true,
+          "data": {
+            "record_key": "alert:{{parseNumber(formatDate(now; \"X\"))}}:809:{{substring(sha256(ifempty(1.value; \"\"); \"hex\"; \"alert\"); 0; 12)}}",
+            "page_id": "__PAGE_ID__",
+            "status": "alert_failed",
+            "alert_text": "[PRECIOUS AI] อ่านสถานะสนทนาไม่ได้ ระบบไม่ได้ประมวลผลข้อความนี้\nPSID: {{if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\"))}}\nชนิด: {{if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; \"พนักงานตอบในกล่องข้อความ\"; if(if((ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.type\"); \"\") = \"image\") & (ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.payload.sticker_id\"); \"\") = \"\"); ifempty(get(266.entry; \"1.messaging.1.message.attachments.1.payload.url\"); \"\"); \"\") != \"\"; \"รูป\"; \"ข้อความ\"))}}\nรหัสข้อความ: {{ifempty(ifempty(get(266.entry; \"1.messaging.1.message.mid\"); \"\"); \"ไม่มีข้อมูล\")}}\nรายละเอียด: {{if(ifempty(700.exist; \"unknown\") = true; \"มีสถานะเดิมอยู่ แต่อ่านไม่ได้\"; \"ตรวจไม่ได้ว่ามีสถานะเดิมหรือไม่\")}}\nError type: {{ifempty(808.error_type; \"ไม่มีข้อมูล\")}}\nError code: {{ifempty(808.error_code; \"ไม่มีข้อมูล\")}}\nError message: {{ifempty(808.error_message; \"ไม่มีข้อมูล\")}}\nเวลา: {{formatDate(now; \"DD/MM/YYYY HH:mm\"; \"Asia/Bangkok\")}}\nยังไม่ได้ตอบลูกค้า ไม่ได้เรียก AI และไม่ได้แก้สถานะเดิม\nกรุณาตอบลูกค้ารายนี้เองในกล่องข้อความเพจ",
+            "expires_ts": 0,
+            "created_at": "{{now}}"
+          }
+        }
+      },
+      "module": "datastore:AddRecord",
+      "id": 813,
+      "label": "เก็บการแจ้งเตือนที่ส่งไม่สำเร็จ",
+      "parent": {
+        "moduleId": 809,
+        "kind": "errorHandler"
+      }
+    },
+    {
+      "version": 1,
+      "config": {
+        "mapper": {}
+      },
+      "id": 814,
+      "module": "builtin:Resume",
+      "parent": {
+        "moduleId": 813,
+        "kind": "errorHandler"
+      }
+    },
+    {
+      "version": 1,
+      "config": {
+        "mapper": {}
+      },
+      "id": 812,
+      "module": "builtin:Resume",
+      "follows": 813
+    },
+    {
+      "version": 1,
       "config": {
         "parameters": {
           "datastore": "__DS_CONFIG__"
@@ -1435,19 +1767,14 @@
       "id": 703,
       "module": "datastore:UpdateRecord",
       "label": "พักบอทกับลูกค้ารายนี้ 30 นาที",
-      "follows": 702,
-      "filter": {
-        "name": "อ่านสถานะไม่ได้",
-        "conditions": [
-          [
-            {
-              "a": "{{ifempty(3.status; \"\")}}",
-              "o": "text:equal",
-              "b": "unreadable"
-            }
-          ]
-        ]
-      }
+      "follows": 809
+    },
+    {
+      "version": 1,
+      "config": {},
+      "id": 810,
+      "module": "builtin:Ignore",
+      "follows": 703
     },
     {
       "version": 1,
@@ -1559,12 +1886,12 @@
         "conditions": [
           [
             {
-              "a": "{{ifempty(3.status; \"\")}}",
-              "o": "text:notequal",
-              "b": "unreadable"
+              "a": "{{if(contains(if(ifempty(263.read_hold_until_ts; 0) > parseNumber(formatDate(now; \"X\")); ifempty(263.read_hold_psids; \"\"); \"\"); replace(\"|@id|\"; \"@id\"; if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")))); \"true\"; \"false\")}}",
+              "o": "text:equal",
+              "b": "false"
             },
             {
-              "a": "{{if(contains(if(ifempty(263.read_hold_until_ts; 0) > parseNumber(formatDate(now; \"X\")); ifempty(263.read_hold_psids; \"\"); \"\"); replace(\"|@id|\"; \"@id\"; if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")))); \"true\"; \"false\")}}",
+              "a": "{{if((if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"false\") & (((length(split(join(map(map(flatten(map(266.entry; \"messaging\")); \"message\"); \"is_echo\"); \",\"); \"true\")) - 1) > (length(split(ifempty(1.value; \"\"); decodeURL(\"%22app_id%22:\"))) - 1)) | contains(ifempty(1.value; \"\"); \"__PAGE_INBOX_APP_ID__\")) & contains(\"|\" + join(map(map(flatten(map(266.entry; \"messaging\")); \"recipient\"); \"id\"); \"|\") + \"|\"; \"|\" + if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")) + \"|\"); \"true\"; \"false\")}}",
               "o": "text:equal",
               "b": "false"
             },
@@ -1853,12 +2180,12 @@
         "conditions": [
           [
             {
-              "a": "{{ifempty(3.status; \"\")}}",
-              "o": "text:notequal",
-              "b": "unreadable"
+              "a": "{{if(contains(if(ifempty(263.read_hold_until_ts; 0) > parseNumber(formatDate(now; \"X\")); ifempty(263.read_hold_psids; \"\"); \"\"); replace(\"|@id|\"; \"@id\"; if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")))); \"true\"; \"false\")}}",
+              "o": "text:equal",
+              "b": "false"
             },
             {
-              "a": "{{if(contains(if(ifempty(263.read_hold_until_ts; 0) > parseNumber(formatDate(now; \"X\")); ifempty(263.read_hold_psids; \"\"); \"\"); replace(\"|@id|\"; \"@id\"; if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")))); \"true\"; \"false\")}}",
+              "a": "{{if((if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"false\") & (((length(split(join(map(map(flatten(map(266.entry; \"messaging\")); \"message\"); \"is_echo\"); \",\"); \"true\")) - 1) > (length(split(ifempty(1.value; \"\"); decodeURL(\"%22app_id%22:\"))) - 1)) | contains(ifempty(1.value; \"\"); \"__PAGE_INBOX_APP_ID__\")) & contains(\"|\" + join(map(map(flatten(map(266.entry; \"messaging\")); \"recipient\"); \"id\"); \"|\") + \"|\"; \"|\" + if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")) + \"|\"); \"true\"; \"false\")}}",
               "o": "text:equal",
               "b": "false"
             },
@@ -2003,12 +2330,12 @@
         "conditions": [
           [
             {
-              "a": "{{ifempty(3.status; \"\")}}",
-              "o": "text:notequal",
-              "b": "unreadable"
+              "a": "{{if(contains(if(ifempty(263.read_hold_until_ts; 0) > parseNumber(formatDate(now; \"X\")); ifempty(263.read_hold_psids; \"\"); \"\"); replace(\"|@id|\"; \"@id\"; if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")))); \"true\"; \"false\")}}",
+              "o": "text:equal",
+              "b": "false"
             },
             {
-              "a": "{{if(contains(if(ifempty(263.read_hold_until_ts; 0) > parseNumber(formatDate(now; \"X\")); ifempty(263.read_hold_psids; \"\"); \"\"); replace(\"|@id|\"; \"@id\"; if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")))); \"true\"; \"false\")}}",
+              "a": "{{if((if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"false\") & (((length(split(join(map(map(flatten(map(266.entry; \"messaging\")); \"message\"); \"is_echo\"); \",\"); \"true\")) - 1) > (length(split(ifempty(1.value; \"\"); decodeURL(\"%22app_id%22:\"))) - 1)) | contains(ifempty(1.value; \"\"); \"__PAGE_INBOX_APP_ID__\")) & contains(\"|\" + join(map(map(flatten(map(266.entry; \"messaging\")); \"recipient\"); \"id\"); \"|\") + \"|\"; \"|\" + if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")) + \"|\"); \"true\"; \"false\")}}",
               "o": "text:equal",
               "b": "false"
             },
@@ -2368,12 +2695,12 @@
         "conditions": [
           [
             {
-              "a": "{{ifempty(3.status; \"\")}}",
-              "o": "text:notequal",
-              "b": "unreadable"
+              "a": "{{if(contains(if(ifempty(263.read_hold_until_ts; 0) > parseNumber(formatDate(now; \"X\")); ifempty(263.read_hold_psids; \"\"); \"\"); replace(\"|@id|\"; \"@id\"; if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")))); \"true\"; \"false\")}}",
+              "o": "text:equal",
+              "b": "false"
             },
             {
-              "a": "{{if(contains(if(ifempty(263.read_hold_until_ts; 0) > parseNumber(formatDate(now; \"X\")); ifempty(263.read_hold_psids; \"\"); \"\"); replace(\"|@id|\"; \"@id\"; if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")))); \"true\"; \"false\")}}",
+              "a": "{{if((if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"false\") & (((length(split(join(map(map(flatten(map(266.entry; \"messaging\")); \"message\"); \"is_echo\"); \",\"); \"true\")) - 1) > (length(split(ifempty(1.value; \"\"); decodeURL(\"%22app_id%22:\"))) - 1)) | contains(ifempty(1.value; \"\"); \"__PAGE_INBOX_APP_ID__\")) & contains(\"|\" + join(map(map(flatten(map(266.entry; \"messaging\")); \"recipient\"); \"id\"); \"|\") + \"|\"; \"|\" + if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")) + \"|\"); \"true\"; \"false\")}}",
               "o": "text:equal",
               "b": "false"
             },
@@ -2410,12 +2737,12 @@
           ],
           [
             {
-              "a": "{{ifempty(3.status; \"\")}}",
-              "o": "text:notequal",
-              "b": "unreadable"
+              "a": "{{if(contains(if(ifempty(263.read_hold_until_ts; 0) > parseNumber(formatDate(now; \"X\")); ifempty(263.read_hold_psids; \"\"); \"\"); replace(\"|@id|\"; \"@id\"; if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")))); \"true\"; \"false\")}}",
+              "o": "text:equal",
+              "b": "false"
             },
             {
-              "a": "{{if(contains(if(ifempty(263.read_hold_until_ts; 0) > parseNumber(formatDate(now; \"X\")); ifempty(263.read_hold_psids; \"\"); \"\"); replace(\"|@id|\"; \"@id\"; if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")))); \"true\"; \"false\")}}",
+              "a": "{{if((if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"false\") & (((length(split(join(map(map(flatten(map(266.entry; \"messaging\")); \"message\"); \"is_echo\"); \",\"); \"true\")) - 1) > (length(split(ifempty(1.value; \"\"); decodeURL(\"%22app_id%22:\"))) - 1)) | contains(ifempty(1.value; \"\"); \"__PAGE_INBOX_APP_ID__\")) & contains(\"|\" + join(map(map(flatten(map(266.entry; \"messaging\")); \"recipient\"); \"id\"); \"|\") + \"|\"; \"|\" + if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")) + \"|\"); \"true\"; \"false\")}}",
               "o": "text:equal",
               "b": "false"
             },
@@ -8809,12 +9136,12 @@
         "conditions": [
           [
             {
-              "a": "{{ifempty(3.status; \"\")}}",
-              "o": "text:notequal",
-              "b": "unreadable"
+              "a": "{{if(contains(if(ifempty(263.read_hold_until_ts; 0) > parseNumber(formatDate(now; \"X\")); ifempty(263.read_hold_psids; \"\"); \"\"); replace(\"|@id|\"; \"@id\"; if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")))); \"true\"; \"false\")}}",
+              "o": "text:equal",
+              "b": "false"
             },
             {
-              "a": "{{if(contains(if(ifempty(263.read_hold_until_ts; 0) > parseNumber(formatDate(now; \"X\")); ifempty(263.read_hold_psids; \"\"); \"\"); replace(\"|@id|\"; \"@id\"; if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")))); \"true\"; \"false\")}}",
+              "a": "{{if((if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"false\") & (((length(split(join(map(map(flatten(map(266.entry; \"messaging\")); \"message\"); \"is_echo\"); \",\"); \"true\")) - 1) > (length(split(ifempty(1.value; \"\"); decodeURL(\"%22app_id%22:\"))) - 1)) | contains(ifempty(1.value; \"\"); \"__PAGE_INBOX_APP_ID__\")) & contains(\"|\" + join(map(map(flatten(map(266.entry; \"messaging\")); \"recipient\"); \"id\"); \"|\") + \"|\"; \"|\" + if(if(ifempty(get(266.entry; \"1.messaging.1.message.is_echo\"); false) = true; \"true\"; \"false\") = \"true\"; ifempty(get(266.entry; \"1.messaging.1.recipient.id\"); \"\"); ifempty(get(266.entry; \"1.messaging.1.sender.id\"); \"\")) + \"|\"); \"true\"; \"false\")}}",
               "o": "text:equal",
               "b": "false"
             },
@@ -8960,7 +9287,7 @@
       "parent": {
         "moduleId": 2,
         "kind": "route",
-        "index": 4
+        "index": 5
       },
       "filter": {
         "name": "ปุ่มอนุมัติจากกลุ่มพนักงาน",

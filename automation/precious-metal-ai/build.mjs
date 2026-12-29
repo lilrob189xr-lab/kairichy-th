@@ -219,6 +219,9 @@ let late = 400;
 // the same for the modules of 2026-12-29 (unreadable state): numbers from 700 up
 let later = 700;
 const laterIds = (build) => { const keep = late; late = later; const out = lateIds(build); later = late; late = keep; return out; };
+// and for those of F8 and the error route of a failed state read: numbers from 800 up
+let latest = 800;
+const latestIds = (build) => { const keep = late; late = latest; const out = lateIds(build); latest = late; late = keep; return out; };
 const lateIds = (build) => { const keep = nextId; nextId = () => late++; const out = build(); nextId = keep; return out; };
 const handler = (id, directive) => add({ id: nextId(), module: `builtin:${directive}`, parent: { moduleId: id, kind: "errorHandler" }, config: directive === "Resume" ? { mapper: {} } : {} });
 const route = (moduleId, index, name, conditions) => ({ parent: { moduleId, kind: "route", index }, filter: { name, conditions } });
@@ -326,35 +329,46 @@ const unreadAlert = (id, n, at) => useIds([id + 1], () => staff({ id, label: `�
 const FROM_META = [is(empty(`${EVENT}.object`), "page")];
 unreadAlert(379, 0, route(2, 1, "มีข้อความที่ระบบไม่ได้อ่าน", [[...FROM_META, cond(e(UNREAD), "number:greater", "0")]]));
 for (let n = 1; n < ALERTS; n++) unreadAlert(379 + 2 * n, n, { follows: 377 + 2 * n, filter: { name: `เกิน ${n * PER_ALERT} เหตุการณ์`, conditions: [[cond(e(`length(${EVENTS}) - ${FIRST_READ}`), "number:greater", String(n * PER_ALERT))]] } });
+// Staff may answer by hand in the same delivery, behind the first event. Each such reply is looked up on its own and
+// closes that customer's conversation, exactly as a reply that comes alone does (module 11). This runs before the first
+// event is worked on, so the state read below already says that staff have the chat, and a run that breaks off loses nothing.
+latestIds(() => {
+  const [each, save] = [nextId(), nextId()], to = e(`${each}.recipient.id`), byHand = [is(empty(`${each}.sender.id`), "__PAGE_ID__"), not(empty(`${each}.recipient.id`), ""), is(`if(ifempty(${each}.message.is_echo; false) = true; "true"; "false")`, "true")];
+  add({ id: each, module: "builtin:BasicFeeder", label: "ดูทุกเหตุการณ์ในชุด หาคำตอบของพนักงาน", ...route(2, 2, "หลายเหตุการณ์ และมี echo", [[...FROM_META, cond(e(`length(${EVENTS})`), "number:greater", "1"), cond(e(ECHOES), "number:greater", "0")]]), config: { mapper: { array: e(EVENTS) } } });
+  // an update keeps the day's photo count without reading the record first; a customer without a record gets one
+  add({ id: save, module: "datastore:UpdateRecord", label: "พนักงานตอบเองในชุดเดียวกัน → บอทพัก 30 นาที", follows: each, filter: { name: "คำตอบของพนักงาน ไม่ใช่ของบอท", conditions: [[...byHand, is(empty(`${each}.message.app_id`), "")], [...byHand, is(empty(`${each}.message.app_id`), "__PAGE_INBOX_APP_ID__")]] },
+    config: { parameters: { datastore: "__DS_STATE__" }, mapper: { key: to, upsert: true, data: { record_key: to, page_id: "__PAGE_ID__", status: "human", human_until_ts: e(`${NOW} + ${HUMAN_PAUSE_SEC}`), expires_ts: 0, created_at: "{{now}}" } } } });
+  failAlert(save, "Ignore", `[PRECIOUS AI] พนักงานตอบลูกค้าแล้ว แต่พักบอทไม่สำเร็จ บอทอาจตอบข้อความถัดไปของลูกค้ารายนี้\nPSID: ${to}\nกรุณาดูแลลูกค้ารายนี้เองในกล่องข้อความเพจ`);
+});
+// The same question about the first customer, answered from the delivery alone, for when that save did not work. It can
+// only err towards silence (a bot echo to this customer next to a staff reply to another), and then staff are told.
+const STAFF_HERE = `if((${ECHO} = "false") & ((${ECHOES} > ${keys("app_id")}) | contains(${RAW}; "__PAGE_INBOX_APP_ID__")) & contains("|" + join(map(map(${EVENTS}; "recipient"); "id"); "|") + "|"; "|" + ${PSID} + "|"); "true"; "false")`;
 add({
   id: 10, module: "gateway:WebhookRespond", label: "ยืนยัน Webhook กับ Meta",
-  ...route(2, 2, "Meta verify (token ต้องตรง)", [HANDSHAKE]),
+  ...route(2, 3, "Meta verify (token ต้องตรง)", [HANDSHAKE]),
   config: { mapper: { status: 200, body: e("1.`hub.challenge`"), headers: [{ key: "Content-Type", value: "text/plain" }] } },
 });
 const ourPage = is(PAGE, "__PAGE_ID__");
 // A customer without a record is new: Make answers that read with nothing. A read that fails is something else: the
 // customer may be half way through an item, so nothing is answered, asked of the AI or saved, and staff take over.
 // In case Make reports a missing record as an error too, the key is looked up once: only a clear "no" makes a new customer.
-const UNREADABLE = "unreadable";
 // What Make itself says about the failure, for staff. An error handler may find it under the failed module or under
 // "error" alone, so both are read. A part that Make does not give is reported as missing, never filled in.
 const NO_DATA = "ไม่มีข้อมูล";
 const errorPart = (id, field, max) => `substring(replace(replace(ifempty(ifempty(${id}.error.${field}; error.${field}); "${NO_DATA}"); newline; " "); carriagereturn; " "); 0; ${max})`;
-const errorLines = (id) => [["Error type", "type", 60], ["Error code", "code", 60], ["Error message", "message", 300]].map(([name, f, max]) => ` + newline + "${name}: " + ${errorPart(id, f, max)}`).join("");
 const readState = (at, key) => {
   add({ module: "datastore:GetRecord", ...at, config: { parameters: { datastore: "__DS_STATE__" }, mapper: { key, returnWrapped: false } } });
-  const end = nextId();
-  laterIds(() => {
+  const isNew = nextId();
+  return laterIds(() => {
     const look = nextId();
     add({ id: look, module: "datastore:ExistRecord", label: "มีสถานะเดิมไหม", parent: { moduleId: at.id, kind: "errorHandler" }, config: { parameters: { datastore: "__DS_STATE__" }, mapper: { key } } });
     handler(look, "Resume");
-    const found = `ifempty(${look}.exist; "unknown")`;
-    add({ id: end, module: "builtin:Resume", follows: look, config: { mapper: { status: e(`if(${found} = false; ""; "${UNREADABLE}")`), handover_reason: e(`if(${found} = true; "มีสถานะเดิมอยู่ แต่อ่านไม่ได้"; "ตรวจไม่ได้ว่ามีสถานะเดิมหรือไม่")${errorLines(at.id)}`) } } });
+    return { look, isNew };
   });
 };
-readState({
+const { look: LOOK, isNew: IS_NEW } = readState({
   id: 3, label: "อ่านสถานะสนทนา (key = PSID)",
-  ...route(2, 3, "เพจนี้เท่านั้น: รูป/ข้อความลูกค้า หรือพนักงานตอบเอง", [
+  ...route(2, 4, "เพจนี้เท่านั้น: รูป/ข้อความลูกค้า หรือพนักงานตอบเอง", [
     [ourPage, is(ECHO, "false"), not(PSID, ""), not(image(1), "")],
     [ourPage, is(ECHO, "false"), not(PSID, ""), not(TEXT, "")],
     [ourPage, is(ECHO, "true"), not(PSID, ""), is(ECHO_APP, "")],
@@ -364,28 +378,41 @@ readState({
 add({ id: 5, module: "builtin:BasicRouter", label: "รูป / ข้อความ / พนักงาน", follows: 3 });
 
 const status = empty("3.status");
-const isReadable = not(status, UNREADABLE);
 // After a message that could not be read, the bot keeps out of that conversation for as long as a session lasts. An
 // answer to the next message could otherwise rest on an item, a photo or a weight that the bot never saw.
 const HOLD_LIST = `if(${zero(`${CONFIG}.read_hold_until_ts`)} > ${NOW}; ${empty(`${CONFIG}.read_hold_psids`)}; "")`;
 const HELD = `if(contains(${HOLD_LIST}; ${fmt("|@id|", { id: PSID })}); "true"; "false")`;
 const fresh = [is(ECHO, "false"), not(MID, e(`ifempty(3.last_mid; "-")`)), cond(e(zero("3.human_until_ts")), "number:less", e(NOW))];
-const fromCustomer = [isReadable, is(HELD, "false"), ...fresh]; // not(MID, e(`ifempty(3.last_mid; "-")`)), cond(e(zero("3.human_until_ts")), "number:less", e(NOW))];
+const fromCustomer = [is(HELD, "false"), is(STAFF_HERE, "false"), ...fresh];
 const LIVE_SESSION = `if((${status} = "waiting_weight") & (${zero("3.expires_ts")} > ${NOW}); "true"; "false")`;
 const dayOver = `(${NOW} - ${zero("3.day_ts")}) > 86400`;
 
-saveState({ id: 11, label: "พนักงานตอบเอง → บอทพัก 30 นาที", ...route(5, 0, "ข้อความจากพนักงานในกล่องเพจ", [[is(ECHO, "true"), isReadable]]) },
+saveState({ id: 11, label: "พนักงานตอบเอง → บอทพัก 30 นาที", ...route(5, 0, "ข้อความจากพนักงานในกล่องเพจ", [[is(ECHO, "true")]]) },
   { status: "human", human_until_ts: e(`${NOW} + ${HUMAN_PAUSE_SEC}`) }, QUOTA_FIELDS, PSID);
 
-laterIds(() => {
-  const [alert, hold] = [nextId(), nextId()], kind = `if(${ECHO} = "true"; "พนักงานตอบในกล่องข้อความ"; if(${image(1)} != ""; "รูป"; "ข้อความ"))`;
-  staff({ id: alert, label: "แจ้งว่าอ่านสถานะสนทนาไม่ได้", ...route(5, 6, "อ่านสถานะไม่ได้ หรือพักบอทไว้เพราะอ่านไม่ได้", [[is(status, UNREADABLE)], [isReadable, is(HELD, "true"), ...fresh]]) },
-    `[PRECIOUS AI] ${e(`if(${status} = "${UNREADABLE}"; "อ่านสถานะสนทนาไม่ได้ ระบบไม่ได้ประมวลผลข้อความนี้"; "ลูกค้าส่งข้อความเพิ่มระหว่างพักบอท (อ่านสถานะสนทนาไม่ได้ก่อนหน้านี้)")`)}\nPSID: ${e(PSID)}\nชนิด: ${e(kind)}\nรหัสข้อความ: ${e(`ifempty(${MID}; "${NO_DATA}")`)}\nรายละเอียด: ${e(`if(${status} = "${UNREADABLE}"; 3.handover_reason; "อ่านสถานะได้แล้ว แต่ข้อความก่อนหน้ายังไม่ได้ประมวลผล")`)}\nเวลา: ${e(`formatDate(now; "DD/MM/YYYY HH:mm"; "Asia/Bangkok")`)}\nยังไม่ได้ตอบลูกค้า ไม่ได้เรียก AI และไม่ได้แก้สถานะเดิม\nกรุณาตอบลูกค้ารายนี้เองในกล่องข้อความเพจ`);
-  add({ id: hold, module: "datastore:UpdateRecord", label: "พักบอทกับลูกค้ารายนี้ 30 นาที", follows: alert, filter: { name: "อ่านสถานะไม่ได้", conditions: [[is(status, UNREADABLE)]] }, config: { parameters: { datastore: "__DS_CONFIG__" }, mapper: { key: "precious_ai", upsert: false, data: {
+const [HELD_ALERT, PAUSE] = laterIds(() => [nextId(), nextId()]);
+const KIND = `if(${ECHO} = "true"; "พนักงานตอบในกล่องข้อความ"; if(${image(1)} != ""; "รูป"; "ข้อความ"))`;
+const notAnswered = (title, details) => `[PRECIOUS AI] ${title}\nPSID: ${e(PSID)}\nชนิด: ${e(KIND)}\nรหัสข้อความ: ${e(`ifempty(${MID}; "${NO_DATA}")`)}\nรายละเอียด: ${details}\nเวลา: ${e(`formatDate(now; "DD/MM/YYYY HH:mm"; "Asia/Bangkok")`)}\nยังไม่ได้ตอบลูกค้า ไม่ได้เรียก AI และไม่ได้แก้สถานะเดิม\nกรุณาตอบลูกค้ารายนี้เองในกล่องข้อความเพจ`;
+laterIds(() => staff({ id: HELD_ALERT, label: "แจ้งว่าบอทไม่ตอบระหว่างพัก", ...route(5, 6, "พักบอทไว้ หรือพนักงานตอบในชุดเดียวกัน", [[is(HELD, "true"), ...fresh], [is(STAFF_HERE, "true"), ...fresh]]) },
+  notAnswered(e(`if(${HELD} = "true"; "ลูกค้าส่งข้อความเพิ่มระหว่างพักบอท (อ่านสถานะสนทนาไม่ได้ก่อนหน้านี้)"; "พนักงานตอบในกล่องข้อความพร้อมกับข้อความนี้ บอทจึงไม่ตอบ")`), e(`if(${HELD} = "true"; "อ่านสถานะได้แล้ว แต่ข้อความก่อนหน้ายังไม่ได้ประมวลผล"; "ยืนยันไม่ได้ว่าพักบอทกับลูกค้ารายนี้แล้ว")`))));
+// The failed read is dealt with here, inside its own error route, which then ends the run. Nothing after module 3 has to
+// recognise a stand-in value, so an unread state can never pass for a new customer. The run goes on in one case only:
+// the store itself said that there is no record.
+latestIds(() => {
+  const [gate, why, alert, end] = [nextId(), nextId(), nextId(), nextId()], isNew = `if(ifempty(${LOOK}.exist; "unknown") = false; "true"; "false")`;
+  add({ id: gate, module: "builtin:BasicRouter", label: "ลูกค้าใหม่ หรืออ่านสถานะไม่ได้", follows: LOOK });
+  add({ id: IS_NEW, module: "builtin:Resume", ...route(gate, 0, "ยืนยันแล้วว่าไม่มีสถานะเดิม", [[is(isNew, "true")]]), config: { mapper: {} } });
+  // a module of its own: if Make cannot work out what the error says, the alert and the pause below still happen
+  setVars({ id: why, label: "อ่านรายละเอียด Error", ...route(gate, 1, "อ่านสถานะไม่ได้", [[is(isNew, "false")]]) }, { error_type: e(errorPart(3, "type", 60)), error_code: e(errorPart(3, "code", 60)), error_message: e(errorPart(3, "message", 300)) });
+  handler(why, "Resume");
+  staff({ id: alert, label: "แจ้งว่าอ่านสถานะสนทนาไม่ได้", follows: why }, notAnswered("อ่านสถานะสนทนาไม่ได้ ระบบไม่ได้ประมวลผลข้อความนี้",
+    `${e(`if(ifempty(${LOOK}.exist; "unknown") = true; "มีสถานะเดิมอยู่ แต่อ่านไม่ได้"; "ตรวจไม่ได้ว่ามีสถานะเดิมหรือไม่")`)}${["type", "code", "message"].map((f) => `\nError ${f}: ${e(`ifempty(${why}.error_${f}; "${NO_DATA}")`)}`).join("")}`));
+  add({ id: PAUSE, module: "datastore:UpdateRecord", label: "พักบอทกับลูกค้ารายนี้ 30 นาที", follows: alert, config: { parameters: { datastore: "__DS_CONFIG__" }, mapper: { key: "precious_ai", upsert: false, data: {
     read_hold_psids: e(`if(${HELD} = "true"; ${HOLD_LIST}; ${HOLD_LIST} + ${fmt("|@id|", { id: PSID })})`), read_hold_until_ts: e(`${NOW} + ${SESSION_SEC}`),
   } } } });
-  failAlert(hold, "Ignore", `[PRECIOUS AI] พักบอทไม่สำเร็จ บอทอาจตอบข้อความถัดไปของลูกค้ารายนี้\nPSID: ${e(PSID)}\nกรุณาตอบในกล่องข้อความเพจทันที บอทจะพักเองเมื่อพนักงานตอบ`);
+  add({ id: end, module: "builtin:Ignore", follows: PAUSE });
 });
+laterIds(() => failAlert(PAUSE, "Ignore", `[PRECIOUS AI] พักบอทไม่สำเร็จ บอทอาจตอบข้อความถัดไปของลูกค้ารายนี้\nPSID: ${e(PSID)}\nกรุณาตอบในกล่องข้อความเพจทันที บอทจะพักเองเมื่อพนักงานตอบ`));
 
 const PLEASE_CHECK = "ขอบคุณค่ะ ทีมงานกำลังตรวจสอบข้อมูล และจะตอบกลับในแชตนี้นะคะ ราคาที่แน่นอนต้องตรวจชิ้นงานจริงที่สาขาค่ะ";
 const handover = (id, at, why, over = {}, weight = `if(6.weight > 0; 6.weight; "ไม่มี")`, item = "3.item_id") => {
@@ -781,7 +808,7 @@ useIds([268, 272, 273], () => customer({ id: 264, label: "ตอบคำถา�
 const [ITEM, PRICE, HIST] = [265, 269, 318];
 const DATA = empty(`${EVENT}.callback_query.data`);
 const WHO = `get(split(${DATA}; ":"); 2)`;
-useIds([270], () => getRecord({ id: ITEM, label: "อ่านรายการที่รออนุมัติ", ...route(2, 4, "ปุ่มอนุมัติจากกลุ่มพนักงาน", [[...GENUINE.telegram, is(empty(`${EVENT}.callback_query.message.chat.id`), "__STAFF_CHAT_ID__"), is(`first(split(${DATA}; ":"))`, "ok")]]) }, "STATE", e(WHO)));
+useIds([270], () => getRecord({ id: ITEM, label: "อ่านรายการที่รออนุมัติ", ...route(2, 5, "ปุ่มอนุมัติจากกลุ่มพนักงาน", [[...GENUINE.telegram, is(empty(`${EVENT}.callback_query.message.chat.id`), "__STAFF_CHAT_ID__"), is(`first(split(${DATA}; ":"))`, "ok")]]) }, "STATE", e(WHO)));
 useIds([275], () => getRecord({ id: PRICE, label: "ตรวจราคาอีกครั้งก่อนส่ง", follows: ITEM }, "PRICING", `{{${ITEM}.offer_metal}}:{{${ITEM}.offer_grade}}`));
 useIds([319], () => getRecord({ id: HIST, label: "อ่านประวัติของรายการนี้", follows: PRICE }, "HISTORY", `{{${ITEM}.item_id}}`));
 // who pressed: the numeric Telegram id, sent by Telegram itself behind the secret token, against the owner's list.

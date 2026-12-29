@@ -1085,6 +1085,71 @@ locked("N1.7 a part of the error that Make does not give is said to be missing, 
   const n = shipped(null, { fail: { module: 3, error: { message: "boom" } } }); n.photo("N"); assert.equal(n.state("N").status, "waiting_weight"); assert.equal(n.staff.length, 0); assert.doesNotMatch(JSON.stringify([n.state("N"), n.sent]), /boom|Error/);
 });
 
+locked("N1.8 the values set in Resume never arrive: an unread state still stops the run, and a new customer is still served", () => {
+  for (const [name, [before, step]] of Object.entries(CASES)) for (const [how, fail] of Object.entries(DOWN)) for (const substitute of [true, false]) {
+    const at = `${name}, ${how}, ${substitute}`, w = shipped(seen("gold", "750")); before(w); const state = structuredClone(w.state("A")), [sent, told, ai] = [w.sent.length, w.staff.length, w.visionCalls.length];
+    w.fail = { ...fail, substitute }; step(w); assert.deepEqual([w.sent.length, w.visionCalls.length, w.staff.length], [sent, ai, told + 1], at); assert.deepEqual(w.state("A"), state, at); assert.match(w.staff.at(-1), /อ่านสถานะสนทนาไม่ได้/, at); assert.equal(config(w).read_hold_psids, "|A|", at);
+  }
+  const w = shipped(null, { fail: { missing: true, substitute: false } }); w.photo("A"); assert.equal(w.state("A").status, "waiting_weight"); assert.equal(w.staff.length, 0); assert.equal(w.sent.length, 1);
+  const s = new World().scenario; assert.doesNotMatch(JSON.stringify(s), /unreadable/); for (const m of s.modules.filter((x) => x.module === "builtin:Resume")) assert.deepEqual(m.config.mapper, {}, `module ${m.id}: nothing may depend on a value set in Resume`);
+});
+locked("N1.9 the error details cannot be worked out: staff are told and the bot pauses all the same", () => {
+  const why = new World().scenario.modules.find((m) => m.label === "อ่านรายละเอียด Error").id;
+  for (const telegram of [undefined, true]) for (const substitute of [true, false]) {
+    const w = shipped(null); w.photo("A"); w.fail = { module: 3, telegram, substitute, error: { type: "DataError", code: 1, message: "boom" } }; const call = w.call.bind(w); w.call = (m, ctx) => { if (m.id === why) throw new Error("the formula failed"); return call(m, ctx); }; w.text("A", "10 กรัม");
+    const t = telegram ? ALERTS(w)[0].alert_text : w.staff.at(-1); assert.deepEqual(errorOf(t), [NONE, NONE, NONE]); assert.equal(line(t, "PSID"), "A"); assert.equal(line(t, "รายละเอียด"), "มีสถานะเดิมอยู่ แต่อ่านไม่ได้"); assert.equal(config(w).read_hold_psids, "|A|"); assert.equal(w.sent.length, 1);
+  }
+});
+
+// ---- F8: staff answer by hand in the same delivery, behind the first event
+const INBOX = "__PAGE_INBOX_APP_ID__", echoTo = (id, app_id, page = "__PAGE_ID__") => ({ sender: { id: page }, recipient: { id }, timestamp: NOW.getTime(), message: { mid: `e-${id}-${app_id}`, text: "ค่ะ", is_echo: true, ...(app_id ? { app_id } : {}) } });
+const pic = (id, mid = "p9") => from(id, { mid, attachments: [{ type: "image", payload: { url: "https://cdn.test/9.jpg" } }] }), words = (id, text, mid = "t9") => from(id, { mid, text });
+const batch = (w, ...events) => w.meta({ object: "page", entry: [page1(...events)] });
+const FIRST = { weight: () => words("A", "10 กรัม"), photo: () => pic("A"), question: () => words("A", "รับซื้อทองไหม"), "asks for staff": () => words("A", "แอดมิน") };
+const UNPAUSED = new World().scenario.modules.find((m) => m.label === "พนักงานตอบเองในชุดเดียวกัน → บอทพัก 30 นาที")?.id;
+locked("F8.1 staff answered the same customer further on in the delivery: the bot says nothing, asks no AI and pauses", () => {
+  for (const [name, first] of Object.entries(FIRST)) for (const app of [undefined, INBOX]) for (const known of [true, false]) for (const [how, entry] of Object.entries({
+    second: [page1(first(), echoTo("A", app))], "another entry": [page1(first()), page1(echoTo("A", app))], "behind other echoes": [page1(first(), echoTo("Z", 5), echoTo("A", 5), echoTo("A", app))],
+  })) {
+    const at = `${name}, ${app}, ${known}, ${how}`, w = shipped(seen("gold", "750")); if (known) w.photo("A"); const sent = w.sent.length; w.meta({ object: "page", entry });
+    assert.deepEqual([w.sent.length, w.visionCalls.length, w.staff.length], [sent, 0, 0], at); assert.equal(w.state("A").status, "human", at); assert.equal(w.state("Z"), undefined, at);
+    w.text("A", "10 กรัม"); w.photo("A"); w.minutes(29); w.text("A", "รับซื้อทองไหม"); assert.deepEqual([w.sent.length, w.visionCalls.length], [sent, 0], at);
+    w.minutes(2); w.photo("A"); assert.equal(w.state("A").status, "waiting_weight", at); w.text("A", "10 กรัม"); assert.equal(w.visionCalls.length, 1, at);
+  }
+});
+locked("F8.2 staff answered other customers in the delivery: each of them is paused, the first one is served", () => {
+  for (const first of [words("A", "10 กรัม"), echoTo("A"), echoTo("A", 5), from("A", null, { read: { watermark: 1 } })]) {
+    const w = shipped(seen("gold", "750")); for (const id of ["A", "B", "D"]) w.photo(id); const [sent, day] = [w.sent.length, w.state("B").day_count]; batch(w, first, echoTo("B"), echoTo("C", INBOX), echoTo("D", 5));
+    assert.equal(w.visionCalls.length, first.message?.text === "10 กรัม" ? 1 : 0); assert.deepEqual(["B", "C", "D"].map((id) => w.state(id)?.status), ["human", "human", "waiting_weight"]); assert.equal(w.state("B").day_count, day, "the day's photo count is kept");
+    const n = [w.sent.length, w.visionCalls.length]; for (const id of ["B", "C"]) { w.text(id, "10 กรัม"); w.photo(id); w.text(id, "รับซื้อทองไหม"); } assert.deepEqual([w.sent.length, w.visionCalls.length], n); assert.ok(w.sent.slice(sent).every((x) => x.to === "A"));
+  }
+});
+locked("F8.3 a reply inside a delivery leaves the same state as one that comes alone", () => {
+  const go = (together) => { const w = shipped(null); w.photo("A"); w.photo("B"); together ? batch(w, echoTo("Z", 5), echoTo("B")) : batch(w, echoTo("B")); const { status, human_until_ts, day_ts, day_count, expires_ts, record_key, page_id } = w.state("B"); return { status, human_until_ts, day_ts, day_count, expires_ts, record_key, page_id }; };
+  assert.deepEqual(go(true), go(false));
+});
+locked("F8.4 only staff of this page pause the bot: not its own echoes, another page, or what a customer types", () => {
+  for (const other of [echoTo("A", 5), echoTo("A", undefined, "OTHER"), echoTo("B", 5)]) { const w = shipped(seen("gold", "750")); w.photo("A"); batch(w, words("A", "10 กรัม"), other); if (other.sender.id !== "OTHER") assert.equal(w.visionCalls.length, 1); assert.notEqual(w.state("A").status, "human"); assert.equal(w.state("B"), undefined); }
+  const p = shipped(null); batch(p, words("A", "รับซื้อทองไหม"), echoTo("Z", 5), { sender: { id: "__PAGE_ID__" }, recipient: { id: "B" }, timestamp: 1, reaction: { emoji: "x" } }); assert.equal(p.state("B"), undefined, "an event of the page that is not a message"); assert.equal(p.sent.length, 1);
+  for (const t of TRICKS) { const w = shipped(null); batch(w, words("A", "รับซื้อทองไหม"), words("B", t)); assert.equal(w.sent.length, 1, t); assert.equal(w.state("B"), undefined, t); assert.match(w.staff[0], /ไม่ได้อ่าน 1 รายการ/, t); }
+});
+locked("F8.5 the pause cannot be saved, or it is unclear whom staff answered: the bot stays silent and staff are told", () => {
+  for (const [name, first] of Object.entries(FIRST)) for (const app of [undefined, INBOX]) for (const telegram of [undefined, true]) {
+    const w = shipped(seen("gold", "750")); w.photo("A"); w.fail = { kairichy_precious_state: UNPAUSED, telegram }; batch(w, first(), echoTo("A", app)); assert.deepEqual([w.sent.length, w.visionCalls.length], [1, 0], name);
+    const said = telegram ? ALERTS(w).map((x) => x.alert_text) : w.staff; assert.equal(said.length, 2, name); assert.match(said[0], /พักบอทไม่สำเร็จ.*\nPSID: A\n/); assert.match(said[1], /พนักงานตอบในกล่องข้อความพร้อมกับข้อความนี้[^]*\nPSID: A\n/);
+  }
+  const w = shipped(seen("gold", "750")); w.photo("A"); batch(w, words("A", "10 กรัม"), echoTo("A", 5), echoTo("B")); assert.equal(w.visionCalls.length, 0); assert.equal(w.staff.length, 1); assert.equal(line(w.staff[0], "PSID"), "A"); assert.equal(w.state("B").status, "human"); assert.equal(w.state("A").status, "waiting_weight");
+  const u = shipped(null); u.photo("A"); u.fail.module = 3; batch(u, words("A", "10 กรัม"), echoTo("A")); assert.equal(u.sent.length, 1); assert.equal(u.staff.length, 1); assert.match(u.staff[0], /อ่านสถานะสนทนาไม่ได้/); assert.equal(u.state("A").status, "human");
+});
+locked("F8.6 stopped before or after any module, then delivered again: nobody whom staff answered hears from the bot", () => {
+  const go = () => { const w = shipped(seen("gold", "750")); w.photo("A"); w.photo("B"); return w; }, events = () => [words("A", "10 กรัม"), echoTo("B"), echoTo("A"), echoTo("C")];
+  const w0 = go(), ran = []; const call = w0.call.bind(w0); w0.call = (m, ctx) => { ran.push(m.id); return call(m, ctx); }; batch(w0, ...events()); assert.equal(ran.filter((id) => id === UNPAUSED).length, 3);
+  for (const id of new Set(ran)) for (const when of ["before", "after"]) { const w = go(); w.stop = { id, when }; batch(w, ...events()); batch(w, ...events()); assert.deepEqual([w.sent.length, w.visionCalls.length], [2, 0], `${when} ${id}`); assert.deepEqual(["A", "B", "C"].map((x) => w.state(x).status), ["human", "human", "human"]); }
+});
+unlocked("F8.7 a price that waits for approval is refused once staff answered in a delivery with other events", () => {
+  for (const first of [words("Z", "สวัสดี"), echoTo("Z", 5), words("A", "ขอบคุณ")]) { const w = ask(world(seen("gold", "750"), { mode: PILOT })); batch(w, first, echoTo("A")); w.press(); assert.equal(quoted(w).length, 0); assert.match(w.staff.at(-1), /ไม่ได้ส่งราคา: รายการนี้ปิดแล้ว/); }
+});
+
 // ---- N2: a price was sent and the answer got lost
 const NOT_SENT = /ไม่สำเร็จ|ไม่ถึงลูกค้า|ปฏิเสธ/;
 unlocked("N2.1 no answer from Messenger, whether the price arrived or not: send_unconfirmed, the owner's words, never a second price", () => {

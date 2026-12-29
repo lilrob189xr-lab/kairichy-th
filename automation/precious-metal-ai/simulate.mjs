@@ -149,7 +149,7 @@ const passes = (f, ctx) => !f || f.conditions.some((all) => all.every((c) => {
 // OpenRouter names the charge with every answer; a test that sets "cost" itself (also to undefined) keeps its own
 const charged = (model, u) => { const [i, o] = /haiku/i.test(model) ? [0.1, 0.5] : [2, 10]; return "cost" in u || !u.prompt_tokens || !u.completion_tokens ? u : { ...u, cost: (u.prompt_tokens * i + u.completion_tokens * o) / 1e6 }; };
 
-const lastOf = (mods, m) => { for (let n; (n = mods.find((x) => x.follows === m.id)); m = n); return m; };
+const inHandler = (mods, m) => { for (let x = m; x; x = mods.find((y) => y.id === (x.follows ?? x.parent?.moduleId))) if (x.parent?.kind === "errorHandler") return true; return false; };
 // ---------- world ----------
 export const SECRETS = { meta_app_secret: "offline-test-app-secret-0123456789ab", telegram_webhook_secret: "offline-test-telegram-secret-0123456789", approval_seal_secret: "offline-test-approval-seal-0123456789" };
 // what the owner must set before anything works: who may approve, the deductions, the AI limits
@@ -188,7 +188,7 @@ export class World {
         const name = STORES[id(par.datastore)], update = m.module.endsWith("UpdateRecord");
         if (this.fail[name] === true || this.fail[name] === m.id) throw new Error("data store down");
         const old = this.db[id(par.datastore)].get(str(map.key));
-        if (update && !old) throw new Error("record not found");
+        if (update && !old && !map.upsert) throw new Error("record not found");
         if (!update && old && map.overwrite === false) throw new Error("the key already exists");
         const rec = update ? { ...old } : {};
         for (const [k, v] of Object.entries(map.data)) {
@@ -198,7 +198,7 @@ export class World {
           rec[k] = f.type === "number" ? num(v) : f.type === "boolean" ? Boolean(v) : f.type === "date" ? new Date(v) : str(v);
           if (f.type === "date" && Number.isNaN(rec[k].getTime())) throw new Error(`${name}.${k}: bad date`);
         }
-        for (const f of structures[name]) if (f.required && blank(rec[f.name]) && (!update || f.name in map.data)) throw new Error(`${name}: ${f.name} is required`);
+        for (const f of structures[name]) if (f.required && blank(rec[f.name]) && (!update || !old || f.name in map.data)) throw new Error(`${name}: ${f.name} is required`);
         this.db[id(par.datastore)].set(str(map.key), rec); return {};
       }
       case "telegram:SendReplyMessage": if (this.fail.telegram) throw new Error("telegram down"); this.staff.push(map.text);
@@ -253,10 +253,16 @@ export class World {
         if (!passes(m.filter, ctx)) return;
         if (m.module === "builtin:BasicRouter") {
           const arms = mods.filter((x) => x.parent?.kind === "route" && x.parent.moduleId === m.id).sort((a, b) => a.parent.index - b.parent.index);
-          for (const a of arms) yield* exec(a);
+          // a router inside an error route: the arm that is taken names the directive
+          for (const a of arms) { const directive = yield* exec(a); if (directive && inHandler(mods, m)) return directive; }
           return;
         }
-        if (m.module.startsWith("builtin:")) return m.module; // directive
+        if (m.module === "builtin:BasicFeeder") { // one bundle for each element; what follows runs once for each
+          my.ops++; stopHere(m, "before"); yield;
+          for (const item of render(m.config.mapper.array, ctx) ?? []) { ctx.out[m.id] = item; yield* exec(next(m.id)); }
+          stopHere(m, "after"); return;
+        }
+        if (m.module.startsWith("builtin:")) return m; // directive
         my.ops++; stopHere(m, "before");
         const ai = m.module.startsWith("open-router:");
         if (ai) { this.order.push(ctx.out[6].request_id); this.aiMax = Math.max(this.aiMax, ++this.aiNow); }
@@ -276,9 +282,10 @@ export class World {
           const said = this.fail.error ?? { type: "RuntimeError", message: err.message }, where = this.fail.errorAt ?? "module", outer = ctx.out.error;
           ctx.out[m.id] = where === "module" ? { error: said } : {}; ctx.out.error = where === "alone" ? said : undefined;
           const directive = yield* exec(arm);
-          if (directive !== "builtin:Resume") return directive;
-          const end = mods.find((x) => x.module === directive && (x.parent?.moduleId === m.id || x === lastOf(mods, arm)));
-          ctx.out[m.id] = render(end?.config.mapper ?? {}, ctx); ctx.out.error = outer; continue;
+          if (!directive) throw new Error(`module ${m.id}: IML the error route ended without a directive`);
+          if (directive.module !== "builtin:Resume") { ctx.out.error = outer; return directive; }
+          // fail.substitute = false: Make goes on, but the values set in Resume do not arrive
+          ctx.out[m.id] = this.fail.substitute === false ? {} : render(directive.config.mapper ?? {}, ctx); ctx.out.error = outer; continue;
         }
         if (ai) this.aiNow--;
       }
