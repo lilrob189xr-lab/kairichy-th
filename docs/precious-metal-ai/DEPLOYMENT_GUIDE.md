@@ -12,16 +12,30 @@
 ต้องเพิ่มฟิลด์ใหม่ใน Data Store TEST และติดตั้งโค้ดรุ่นนี้ก่อน แล้วใส่ค่าที่ต้องใช้บัญชีของเจ้าของ:
 1. หน้า Webhook ใน Make: เปิด **Get request headers** และ **JSON pass-through**
 2. ใส่ `meta_app_secret`, `telegram_webhook_secret` และ `approval_seal_secret` (สองค่าหลังสุ่ม 32 ตัวขึ้นไป ใช้ A-Z a-z 0-9 _ -) ใน Data Store config ผ่านหน้า Make เท่านั้น แล้วตั้ง `approver_ids` นโยบายส่วนหัก และวงเงิน AI (ดู `DATABASE_SCHEMA.md`)
-3. ตั้งค่า Scenario ตาม `run-settings.json`: เปิด **Data is confidential** และ **Sequential processing** (หน้า Make บางรุ่นเรียก **Process data in order**) และ**ปิด Store incomplete executions**
-   - ผ่าน API ของ Make: `scenario_patch` คำสั่ง `settings_set` ค่า `{ "sequential": true, "dlq": false, "confidential": true }` แล้วอ่าน Scenario กลับมายืนยันก่อนเปิดใช้
-   - **ห้ามเปิด Scenario ถ้า `sequential` ไม่เป็น true** เพราะเพดานงบและการทำทีละรายการพึ่งค่านี้
+3. ตั้งค่า Scenario ตาม `run-settings.json`: เปิด **Commit after each module**, **Data is confidential** และ **Sequential processing** (หน้า Make บางรุ่นเรียก **Process data in order**) และ**ปิด Store incomplete executions**
+   - ผ่าน API ของ Make: `scenario_patch` คำสั่ง `settings_set` ค่า `{ "autoCommit": true, "sequential": true, "dlq": false, "confidential": true }` แล้วอ่าน Scenario กลับมายืนยันก่อนเปิดใช้
+   - **`run-settings.json` เป็นค่าอ้างอิงเท่านั้น ไม่ได้ควบคุม Make** `scenario.json` และ `install.mjs` ไม่ส่งค่าเหล่านี้ (รวม `autoCommit`) ไปให้ ต้องตั้งใน Make เองทุกครั้งที่ติดตั้ง
+   - ยังไม่ยืนยันว่า `settings_set` รับ `autoCommit` ถ้าอ่านกลับมาแล้วไม่เป็น `true` ให้เปิด **Commit after each module** จากหน้า Scenario settings
+   - **ห้ามเปิด Scenario ถ้า `autoCommit` หรือ `sequential` ไม่เป็น true** เพราะเพดานงบและการทำทีละรายการพึ่งค่านี้
    - **ปิด Sequential processing ชั่วคราวตอนยืนยัน Webhook กับ Meta** แล้วเปิดกลับทันที
      ทดสอบบน Make จริงแล้ว: ถ้าเปิดไว้ Make ตอบ `Accepted` แทนค่า challenge การยืนยันจึงไม่ผ่าน
    - ตั้งวงเงินที่ API key ของ OpenRouter แบบรีเซ็ตรายเดือน ไม่เกิน $7.50 (ราว 293 บาทที่อัตรา 39.1) เป็นด่านนอกอีกชั้น
    - **ถ้า AI หยุดเพราะ `ai_hold`** เจ้าของทำตามลำดับ: (1) ดูยอดจริงของคำขอนั้นที่ OpenRouter (2) แก้ `ai_month_thb` = ยอดเดิม − 99 + ยอดจริง (ถ้าไม่ถูกคิดเงินให้ใส่อย่างน้อย 0.01) (3) ลบ `ai_hold` ถ้าลบโดยไม่แก้ยอด ระบบยังนับ 99 บาทนั้นไว้
    - ถ้าข้อความแจ้งระบุ `ล็อก ai_lock:...` ให้ตรวจที่ OpenRouter ว่าไม่มีคำขอค้าง แล้วลบ record ชื่อนั้น ห้ามลด `ai_month_count`
 4. สร้าง Connection ใหม่: HTTP API key สำหรับ Page token (header `Authorization`, ค่า `Bearer ...`), Telegram และ OpenRouter
-5. แทนค่าชั่วคราว Page ID, verify token และ Chat ID พนักงานใน Scenario
+5. แทนค่าชั่วคราว Page ID, verify token และ Chat ID พนักงานใน Scenario ด้วย `install.mjs` และไฟล์ติดตั้งที่เก็บนอก Git
+   - ต้องกรอก `forbidden` คือรหัสของ LIVE ที่ห้ามใช้ ให้ครบทั้งสองรายการ ถ้าขาดหรือว่างอย่างใดอย่างหนึ่ง ตัวติดตั้งจะหยุด
+     ```json
+     "forbidden": {
+       "chatIds": ["<Chat ID ของกลุ่ม LIVE>"],
+       "botIds": ["<รหัส Connection ของบอท Telegram ที่ LIVE ใช้>"]
+     }
+     ```
+   - `chatIds`: ค่า `chatId` ในโมดูล Telegram ของ Scenario LIVE เป็นตัวเลข มักขึ้นต้นด้วย `-`
+   - `botIds`: ค่า `__IMTCONN__` ในโมดูล Telegram ของ Scenario LIVE (รหัส Connection ใน Make) **ไม่ใช่ token และไม่ใช่ชื่อบอท**
+   - ใส่ให้ครบทุกกลุ่มและทุก Connection ที่ Scenario LIVE ทุกตัวใช้ เจ้าของอ่านค่าได้จากไฟล์ Export Blueprint ห้ามใส่ค่าจริงใน repo
+   - ช่องว่างและอักขระที่มองไม่เห็นถูกตัดออกก่อนเทียบ ค่าที่ไม่ใช่ตัวเลขล้วนถูกปฏิเสธ
+   - **ข้อจำกัด:** กันได้เฉพาะรหัสที่กรอก ถ้าสร้าง Connection ใหม่ด้วย token ของบอท LIVE รหัสจะไม่ตรงและผ่านการตรวจ จึงต้องใช้บอทใหม่เสมอ และตัวกันนี้ไม่มีผลกับการแก้มือในหน้า Make
 6. ใส่ราคาที่ร้านยืนยันพร้อม `approved_by`, `price_source` และ `updated_at` แทนราคาสมมติ
 7. ตั้ง Webhook ของบอท Telegram ใหม่ด้วย `setWebhook`: URL ของ Scenario, `secret_token` ค่าเดียวกับข้อ 2 และ `allowed_updates` = `["callback_query"]`
 

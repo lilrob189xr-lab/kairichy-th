@@ -39,7 +39,9 @@ export const AI_EXPECTED_THB = 2.5;
 // ---- how the scenario must run in Make. scenario_create cannot set these: they go in with scenario_patch
 // (settings_set) and are written to run-settings.json. One run at a time, in order of arrival. "dlq" (store
 // incomplete executions) stays off: together with sequential it would hold the whole queue behind one failed run.
-export const RUN_SETTINGS = { sequential: true, dlq: false, confidential: true };
+// autoCommit ("Commit after each module"): without it a run that breaks off after the AI call also loses its reservation.
+// These are reference values: neither scenario.json nor install.mjs carries them, so changing them here changes nothing in Make.
+export const RUN_SETTINGS = { autoCommit: true, sequential: true, dlq: false, confidential: true };
 // words that mark a price or a fee policy as made up. Matched anywhere in the text, so it errs on refusing.
 export const FAKE_WORDS = ["mock", "test", "demo", "sample", "ทดสอบ", "สมมติ", "จำลอง", "ตัวอย่าง"];
 

@@ -1,4 +1,5 @@
 {
+  "autoCommit": true,
   "sequential": true,
   "dlq": false,
   "confidential": true

@@ -466,14 +466,40 @@ both("finished items keep no photo links", () => {
 });
 both("installed copy: generated record keys, missing connections left out", () => {
   const ids = { __DS_STATE__: 1, __DS_CONFIG__: 2, __DS_PRICING__: 3, __DS_HISTORY__: 4 };
-  const values = { ...ids, __TEAM_ID__: 9, __PAGE_ID__: "__PAGE_ID__", __VERIFY_TOKEN__: "v", __GRAPH_VERSION__: "v1.0", __PAGE_INBOX_APP_ID__: "5", __STAFF_CHAT_ID__: "chat", __PAGE_TOKEN_HTTP_CONNECTION_ID__: null, __OPENROUTER_CONNECTION_ID__: null, __STAFF_TELEGRAM_CONNECTION_ID__: null };
-  const scenario = install(group === "UNLOCKED" ? open(new World().scenario) : new World().scenario, { values, configKey: "k0", priceKeys: { "gold:750": "k1", "silver:925": "k2" } });
+  const values = { ...ids, __TEAM_ID__: 9, __PAGE_ID__: "__PAGE_ID__", __VERIFY_TOKEN__: "v", __GRAPH_VERSION__: "v1.0", __PAGE_INBOX_APP_ID__: "5", __STAFF_CHAT_ID__: "-1001", __PAGE_TOKEN_HTTP_CONNECTION_ID__: null, __OPENROUTER_CONNECTION_ID__: null, __STAFF_TELEGRAM_CONNECTION_ID__: null };
+  const scenario = install(group === "UNLOCKED" ? open(new World().scenario) : new World().scenario, { values, configKey: "k0", priceKeys: { "gold:750": "k1", "silver:925": "k2" }, forbidden: { chatIds: ["-1009"], botIds: [55] } });
   assert.doesNotMatch(JSON.stringify(scenario), /__IMTCONN__|apiKeyAccount":|__DS_/);
   const go = (metal, stamp, mode) => ask(world(seen(metal, stamp), { mode, scenario, stores: ids, configKey: "k0", prices: { k1: price("gold", 750), k2: price("silver", 925) } }));
   if (group === "SHIPPED") { isReport(go("gold", "18K", PILOT)); isReport(go("silver", "925", AUTO)); return; }
   assert.match(go("gold", "18K", PILOT).staff[0], /ราคาเสนอซื้อจริง: 6,750\.00/); assert.equal(quoted(go("silver", "925", AUTO)).length, 1);
-  const approved = go("gold", "18K", PILOT); approved.press(undefined, { chat: "chat" }); assert.equal(quoted(approved).length, 1);
+  const approved = go("gold", "18K", PILOT); approved.press(undefined, { chat: "-1001" }); assert.equal(quoted(approved).length, 1);
   assert.match(go("gold", "965", PILOT).history()[0].status_reason, /ไม่มีราคา/);
+});
+both("installer: the LIVE chat and the LIVE bot are refused, and both must be named", () => {
+  const { scenario } = new World(), names = [...new Set(JSON.stringify(scenario).match(/__(?!IMT)[A-Z_]+?__/g))], CHAT = "__STAFF_CHAT_ID__", BOT = "__STAFF_TELEGRAM_CONNECTION_ID__";
+  const base = Object.fromEntries(names.map((k, i) => [k, 100 + i])), live = { chatIds: ["-1009"], botIds: ["55"] };
+  const go = (own, forbidden = live) => install(scenario, { values: { ...base, [CHAT]: "-1001", [BOT]: 77, ...own }, forbidden });
+  const telegram = (s) => s.modules.filter((m) => m.module.startsWith("telegram:")), used = (s, f) => [...new Set(telegram(s).map(f))];
+  const ok = go({}); assert.equal(telegram(ok).length, 82); assert.deepEqual(used(ok, (m) => m.config.mapper.chatId), ["-1001"]); assert.deepEqual(used(ok, (m) => m.config.parameters.__IMTCONN__), [77]);
+  // both lists, each with at least one real id
+  for (const list of ["chatIds", "botIds"]) {
+    for (const bad of [undefined, null, [], "-1009", 55, [""], ["  "], [null], ["live"], ["\u20131009"], ["-1009", ""]]) assert.throws(() => go({}, { ...live, [list]: bad }), new RegExp(`forbidden\\.${list}`), `${list} ${JSON.stringify(bad)}`);
+  }
+  for (const bad of [null, {}, [], ["-1009", "55"]]) assert.throws(() => go({}, bad), /forbidden\.chatIds/);
+  assert.throws(() => install(scenario, { values: base }), /forbidden\.chatIds/);
+  // the LIVE ids, as text or number, with spaces or invisible characters on either side
+  for (const pad of [(x) => x, Number, (x) => ` ${x}`, (x) => `${x} \n`, (x) => `\t${x}\u00a0`, (x) => `\u200b${x}\ufeff`, (x) => `${x[0]} ${x.slice(1)}`]) {
+    assert.throws(() => go({ [CHAT]: pad("-1009") }), /__STAFF_CHAT_ID__ belongs to LIVE/); assert.throws(() => go({ [CHAT]: "-1009" }, { ...live, chatIds: ["-1", pad("-1009")] }), /__STAFF_CHAT_ID__ belongs to LIVE/);
+    assert.throws(() => go({ [BOT]: pad("55") }), /__STAFF_TELEGRAM_CONNECTION_ID__ belongs to LIVE/); assert.throws(() => go({ [BOT]: 55 }, { ...live, botIds: [1, pad("55")] }), /__STAFF_TELEGRAM_CONNECTION_ID__ belongs to LIVE/);
+  }
+  // our own ids: blank or not a number is refused, spaces are taken off, no connection stays allowed
+  for (const bad of [undefined, "", " ", "@group", "\u20131009"]) for (const k of [CHAT, BOT]) assert.throws(() => go({ [k]: bad }), new RegExp(`${k}: must be a numeric id`));
+  assert.throws(() => go({ [CHAT]: null }), /__STAFF_CHAT_ID__: must be a numeric id/);
+  assert.deepEqual(used(go({ [CHAT]: " -1001 " }), (m) => m.config.mapper.chatId), ["-1001"]);
+  assert.deepEqual(used(go({ [BOT]: null }), (m) => m.config.parameters?.__IMTCONN__), [undefined]);
+  assert.throws(() => go({ [CHAT]: "-1009" }), (err) => !err.message.includes("1009")); // the error does not show the id
+  // the run settings are reference values: the installed copy does not carry them
+  assert.doesNotMatch(JSON.stringify(ok), /autoCommit|sequential/);
 });
 locked("webhook verification needs the right token", () => {
   const w = world(null); const q = (t) => w.handshake({ "hub.mode": "subscribe", "hub.challenge": "42", "hub.verify_token": t }).response;
@@ -716,7 +742,7 @@ for (const n of [5, 10]) locked(`Q0${n === 5 ? 1 : 2} ${n} customers at once: in
 });
 const noPriceTo = (w, id) => assert.equal(quoted(w, id).length, 0);
 locked("Q03 the setting is what does it: the same five without sequential processing send one request, and staff get the other four", () => {
-  assert.deepEqual(RUN_SETTINGS, { sequential: true, dlq: false, confidential: true });
+  assert.deepEqual(RUN_SETTINGS, { autoCommit: true, sequential: true, dlq: false, confidential: true });
   const w = crowd(5), q = w.queue; w.queue = q.slice(0, 5); w.flush(); w.queue = q.slice(5); w.flush({ sequential: false }); assert.equal(w.aiMax, 1); assert.equal(w.visionCalls.length, 1); assert.deepEqual(book(w), ["DONE", 1, HAIKU, near(300 - HAIKU)]); toStaff(w, ids(5).filter((id) => id !== asked(w)[0]), /มีงาน AI อื่นใช้ลำดับนี้อยู่/);
 });
 locked("Q04 the same message delivered again, at once or later: one request, one count, one report", () => {
