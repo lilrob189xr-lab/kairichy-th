@@ -2,7 +2,7 @@
   "kairichy_precious_state": [
     { "name": "record_key", "type": "text", "required": true },
     { "name": "page_id", "type": "text", "required": true },
-    { "name": "status", "type": "text", "required": true },
+    { "name": "status", "type": "text" },
     { "name": "item_id", "type": "text" },
     { "name": "request_id", "type": "text" },
     { "name": "handover_reason", "type": "text" },
@@ -47,7 +47,7 @@
     { "name": "offer_snapshot", "type": "text" },
     { "name": "offer_hash", "type": "text" },
     { "name": "alert_text", "type": "text" },
-    { "name": "expires_ts", "type": "number", "required": true },
+    { "name": "expires_ts", "type": "number" },
     { "name": "human_until_ts", "type": "number" },
     { "name": "day_ts", "type": "number" },
     { "name": "day_count", "type": "number" },

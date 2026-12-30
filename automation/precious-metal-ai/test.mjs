@@ -184,15 +184,15 @@ locked("T13 only module 6 sets the locks, to fixed values", () => {
 
 locked("T14 every path that can carry a price to a customer is closed by purity_status", () => {
   const mods = new World().scenario.modules, toCustomer = mods.filter((m) => /me\/messages/.test(m.config?.mapper?.url ?? ""));
-  assert.equal(toCustomer.length, 21, "a new customer message must be reviewed here");
-  for (const id of [332, 335, 341, 350, 493]) assert.equal(JSON.parse(mods.find((m) => m.id === id).config.mapper.jsonStringBodyContent.replace(/"id":\s*\{\{[^}]*\}\}/, '"id":"x"').replace(/\{\{.*?\}\}/g, "x")).message.text, "ขอบคุณค่ะ ทีมงานกำลังตรวจสอบข้อมูล และจะตอบกลับในแชตนี้นะคะ ราคาที่แน่นอนต้องตรวจชิ้นงานจริงที่สาขาค่ะ"); // added with the queue: the fixed "staff will check" text
+  assert.equal(toCustomer.length, 23, "a new customer message must be reviewed here"); const LOCK = mods.find((m) => m.label === "รับช่วงล็อกที่ค้าง (สร้างได้ครั้งเดียว)").id;
+  for (const id of [332, 335, 341, 350, 493, toCustomer.find((m) => mods.some((x) => x.id === m.follows && x.parent?.moduleId === LOCK)).id]) assert.equal(JSON.parse(mods.find((m) => m.id === id).config.mapper.jsonStringBodyContent.replace(/"id":\s*\{\{[^}]*\}\}/, '"id":"x"').replace(/\{\{.*?\}\}/g, "x")).message.text, "ขอบคุณค่ะ ทีมงานกำลังตรวจสอบข้อมูล และจะตอบกลับในแชตนี้นะคะ ราคาที่แน่นอนต้องตรวจชิ้นงานจริงที่สาขาค่ะ"); // added with the queue: the fixed "staff will check" text
   const carries = toCustomer.filter((m) => /quote|offer_|estimate|metal_value|price|formatNumber/.test(m.config.mapper.jsonStringBodyContent)).map((m) => m.id);
   assert.deepEqual(carries, [50, 70, 278]);
   for (const id of [50, 70]) for (const all of mods.find((m) => m.id === id).filter.conditions) {
     assert.ok(all.some((c) => c.a === "{{6.purity_status}}" && c.o === "text:equal" && c.b === "CONFIRMED"), `module ${id}`);
     assert.ok(all.some((c) => c.a === "{{6.auto_enabled}}" && c.o === "text:equal" && c.b === "true"), `module ${id}`);
   }
-  assert.equal(mods.find((m) => m.id === 278).follows, 281); assert.equal(mods.find((m) => m.id === 281).follows, 276); // 276 is the only way in; its gate is tried in T09 and T15
+  assert.equal(mods.find((m) => m.id === 278).follows, 281); { const once = mods.find((m) => m.id === mods.find((x) => x.id === 281).follows); assert.equal(once.follows, 276); assert.equal(once.config.mapper.overwrite, false); assert.match(once.config.mapper.key, /offer_id/); } // 276 is the only way in; its gate is tried in T09 and T15
   const gate = mods.find((m) => m.id === 276).filter.conditions; assert.equal(gate.length, 1); assert.match(gate[0][0].a, /if\(ifempty\(265\.purity_status; ""\) != "CONFIRMED"; "/); assert.deepEqual([gate[0][0].o, gate[0][0].b], ["text:equal", ""]);
 });
 locked("T15 many combinations of mode, cap, photo, price and forged approval: no price ever leaves", () => {
@@ -463,15 +463,15 @@ const GOLD = "รับซื้อทองไหม", goldAt = (w, mid, id = "
 const markOf = (mid) => `|${createHmac("sha256", "seen").update(mid, "utf8").digest("hex").slice(0, 12)}`; // how the record remembers a message
 locked("C2.1 a new message is answered and the same message again is not, at once, later or after another customer", () => {
   const w = shipped(null); goldAt(w, "g1"); assert.equal(w.sent.length, 1); const first = structuredClone(w.state("A"));
-  assert.deepEqual([first.last_mid, first.status, first.expires_ts, first.record_key, first.page_id], ["g1", "new", 0, "A", "__PAGE_ID__"]); assert.ok(first.created_at instanceof Date);
+  assert.deepEqual([first.last_mid, first.status ?? "new", first.expires_ts ?? 0, first.record_key, first.page_id], ["g1", "new", 0, "A", "__PAGE_ID__"]); assert.ok(first.created_at instanceof Date);
   goldAt(w, "g1"); goldAt(w, "g1"); goldAt(w, "g1", "B"); goldAt(w, "g1"); w.minutes(180); goldAt(w, "g1"); assert.deepEqual(w.sent.map((m) => m.to), ["A", "B"]); assert.deepEqual(w.state("A"), first, "a repeated message changes nothing");
   goldAt(w, "g2"); assert.equal(w.sent.length, 3, "the same words in a new message are a new question"); assert.equal(w.state("A").last_mid, "g2"); assert.deepEqual(w.state("A").created_at, first.created_at);
   assert.equal(w.staff.length + w.visionCalls.length, 0);
 });
 locked("C2.2 five copies waiting in the queue get one answer", () => { const w = shipped(null); w.queue = []; for (let i = 0; i < 5; i++) goldAt(w, "g1"); w.flush(); assert.equal(w.sent.length, 1); });
-locked("C2.3 every field of the record is copied, except the message id and the list of ids already acted on", () => {
+locked("C2.3 no field of the record changes, except the message id and the list of ids already acted on", () => {
   const mods = new World().scenario.modules, data = mods.find((m) => m.id === 288).config.mapper.data, fields = JSON.parse(readFileSync(new URL("data-structures.json", import.meta.url), "utf8")).kairichy_precious_state;
-  assert.deepEqual(Object.keys(data), fields.map((f) => f.name));
+  assert.equal(mods.find((m) => m.id === 288).module, "datastore:UpdateRecord"); assert.deepEqual(Object.keys(data), ["record_key", "page_id", "last_mid", "seen_mids", "created_at"]); // an update of its own fields: what another run saved is not touched (E2)
   const w = shipped(null), before = Object.fromEntries(fields.map((f, i) => [f.name, f.type === "number" ? i + 1 : f.type === "date" ? new Date("2026-12-01T00:00:00Z") : `v${i}`]));
   Object.assign(before, { record_key: "A", page_id: "__PAGE_ID__", status: "staff_review" }); w.db.__DS_STATE__.set("A", structuredClone(before)); goldAt(w, "g1"); assert.equal(w.sent.length, 1); assert.deepEqual(w.state("A"), { ...before, last_mid: "g1", seen_mids: markOf("g1") + before.seen_mids });
   const real = ask(shipped(seen("gold", "750"))); real.minutes(121); const item = structuredClone(real.state("A")), n = real.sent.length; goldAt(real, "g1"); assert.equal(real.sent.length, n + 1); assert.deepEqual(real.state("A"), { ...item, last_mid: "g1", seen_mids: markOf("g1") + item.seen_mids }); assert.equal(real.state("A").purity_status, "UNCONFIRMED");
@@ -519,10 +519,10 @@ locked("C2.11 F8 with C2: staff answered further on in the delivery, so the ques
   for (const sequential of [true, false]) { const w = shipped(null); w.queue = []; for (let i = 0; i < 2; i++) batch(w, words("A", GOLD, "g1"), echoTo("A")); w.flush({ sequential }); assert.equal(w.sent.length, 0); assert.equal(w.state("A").status, "human"); assert.notEqual(w.state("A").last_mid, "g1"); }
 });
 wanted("C2.12 sequential processing off: the same message twice at once gets one answer", () => everyOverlap(goldBody("g1"), goldBody("g1"), (w, at) => assert.equal(w.sent.length, 1, at)));
-wanted("C2.13 sequential processing off: a question does not undo a new item saved next to it", () => {
+locked("C2.13 sequential processing off: a question does not undo a new item saved next to it", () => {
   everyOverlap(goldBody("g1"), page1(from("A", { mid: "p1", attachments: [{ type: "image", payload: { url: "https://cdn.test/1.jpg" } }] })), (w, at) => assert.equal(w.state("A").status, "waiting_weight", at));
 });
-wanted("C2.14 sequential processing off: a question does not undo a staff reply saved next to it", () => {
+locked("C2.14 sequential processing off: a question does not undo a staff reply saved next to it", () => {
   everyOverlap(goldBody("g1"), { id: "__PAGE_ID__", messaging: [{ sender: { id: "__PAGE_ID__" }, recipient: { id: "A" }, timestamp: 1, message: { mid: "e1", text: "ค่ะ", is_echo: true } }] }, (w, at) => assert.equal(w.state("A").status, "human", at));
 });
 locked("C2.15 A, B, then A again: the old message is not answered a second time", () => { const w = shipped(null); for (const m of ["a", "b", "a"]) goldAt(w, m); assert.equal(w.sent.length, 2); });
@@ -643,7 +643,7 @@ both("installer: the LIVE chat and the LIVE bot are refused, and both must be na
   const base = Object.fromEntries(names.map((k, i) => [k, 100 + i])), live = { chatIds: ["-1009"], botIds: ["55"] };
   const go = (own, forbidden = live) => install(scenario, { values: { ...base, [CHAT]: "-1001", [BOT]: 77, ...own }, forbidden });
   const telegram = (s) => s.modules.filter((m) => m.module.startsWith("telegram:")), used = (s, f) => [...new Set(telegram(s).map(f))];
-  const ok = go({}); assert.equal(telegram(ok).length, 88 /* 83 + the follow-up and four saves of the note that can fail */); assert.deepEqual(used(ok, (m) => m.config.mapper.chatId), ["-1001"]); assert.deepEqual(used(ok, (m) => m.config.parameters.__IMTCONN__), [77]);
+  const ok = go({}); assert.equal(telegram(ok).length, 100 /* 88 on 2026-12-29 + twelve for the job, lock, time, photo and one-send notices of 2026-12-30 */); assert.deepEqual(used(ok, (m) => m.config.mapper.chatId), ["-1001"]); assert.deepEqual(used(ok, (m) => m.config.parameters.__IMTCONN__), [77]);
   // both lists, each with at least one real id
   for (const list of ["chatIds", "botIds"]) {
     for (const bad of [undefined, null, [], "-1009", 55, [""], ["  "], [null], ["live"], ["\u20131009"], ["-1009", ""]]) assert.throws(() => go({}, { ...live, [list]: bad }), new RegExp(`forbidden\\.${list}`), `${list} ${JSON.stringify(bad)}`);
@@ -684,8 +684,8 @@ both("operations per item (module runs counted offline)", (t) => {
   const w = world(null); w.text("A", "hi"); r.unrelated = w.ops; w.text("A", "รับซื้อทองไหม"); r.question = w.ops; w.text("A", "x", { is_echo: true, app_id: 1 }); r.botEcho = w.ops;
   const p = ask(world(seen("gold", "18K"), { mode: PILOT })); r.approve = p.press(p.buttons[0] ?? { callback_data: "ok:A:abc" }).ops; max = Math.max(max, r.approve);
   for (const fail of [{ vision: true }, { send: true }]) count(world(seen("gold", "18K"), { mode: PILOT, fail }), ["10 กรัม"]);
-  t.diagnostic(JSON.stringify({ ...r, maxPerMessage: max })); assert.ok(r.auto <= (group === "SHIPPED" ? 26 : 25) /* 2 per customer message: the note of the run, written and wiped */ && /* shipped: AUTO in the config still goes to staff */ r.pilot <= 26 && r.unrelated <= 6 && r.question <= 8 /* 5 + last_mid saved before the answer (C2) + the note */ && r.approve <= 11 && r.botEcho === 1);
-  assert.ok(max <= 18, `most expensive message: ${max}`); // 15 + the turn that keeps two AI requests apart (F2) + the note of the run
+  t.diagnostic(JSON.stringify({ ...r, maxPerMessage: max })); assert.ok(r.auto <= (group === "SHIPPED" ? 29 : 28) /* 3 more than on 2026-12-29: state read again before a new item (13) and after the AI, config read again before the job is closed; 2 per customer message: the note of the run, written and wiped */ && /* shipped: AUTO in the config still goes to staff */ r.pilot <= 29 && r.unrelated <= 6 && r.question <= 8 /* 5 + last_mid saved before the answer (C2) + the note */ && r.approve <= 12 /* 11 + the record that lets one press send */ && r.botEcho === 1);
+  assert.ok(max <= 20, `most expensive message: ${max}`); // 15 + the turn that keeps two AI requests apart (F2) + the note of the run
   const down = max; max = 0; count(world(seen("gold", "18K"), { mode: PILOT, fail: { telegram: true } }), ["10 กรัม"]); assert.ok(max <= down + 1, `one more for the alert that is kept while Telegram is down: ${max}`);
 });
 
@@ -869,14 +869,14 @@ locked("B08 the amount reserved per request covers its worst case, and the ceili
 const HOLD = new World().scenario.modules.find((m) => m.label === "พักบอทกับลูกค้ารายนี้ 30 นาที").id; // N1: written only after a state could not be read
 locked("B09 one way to the AI: a single module, right behind the counter, behind the limit check", () => {
   const mods = new World().scenario.modules, ai = mods.filter((m) => /open-router|anthropic|openai|gemini/i.test(m.module)); assert.deepEqual(ai.map((m) => [m.id, m.follows]), [[31, 290]]);
-  const gate = mods.find((m) => m.id === 491); assert.equal(mods.find((m) => m.id === 290).follows, 491); assert.deepEqual([gate.config.parameters.datastore, gate.config.mapper.overwrite], ["__DS_STATE__", false]); assert.deepEqual([gate.parent.moduleId, gate.parent.kind], [7, "route"]); assert.equal(gate.filter.conditions.length, 1); for (const all of gate.filter.conditions) assert.ok(all.some((c) => /ai_items/.test(c.a) && c.o === "text:equal" && c.b === "false") && all.some((c) => /ai_limit_month_thb/.test(c.a) && c.o === "text:equal" && c.b === ""));
+  const gate = mods.find((m) => m.id === 491); const inTime = mods.find((m) => m.id === 290).parent; assert.deepEqual([inTime.kind, inTime.index, mods.find((m) => m.id === inTime.moduleId).follows], ["route", 1, 491]); assert.deepEqual([gate.config.parameters.datastore, gate.config.mapper.overwrite], ["__DS_STATE__", false]); assert.deepEqual([gate.parent.moduleId, gate.parent.kind], [7, "route"]); assert.equal(gate.filter.conditions.length, 1); for (const all of gate.filter.conditions) assert.ok(all.some((c) => /ai_items/.test(c.a) && c.o === "text:equal" && c.b === "false") && all.some((c) => /ai_limit_month_thb/.test(c.a) && c.o === "text:equal" && c.b === ""));
   const CALC = mods.find((m) => m.id > 400 && m.label === "ปิดยอดจอง AI: FAILED").id; // the calculation failed after a paid answer
   const settle = () => ["ai_job_status", "ai_job_actual_thb", "ai_items", "ai_hold", "ai_month_thb", "ai_month_left_thb"];
   const NOTE = ["run_open", "run_open_mid"], by = (label) => { const found = mods.filter((m) => m.label === label); assert.equal(found.length, 1, label); return found[0].id; };
   assert.deepEqual(mods.filter((m) => m.module.startsWith("datastore:") && /Add|Update|Delete/.test(m.module) && m.config.parameters.datastore === "__DS_CONFIG__").map((m) => [m.id, m.config.mapper.upsert, Object.keys(m.config.mapper.data)]).sort((x, y) => x[0] - y[0]), [
     [290, false, ["ai_day", "ai_day_count", "ai_month", "ai_month_count", "ai_items", "ai_items_prev", "ai_job_item", "ai_job_request", "ai_job_psid", "ai_job_status", "ai_hold", "ai_job_at", "ai_job_reserved_thb", "ai_job_actual_thb", "ai_month_thb", "ai_month_left_thb"]],
     [326, false, [...NOTE, "ai_job_status", "ai_hold", "ai_items", "ai_items_prev"]], ...[360, 362, 364, 366, 368, CALC].map((id) => [id, false, settle(id)]), [HOLD, false, ["read_hold_psids", "read_hold_until_ts"]],
-    [by("ปิดข้อความค้างที่แจ้งแล้ว และพักบอทกับลูกค้ารายนี้ 30 นาที"), false, [...NOTE, "run_broken_mid", "read_hold_psids", "read_hold_until_ts"]], [by("ปิดบันทึกของรายการ AI ที่แจ้งแล้ว"), false, [...NOTE, "run_broken_mid"]], [by("จดว่ากำลังดูแลข้อความนี้"), false, NOTE], [by("ดูแลข้อความนี้จบแล้ว"), false, NOTE]].sort((x, y) => x[0] - y[0]), "nothing else in the config is ever written by the flow");
+    [by("ปิดข้อความค้างที่แจ้งแล้ว และพักบอทกับลูกค้ารายนี้ 30 นาที"), false, [...NOTE, "run_broken_mid", "read_hold_psids", "read_hold_until_ts"]], [by("ปิดบันทึกของรายการ AI ที่แจ้งแล้ว"), false, [...NOTE, "run_broken_mid"]], [by("จดว่ากำลังดูแลข้อความนี้"), false, NOTE], [by("ดูแลข้อความนี้จบแล้ว"), false, NOTE], [by("จดว่ากำลังแจ้งงาน AI ที่ยังไม่ปิด"), false, [...NOTE, "run_broken_mid"]], [by("ปิดบันทึกของงาน AI ที่แจ้งแล้ว"), false, NOTE]].sort((x, y) => x[0] - y[0]), "nothing else in the config is ever written by the flow");
   const history = mods.filter((m) => m.config?.parameters?.datastore === "__DS_HISTORY__" && /Add|Update|Delete/.test(m.module)); assert.deepEqual(history.map((m) => [m.id, m.config.mapper.overwrite ?? null]).sort((x, y) => x[0] - y[0]), [[44, false], [64, false], [281, null], [324, null], [mods.find((m) => m.config?.mapper?.data?.delivery === "send_unconfirmed").id, null]]);
 });
 
@@ -931,16 +931,18 @@ locked("Q07 Make breaks off in the middle of the queue: staff are told, the queu
     const step = w.flush.bind(w); w.stop = null; const q = w.queue; w.queue = q.slice(0, 6); step(); w.stop = { id, when }; w.queue = q.slice(6); step();
     assert.equal(w.stop, null, name); assert.equal(w.aiMax, 1, name); assert.equal(w.visionCalls.length, calls, name); own(w, ["C1"]); toStaff(w, ["C3", "C4", "C5"], /ยังไม่จบหรือไม่รู้ผล|หยุดใช้ AI ไว้/);
     assert.equal(w.state("C2").status, "waiting_weight", name); const alarms = w.staff.filter((t) => /หยุดกลางคัน/.test(t)); assert.equal(alarms.length, 1, name); assert.ok(alarms[0].includes(w.state("C2").item_id) && alarms[0].includes("PSID: C2"), name);
-    assert.deepEqual(book(w), ["LOST", 2, near(HAIKU + 99), near(201 - HAIKU)], name);
+    assert.deepEqual(book(w), ["RESERVED", 2, near(HAIKU + 99), near(201 - HAIKU)], name);
     w.text("C2", "10.2 กรัม"); assert.equal(w.visionCalls.length, calls, name); assert.equal(config(w).ai_day_count, 2, name); assert.equal(w.state("C2").status, "handover", name);
     const saved = id === 47 || (id === 44 && when === "after"); assert.match(w.staff.at(-1), saved ? /ทำต่อจากผลเดิม/ : /ไม่มีผลที่ตรงกับคำขอนั้น จึงไม่เรียกซ้ำ/, name); assert.match(w.staff.at(-1), new RegExp(`คำขอเดิม: RQ-20261228-[0-9a-f]{12} \\| สถานะการเรียก AI: LOST`), name); if (saved) assert.match(w.staff.at(-1), /เกรด 750 \| น้ำหนักที่ใช้ 10\.2/, name); noPriceTo(w, "C2");
+    w.minutes(42); w.text("Z", "สวัสดี"); assert.deepEqual(book(w), ["LOST", 2, near(HAIKU + 99), near(201 - HAIKU)], name);
     reopen(w); w.photo("C6"); w.text("C6", "10.6 กรัม"); own(w, ["C1", "C6"]); w.text("C2", "10.2 กรัม"); assert.equal(w.visionCalls.length, calls + 1, name);
   }
 });
 locked("Q08 a run that breaks off after the item was closed asks nothing again and blocks nobody", () => {
   const w = crowd(3), q = w.queue; w.stop = { id: 49, when: "after" }; w.flush(); assert.equal(w.visionCalls.length, 3); assert.deepEqual(asked(w), ids(3)); own(w, ids(3)); assert.equal(q.length, 6); assert.equal(config(w).ai_day_count, 3);
   const v = shipped(seen("gold", "750")); v.photo("A"); v.stop = { id: 31, when: "before" }; v.text("A", "10 กรัม"); for (let i = 0; i < 4; i++) v.text("B", "สวัสดี"); // nobody else needs the AI: told once, closed as LOST, money kept
-  assert.equal(v.staff.length, 1); assert.match(v.staff[0], /หยุดกลางคัน/); assert.deepEqual(book(v), ["LOST", 1, 99, 201]);
+  assert.equal(v.staff.length, 1); assert.match(v.staff[0], /หยุดกลางคัน/); assert.deepEqual(book(v), ["RESERVED", 1, 99, 201]);
+  v.minutes(42); for (let i = 0; i < 4; i++) v.text("B", "สวัสดี"); assert.equal(v.staff.length, 2); assert.match(v.staff[1], /รายการก่อนหน้าหยุดกลางคัน/); assert.deepEqual(book(v), ["LOST", 1, 99, 201]);
 });
 locked("Q09 not enough money for the next item: the AI stops, staff get the item with the reason, the queue goes on", () => {
   const w = crowd(5, { config: { ai_month: "2026-12", ai_month_count: 20, ai_month_thb: 200.88 } }).flush(); // 99 must stay free: enough for one request at a time, until the real costs eat it
@@ -1049,7 +1051,7 @@ locked("R07 a run stopped before or after any module, then everything delivered 
 locked("R08 the list says which request asked about which item, and how it ended", () => {
   const w = crowd(4); w.fail.vision = (n) => n === 2; w.flush(); const c = config(w); assert.equal(clean(w).length, 2); assert.equal(clean(w)[0], `${w.state("C1").item_id}:${w.state("C1").request_id}:DONE`);
   assert.match(clean(w)[1], new RegExp(`^${w.state("C2").item_id}:RQ-.*:FAILED$`)); assert.ok(clean(w)[1].includes(c.ai_job_request)); toStaff(w, ["C3", "C4"], /หยุดใช้ AI ไว้/);
-  const v = shipped(seen("gold", "750")); v.photo("A"); v.stop = { id: 31, when: "before" }; v.text("A", "10 กรัม"); assert.match(clean(v)[0], /:RESERVED$/); v.photo("B"); assert.match(clean(v)[0], /:LOST$/); reopen(v, 0.01); v.text("B", "20 กรัม"); assert.deepEqual(clean(v).map((x) => x.split(":")[2]), ["LOST", "DONE"]);
+  const v = shipped(seen("gold", "750")); v.photo("A"); v.stop = { id: 31, when: "before" }; v.text("A", "10 กรัม"); assert.match(clean(v)[0], /:RESERVED$/); v.photo("Z"); assert.match(clean(v)[0], /:RESERVED$/, "young: may be at work"); v.minutes(42); v.photo("B"); assert.match(clean(v)[0], /:LOST$/); reopen(v, 0.01); v.text("B", "20 กรัม"); assert.deepEqual(clean(v).map((x) => x.split(":")[2]), ["LOST", "DONE"]);
 });
 locked("R09 a stored result of another request or another item is never shown as this item's result", () => {
   for (const [field, value] of [["request_id", "RQ-20261228-000000000000"], ["request_id", undefined], ["item_id", "KR-20261228-000000000000"]]) {
@@ -1059,7 +1061,7 @@ locked("R09 a stored result of another request or another item is never shown as
 });
 
 locked("R15 the run that finds a broken one marks it LOST for good, also when it books its own request or repeats the same item", () => {
-  const w = shipped(seen("gold", "750")); w.photo("A"); w.photo("B"); w.stop = { id: 31, when: "before" }; w.text("A", "10 กรัม"); w.text("B", "20 กรัม"); assert.deepEqual(clean(w).map((x) => x.split(":")[2]), ["LOST"], "found and refused in the same run"); reopen(w); w.photo("D"); w.text("D", "20 กรัม"); assert.deepEqual(clean(w).map((x) => x.split(":")[2]), ["LOST", "DONE"]); w.photo("C"); assert.deepEqual(clean(w).map((x) => x.split(":")[2]), ["LOST", "DONE"]);
+  const w = shipped(seen("gold", "750")); w.photo("A"); w.stop = { id: 31, when: "before" }; w.text("A", "10 กรัม"); w.minutes(20); w.photo("B"); w.minutes(22); w.text("B", "20 กรัม"); assert.deepEqual(clean(w).map((x) => x.split(":")[2]), ["LOST"], "found and refused in the same run"); reopen(w); w.photo("D"); w.text("D", "20 กรัม"); assert.deepEqual(clean(w).map((x) => x.split(":")[2]), ["LOST", "DONE"]); w.photo("C"); assert.deepEqual(clean(w).map((x) => x.split(":")[2]), ["LOST", "DONE"]);
   const v = shipped(seen("gold", "750")); v.photo("A"); v.stop = { id: 31, when: "after" }; v.text("A", "10 กรัม"); v.text("A", "10 กรัม"); assert.equal(v.visionCalls.length, 1); assert.match(v.staff.at(-1), /สถานะการเรียก AI: LOST/);
 });
 locked("R16 a message of last month delivered again after a request of the new month is still the same item", () => {
@@ -1375,7 +1377,7 @@ const NOTICES = {
   "old result": [seen("gold", "750"), (w) => { w.photo("A"); w.stop = { id: 44, when: "after" }; w.text("A", "10 กรัม"); w.text("Z", "x"); }, (w) => w.text("A", "10 กรัม")],
   "fresh report": [seen("gold", "750"), (w) => w.photo("A"), (w) => w.text("A", "10 กรัม")],
   "report after the metal was named": [UNREAD_METAL, (w) => { w.photo("A"); w.text("A", "10 กรัม"); }, (w) => w.text("A", "ทอง 18K")],
-  "job left open": [seen("gold", "750"), (w) => { w.photo("A"); w.stop = { id: 31, when: "after" }; w.text("A", "10 กรัม"); }, (w) => w.text("B", "สวัสดี")],
+  "job left open": [seen("gold", "750"), (w) => { w.photo("A"); w.stop = { id: 31, when: "after" }; w.text("A", "10 กรัม"); w.minutes(42); }, (w) => w.text("B", "สวัสดี")],
 };
 const noticeRun = ([vision, before, step]) => { const w = shipped(vision), ran = []; const call = w.call.bind(w); w.call = (m, ctx) => { ran.push(m); return call(m, ctx); }; before(w); w.queue = []; step(w); const [event] = w.queue; w.queue = null; ran.length = w.staff.length = w.sent.length = 0; return { w, event, ran, ai: w.visionCalls.length }; };
 const isStaff = (m) => m.module === "telegram:SendReplyMessage";
@@ -1421,7 +1423,7 @@ locked("TR.5 the note cannot be written, wiped or closed: the customer is served
   const w = stoppedBeforeSending(); w.fail.module = note(SHUT); w.text("C", "สวัสดี"); assert.equal(w.staff.length, 2); assert.match(w.staff[0], FOLLOW); assert.match(w.staff[1], /ปิดข้อความค้างไม่สำเร็จ.*\nPSID: A$/);
 });
 locked("TR.6 a job left open is closed before staff are told: AI stays off, money stays booked, and a second break is followed up once", () => {
-  for (const when of ["before", "after"]) { const w = shipped(seen("gold", "750")); w.photo("A"); w.stop = { id: 31, when: "after" }; w.text("A", "10 กรัม"); const thb = config(w).ai_month_thb; w.stop = { id: 325, when }; w.text("B", "สวัสดี"); assert.equal(config(w).ai_job_status, "LOST"); assert.equal(config(w).ai_month_thb, thb); assert.notEqual(config(w).ai_hold, "OK");
+  for (const when of ["before", "after"]) { const w = shipped(seen("gold", "750")); w.photo("A"); w.stop = { id: 31, when: "after" }; w.text("A", "10 กรัม"); const thb = config(w).ai_month_thb; w.minutes(42); w.stop = { id: 325, when }; w.text("B", "สวัสดี"); assert.equal(config(w).ai_job_status, "LOST"); assert.equal(config(w).ai_month_thb, thb); assert.notEqual(config(w).ai_hold, "OK");
     w.photo("C"); w.text("C", "10 กรัม"); assert.equal(w.visionCalls.length, 1); assert.equal(config(w).ai_job_status, "LOST"); const told = w.staff.filter((t) => FOLLOW.test(t)); assert.equal(told.length, 1); assert.match(told[0], /PSID: A\n/); assert.equal(config(w).ai_month_thb, thb); }
 });
 unlocked("TR.7 a report with an approve button, cut off before it was written down: the button sends no price", () => {
@@ -1445,4 +1447,115 @@ both("TR.10 Make's rules for wiring: whole numbers for modules and router arms, 
   for (const m of mods) { assert.ok(Number.isInteger(m.id) && m.id > 0); assert.equal([m.root, m.follows, m.parent].filter((x) => x !== undefined).length, 1, `${m.id}`); if (m.follows !== undefined) assert.ok(ids.has(m.follows), `${m.id}`); if (m.parent) { assert.ok(ids.has(m.parent.moduleId), `${m.id}`); if (m.parent.kind === "route") (arms[m.parent.moduleId] ??= []).push(m.parent.index); } }
   for (const [router, list] of Object.entries(arms)) assert.deepEqual(list.sort((a, b) => a - b), list.map((_, i) => i), `router ${router}`);
   const at = (id) => mods.find((m) => m.id === id).parent.index, entry = [326, 900, 379, 800, 903, 3, 904].map(at); assert.deepEqual(entry, [...entry].sort((a, b) => a - b), "job left open, leftover note, unread, staff echoes, note, the work, wipe"); assert.equal(at(904), arms[2].length - 1);
+});
+
+// ---- RC: two runs side by side, a run that comes back late, a lock left behind (2026-12-30, E1 and E2).
+// ON = one event at a time, in both orders. OFF = the first run is held before each of its steps in turn while the other
+// goes through to its end, in both orders, and both in step. The simulator shows orders, not how often Make runs into them.
+const RC = { ON: true, OFF: false }, MIN = (w) => w.now.getTime() / 1000;
+const drain = (run) => { for (const _ of run); };
+const eachOrder = (sequential, make, acts, check) => {
+  let tried = 0; const start = () => { const w = make(); w.queue = []; for (const act of acts) act(w); const hooks = w.queue; w.queue = null; return [w, hooks]; };
+  const done = (w, at) => { tried++; check(w, at); };
+  if (sequential) for (const [x, y] of [[0, 1], [1, 0]]) { const [w, h] = start(); drain(w.run(h[x])); drain(w.run(h[y])); done(w, `one after the other, ${x} first`); }
+  else { for (const [x, y] of [[0, 1], [1, 0]]) for (let held = 1; ; held++) { const [w, h] = start(), a = w.run(h[x]); let over = false; for (let i = 0; i < held && !over; i++) over = a.next().done; if (over) break; drain(w.run(h[y])); drain(a); done(w, `${x} held at step ${held}`); }
+    const [w, h] = start(); w.queue = h; w.flush({ sequential: false }); done(w, "in step"); }
+  return tried;
+};
+const photoOf = (mid) => (w, id = "A") => w.event(id, PIC(mid)), textOf = (mid, text) => (w, id = "A") => w.event(id, { mid, text }), echoOf = (mid) => (w, id = "A") => w.event(id, { mid, text: "ค่ะ", is_echo: true });
+const inUse = (w, mid, id = "A") => JSON.stringify(w.visionCalls).includes(`/${mid}.jpg`) || (["waiting_weight", "waiting_purity"].includes(w.state(id)?.status) && JSON.stringify(w.state(id)).includes(`/${mid}.jpg`));
+const NOT_USED = /รูปที่ระบบไม่ได้ใช้ประเมิน|ลูกค้าส่งรูปเพิ่มระหว่างประเมิน/;
+const staffKnow = (w, from, about, id = "A") => w.staff.slice(from).some((t) => new RegExp(`PSID: ${id}(\\n|$)`).test(t) && about.test(t));
+const aiOpen = (w) => { const c = config(w); assert.ok(["OK", "", undefined].includes(c.ai_hold), `ai_hold: ${c.ai_hold}`); assert.notEqual(c.ai_job_status, "RESERVED"); assert.notEqual(c.ai_job_status, "LOST"); };
+const readyFor = (...who) => () => { const w = shipped(seen("gold", "750")); w.aiSeconds = 20; for (const id of who) photoOf(`p${id}`)(w, id); return w; };
+const servedByAi = (w, id) => { const n = w.visionCalls.length; photoOf(`later${id}`)(w, id); textOf(`w${id}later`, "7 กรัม")(w, id); assert.equal(w.visionCalls.length, n + 1, `${id} gets no AI`); assert.equal(w.state(id).status, "staff_review"); };
+
+for (const [mode, sequential] of Object.entries(RC)) {
+  locked(`RC.A ${mode}: two customers send their weight at once: one AI request at a time, nothing mixed, nobody loses the AI over the other`, () => {
+    const n = eachOrder(sequential, readyFor("A", "B"), [(w) => textOf("wA", "10 กรัม")(w, "A"), (w) => textOf("wB", "20 กรัม")(w, "B")], (w, at) => {
+      assert.equal(w.aiMax, 1, at); assert.equal(new Set(w.order).size, w.order.length, at); aiOpen(w); assert.equal(w.staff.filter((t) => /รายการก่อนหน้าหยุดกลางคัน/.test(t)).length, 0, at);
+      for (const [id, grams] of [["A", 10], ["B", 20]]) { const s = w.state(id), h = w.history().filter((x) => x.psid === id); assert.match(s.status, /^(staff_review|handover)$/, at); assert.ok(w.staff.some((t) => t.includes(s.item_id) && t.includes(`PSID: ${id}`)), at); if (s.status === "staff_review") assert.deepEqual(h.map((x) => [x.item_id, x.weight_grams]), [[s.item_id, grams]], at); }
+      if (sequential) assert.equal(w.visionCalls.length, 2, at); else assert.ok(w.visionCalls.length >= 1, at); servedByAi(w, "C");
+    });
+    assert.ok(n >= (sequential ? 2 : 30));
+  });
+  locked(`RC.A2 ${mode}: a message of B while the AI works for A: A's job is not called broken and the AI stays open for everybody`, () => {
+    eachOrder(sequential, readyFor("A"), [(w) => textOf("wA", "10 กรัม")(w, "A"), (w) => textOf("h1", "สวัสดี")(w, "B")], (w, at) => { assert.equal(w.visionCalls.length, 1, at); assert.equal(w.state("A").status, "staff_review", at); aiOpen(w); assert.ok(!w.staff.some((t) => /รายการก่อนหน้าหยุดกลางคัน/.test(t)), at); assert.deepEqual(book(w).slice(0, 2), ["DONE", 1], at); servedByAi(w, "C"); });
+  });
+  locked(`RC.B ${mode}: a photo while the AI works: the AI got it, it opens the next item, or staff are told that it was not used`, () => {
+    eachOrder(sequential, readyFor("A"), [textOf("wA", "10 กรัม"), photoOf("extra")], (w, at) => { assert.ok(w.visionCalls.length === 1 || staffKnow(w, 0, /อาจยังไม่ได้ประมวลผล/), `${at}: the weight is gone and nobody knows`); aiOpen(w); assert.ok(inUse(w, "extra") || staffKnow(w, 0, NOT_USED) || staffKnow(w, 0, /อาจยังไม่ได้ประมวลผล/), `${at}: the photo is gone and nobody knows`); });
+  });
+  locked(`RC.D ${mode}: staff answer while the bot works: their pause holds, and it ends on time`, () => {
+    for (const [name, make, act] of [["weight", readyFor("A"), textOf("wA", "10 กรัม")], ["question", () => shipped(null), textOf("g1", GOLD)]]) eachOrder(sequential, make, [echoOf("e1"), act], (w, at) => {
+      assert.ok(w.state("A").human_until_ts > MIN(w), `${name}, ${at}: the pause is gone`); const n = w.sent.length; textOf("g8", GOLD)(w); assert.equal(w.sent.length, n, `${name}, ${at}: the bot speaks next to staff`);
+      w.minutes(125); textOf("g9", GOLD)(w); assert.equal(w.sent.length, n + 1, `${name}, ${at}: not back after the pause`); });
+  });
+  locked(`RC.H ${mode}: what a run read before never overwrites what another run saved`, () => {
+    eachOrder(sequential, () => shipped(null), [textOf("g1", GOLD), photoOf("p1")], (w, at) => assert.ok(inUse(w, "p1") || staffKnow(w, 0, /อาจยังไม่ได้ประมวลผล/), `question and photo, ${at}`));
+    eachOrder(sequential, readyFor("A"), [textOf("wA", "10 กรัม"), textOf("g1", GOLD)], (w, at) => { assert.ok(w.visionCalls.length ? /^(staff_review|handover)$/.test(w.state("A").status) : w.state("A").status === "handover" || staffKnow(w, 0, /อาจยังไม่ได้ประมวลผล/), `weight and question, ${at}: ${w.state("A").status}`); });
+    // the session ran out while the AI worked, and the customer opened a new item
+    if (!sequential) { const w = readyFor("A")(); w.minutes(29); w.queue = []; textOf("wA", "10 กรัม")(w); const run = w.run(w.queue[0]); w.queue = null; while (!w.visionCalls.length) run.next(); w.minutes(5); photoOf("next")(w); const item = w.state("A").item_id; drain(run); assert.equal(w.state("A").item_id, item); assert.equal(w.state("A").status, "waiting_weight"); assert.ok(inUse(w, "next")); assert.ok(staffKnow(w, 0, NOT_USED)); }
+  });
+  locked(`RC.K ${mode}: 100 customers at once: every photo and weight stays with its customer, and everybody gets the AI's report or staff`, () => {
+    const w = shipped(seen("gold", "750")), all = ids(100); w.aiSeconds = 20; w.queue = []; for (const id of all) w.photo(id); w.flush({ sequential }); for (const id of all) assert.match(w.state(id).photo_url, new RegExp(`cdn\\.test/${id}/`), id);
+    w.queue = []; for (const id of all) w.text(id, `${grams(id)} กรัม`); w.flush({ sequential }); assert.equal(w.aiMax, 1); aiOpen(w); const served = [...new Set(asked(w))]; assert.equal(served.length, w.visionCalls.length); own(w, served); if (sequential) assert.equal(served.length, 10, "the daily limit");
+    else assert.ok(served.length >= 1); toStaff(w, all.filter((id) => !served.includes(id)), /AI/); assert.equal(new Set(all.map((id) => w.state(id).item_id)).size, 100); assert.equal(w.history().length, served.length); assert.ok(w.sent.every((m) => !/บาท/.test(m.text)));
+    for (const t of w.staff) { const who = all.filter((id) => t.includes(w.state(id).item_id)); assert.ok(who.length <= 1); if (who.length) assert.match(t, new RegExp(`PSID: ${who[0]}(\\n|$)`)); }
+  });
+  unlocked(`RC.G ${mode}: the price of one item is approved twice at once: it goes out once, and both people hear what happened`, () => {
+    eachOrder(sequential, pilot1, [(w) => w.press(w.buttons[0], { from: 777 }), (w) => w.press(w.buttons[0], { from: 888 })], (w, at) => { assert.equal(quoted(w).length, 1, at); assert.equal(w.history()[0].delivery, "staff_approved", at); assert.equal(w.staff.length, 3, `${at}: report and two answers`); w.press(w.buttons[0]); w.minutes(30); w.press(w.buttons[0]); assert.equal(quoted(w).length, 1, at); });
+    const w = pilot1(); w.queue = []; for (let i = 0; i < 5; i++) w.press(w.buttons[0], { from: i % 2 ? 777 : 888 }); w.flush({ sequential }); assert.equal(quoted(w).length, 1); assert.equal(w.staff.length, 6);
+  });
+  unlocked(`RC.D2 ${mode}: staff answered while the AI worked: a later approval sends nothing`, () => {
+    eachOrder(sequential, () => { const w = world(seen("gold", "750"), { mode: PILOT }); w.photo("A"); w.minutes(1); return w; }, [textOf("wA", "10 กรัม"), echoOf("e1")], (w, at) => { w.minutes(45); if (w.buttons.length) w.press(w.buttons[0]); assert.equal(quoted(w).length, 0, at); });
+  });
+}
+locked("RC.C ON: two photos in a row stay in one item, in both orders and in the middle of an item", () => {
+  eachOrder(true, () => shipped(seen("gold", "750")), [photoOf("p1"), photoOf("p2")], (w, at) => { assert.ok(inUse(w, "p1") && inUse(w, "p2"), at); textOf("w1", "10 กรัม")(w); assert.match(JSON.stringify(w.visionCalls), /p1\.jpg.*p2\.jpg|p2\.jpg.*p1\.jpg/); });
+  eachOrder(true, readyFor("A"), [photoOf("p2"), photoOf("p3")], (w, at) => assert.ok(["pA", "p2", "p3"].every((m) => inUse(w, m)), at));
+});
+const photoLost = (w, mids) => mids.filter((m) => !inUse(w, m) && !w.staff.some((t) => NOT_USED.test(t) || /อาจยังไม่ได้ประมวลผล/.test(t)));
+locked("RC.C OFF: two photos at once: a photo can only be lost unseen while both runs stand between their last read and their write", () => {
+  for (const [make, mids, save] of [[() => shipped(null), ["p1", "p2"], 13], [readyFor("A"), ["p2", "p3"], 14]]) { const bad = []; eachOrder(false, make, mids.map((m) => photoOf(m)), (w, at) => { if (photoLost(w, mids).length) bad.push(at); }); assert.ok(bad.length <= 3, `${save}: ${bad.join(", ")}`); }
+});
+nodeTest("[SHIPPED] RC.C2 OFF: two photos at once are never lost unseen", { todo: "FAIL: needs a conditional write, which Make's Data Store does not document" }, () => {
+  group = "SHIPPED"; for (const [make, mids] of [[() => shipped(null), ["p1", "p2"]], [readyFor("A"), ["p2", "p3"]]]) eachOrder(false, make, mids.map((m) => photoOf(m)), (w, at) => assert.deepEqual(photoLost(w, mids), [], at));
+});
+nodeTest("[SHIPPED] RC.A3 OFF: a customer whose greeting runs next to another customer's message is not paused", { todo: "FAIL: two runs share one note; the pause lasts 30 minutes at most and staff get every message meanwhile" }, () => {
+  group = "SHIPPED"; eachOrder(false, readyFor("A"), [(w) => textOf("wA", "10 กรัม")(w, "A"), (w) => textOf("h1", "สวัสดี")(w, "B")], (w, at) => { const n = w.sent.length; textOf("g1", GOLD)(w, "B"); assert.equal(w.sent.length, n + 1, at); });
+});
+nodeTest("[SHIPPED] RC.D3 OFF: a staff reply next to a new photo always keeps its pause", { todo: "FAIL: needs a conditional write, which Make's Data Store does not document" }, () => {
+  group = "SHIPPED"; eachOrder(false, () => shipped(null), [echoOf("e1"), photoOf("p1")], (w, at) => assert.ok(w.state("A").human_until_ts > MIN(w), at));
+});
+locked("RC.E ON: a run broke off with its job open: young = told once and left open, old = LOST, and its message never asks the AI again", () => {
+  const w = readyFor("A", "B")(); w.stop = { id: 31, when: "after" }; textOf("wA", "10 กรัม")(w); const job = config(w).ai_job_request;
+  for (let i = 0; i < 4; i++) { w.minutes(10); w.text("Z", "สวัสดี"); assert.equal(config(w).ai_job_status, "RESERVED", `${(i + 1) * 10} minutes`); } assert.equal(w.staff.length, 1); assert.match(w.staff[0], /งาน AI ของลูกค้ารายนี้ยังไม่ปิด/); assert.match(w.staff[0], /PSID: A\n/);
+  w.minutes(2); w.text("Z", "สวัสดี"); assert.equal(config(w).ai_job_status, "LOST"); assert.equal(w.staff.length, 2); assert.equal(config(w).ai_month_thb, 99, "the money stays booked"); reopen(w); servedByAi(w, "C"); assert.notEqual(config(w).ai_job_request, job); textOf("wA", "10 กรัม")(w); assert.equal(w.visionCalls.length, 2); aiOpen(w);
+});
+locked("RC.E OFF: a job comes back after another one has started: it changes nothing of the new one, and staff hear of it", () => {
+  for (const answer of [seen("gold", "750"), seen("unknown", ""), "x"]) { const w = readyFor("A", "C")(); w.queue = []; textOf("wA", "10 กรัม")(w); const old = w.run(w.queue[0]); w.queue = null; while (!w.visionCalls.length) old.next();
+    w.minutes(42); w.text("Z", "สวัสดี"); assert.equal(config(w).ai_job_status, "LOST"); reopen(w); photoOf("c2")(w, "C"); w.queue = []; textOf("wC", "20 กรัม")(w, "C"); const now = w.run(w.queue[0]); w.queue = null; while (config(w).ai_job_status !== "RESERVED") now.next();
+    const before = structuredClone(config(w)), n = w.staff.length; w.vision = answer; drain(old); const after = config(w); for (const f of Object.keys(before).filter((x) => /^ai_/.test(x))) assert.deepEqual(after[f], before[f], f); assert.ok(w.staff.slice(n).some((t) => /ไม่ใช่คำขอนี้แล้ว/.test(t) && /PSID: A/.test(t))); assert.ok(!w.staff.some((t) => /เกินเวลา/.test(t)), "in time when it booked: finished once, not handed over on top"); assert.ok(w.sent.filter((m) => m.to === "A").length <= 2, "one question for the photo, one answer to the weight"); if (answer?.metal_type === "gold") assert.equal(w.state("A").status, "staff_review");
+    w.vision = seen("gold", "750"); drain(now); assert.deepEqual(book(w).slice(0, 2), ["DONE", 2]); assert.equal(w.state("C").status, "staff_review"); }
+});
+locked("RC.F ON: a lock left behind: staff take over while it is young, one item takes it over when it is old, and again if that one breaks off too", () => {
+  const w = readyFor("A", "B")(); w.stop = { id: 491, when: "after" }; textOf("wA", "10 กรัม")(w); assert.ok(w.db.__DS_STATE__.has("ai_lock:2026-12:1")); textOf("wB", "20 กรัม")(w, "B"); assert.equal(w.visionCalls.length, 0); toStaff(w, ["B"], /ล็อก ai_lock:2026-12:1/);
+  w.minutes(42); photoOf("p3")(w, "C"); const again = w.scenario.modules.find((m) => m.label === "รับช่วงล็อกที่ค้าง (สร้างได้ครั้งเดียว)").id; w.stop = { id: again, when: "after" }; textOf("wC", "30 กรัม")(w, "C"); assert.equal(w.visionCalls.length, 0); photoOf("p4")(w, "D"); textOf("wD", "40 กรัม")(w, "D"); assert.equal(w.visionCalls.length, 0, "taken over a moment ago"); toStaff(w, ["D"], /ล็อก/);
+  w.minutes(42); servedByAi(w, "E"); servedByAi(w, "F"); assert.equal(config(w).ai_month_count, 2); assert.equal(w.aiMax, 1);
+  const old = readyFor("A")(); old.db.__DS_STATE__.set("ai_lock:2026-12:1", { record_key: "ai_lock:2026-12:1", page_id: "__PAGE_ID__", status: "ai_lock", expires_ts: 0, created_at: NOW }); textOf("wA", "10 กรัม")(old); assert.equal(old.visionCalls.length, 1, "a lock of the version before, which had no end");
+});
+locked("RC.F OFF: an old lock is taken over by one run only, and its owner, back late, neither asks the AI nor books anything", () => {
+  const left = () => { const w = readyFor("Z")(); w.stop = { id: 491, when: "after" }; textOf("wZ", "5 กรัม")(w, "Z"); w.minutes(42); for (const id of ["A", "B"]) photoOf(`p${id}`)(w, id); return w; };
+  eachOrder(false, left, [(w) => textOf("wA", "10 กรัม")(w, "A"), (w) => textOf("wB", "20 กรัม")(w, "B")], (w, at) => { assert.equal(w.aiMax, 1, at); assert.ok(w.visionCalls.length >= 1, at); assert.equal(config(w).ai_month_count, w.visionCalls.length, at); aiOpen(w); for (const id of ["A", "B"]) assert.match(w.state(id).status, /^(staff_review|handover)$/, at); });
+  // A has just taken the turn and stands still for 42 minutes; meanwhile B takes the old lock over and is served
+  const w = readyFor("A")(), call = w.call.bind(w); let before; w.call = (m, ctx) => { const out = call(m, ctx); if (m.id === 491 && !before) { before = true; w.minutes(42); servedByAi(w, "B"); before = structuredClone(config(w)); } return out; }; textOf("wA", "10 กรัม")(w); assert.equal(w.visionCalls.length, 1); assert.deepEqual(book(w), [before.ai_job_status, before.ai_day_count, before.ai_month_thb, before.ai_month_left_thb]); toStaff(w, ["A"], /จองวงเงิน AI ไม่สำเร็จ/);
+});
+locked("RC.I a pause belongs to one customer: another customer's pause neither extends nor ends it", () => {
+  const w = shipped(null), broken = (id, mid) => { w.fail.read = STATE; textOf(mid, GOLD)(w, id); w.fail = {}; }, answered = (id, mid) => { const n = w.sent.length; textOf(mid, GOLD)(w, id); return w.sent.length > n; };
+  broken("A", "a1"); w.minutes(20); broken("B", "b1"); assert.deepEqual([answered("A", "a2"), answered("B", "b2"), answered("C", "c1")], [false, false, true]); w.minutes(11); assert.deepEqual([answered("A", "a3"), answered("B", "b3")], [true, false]); w.minutes(20); assert.equal(answered("B", "b4"), true);
+  const v = shipped(null); v.fail.module = 904; textOf("g1", GOLD)(v); v.fail = {}; textOf("g2", GOLD)(v); assert.equal(v.sent.length, 2, "only the wiping of the note had failed: the customer is served");
+});
+locked("RC.J more photos than an item can hold: staff are told, in one message or one by one", () => {
+  for (const send of [(w) => w.photo("A", 5), (w) => { for (const m of ["p1", "p2", "p3", "p4"]) photoOf(m)(w); }, (w) => { w.photo("A", 2); w.photo("A", 2); }]) { const w = shipped(seen("gold", "750")); send(w); assert.equal(w.staff.length, 1); assert.match(w.staff[0], /เกิน 3 รูป/); assert.match(w.staff[0], /PSID: A\n/); assert.ok(w.state("A").photo_url_3); w.text("A", "10 กรัม"); assert.equal(w.visionCalls.length, 1); }
+  const w = shipped(null); w.photo("A"); w.photo("A", 2); assert.equal(w.staff.length, 0); assert.ok(w.state("A").photo_url_2 && w.state("A").photo_url_3, "both photos of the second message are kept");
 });

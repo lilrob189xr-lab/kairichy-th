@@ -18,6 +18,9 @@ const GRAPH = "https://graph.facebook.com/__GRAPH_VERSION__";
 const MAX_PRICE_AGE_SEC = 86400;
 const SESSION_SEC = 1800; // 30 minutes to answer
 const HUMAN_PAUSE_SEC = 1800; // bot stays quiet after staff reply
+// Make ends a run after 40 minutes at most (help.make.com, "Maximum scenario execution time"; this organization's licence says
+// 40 too). So a run may close its own AI job for 40 minutes, and nobody else may touch that job for a minute longer.
+const RUN_MAX_SEC = 2400, LEASE_SEC = RUN_MAX_SEC + 60;
 const PENDING_SEC = 7200; // staff approval window; gold questions stay quiet meanwhile
 const MAX_PER_DAY = 5; // new appraisals per customer per 24 h
 const MAX_TOKENS = 2000;
@@ -242,6 +245,9 @@ const lateIds = (build) => { const keep = nextId; nextId = () => late++; const o
 // ids of their own for the note of the run, so that no id that existed before it changes
 let noteId = 900;
 const noteIds = (build) => { const keep = late; late = noteId; const out = lateIds(build); noteId = late; late = keep; return out; };
+// and for those of 2026-12-30 (two runs side by side, a lock left behind): numbers from 1000 up
+let raceId = 1000;
+const raceIds = (build) => { const keep = late; late = raceId; const out = lateIds(build); raceId = late; late = keep; return out; };
 const handler = (id, directive) => add({ id: nextId(), module: `builtin:${directive}`, parent: { moduleId: id, kind: "errorHandler" }, config: directive === "Resume" ? { mapper: {} } : {} });
 const route = (moduleId, index, name, conditions) => ({ parent: { moduleId, kind: "route", index }, filter: { name, conditions } });
 const setVars = (at, vars) => add({ module: "util:SetVariables", ...at, config: { mapper: { variables: Object.entries(vars).map(([name, value]) => ({ name, value })) } } });
@@ -301,6 +307,17 @@ const saveState = (at, over, keep = QUOTA_FIELDS, who = SENDER, from = 3, then =
   failAlert(at.id, "Ignore", `[PRECIOUS AI] บันทึกสถานะไม่สำเร็จ: ${at.label}\nรายการ: ${over.item_id ?? `{{${from}.item_id}}`}\nPSID: ${e(who)}\n${then}`);
 };
 
+// a closed item keeps no photo links; an update cannot empty a field, so "-" stands for none
+const NO_PHOTOS = { photo_url: "-", photo_url_2: "-", photo_url_3: "-" };
+// Only what this run found out is written. What another run saved meanwhile (a staff reply, a photo) stays in the record.
+const patchState = (at, over, { key = e(SENDER), upsert = false, seen = 3 } = {}) => {
+  add({ module: "datastore:UpdateRecord", ...at, config: { parameters: { datastore: "__DS_STATE__" }, mapper: { key, upsert, data: { last_mid: e(MID), seen_mids: seenNow(seen), ...over } } } });
+  failAlert(at.id, "Ignore", `[PRECIOUS AI] บันทึกสถานะไม่สำเร็จ: ${at.label}\nรายการ: ${over.item_id ?? "{{3.item_id}}"}\nPSID: ${e(SENDER)}\nกรุณาดูแลลูกค้ารายนี้เองในกล่องข้อความเพจ ระบบจะไม่เรียก AI ซ้ำ`);
+};
+// A second look at a record, right before it is written. Make has no conditional write, so this makes the gap between
+// reading and writing one step wide; it does not close it.
+const readAgain = (at, store, key) => raceIds(() => { const id = nextId(); getRecord({ id, ...at }, store, key); return id; });
+
 // ==== 1. trigger and entry gate
 add({ id: 1, module: "gateway:CustomWebHook", label: "Webhook ใหม่ของ Precious AI", root: "main" });
 // Meta's one-time GET check has no body: a body here would be an unsigned message trying to get in
@@ -338,16 +355,21 @@ add({ id: 2, module: "builtin:BasicRouter", label: "ทางเข้า", foll
 // broken message is left to them, however often it comes again: part of the work, or an answer, may have gone out.
 // A run that broke off with an AI request open is closed and told by 326 and 325 below, with its item and its money. The
 // note stays until staff have been told, so a second break in between is followed up like any other.
+// "RESERVED" alone says only that somebody is at work. It counts as broken once it is older than any run can live.
+const JOB_OLD = `(${zero(`${CONFIG}.ai_job_at`)} < (${NOW} - ${LEASE_SEC}))`;
 const JOB_OPEN = `(${empty(`${CONFIG}.ai_job_status`)} = "RESERVED") & (${empty(`${CONFIG}.ai_job_psid`)} = ifempty(${CONFIG}.run_open; "-"))`;
 const OPEN_MID = `ifempty(${CONFIG}.run_open_mid; "-")`, BROKEN_MID = `ifempty(${CONFIG}.run_broken_mid; "-")`;
-const LEFT_MID = `if(${JOB_OPEN}; "-"; ${OPEN_MID})`, NO_NOTE = { run_open: "-", run_open_mid: "-" };
-const NOW_BROKEN = { ...NO_NOTE, run_broken_mid: e(`if(${OPEN_MID} = "-"; ${BROKEN_MID}; ${OPEN_MID})`) };
+// a job that is not old yet: its run is still at work, or it has just broken off, and nobody can tell which
+const JOB_YOUNG = `if(${JOB_OPEN}; if((${JOB_OLD}) | (${OPEN_MID} = "-") | (${OPEN_MID} = "AI"); "false"; "true"); "false")`;
+const LEFT_MID = `if((${JOB_OPEN}) & ((${OPEN_MID} != "AI") | (${JOB_OLD})); "-"; ${OPEN_MID})`, NO_NOTE = { run_open: "-", run_open_mid: "-" };
+const NOW_BROKEN = { ...NO_NOTE, run_broken_mid: e(`if((${OPEN_MID} = "-") | (${OPEN_MID} = "AI"); ${BROKEN_MID}; ${OPEN_MID})`) };
 const notBroken = [not(MID, e(OPEN_MID)), not(MID, e(BROKEN_MID))];
 const lost = (list) => `replace(${list}; ":RESERVED|"; ":LOST|")`;
-// a reservation that is still open when the next event starts belongs to a run that broke off (or sequential
-// processing is off). Staff are told once; its money stays booked; the queue goes on.
-add({ id: 326, module: "datastore:UpdateRecord", label: "ปิดรายการที่ค้าง (ยอดจองคงไว้)", ...route(2, 0, "มีรายการ AI ค้างจากรอบก่อน", [[is(empty(`${CONFIG}.ai_job_status`), "RESERVED")]]), config: { parameters: { datastore: "__DS_CONFIG__" }, mapper: { key: "precious_ai", upsert: false, data: { run_open: e(empty(`${CONFIG}.ai_job_psid`)), run_open_mid: e(`if(${OPEN_MID} = "-"; "AI"; ${OPEN_MID})`), ai_job_status: "LOST", ai_hold: "รายการหยุดกลางคัน ยืนยันต้นทุนจริงไม่ได้ ต้องตรวจยอดที่ OpenRouter ก่อนใช้ต่อ", ai_items: e(lost(empty(`${CONFIG}.ai_items`))), ai_items_prev: e(lost(empty(`${CONFIG}.ai_items_prev`))) } } } });
-useIds([327], () => staff({ id: 325, label: "แจ้งรายการที่ค้าง", follows: 326 }, `[PRECIOUS AI] รายการก่อนหน้าหยุดกลางคัน หรือ Sequential processing ปิดอยู่\nรายการ: ${e(empty(`${CONFIG}.ai_job_item`))}\nคำขอ: ${e(empty(`${CONFIG}.ai_job_request`))}\nPSID: ${e(empty(`${CONFIG}.ai_job_psid`))}\nไม่เรียก AI ซ้ำ และหยุดใช้ AI ทุกรายการจนกว่าเจ้าของจะตรวจยอด (ช่อง ai_hold)\nกรุณาตรวจและตอบลูกค้าเองในกล่องข้อความเพจ`));
+// a reservation older than LEASE_SEC belongs to a run that broke off, whoever writes next. Staff are told once; its money
+// stays booked; the queue goes on. A younger one may still be at work: it is left alone, and its note (below) tells staff
+// once, without a pause: if the run is alive its report follows.
+add({ id: 326, module: "datastore:UpdateRecord", label: "ปิดรายการที่ค้าง (ยอดจองคงไว้)", ...route(2, 0, "มีรายการ AI ค้างจากรอบก่อน", [[is(empty(`${CONFIG}.ai_job_status`), "RESERVED"), is(`if(${JOB_OLD}; "true"; "false")`, "true")]]), config: { parameters: { datastore: "__DS_CONFIG__" }, mapper: { key: "precious_ai", upsert: false, data: { run_open: e(empty(`${CONFIG}.ai_job_psid`)), run_open_mid: e(`if(${OPEN_MID} = "-"; "AI"; ${OPEN_MID})`), ai_job_status: "LOST", ai_hold: "รายการหยุดกลางคัน ยืนยันต้นทุนจริงไม่ได้ ต้องตรวจยอดที่ OpenRouter ก่อนใช้ต่อ", ai_items: e(lost(empty(`${CONFIG}.ai_items`))), ai_items_prev: e(lost(empty(`${CONFIG}.ai_items_prev`))) } } } });
+useIds([327], () => staff({ id: 325, label: "แจ้งรายการที่ค้าง", follows: 326 }, `[PRECIOUS AI] รายการก่อนหน้าหยุดกลางคัน (ค้างเกิน ${LEASE_SEC / 60} นาที นานกว่าที่ Make ให้หนึ่งรอบทำงาน)\nรายการ: ${e(empty(`${CONFIG}.ai_job_item`))}\nคำขอ: ${e(empty(`${CONFIG}.ai_job_request`))}\nPSID: ${e(empty(`${CONFIG}.ai_job_psid`))}\nไม่เรียก AI ซ้ำ และหยุดใช้ AI ทุกรายการจนกว่าเจ้าของจะตรวจยอด (ช่อง ai_hold)\nกรุณาตรวจและตอบลูกค้าเองในกล่องข้อความเพจ`));
 useIds([328], () => failAlert(326, "Ignore", `[PRECIOUS AI] ปิดรายการ AI ที่ค้างไม่สำเร็จ ระบบไม่เรียก AI จนกว่าจะปิดได้\nรายการ: ${e(empty(`${CONFIG}.ai_job_item`))}\nคำขอ: ${e(empty(`${CONFIG}.ai_job_request`))}\nPSID: ${e(empty(`${CONFIG}.ai_job_psid`))}\nกรุณาตรวจและตอบลูกค้าเองในกล่องข้อความเพจ`));
 // Meta may put many events in one delivery, and the flow reads the first. Everything else a customer sent, and a
 // first event of a kind the flow cannot read, is reported to staff. This comes before the first event is worked on,
@@ -415,18 +437,38 @@ const status = empty("3.status");
 // After a message that could not be read, the bot keeps out of that conversation for as long as a session lasts. An
 // answer to the next message could otherwise rest on an item, a photo or a weight that the bot never saw.
 const HOLD_LIST = `if(${zero(`${CONFIG}.read_hold_until_ts`)} > ${NOW}; ${empty(`${CONFIG}.read_hold_psids`)}; "")`;
-const HELD = `if(contains(${HOLD_LIST}; ${fmt("|@id|", { id: PSID })}); "true"; "false")`;
+// One entry per customer: |psid|@mark=end. The end stands there once another customer is added behind it; the last entry
+// ends at read_hold_until_ts. The mark names the message whose run broke off: when it is in seen_mids that run did reach its
+// end (only the note was left, or it was still at work), so there is nothing to pause for.
+const MARK = (mid) => `substring(sha256(${mid}; "hex"; "seen"); 0; 12)`;
+const myHold = (who) => `first(split(last(split("#" + ${HOLD_LIST}; ${fmt("|@id|", { id: who })})); "|"))`;
+const holdEnd = `if(contains(${myHold(PSID)}; "="); parseNumber(last(split(${myHold(PSID)}; "="))); ${zero(`${CONFIG}.read_hold_until_ts`)})`;
+const holdMark = `if(contains(${myHold(PSID)}; "@"); last(split(first(split(${myHold(PSID)}; "=")); "@")); "-")`;
+const HELD = `if(contains(${HOLD_LIST}; ${fmt("|@id|", { id: PSID })}) = false; "false"; if(${holdEnd} <= ${NOW}; "false"; if(contains(${empty("3.seen_mids")}; ${holdMark}); "false"; "true")))`;
+// a new entry behind the others. The one that was last gets its own end first, so nobody's pause grows with another's.
+const addHold = (who, mark = "") => { const last = fmt("|@id|$", { id: who }); return e(`if(contains(${HOLD_LIST} + "$"; ${mark ? `"$$"` : last}); ${HOLD_LIST}; ${HOLD_LIST} + if(${HOLD_LIST} = ""; ""; "=" + ${CONFIG}.read_hold_until_ts) + ${fmt("|@id|", { id: who })}${mark ? ` + "@" + ${mark}` : ""})`); };
 // the customer whose earlier message broke off: this event tells staff, and the bot does not go on with the item next to them
-const LEFT_HERE = `if(${LEFT_MID} = "-"; "false"; if(${empty(`${CONFIG}.run_open`)} = ${PSID}; "true"; "false"))`;
+// (unless that message is in seen_mids: then its run got as far as saving, and what comes now is worked on)
+const LEFT_HERE = `if(${LEFT_MID} = "-"; "false"; if((${empty(`${CONFIG}.run_open`)} = ${PSID}) & (contains(${empty("3.seen_mids")}; ${MARK(OPEN_MID)}) = false); "true"; "false"))`;
 noteIds(() => {
-  const [tell, shut, told, note, wipe] = Array.from({ length: 5 }, () => nextId()), who = empty(`${CONFIG}.run_open`), whoKey = fmt("|@id|", { id: who });
+  const [tell, shut, told, note, wipe] = Array.from({ length: 5 }, () => nextId()), who = empty(`${CONFIG}.run_open`);
   const aMessage = [image(1), TEXT].map((content) => [is(PAGE, "__PAGE_ID__"), is(ECHO, "false"), not(PSID, ""), not(MID, ""), not(content, ""), ...notBroken]);
   const keepNote = (id, label, at, data, onFail) => { add({ id, module: "datastore:UpdateRecord", label, ...at, config: { parameters: { datastore: "__DS_CONFIG__" }, mapper: { key: "precious_ai", upsert: false, data } } }); failAlert(id, "Resume", onFail); };
-  staff({ id: tell, label: "แจ้งข้อความที่ระบบหยุดกลางคัน", ...route(2, 0.5, "มีข้อความค้างจากรอบก่อน", [[not(LEFT_MID, "-")]]) }, `[PRECIOUS AI] ติดตาม: ระบบหยุดกลางคันขณะดูแลลูกค้ารายนี้ (เรื่องนี้อาจเคยได้รับแจ้งแล้ว)\nPSID: ${e(who)}\nลูกค้าอาจได้หรือไม่ได้รับคำตอบ กรุณาตรวจแชตและตอบลูกค้ารายนี้เอง บอทพักกับลูกค้ารายนี้ 30 นาที\nการส่งราคาให้ลูกค้า: BLOCKED`);
-  keepNote(shut, "ปิดข้อความค้างที่แจ้งแล้ว และพักบอทกับลูกค้ารายนี้ 30 นาที", { follows: tell }, { ...NOW_BROKEN, read_hold_psids: e(`if(contains(${HOLD_LIST}; ${whoKey}); ${HOLD_LIST}; ${HOLD_LIST} + ${whoKey})`), read_hold_until_ts: e(`${NOW} + ${SESSION_SEC}`) }, `[PRECIOUS AI] ปิดข้อความค้างไม่สำเร็จ อาจมีข้อความติดตามเรื่องเดิมอีก\nPSID: ${e(who)}`);
+  staff({ id: tell, label: "แจ้งข้อความที่ระบบหยุดกลางคัน", ...route(2, 0.5, "มีข้อความค้างจากรอบก่อน", [[not(LEFT_MID, "-")]]) }, `[PRECIOUS AI] ติดตาม: ระบบหยุดกลางคันขณะดูแลลูกค้ารายนี้ (เรื่องนี้อาจเคยได้รับแจ้งแล้ว)\nPSID: ${e(who)}\nลูกค้าอาจได้หรือไม่ได้รับคำตอบ กรุณาตรวจแชตและตอบลูกค้ารายนี้เอง บอทพักกับลูกค้ารายนี้ 30 นาที${e(`if(${who} = ${PSID}; newline + "ข้อความล่าสุดของลูกค้ารายนี้ (" + if(${image(1)} != ""; "รูป"; "ข้อความ") + " รหัส " + ifempty(${MID}; "${NO_DATA}") + ") อาจยังไม่ได้ประมวลผล"; "")`)}\nการส่งราคาให้ลูกค้า: BLOCKED`);
+  keepNote(shut, "ปิดข้อความค้างที่แจ้งแล้ว และพักบอทกับลูกค้ารายนี้ 30 นาที", { follows: tell }, { ...NOW_BROKEN, read_hold_psids: addHold(who, MARK(OPEN_MID)), read_hold_until_ts: e(`${NOW} + ${SESSION_SEC}`) }, `[PRECIOUS AI] ปิดข้อความค้างไม่สำเร็จ อาจมีข้อความติดตามเรื่องเดิมอีก\nPSID: ${e(who)}`);
   keepNote(told, "ปิดบันทึกของรายการ AI ที่แจ้งแล้ว", { follows: 325 }, NOW_BROKEN, `[PRECIOUS AI] ปิดบันทึกของรายการ AI ที่ค้างไม่สำเร็จ อาจมีข้อความติดตามเรื่องเดิมอีก\nPSID: ${e(empty(`${CONFIG}.ai_job_psid`))}`);
   keepNote(note, "จดว่ากำลังดูแลข้อความนี้", route(2, 3.5, "ข้อความลูกค้า", aMessage), { run_open: e(PSID), run_open_mid: e(MID) }, `[PRECIOUS AI] จดก่อนเริ่มดูแลข้อความไม่สำเร็จ ระบบทำงานต่อตามปกติ แต่ถ้าหยุดกลางคันจะไม่มีการแจ้งติดตาม\nPSID: ${e(PSID)}`);
   keepNote(wipe, "ดูแลข้อความนี้จบแล้ว", route(2, 9, "จบรอบ", aMessage), NO_NOTE, `[PRECIOUS AI] ลบบันทึกเมื่อจบรอบไม่สำเร็จ อาจมีข้อความติดตามเกินมา 1 ครั้ง ทั้งที่ข้อความนี้ดูแลจบแล้ว\nPSID: ${e(PSID)}`);
+});
+// The AI job of an earlier run is open and not old. Staff are told once, with the item; nothing is closed and nobody is
+// paused, because that run may be alive. The note is marked first ("AI"), so a break in here is followed up by 900 above.
+// The job itself is closed by its own run, or by 326 once it is too old to be alive.
+raceIds(() => {
+  const [mark, tell, done] = [nextId(), nextId(), nextId()], job = (f) => e(empty(`${CONFIG}.ai_job_${f}`));
+  const save = (id, label, at, data) => { add({ id, module: "datastore:UpdateRecord", label, ...at, config: { parameters: { datastore: "__DS_CONFIG__" }, mapper: { key: "precious_ai", upsert: false, data } } }); failAlert(id, "Resume", `[PRECIOUS AI] ${label}ไม่สำเร็จ อาจมีข้อความติดตามเรื่องเดิมอีก\nPSID: ${job("psid")}`); };
+  save(mark, "จดว่ากำลังแจ้งงาน AI ที่ยังไม่ปิด", route(2, 0.25, "งาน AI ของรอบก่อนยังไม่ปิด และยังไม่เก่า", [[is(JOB_YOUNG, "true")]]), { run_open: job("psid"), run_open_mid: "AI", run_broken_mid: e(OPEN_MID) });
+  staff({ id: tell, label: "แจ้งงาน AI ที่ยังไม่ปิด", follows: mark }, `[PRECIOUS AI] ติดตาม: งาน AI ของลูกค้ารายนี้ยังไม่ปิด อาจกำลังทำอยู่ หรือหยุดกลางคัน (เรื่องนี้อาจเคยได้รับแจ้งแล้ว)\nรายการ: ${job("item")}\nคำขอ: ${job("request")}\nPSID: ${job("psid")}\nถ้าไม่มีรายงานของรายการนี้ตามมา ให้ตรวจแชตและตอบลูกค้าเอง ระบบไม่เรียก AI ซ้ำ และยังไม่เรียก AI ให้รายการอื่นจนกว่างานนี้จะปิด\nการส่งราคาให้ลูกค้า: BLOCKED`);
+  save(done, "ปิดบันทึกของงาน AI ที่แจ้งแล้ว", { follows: tell }, NO_NOTE);
 });
 const SEEN = `if((${MID} != "") & contains(${empty("3.seen_mids")}; ${SEEN_MARK}); "true"; "false")`; // acted on before
 // when the customer sent it, by Meta's clock in milliseconds (0 = not known). What was sent before the photo that opened the item does not
@@ -462,7 +504,7 @@ latestIds(() => {
   staff({ id: alert, label: "แจ้งว่าอ่านสถานะสนทนาไม่ได้", follows: why }, notAnswered("อ่านสถานะสนทนาไม่ได้ ระบบไม่ได้ประมวลผลข้อความนี้",
     `${e(`if(ifempty(${LOOK}.exist; "unknown") = true; "มีสถานะเดิมอยู่ แต่อ่านไม่ได้"; "ตรวจไม่ได้ว่ามีสถานะเดิมหรือไม่")`)}${["type", "code", "message"].map((f) => `\nError ${f}: ${e(`ifempty(${why}.error_${f}; "${NO_DATA}")`)}`).join("")}`));
   add({ id: PAUSE, module: "datastore:UpdateRecord", label: "พักบอทกับลูกค้ารายนี้ 30 นาที", follows: alert, config: { parameters: { datastore: "__DS_CONFIG__" }, mapper: { key: "precious_ai", upsert: false, data: {
-    read_hold_psids: e(`if(${HELD} = "true"; ${HOLD_LIST}; ${HOLD_LIST} + ${fmt("|@id|", { id: PSID })})`), read_hold_until_ts: e(`${NOW} + ${SESSION_SEC}`),
+    read_hold_psids: addHold(PSID), read_hold_until_ts: e(`${NOW} + ${SESSION_SEC}`),
   } } } });
   add({ id: end, module: "builtin:Ignore", follows: PAUSE });
 });
@@ -472,7 +514,7 @@ const PLEASE_CHECK = "ขอบคุณค่ะ ทีมงานกำลั
 const handover = (id, at, why, over = {}, weight = `if(6.weight > 0; 6.weight; "ไม่มี")`, item = "3.item_id") => {
   staff({ id, label: "ส่งต่อพนักงาน", ...at }, `[PRECIOUS AI] ส่งต่อพนักงาน\nเหตุผล: ${why}\nรายการ: ${e(item ? `ifempty(${item}; "ไม่มี")` : `"ยังไม่เริ่มรายการ"`)}\nPSID: ${e(SENDER)}\nน้ำหนักที่แจ้ง: ${e(weight)}\nความพร้อมในการเสนอราคา: NOT_READY\nการส่งราคาให้ลูกค้า: BLOCKED`);
   customer({ id: id + 1, label: "แจ้งลูกค้าว่าส่งต่อ", follows: id }, PLEASE_CHECK);
-  saveState({ id: id + 2, label: "ปิดรายการ: ส่งต่อ", follows: id + 1 }, { status: "handover", handover_reason: why, expires_ts: e(`${NOW} + ${PENDING_SEC}`), ...(item ? { item_id: `{{${item}}}` } : {}), ...over });
+  patchState({ id: id + 2, label: "ปิดรายการ: ส่งต่อ", follows: id + 1 }, { status: "handover", ...NO_PHOTOS, handover_reason: why, expires_ts: e(`${NOW} + ${PENDING_SEC}`), ...(item ? { item_id: `{{${item}}}` } : {}), ...over });
 };
 
 // what an error handler does when a run cannot go on. Every module that can fail has one: Make switches a webhook
@@ -485,6 +527,7 @@ const usedToday = e(`if(${dayOver}; 0; ${zero("3.day_count")})`);
 // dated by the event itself, not by the clock: the same message delivered again on a later day keeps its number
 const SENT_AT = `if(${ev("timestamp")} = ""; now; parseDate(substring(${ev("timestamp")}; 0; 10); "X"))`;
 const idOf = (kind) => `${kind}-${e(`formatDate(${SENT_AT}; "YYYYMMDD"; "Asia/Bangkok")`)}-${e(`substring(sha256(${MID}; "hex"; ${SENDER}); 0; 12)`)}`;
+const idText = (kind) => `"${kind}-" + formatDate(${SENT_AT}; "YYYYMMDD"; "Asia/Bangkok") + "-" + substring(sha256(${MID}; "hex"; ${SENDER}); 0; 12)`; // the same, inside a formula
 const ITEM_ID = idOf("KR"); // one per item: it follows the item to the report, the button and the history
 const notSeen = cond(ITEM_ID, "text:notequal", e(`ifempty(3.item_id; "-")`)); // the photo that opened the current item, delivered again
 const newPhoto = [...fromCustomer, notSeen, is(OLDER, "false"), hasPhoto, is(LIVE_SESSION, "false"), cond(usedToday, "number:less", String(MAX_PER_DAY))];
@@ -492,16 +535,36 @@ const countToday = { day_ts: e(`if(${dayOver}; ${NOW}; ${zero("3.day_ts")})`), d
 
 customer({ id: 12, label: "ถามน้ำหนัก ชนิด ความบริสุทธิ์", ...route(5, 1, "รูปใหม่", [newPhoto]) },
   "ได้รับรูปแล้วค่ะ รบกวนแจ้งน้ำหนักเป็นกรัม และถ้าทราบ แจ้งชนิดโลหะกับตราประทับหรือเปอร์เซ็นต์ด้วยนะคะ\nเช่น 5.25 กรัม ทอง 18K\n\nถ้าไม่ทราบน้ำหนัก พิมพ์ว่า ไม่ทราบ ได้เลยค่ะ");
-saveState({ id: 13, label: "เริ่มรายการใหม่", follows: 12 }, {
-  status: "waiting_weight", photo_url: e(image(1)), photo_url_2: e(image(2)), photo_url_3: e(image(3)), photo_mid: e(MID), attempts: 0,
-  item_id: ITEM_ID, item_ts: e(SENT_TS),
-  expires_ts: e(`${NOW} + ${SESSION_SEC}`), ...countToday,
+// Photos as one text, a line each. An item keeps three; staff hear of any that is not kept or not used.
+const urlsOf = (r) => ["photo_url", "photo_url_2", "photo_url_3"].map((f) => `if(${empty(`${r}.${f}`)} = "-"; ""; ${empty(`${r}.${f}`)})`);
+const lines = (list) => list.map((x) => `if(${x} = ""; ""; ${x} + newline)`).join(" + ");
+const linesIn = (x) => `(length(split("#" + ${x} + "#"; newline)) - 1)`;
+const nth = (x, n) => e(`ifempty(get(split(${x}; newline); ${n}); "")`);
+const JUST_SENT = lines([1, 2, 3].map(image));
+const isLive = (r) => `(${empty(`${r}.status`)} = "waiting_weight") & (${zero(`${r}.expires_ts`)} > ${NOW}) & (${empty(`${r}.item_id`)} != "")`;
+const photoNotice = (at, why) => raceIds(() => staff({ id: nextId(), label: "แจ้งว่ามีรูปที่ไม่ได้ใช้", ...at }, `[PRECIOUS AI] ลูกค้าส่งรูปที่ระบบไม่ได้ใช้ประเมิน\nเหตุผล: ${why}\nรายการ: ${e(`ifempty(3.item_id; "รายการใหม่")`)}\nPSID: ${e(SENDER)}\nรหัสข้อความ: ${e(MID)}\nกรุณาดูรูปทั้งหมดในกล่องข้อความเพจ`));
+// The record is replaced as a whole here, so it is read once more first. If another photo opened an item meanwhile (two
+// photos at once), this one joins that item; if staff answered meanwhile, their pause is kept.
+const NEW_NOW = readAgain({ label: "อ่านสถานะอีกครั้งก่อนเริ่มรายการ", follows: 12 }, "STATE", e(SENDER)), JOIN = isLive(NEW_NOW);
+const joined = (theirs, mine) => e(`if(${JOIN}; ${theirs}; ${mine})`), inner = (x) => x.slice(2, -2);
+const OPENED = `if(${JOIN}; ${lines(urlsOf(NEW_NOW))}; "") + ${JUST_SENT}`;
+saveState({ id: 13, label: "เริ่มรายการใหม่", follows: NEW_NOW }, {
+  status: "waiting_weight", photo_url: nth(OPENED, 1), photo_url_2: nth(OPENED, 2), photo_url_3: nth(OPENED, 3), photo_mid: e(MID), attempts: 0,
+  item_id: joined(`${NEW_NOW}.item_id`, idText("KR")), item_ts: joined(`${NEW_NOW}.item_ts`, SENT_TS), human_until_ts: e(`if(${zero(`${NEW_NOW}.human_until_ts`)} > ${NOW}; ${NEW_NOW}.human_until_ts; "")`),
+  seen_mids: `|${e(SEEN_MARK)}${e(`substring(ifempty(${NEW_NOW}.seen_mids; ${empty("3.seen_mids")}); 0; ${(SEEN_KEPT - 1) * 13})`)}`,
+  expires_ts: e(`${NOW} + ${SESSION_SEC}`), day_ts: joined(`${NEW_NOW}.day_ts`, inner(countToday.day_ts)), day_count: joined(`${NEW_NOW}.day_count`, inner(countToday.day_count)),
 });
-saveState({ id: 14, label: "เพิ่มรูปในรายการเดิม (สูงสุด 3)", ...route(5, 2, "รูปเพิ่มระหว่างรอน้ำหนัก", [[...fromCustomer, notSeen, is(OLDER, "false"), hasPhoto, is(LIVE_SESSION, "true"), is(empty("3.photo_url_3"), "")]]) }, {
-  photo_url_2: e(`if(${empty("3.photo_url_2")} = ""; ${image(1)}; 3.photo_url_2)`),
-  photo_url_3: e(`if(${empty("3.photo_url_2")} = ""; ""; ${image(1)})`),
-  expires_ts: "{{3.expires_ts}}",
-}, STATE_FIELDS);
+const TOO_MANY = "เกิน 3 รูปในรายการเดียว ระบบใช้ 3 รูปแรก";
+photoNotice({ follows: 13, filter: { name: "มีรูปเกิน 3", conditions: [[cond(e(linesIn(OPENED)), "number:greater", "3")], [not(image(4), "")]] } }, TOO_MANY);
+// one more photo for the open item. It is written first and the AI list is read after that: either the request is in the
+// list by then (staff are told here), or the photo was there before the request and the report below names it.
+const ADD_NOW = readAgain({ label: "อ่านสถานะอีกครั้งก่อนเพิ่มรูป", ...route(5, 2, "รูปเพิ่มระหว่างรอน้ำหนัก", [[...fromCustomer, notSeen, is(OLDER, "false"), hasPhoto, is(LIVE_SESSION, "true")]]) }, "STATE", e(SENDER));
+const MORE = `${lines(urlsOf(ADD_NOW))} + ${JUST_SENT}`;
+patchState({ id: 14, label: "เพิ่มรูปในรายการเดิม (สูงสุด 3)", follows: ADD_NOW }, { photo_url_2: nth(MORE, 2), photo_url_3: nth(MORE, 3) }, { seen: ADD_NOW });
+const LIST_NOW = readAgain({ label: "ดูว่า AI เริ่มรายการนี้แล้วหรือยัง", follows: 14 }, "CONFIG", "precious_ai");
+const STARTED = `contains(${empty(`${LIST_NOW}.ai_items`)} + ${empty(`${LIST_NOW}.ai_items_prev`)}; "|" + ${empty("3.item_id")} + ":")`, STILL_OPEN = isLive(ADD_NOW);
+photoNotice({ follows: LIST_NOW, filter: { name: "รูปนี้ไม่ได้ใช้ หรือตรวจไม่ได้", conditions: [[is(`if(${STARTED}; "true"; "false")`, "true")], [is(`if(${STILL_OPEN}; "true"; "false")`, "false")], [is(empty(`${LIST_NOW}.config_key`), "")], [cond(e(linesIn(MORE)), "number:greater", "3")], [not(image(4), "")]] } },
+  e(`if(${STARTED}; "AI เริ่มประเมินรายการนี้ไปแล้ว"; if((${STILL_OPEN}) = false; "รายการปิดไปแล้วในเวลาเดียวกัน"; if(${empty(`${LIST_NOW}.config_key`)} = ""; "ตรวจไม่ได้ว่า AI เริ่มประเมินไปแล้วหรือยัง"; "${TOO_MANY}")))`));
 
 // over the daily quota: tell staff once, then stay quiet until the day is over
 handover(15, route(5, 4, "เกินโควตารายวัน (แจ้งครั้งเดียว)", [[...fromCustomer, hasPhoto, is(LIVE_SESSION, "false"), cond(usedToday, "number:equal", String(MAX_PER_DAY))]]),
@@ -520,13 +583,13 @@ setVars({ id: 6, label: "ตรวจน้ำหนัก / ข้อมูล�
   open: e(`if(${zero("3.expires_ts")} > ${NOW}; "true"; "false")`),
   ai_day: e(`formatDate(now; "YYYY-MM-DD"; "Asia/Bangkok")`), ai_month: e(`formatDate(now; "YYYY-MM"; "Asia/Bangkok")`), // fixed here: one request is booked and settled in one month
   request_id: idOf("RQ"), // one per message: the message that leads to an AI request names that request
-  img_mid: IMG_MID, purity_status: PURITY_STATUS, auto_enabled: String(AUTO_APPRAISAL_MODE),
+  started: e(NOW), img_mid: IMG_MID, purity_status: PURITY_STATUS, auto_enabled: String(AUTO_APPRAISAL_MODE),
 });
 useIds([339, 370, 371, 372, 373], () => failed(6, 334, "อ่านข้อความของลูกค้าไม่สำเร็จ", {}, `"ไม่มี"`));
 add({ id: 7, module: "builtin:BasicRouter", label: "ขั้นตอนถัดไป", follows: 6 });
 
 customer({ id: 20, label: "หมดเวลา", ...route(7, 0, "เกิน 30 นาที", [[is("6.open", "false")]]) }, "รายการนี้หมดเวลาแล้วค่ะ รบกวนส่งรูปอีกครั้งนะคะ");
-saveState({ id: 21, label: "ปิดรายการหมดเวลา", follows: 20 }, { status: "expired" });
+patchState({ id: 21, label: "ปิดรายการหมดเวลา", follows: 20 }, { status: "expired", ...NO_PHOTOS });
 
 const waiting = (s) => [is("6.open", "true"), is(status, s)];
 const goodWeight = [cond("{{6.weight}}", "number:greaterorequal", "0.001"), // the exact opposite of badWeight: no weight may take both ways
@@ -534,7 +597,7 @@ const goodWeight = [cond("{{6.weight}}", "number:greaterorequal", "0.001"), // t
 const badWeight = (rest) => [[...rest, cond("{{6.weight}}", "number:less", "0.001")], [...rest, cond("{{6.weight}}", "number:greater", "1999.999")]];
 const firstTry = [...waiting("waiting_weight"), is("6.wants_human", "false"), cond(e(zero("3.attempts")), "number:less", "1")];
 customer({ id: 22, label: "ถามน้ำหนักใหม่", ...route(7, 1, "น้ำหนักไม่ถูกต้อง (ครั้งแรก)", badWeight(firstTry)) }, "ขออภัยค่ะ รบกวนแจ้งน้ำหนักเป็นตัวเลขพร้อมหน่วยกรัมนะคะ เช่น 5.25 กรัม\nถ้าไม่ทราบน้ำหนัก พิมพ์ว่า ไม่ทราบ ได้เลยค่ะ");
-saveState({ id: 23, label: "นับครั้งที่ถามซ้ำ", follows: 22 }, { attempts: 1, expires_ts: e(`${NOW} + ${SESSION_SEC}`) }, STATE_FIELDS);
+patchState({ id: 23, label: "นับครั้งที่ถามซ้ำ", follows: 22 }, { attempts: 1, expires_ts: e(`${NOW} + ${SESSION_SEC}`) });
 
 const secondTry = [...waiting("waiting_weight"), is("6.wants_human", "false"), cond(e(zero("3.attempts")), "number:greater", "0")];
 handover(24, route(7, 2, "ขอคุยกับพนักงาน / ไม่ทราบน้ำหนัก / ผิดซ้ำ", [[...waiting("waiting_weight"), is("6.wants_human", "true")], ...badWeight(secondTry), [...waiting("waiting_weight"), is("6.wants_human", "false"), ...goodWeight, is(empty("3.item_id"), "")]]), "ลูกค้าไม่ทราบน้ำหนัก ขอคุยกับพนักงาน พิมพ์น้ำหนักไม่ถูกต้อง 2 ครั้ง หรือรายการไม่มีรหัส");
@@ -554,7 +617,13 @@ const pipeline = (base, at, v, weight, afterReport = (id) => id) => {
   const AI_CONFLICT = `(${gradeSeen} != "") & (((${gradeRead} != "") & (${gradeRead} != ${gradeSeen})) | ((${gradeGuess} != "") & (${gradeGuess} != ${gradeSeen})))`;
   const DOUBT = `(6.doubt = "true") | (${empty("3.declared_doubt")} = "true")`;
   const CONFLICT = `((${dMetal} != "") & (${dMetal} != ${METAL})) | ((${dGrade} != "") & (${dGrade} != ${GRADE}))`;
-  getRecord({ id: P, label: "ราคาโลหะ (metal:grade)", ...at }, "PRICING", `${e(METAL)}:${e(GRADE)}`);
+  // The AI took its time. What came in meanwhile is looked up before the report: a photo that the AI did not get is named in
+  // it, and a newer item of this customer is never closed in place of this one (its key is not used then).
+  const seenAgain = base === 40 ? readAgain({ label: "อ่านสถานะอีกครั้งหลัง AI ตอบ", ...at }, "STATE", e(SENDER)) : 0;
+  const count = (r) => urlsOf(r).map((x) => `if(${x} = ""; 0; 1)`).join(" + ");
+  const NEWER = `(${empty(`${seenAgain}.item_id`)} != "") & (${empty(`${seenAgain}.item_id`)} != ${empty("3.item_id")})`, OWN_ITEM = e(`if(${NEWER}; "-"; ${SENDER})`);
+  const LATE = seenAgain ? e(`if((${NEWER}) | ((${count(seenAgain)}) > (${count(3)})); newline + "[ลูกค้าส่งรูปเพิ่มระหว่างประเมิน ผลนี้ยังไม่ได้ใช้รูปนั้น กรุณาดูในกล่องข้อความเพจ]"; if(${empty(`${seenAgain}.record_key`)} = ""; newline + "[อ่านสถานะซ้ำไม่ได้ กรุณาดูว่าลูกค้าส่งรูปเพิ่มหรือไม่]"; ""))`) : "";
+  getRecord({ id: P, label: "ราคาโลหะ (metal:grade)", ...(seenAgain ? { follows: seenAgain } : at) }, "PRICING", `${e(METAL)}:${e(GRADE)}`);
   nextId(); // id of a handler that no longer exists
   const { num, isMock, stale, absurd, problems, record } = priceRules(P, METAL, GRADE);
   const policy = policyRules(C);
@@ -728,21 +797,21 @@ PSID: ${e(SENDER)}
 [หมายเหตุ]
 ข้อมูลนี้เป็นการวิเคราะห์เบื้องต้น ไม่ใช่การรับรองความบริสุทธิ์
 ต้องผ่านการตรวจสอบและอนุมัติจากพนักงานก่อนเสนอราคา
-${BAR}${APPRAISAL}${TAIL}`,
+${BAR}${APPRAISAL}${TAIL}${LATE}`,
     { replyMarkupAssembleType: "reply_markup_enter", replyMarkup: `{"inline_keyboard":[${e(`if(${K}.reason = ""; ${K}.button; "")`)}]}` },
     `[PRECIOUS AI] ส่งรายงานให้พนักงานไม่สำเร็จ\nรายการ: {{3.item_id}}\nPSID: ${e(SENDER)}\nดูผลใน Data Store ประวัติด้วยรหัสรายการ`);
   customer({ id: base + 8, label: "แจ้งลูกค้าว่ากำลังตรวจ (ไม่มีราคา)", follows: afterReport(base + 7, 0) }, PLEASE_CHECK);
-  saveState({ id: base + 9, label: "ปิดรายการ: รอพนักงาน", follows: base + 8 }, {
-    status: e(`if(${K}.reason = ""; "awaiting_approval"; "staff_review")`), expires_ts: e(`${NOW} + ${PENDING_SEC}`), photo_mid: "{{3.photo_mid}}", item_id: "{{3.item_id}}", request_id: e(empty(v.request)),
+  patchState({ id: base + 9, label: "ปิดรายการ: รอพนักงาน", follows: base + 8 }, {
+    status: e(`if(${K}.reason = ""; "awaiting_approval"; "staff_review")`), ...NO_PHOTOS, expires_ts: e(`${NOW} + ${PENDING_SEC}`), photo_mid: "{{3.photo_mid}}", item_id: "{{3.item_id}}", request_id: e(empty(v.request)),
     offer_id: ok(`${K}.offer_id`), offer_source: ok(`${K}.source`), offer_weight: ok(zero(weight)), offer_amount: ok(`${K}.estimate`),
     offer_snapshot: ok(`${K}.offer_snapshot`), offer_hash: ok(seal(`${K}.offer_snapshot`)), offer_metal: ok(`${K}.metal`), offer_grade: ok(`${K}.grade`), offer_price: ok(`${P}.buy_price_per_gram`),
     offer_price_record: ok(`${K}.price_record`), offer_text: ok(`${K}.quote`), // exactly what the customer will get; nothing is stored for a blocked item
     purity_status: "{{6.purity_status}}",
-  });
+  }, seenAgain ? { key: OWN_ITEM, seen: seenAgain } : {});
 
   // -- automatic reply (AUTO_APPRAISAL_MODE)
   customer({ id: base + 10, label: "ส่งผลประเมินเบื้องต้นให้ลูกค้า", ...route(D, 1, "AUTO: ผ่านทุกเงื่อนไข", [autoRule]) }, `{{${K}.quote}}`, SENDER, undefined, UNSURE);
-  saveState({ id: base + 11, label: "ปิดรายการ: ตอบอัตโนมัติ", follows: afterReport(base + 10, 1) }, { status: "done", item_id: "{{3.item_id}}" });
+  patchState({ id: base + 11, label: "ปิดรายการ: ตอบอัตโนมัติ", follows: afterReport(base + 10, 1) }, { status: "done", ...NO_PHOTOS, item_id: "{{3.item_id}}" }, seenAgain ? { key: OWN_ITEM, seen: seenAgain } : {});
 };
 
 // ==== AI budget: no request leaves unless every limit is set and not yet reached
@@ -769,9 +838,9 @@ const BOOKED_THB = `if(${KNOWN}; max(${byModel(costAt, costAt(dearest))}; ${CHAR
 // The reservation itself sets ai_hold. Only a confirmed, expected cost opens the AI again ("OK"): a crash, a timeout or a
 // failed write leaves it closed. After that only the owner opens it, by correcting ai_month_thb and emptying ai_hold.
 const HOLD = `if(${KNOWN} = false; "ยืนยันต้นทุนจริงไม่ได้ ต้องตรวจยอดที่ OpenRouter ก่อนใช้ต่อ"; if(${BOOKED_THB} > ${AI_EXPECTED_THB}; "ต้นทุนจริงสูงกว่ายอดที่คาดไว้ ต้องตรวจราคาก่อนใช้ต่อ"; if(${byModel(() => "false", "true")}; "โมเดลที่ตอบไม่อยู่ในรายการราคาที่อนุมัติ"; "OK")))`;
-const ledger = (id, at, label, data, more, onError) => {
-  add({ id, module: "datastore:UpdateRecord", label, ...at, config: { parameters: { datastore: "__DS_CONFIG__" }, mapper: { key: "precious_ai", upsert: false, data: { ...data, ...more } } } });
-  if (onError) useIds([id + 1], () => failAlert(id, onError, `[PRECIOUS AI] ปิดยอดจอง AI ไม่สำเร็จ ระบบหยุดใช้ AI จนกว่าเจ้าของจะตรวจ (ช่อง ai_hold)\nรายการ: {{3.item_id}}\nคำขอ: {{6.request_id}}\nPSID: ${e(SENDER)}`));
+const ledger = (id, at, label, data, more, onError, key = "precious_ai", problem = "ปิดยอดจอง AI ไม่สำเร็จ ระบบหยุดใช้ AI จนกว่าเจ้าของจะตรวจ (ช่อง ai_hold)") => {
+  add({ id, module: "datastore:UpdateRecord", label, ...at, config: { parameters: { datastore: "__DS_CONFIG__" }, mapper: { key, upsert: false, data: { ...data, ...more } } } });
+  if (onError) useIds([id + 1], () => failAlert(id, onError, `[PRECIOUS AI] ${problem}\nรายการ: {{3.item_id}}\nคำขอ: {{6.request_id}}\nPSID: ${e(SENDER)}`));
   return id;
 };
 const booked = (thb) => ({ ai_month_thb: e(satang(`${usedThb} + ${thb}`)), ai_month_left_thb: e(satang(`${limitThb} - ${usedThb} - ${thb}`)) });
@@ -779,10 +848,12 @@ const booked = (thb) => ({ ai_month_thb: e(satang(`${usedThb} + ${thb}`)), ai_mo
 const sameMonth = `${empty(`${CONFIG}.ai_month`)} = ${MONTH}`;
 const claims = (status) => `${e(lost(`if(${sameMonth}; ${empty(`${CONFIG}.ai_items`)}; "")`))}|{{3.item_id}}:{{6.request_id}}:${status}|`;
 // answered: is there an answer to read the cost from?
-const settle = (id, after, status, answered = true) => ledger(id, typeof after === "object" ? after : { follows: after }, `ปิดยอดจอง AI: ${status}`, {
+// Read once more first: only the request that is still the open one may close it. One that comes back late finds another
+// request there, or its own closed, and writes nothing (the key "-" does not exist); staff are told.
+const settle = (id, after, status, answered = true) => { const open = readAgain({ label: "อ่านงาน AI อีกครั้งก่อนปิด", ...(typeof after === "object" ? after : { follows: after }) }, "CONFIG", "precious_ai"), OWN = `(${empty(`${open}.ai_job_request`)} = 6.request_id) & (${empty(`${open}.ai_job_status`)} = "RESERVED")`; return ledger(id, { follows: open }, `ปิดยอดจอง AI: ${status}`, {
   ai_job_status: status, ai_job_actual_thb: answered ? e(`if(${KNOWN}; ${BOOKED_THB}; 0)`) : 0, ai_items: claims(status), // 0 = not known
   ai_hold: answered ? e(HOLD) : "ไม่ได้รับคำตอบจาก AI ยืนยันต้นทุนจริงไม่ได้ ต้องตรวจยอดที่ OpenRouter ก่อนใช้ต่อ",
-}, booked(answered ? BOOKED_THB : String(AI_RESERVE_THB)), "Resume");
+}, booked(answered ? BOOKED_THB : String(AI_RESERVE_THB)), "Resume", e(`if(${OWN}; "precious_ai"; "-")`), e(`if(${OWN}; "ปิดยอดจอง AI ไม่สำเร็จ ระบบหยุดใช้ AI จนกว่าเจ้าของจะตรวจ (ช่อง ai_hold)"; "ไม่ได้ปิดยอดจอง AI เพราะงานที่เปิดอยู่ไม่ใช่คำขอนี้แล้ว หรืออ่านงานไม่ได้ จึงไม่เขียนทับ กรุณาตรวจยอดที่ OpenRouter")`)); };
 const CLAIMS = `(${empty(`${CONFIG}.ai_items`)} + ${empty(`${CONFIG}.ai_items_prev`)})`;
 const claimMark = `("|" + ${empty("3.item_id")} + ":")`;
 const CLAIMED = `if(contains(${CLAIMS}; ${claimMark}); "true"; "false")`;
@@ -816,18 +887,41 @@ const visionFailed = (id, first, job, answered, why = "") => failed(id, first, `
 // retry, a repeated message or a restart can neither send it again nor count it twice.
 // First the turn itself: a record that can be created only once. Two runs side by side (sequential processing off) read
 // the same counter and want the same turn, so the second one fails here and sends nothing.
+// The turn is never released: it is over when the counter moves on. A run that broke off before that left it behind, so it
+// carries an end (LEASE_SEC, longer than any run lives). After that end one run may take the turn over, again with a record
+// that can be created only once, and one more for each LEASE_SEC after that: a turn can never stay blocked.
 const TURN = lateIds(() => {
-  const turn = nextId(), key = `ai_lock:${e(MONTH)}:${e(`${usedMonth} + 1`)}`;
-  putRecord({ id: turn, label: "จองลำดับ AI (สร้างได้ครั้งเดียว)", ...route(7, 3, "น้ำหนักถูกต้อง และอยู่ในวงเงิน AI", [[...readyForAi, is(CLAIMED, "false"), is(AI_STOP, "")]]) }, "STATE", key, { record_key: key, page_id: e(PAGE), status: "ai_lock", item_id: "{{3.item_id}}", request_id: "{{6.request_id}}", expires_ts: 0, created_at: "{{now}}" }, false);
+  const turn = nextId(), key = `ai_lock:${e(MONTH)}:${e(`${usedMonth} + 1`)}`, busy = `มีงาน AI อื่นใช้ลำดับนี้อยู่ หรือสถานะไม่แน่นอน จึงไม่เรียก AI (ล็อก ${key})`;
+  const take = (at, key) => putRecord(at, "STATE", key, { record_key: key, page_id: e(PAGE), status: "ai_lock", item_id: "{{3.item_id}}", request_id: "{{6.request_id}}", expires_ts: e(`${NOW} + ${LEASE_SEC}`), created_at: "{{now}}" }, false);
+  take({ id: turn, label: "จองลำดับ AI (สร้างได้ครั้งเดียว)", ...route(7, 3, "น้ำหนักถูกต้อง และอยู่ในวงเงิน AI", [[...readyForAi, is(CLAIMED, "false"), is(AI_STOP, "")]]) }, key);
   const first = late; late += 4;
-  failed(turn, first, `มีงาน AI อื่นใช้ลำดับนี้อยู่ หรือสถานะไม่แน่นอน จึงไม่เรียก AI (ล็อก ${key})`);
+  const [gate, left] = raceIds(() => {
+    const [look, gate, again, on] = Array.from({ length: 4 }, () => nextId()), left = `(${empty(`${look}.record_key`)} != "") & (${zero(`${look}.expires_ts`)} < ${NOW})`;
+    getRecord({ id: look, label: "ลำดับนี้ถูกจองไว้ตั้งแต่เมื่อไร", parent: { moduleId: turn, kind: "errorHandler" } }, "STATE", key);
+    add({ id: gate, module: "builtin:BasicRouter", label: "ล็อกค้าง หรือกำลังใช้อยู่", follows: look });
+    take({ id: again, label: "รับช่วงล็อกที่ค้าง (สร้างได้ครั้งเดียว)", ...route(gate, 0, "ล็อกเก่าเกินอายุ", [[is(`if(${left}; "true"; "false")`, "true")]]) }, `${key}+${e(`ceil((${NOW} - ${zero(`${look}.expires_ts`)}) / ${LEASE_SEC})`)}`);
+    add({ id: on, module: "builtin:Resume", follows: again, config: { mapper: {} } });
+    const lost = nextId(); [nextId(), nextId(), nextId()]; failed(again, lost, busy);
+    return [gate, left];
+  });
+  handover(first, route(gate, 1, "ล็อกยังไม่หมดอายุ หรืออ่านไม่ได้", [[is(`if(${left}; "true"; "false")`, "false")]]), busy);
+  add({ id: first + 3, module: "builtin:Ignore", follows: first + 2 });
   return turn;
 });
-ledger(290, { follows: TURN }, "จองวงเงินและจองรายการก่อนเรียก AI", {
+// A run past its time books nothing and asks nothing: its turn may have gone to another. Checked here in plain sight, and
+// once more in the key of the booking ("-" does not exist) for the one step in between. The late arm comes first: Make looks
+// at an arm's filter when the arm before it is over, and a run that was in time then may be late by the end of its work.
+const TOO_LATE = `(${NOW} - 6.started) > ${RUN_MAX_SEC}`;
+const IN_TIME = raceIds(() => {
+  const gate = nextId(), late = nextId(); add({ id: gate, module: "builtin:BasicRouter", label: "รอบนี้ยังอยู่ในเวลาไหม", follows: TURN }); [nextId(), nextId()];
+  handover(late, route(gate, 0, "รอบนี้เกินเวลาแล้ว", [[is(`if(${TOO_LATE}; "true"; "false")`, "true")]]), "จองวงเงิน AI ไม่สำเร็จ จึงไม่เรียก AI (รอบทำงานนี้เกินเวลา)");
+  return gate;
+});
+ledger(290, route(IN_TIME, 1, "ยังอยู่ในเวลา", [[is(`if(${TOO_LATE}; "true"; "false")`, "false")]]), "จองวงเงินและจองรายการก่อนเรียก AI", {
   ai_day: e(DAY), ai_day_count: e(`${usedDay} + 1`), ai_month: e(MONTH), ai_month_count: e(`${usedMonth} + 1`),
   ai_items: claims("RESERVED"), ai_items_prev: e(lost(`if(${sameMonth}; ${empty(`${CONFIG}.ai_items_prev`)}; ${empty(`${CONFIG}.ai_items`)})`)),
   ai_job_item: "{{3.item_id}}", ai_job_request: "{{6.request_id}}", ai_job_psid: e(SENDER), ai_job_status: "RESERVED", ai_hold: "รอยืนยันต้นทุนของคำขอ {{6.request_id}}", ai_job_at: e(NOW), ai_job_reserved_thb: AI_RESERVE_THB, ai_job_actual_thb: 0,
-}, booked(AI_RESERVE_THB));
+}, booked(AI_RESERVE_THB), undefined, e(`if(${TOO_LATE}; "-"; "precious_ai")`));
 useIds([295, 296, 297, 298, 299], () => failed(290, 291, "จองวงเงิน AI ไม่สำเร็จ จึงไม่เรียก AI"));
 add({ id: 31, module: "open-router:makeAnApiCall", label: `Vision AI (${MODELS[0]}, prompt ${PROMPT_VERSION})`, follows: 290, config: { parameters: { __IMTCONN__: "__OPENROUTER_CONNECTION_ID__" }, mapper: { url: "/v1/chat/completions", method: "POST", headers: [{ key: "Content-Type", value: "application/json" }], body: vision } } });
 visionFailed(31, 80, 364, false, " และยืนยันต้นทุนไม่ได้ ระบบหยุดใช้ AI จนกว่าเจ้าของจะตรวจ (ช่อง ai_hold)"); // no answer: it may still be billed
@@ -838,13 +932,13 @@ const needInfo = `if((${empty("32.visual_condition")} != "blurry") & (((${stampG
 // settled first: a message that cannot be sent must not leave a known cost open
 settle(368, route(33, 0, "ยังไม่ทราบชนิดหรือความบริสุทธิ์", [[is(needInfo, "true")]]), "DONE");
 customer({ id: 34, label: "ถามชนิดและความบริสุทธิ์", follows: 368 }, "ยังอ่านตราประทับจากรูปไม่ได้ค่ะ รบกวนแจ้งชนิดโลหะและตราประทับหรือเปอร์เซ็นต์นะคะ เช่น ทอง 18K หรือ เงินแท้ 925\nถ้าไม่ทราบ พิมพ์ว่า ไม่ทราบ ได้เลยค่ะ");
-saveState({ id: 35, label: "เก็บผลวิเคราะห์ ไม่เรียก AI ซ้ำ", follows: 34 }, {
+patchState({ id: 35, label: "เก็บผลวิเคราะห์ ไม่เรียก AI ซ้ำ", follows: 34 }, {
   status: "waiting_purity", weight_grams: "{{6.weight}}", declared_metal: "{{6.d_metal}}", declared_grade: "{{6.d_grade}}", declared_doubt: "{{6.doubt}}",
   v_object: e(`substring(${empty("32.object_type")}; 0; 60)`), v_metal: "{{32.metal_type}}", v_stamp: e(`substring(${empty("32.visible_stamp")}; 0; 40)`), v_condition: "{{32.visual_condition}}", v_confidence: "{{32.confidence}}", v_metal_confidence: "{{32.metal_confidence}}",
   v_flags: e(`join(32.uncertainties; ",")`), v_notes: e(`substring(join(32.condition_notes; ", "); 0; 160)`), v_checks: e(`substring(join(32.check_points; ", "); 0; 160)`),
   v_grade_read: e(`substring(${empty("32.purity_grade")}; 0; 20)`), v_est_grade: e(empty("32.purity_estimate.grade")), v_est_confidence: e(empty("32.purity_estimate.confidence")), v_est_basis: e(`substring(${empty("32.purity_estimate.basis")}; 0; 120)`),
   request_id: "{{6.request_id}}", ai_model: e(`substring(${empty("31.body.model")}; 0; 60)`), ai_tokens_in: e(zero("31.body.usage.prompt_tokens")), ai_tokens_out: e(zero("31.body.usage.completion_tokens")), expires_ts: e(`${NOW} + ${SESSION_SEC}`),
-}, STATE_FIELDS);
+});
 pipeline(40, route(33, 1, "ข้อมูลพอ", [[is(needInfo, "false")]]),
   { object: "32.object_type", metal: "32.metal_type", stamp: "32.visible_stamp", condition: "32.visual_condition", confidence: "32.confidence", metalConfidence: "32.metal_confidence", flags: `join(32.uncertainties; ",")`,
     gradeRead: "32.purity_grade", estGrade: "32.purity_estimate.grade", estConfidence: "32.purity_estimate.confidence", estBasis: "32.purity_estimate.basis", notes: `join(32.condition_notes; ", ")`, checks: `join(32.check_points; ", ")`,
@@ -858,13 +952,10 @@ pipeline(60, route(7, 4, "ตอบชนิด/ความบริสุท�
 
 // ==== 5. questions about selling gold (only when no item is open or waiting for staff)
 // The message is written down before the answer goes out, so the same message delivered again finds it in last_mid or
-// seen_mids and stops at "fresh". Every other field is copied as it was read: the record is replaced whole, and an item that staff
-// are still working on must survive a question. A save that fails is reported, and the question is answered all the same.
+// seen_mids and stops at "fresh". Nothing else is written: an item that another run opens, or that staff are still working on,
+// must survive a question. A save that fails is reported, and the question is answered all the same.
 const ASKED_MARK = 288;
-putRecord({ id: ASKED_MARK, label: "บันทึก last_mid (กันซ้ำ) ก่อนตอบคำถามทอง", ...route(5, 5, "คำถามรับซื้อทอง", [[...askedOnce, is(image(1), ""), not(TEXT, ""), not(status, "waiting_weight"), not(status, "waiting_purity"), cond(e(zero("3.expires_ts")), "number:less", e(NOW)), is(ASKED, "true")]]) }, "STATE", e(SENDER), {
-  ...Object.fromEntries(STATE_RECORD.map((f) => [f, `{{3.${f}}}`])),
-  record_key: e(SENDER), page_id: e(PAGE), last_mid: e(MID), seen_mids: seenNow(3), status: e(`ifempty(3.status; "new")`), expires_ts: e(zero("3.expires_ts")), created_at: e("ifempty(3.created_at; now)"),
-});
+add({ id: ASKED_MARK, module: "datastore:UpdateRecord", label: "บันทึก last_mid (กันซ้ำ) ก่อนตอบคำถามทอง", ...route(5, 5, "คำถามรับซื้อทอง", [[...askedOnce, is(image(1), ""), not(TEXT, ""), not(status, "waiting_weight"), not(status, "waiting_purity"), cond(e(zero("3.expires_ts")), "number:less", e(NOW)), is(ASKED, "true")]]), config: { parameters: { datastore: "__DS_STATE__" }, mapper: { key: e(SENDER), upsert: true, data: { record_key: e(SENDER), page_id: e(PAGE), last_mid: e(MID), seen_mids: seenNow(3), created_at: e("ifempty(3.created_at; now)") } } } });
 latestIds(() => useIds([289], () => failAlert(ASKED_MARK, "Resume", `[PRECIOUS AI] บันทึกข้อความล่าสุดไม่สำเร็จ บอทตอบคำถามรับซื้อทองตามปกติ แต่อาจตอบซ้ำถ้า Meta ส่งข้อความเดิมมาอีก\nPSID: ${e(SENDER)}`)));
 useIds([268, 272, 273], () => customer({ id: 264, label: "ตอบคำถามรับซื้อทอง (ข้อความคงที่)", follows: ASKED_MARK }, e(ANSWER)));
 
@@ -890,6 +981,8 @@ const REFUSED = firstProblem([
   [`${PRESSED} & (${empty(`${ITEM}.status`)} = "done") & (${empty(`${HIST}.decision`)} = "APPROVED") & (${empty(`${HIST}.delivery`)} != "staff_approved")`, `การกดครั้งนี้ไม่ส่งซ้ำ ผลครั้งก่อน: ${UNSURE}`],
   [`${PRESSED} & (${empty(`${ITEM}.status`)} = "done") & (${empty(`${HIST}.decision`)} = "")`, "รายการถูกปิดแล้ว แต่การอนุมัติหยุดกลางทาง ราคายังไม่ถูกส่ง"],
   [`(${empty(`${ITEM}.status`)} != "awaiting_approval") | (${empty(`${ITEM}.offer_id`)} != get(split(${DATA}; ":"); 3))`, "รายการนี้ปิดแล้วหรือมีรายการใหม่แทน"],
+  // staff wrote to this customer after the photo came, perhaps while the AI was still at work
+  [`(${zero(`${ITEM}.human_until_ts`)} > 0) & (((${zero(`${ITEM}.human_until_ts`)} - ${HUMAN_PAUSE_SEC}) * 1000) >= ${zero(`${ITEM}.item_ts`)})`, "พนักงานตอบลูกค้ารายนี้เองแล้ว"],
   [`${zero(`${ITEM}.expires_ts`)} < ${NOW}`, "เกินเวลาอนุมัติ 2 ชั่วโมง"],
   [`${empty(`${ITEM}.purity_status`)} != "CONFIRMED"`, "ยังไม่ยืนยันความบริสุทธิ์ (UNCONFIRMED)"],
   [`length(${empty(`${CONFIG}.approval_seal_secret`)}) < 32`, "ยังไม่ได้ตั้งกุญแจผนึกข้อมูลอนุมัติ"],
@@ -911,7 +1004,15 @@ add({ id: 274, module: "builtin:BasicRouter", label: "อนุมัติไ�
 useIds([279], () => saveState({ id: 276, label: "ปิดรายการก่อนส่ง (กันส่งซ้ำ)", ...route(274, 0, "อนุมัติได้", [[is(REFUSED, ""), cond(SAME_RECORD[0], "text:equal", SAME_RECORD[1]), cond(SAME_EDITION[0], "text:equal", SAME_EDITION[1])]]) }, { status: "done", item_id: `{{${ITEM}.item_id}}`, page_id: `{{${ITEM}.page_id}}`, last_mid: `{{${ITEM}.last_mid}}`, seen_mids: `{{${ITEM}.seen_mids}}` }, QUOTA_FIELDS, WHO, ITEM, "ไม่ได้ส่งราคา: ปิดรายการไม่สำเร็จ กรุณาตอบเองในกล่องข้อความเพจ"));
 // locked before sending: an approval that could not be recorded sends nothing
 const history = (at, data) => add({ module: "datastore:UpdateRecord", ...at, config: { parameters: { datastore: "__DS_HISTORY__" }, mapper: { key: `{{${ITEM}.item_id}}`, upsert: false, data } } });
-history({ id: 281, label: "ล็อกฉบับที่อนุมัติ และผู้อนุมัติ", follows: 276 }, {
+// One record per offer, which can be created only once: of two presses that both found the item open, one goes on.
+const SEND_ONCE = raceIds(() => {
+  const [once, tell, end] = [nextId(), nextId(), nextId()], key = `price_sent:{{${ITEM}.offer_id}}`;
+  putRecord({ id: once, label: "จองสิทธิ์ส่งราคา (หนึ่งข้อเสนอ หนึ่งครั้ง)", follows: 276 }, "STATE", key, { record_key: key, page_id: `{{${ITEM}.page_id}}`, status: "price_claim", item_id: `{{${ITEM}.item_id}}`, request_id: `{{${ITEM}.request_id}}`, expires_ts: 0, created_at: "{{now}}" }, false);
+  staff({ id: tell, label: "แจ้งว่าไม่ส่งราคาซ้ำ", parent: { moduleId: once, kind: "errorHandler" } }, `[PRECIOUS AI] ไม่ได้ส่งราคาจากการกดครั้งนี้: มีการกดอนุมัติรายการนี้พร้อมกัน หรือจองสิทธิ์ส่งไม่สำเร็จ\nรายการ: {{${ITEM}.item_id}}\nPSID: ${e(WHO)}\nถ้าไม่มีข้อความยืนยันจากการกดอีกครั้ง กรุณาตรวจในกล่องข้อความเพจก่อนส่งเอง`);
+  add({ id: end, module: "builtin:Ignore", follows: tell });
+  return once;
+});
+history({ id: 281, label: "ล็อกฉบับที่อนุมัติ และผู้อนุมัติ", follows: SEND_ONCE }, {
   delivery: "sending", // approved is not sent: only a confirmed send changes this to staff_approved
   decision: "APPROVED", approved_by: e(PRESSER), approved_at: "{{now}}", approved_offer_id: `{{${ITEM}.offer_id}}`,
   approval_hash: e(seal(fmt("@offer|APPROVED|@who", { offer: `${ITEM}.offer_hash`, who: PRESSER }))), // checked by seal.mjs
