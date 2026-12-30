@@ -367,6 +367,16 @@ unlocked("switching the flag changes behaviour with the same scenario", () => {
   w.db.__DS_CONFIG__.get("precious_ai").mode = AUTO; ask(w); assert.equal(quoted(w).length, 1);
   w.db.__DS_CONFIG__.get("precious_ai").mode = PILOT; ask(w); assert.equal(quoted(w).length, 1);
 });
+unlocked("AUTO: after an automatic price (modules 51 and 71) the item is over: a question about gold is answered at once, not left unseen until the old deadline", () => {
+  const first = () => ask(world(seen("gold", "18K"))); // module 51: price in the same run as the AI
+  const second = () => { const w = ask(world(seen("gold", ""))); assert.equal(w.state("A").status, "waiting_purity"); w.state("A").v_stamp = "18K"; w.text("A", "ทอง 18K"); return w; }; // module 71: set up by hand, a stamp is normally priced in 51
+  for (const [id, make] of [[51, first], [71, second]]) for (const min of [0, 1, 29, 31]) {
+    const at = `module ${id}, ${min} min later`, w = make(); assert.equal(quoted(w).length, 1, at); assert.equal(w.state("A").status, "done", at);
+    w.minutes(min); const [sent, staff, asked] = [w.sent.length, w.staff.length, w.visionCalls.length]; w.text("A", "รับซื้อทองไหม");
+    assert.equal(w.sent.length, sent + 1, at); assert.match(w.sent.at(-1).text, /รับซื้อทองคำทุกเปอร์เซ็นต์/, at); assert.equal(w.staff.length, staff, at); assert.equal(w.visionCalls.length, asked, at); assert.equal(quoted(w).length, 1, "the price is not sent again"); assert.equal(w.state("A").expires_ts, 0, at);
+    w.photo("A"); assert.equal(w.state("A").status, "waiting_weight", `${at}: a new item opens as usual`);
+  }
+});
 unlocked("AUTO price cap: above the cap goes to staff, cap 0 or missing disables auto", () => {
   for (const [cap, n] of [[6750, 1], [6749, 0], [0, 0], [undefined, 0]]) assert.equal(quoted(ask(world(seen("gold", "18K"), { cap: cap ?? null }))).length, n, String(cap));
 });

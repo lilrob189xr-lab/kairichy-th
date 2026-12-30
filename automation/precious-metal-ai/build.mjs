@@ -811,7 +811,7 @@ ${BAR}${APPRAISAL}${TAIL}${LATE}`,
 
   // -- automatic reply (AUTO_APPRAISAL_MODE)
   customer({ id: base + 10, label: "ส่งผลประเมินเบื้องต้นให้ลูกค้า", ...route(D, 1, "AUTO: ผ่านทุกเงื่อนไข", [autoRule]) }, `{{${K}.quote}}`, SENDER, undefined, UNSURE);
-  patchState({ id: base + 11, label: "ปิดรายการ: ตอบอัตโนมัติ", follows: afterReport(base + 10, 1) }, { status: "done", ...NO_PHOTOS, item_id: "{{3.item_id}}" }, seenAgain ? { key: OWN_ITEM, seen: seenAgain } : {});
+  patchState({ id: base + 11, label: "ปิดรายการ: ตอบอัตโนมัติ", follows: afterReport(base + 10, 1) }, { status: "done", ...NO_PHOTOS, expires_ts: 0, item_id: "{{3.item_id}}" }, seenAgain ? { key: OWN_ITEM, seen: seenAgain } : {});
 };
 
 // ==== AI budget: no request leaves unless every limit is set and not yet reached

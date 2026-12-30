@@ -10022,6 +10022,7 @@
             "photo_url": "-",
             "photo_url_2": "-",
             "photo_url_3": "-",
+            "expires_ts": 0,
             "item_id": "{{3.item_id}}"
           }
         }
@@ -11182,6 +11183,7 @@
             "photo_url": "-",
             "photo_url_2": "-",
             "photo_url_3": "-",
+            "expires_ts": 0,
             "item_id": "{{3.item_id}}"
           }
         }
