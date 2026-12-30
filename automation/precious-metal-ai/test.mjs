@@ -274,6 +274,58 @@ both("customer mentions plating, stones or fakes: never an automatic price", () 
 locked("two weights in one message: asks again instead of picking one", () => {
   const w = ask(world(seen("gold", "18K")), "วงแรก 10 กรัม วงสอง 5 กรัม"); assert.equal(w.visionCalls.length, 0); assert.equal(w.state("A").status, "waiting_weight");
 });
+// ---- regressions of the module 6 run on Make, 2026-12-30: W15 (baht or salung beside grams) and W19 (weights under 0.001)
+const typed = (text, seed = {}) => { // one text while the weight is awaited; also which arms after module 6 took it
+  const w = world(seen("gold", "18K")); w.photo("A"); Object.assign(w.state("A"), seed);
+  const arms = [], call = w.call.bind(w), first = new Map(w.scenario.modules.filter((m) => m.parent?.moduleId === 7).map((m) => [m.id, m.parent.index])), sent = w.sent.length;
+  w.call = (m, c) => { if (first.has(m.id)) arms.push(first.get(m.id)); return call(m, c); };
+  w.text("A", text); return { w, arms, replies: w.sent.slice(sent) };
+};
+const asksAgain = (text) => {
+  const { w, arms, replies } = typed(text);
+  assert.deepEqual(arms, [1], `${text}: only the arm that asks again`); assert.equal(replies.length, 1, text); assert.match(replies[0].text, /รบกวนแจ้งน้ำหนักเป็นตัวเลข/, text);
+  assert.equal(w.visionCalls.length, 0, text); assert.equal(w.history().length, 0, text); assert.equal(w.state("A").status, "waiting_weight", text); assert.equal(w.state("A").attempts, 1, text); noPrice(w);
+};
+const isRead = (text, grams) => { const { w, arms } = typed(text); assert.deepEqual(arms, [3], `${text}: only the arm that goes on to the AI`); assert.equal(w.visionCalls.length, 1, text); assert.equal(w.history()[0].weight_grams, grams, text); };
+locked("W15 baht or salung beside grams: asks again, the grams alone are never taken", () => {
+  for (const t of ["1 บาท 2 กรัม", "1บาท2กรัม", "2 กรัม 1 บาท", "2 สลึง 3 กรัม", "3 กรัม 2 สลึง", "1 บาท 2 สลึง 3 กรัม", "หนึ่งบาท 2 กรัม", "ครึ่งสลึง 0.5 กรัม", "ทอง 96.5% 1 บาท 2 กรัม", "1 บาท 2g", "1 Baht 2 grams", "1 บาท 2 กรัม ได้กี่บาท", "1 บาท", "2 สลึง"]) asksAgain(t);
+});
+locked("W15b the second time staff take over and are not told the grams alone", () => {
+  const { w, arms } = typed("1 บาท 2 กรัม", { attempts: 1 });
+  assert.deepEqual(arms, [2]); assert.equal(w.state("A").status, "handover"); assert.equal(w.visionCalls.length, 0); assert.equal(line(w.staff.at(-1), "น้ำหนักที่แจ้ง"), "ไม่มี"); noPrice(w);
+});
+locked("W15c grams alone are read as before, also beside the question กี่บาท", () => {
+  for (const [t, g] of [["2 กรัม", 2], ["15.2 กรัม", 15.2], ["5.25", 5.25], ["ทอง 18K 5.25 กรัม", 5.25], ["10 กรัม ได้กี่บาท", 10], ["10 กรัม กี่ บาทคะ", 10], ["ได้กี่บาทคะ 10 กรัม", 10]]) isRead(t, g);
+});
+locked("W15e an amount of money beside grams is not a weight: the grams are read", () => {
+  for (const [t, g] of [["10 กรัม ราคา 5000 บาทได้ไหม", 10], ["10 กรัม ราคา 5,000 บาทได้ไหม", 10], ["10กรัมราคา5,000บาทได้ไหม", 10], ["10 กรัม 5000 บาท", 10], ["10 กรัม ขาย 12,500 บาท", 10], ["ราคา 5000 บาท 10 กรัม", 10], ["5,000 บาท 10 กรัม ได้ไหม", 10], ["10 กรัม ราคา 200 บาท", 10], ["10 กรัม ราคา 1000 บาท", 10], ["10 กรัม 5000 บาท หรือ 6,000 บาท", 10], ["10 grams 5,000 baht ok?", 10], ["ทอง 18K 5.25 กรัม 1,000,000 บาท", 5.25]]) isRead(t, g);
+});
+locked("W15f a weight in baht or salung is still caught when a price stands beside it", () => {
+  for (const t of ["1 บาท 2 กรัม ราคา 70000 บาทได้ไหม", "1 บาท 2 กรัม ราคา 70,000 บาทได้ไหม", "2 กรัม 70000 บาท อีกเส้น 1 บาท", "5 กรัม ราคาเท่าไหร่ อีกวง 1 บาท", "5 กรัม ราคา 9,000 บาท อีกวง 2 สลึง", "สลึงละ 5000 บาท 10 กรัม", "ราคาทอง 1 บาท 2 กรัม", "10 กรัม 5000 บาท 6000 บาท 7000 บาท"]) asksAgain(t);
+});
+locked("W15g not clearly money: asks again", () => {
+  for (const t of ["199 บาท 2 กรัม", "2,50 บาท 2 กรัม", "0,50 บาท 2 กรัม", "0,500 บาท 2 กรัม", "1,5 บาท 2 กรัม", "1.250 บาท 2 กรัม", "200.5 บาท 2 กรัม", "ทอง 965 บาทนึง 2 กรัม", "ทอง 9999 บาทนึง 2 กรัม", "ทอง 750 บาท 2 กรัม", "10 กรัม ราคา 5 พันบาท", "10 กรัม บาทละเท่าไหร่", "5,000 บาท", "5000 บาท", "10 บาท", "10 สลึง", "10 บาท/สลึง", "5,000 สลึง 2 กรัม"]) asksAgain(t);
+});
+locked("W15h 128 real weights in baht or salung beside grams: the grams alone are never taken", () => {
+  let n = 0;
+  for (const b of ["0.25", "0.5", "1", "1.5", "2", "3", "5", "10", "15.25", "20", "50", "96.5", "99", "100", "131", "199"]) for (const t of [`${b} บาท 2 กรัม`, `${b}บาท2กรัม`, `2 กรัม ${b} บาท`, `ทอง ${b} บาท 2 กรัม ราคา 70000 บาท`, `2 กรัม 70000 บาท อีกเส้น ${b} บาท`, `ราคา ${b} บาท 2 กรัม`, `${b} baht 2 grams`, `${b} สลึง 2 กรัม`]) { n++; assert.deepEqual(typed(t).arms, [1], t); }
+  assert.equal(n, 128);
+});
+locked("W15d baht in the answer about purity changes nothing", () => {
+  const w = ask(shipped(seen("gold", "")), "10 กรัม"); assert.equal(w.state("A").status, "waiting_purity"); w.text("A", "ทอง 18K ราคา 1 บาท"); const [h] = w.history();
+  assert.equal(h.weight_grams, 10); assert.equal(h.purity_grade, "750"); assert.equal(w.visionCalls.length, 1);
+});
+locked("W19 more than 0 and under 0.001 gram: one reply, no AI request", () => {
+  for (const t of ["0.0005 กรัม", "0.0005", "0.0009 กรัม", "0.000999", ".0009999", "0.000001", "0 กรัม", "0.000 กรัม"]) asksAgain(t);
+  const { w, arms } = typed("0.0005 กรัม", { attempts: 1 }); assert.deepEqual(arms, [2]); assert.equal(w.state("A").status, "handover"); assert.equal(w.visionCalls.length, 0); noPrice(w);
+});
+locked("W19b both edges: 0.001 and 1999.999 are read, 2000 is not", () => {
+  for (const [t, g] of [["0.001 กรัม", 0.001], ["0.0011", 0.0011], ["0.01 กรัม", 0.01], ["1999.99 กรัม", 1999.99], ["1999.999", 1999.999]]) isRead(t, g);
+  for (const t of ["2000 กรัม", "2000.001", "99999999"]) asksAgain(t);
+});
+locked("W19c every weight takes exactly one way, on the first and on the second try", () => {
+  for (const attempts of [0, 1]) for (const n of ["0", "0.0001", "0.0005", "0.000999", "0.001", "0.0010001", "0.002", "0.5", "1", "1999", "1999.99", "1999.999", "2000", "2000.01"]) assert.equal(typed(`${n} กรัม`, { attempts }).arms.length, 1, `${n}, attempts ${attempts}`);
+});
 // one list of bad price records, used when the item is valued and again when the record is edited before the press
 const CLOCK = new World().now, at = (min) => new Date(CLOCK.getTime() + min * 6e4); // minutes from the simulator's clock
 const BAD_PRICE = [

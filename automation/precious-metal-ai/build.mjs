@@ -183,7 +183,17 @@ const PURITY_LIKE = ["9999", "99.99", "999", "99.9", "990", "99", "965", "96.5",
 const isNumber = `(switch(${digitsGone}; ""; "yes"; "."; "yes"; "no") = "yes") & (switch(length(${weightToken}); ${[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `${n}; "yes"`).join("; ")}; "no") = "yes") & (${weightToken} != ".")`;
 const bareIsPurity = `(contains(${T}; "กรัม") = false) & (switch(${weightToken}; ${PURITY_LIKE.map((p) => `"${p}"; "yes"`).join("; ")}; "no") = "yes")`;
 const oneWeight = `(length(${GRAM_PIECES}) < 3)`;
-const typedWeight = `parseNumber(if(${oneWeight} & (${isNumber}) & ((${bareIsPurity}) = false); ${weightToken}; "0"); ".")`;
+// baht and salung are weights too: beside กรัม the grams are only part of the weight, so ask again. Only two things are
+// money: the question "กี่บาท", and a whole number from 200 before บาท (200 baht of gold is about 3 kg, over the limit of
+// 2000 g). Not money, so ask again: a stamp such as 965, a leading 0, and a comma without 3 digits after it (2,50).
+const unitText = `replace(${chain(chain(chain(T, ["baht"], "บาท"), ["กี่ บาท", "กี่บาท"]), ["ราคา"], " ")}; "กรัม"; " กรัม ")`;
+const BAHT_PIECES = `split("# " + ${unitText} + "#"; "บาท")`;
+const isMoney = (i) => {
+  const n = `last(split(trim(get(${BAHT_PIECES}; ${i})); " "))`; // what stands right before the i-th บาท
+  return `((${chain(n, [..."0123456789,"])} = "") & (length(last(split(${n}; ","))) > 2) & (switch(substring(${n}; 0; 1); "0"; "no"; "1"; if(length(${n}) > 3; "yes"; "no"); "yes") = "yes") & (switch(${n}; ${PURITY_LIKE.map((p) => `"${p}"; "no"`).join("; ")}; "yes") = "yes"))`;
+};
+const otherUnit = `(contains(${T}; "สลึง") | (length(${BAHT_PIECES}) > 3) | ((length(${BAHT_PIECES}) > 1) & (${isMoney(1)} = false)) | ((length(${BAHT_PIECES}) = 3) & (${isMoney(2)} = false)))`;
+const typedWeight = `parseNumber(if(${oneWeight} & (${otherUnit} = false) & (${isNumber}) & ((${bareIsPurity}) = false); ${weightToken}; "0"); ".")`;
 // the message without its weight, so "925 กรัม" is never read as a 925 stamp
 const BEFORE = `trim(${FIRST_PIECE})`;
 const declaredText = `replace(replace(if(${empty("3.status")} = "waiting_purity"; ${T}; if(contains(${T}; "กรัม"); replace(${BEFORE}; last(split(${BEFORE}; " ")); "") + ${LAST_PIECE}; "")); " "; ""); "."; "")`;
@@ -519,7 +529,8 @@ customer({ id: 20, label: "หมดเวลา", ...route(7, 0, "เกิน 
 saveState({ id: 21, label: "ปิดรายการหมดเวลา", follows: 20 }, { status: "expired" });
 
 const waiting = (s) => [is("6.open", "true"), is(status, s)];
-const goodWeight = [cond("{{6.weight}}", "number:greater", "0"), cond("{{6.weight}}", "number:less", "2000")];
+const goodWeight = [cond("{{6.weight}}", "number:greaterorequal", "0.001"), // the exact opposite of badWeight: no weight may take both ways
+  cond("{{6.weight}}", "number:less", "2000")];
 const badWeight = (rest) => [[...rest, cond("{{6.weight}}", "number:less", "0.001")], [...rest, cond("{{6.weight}}", "number:greater", "1999.999")]];
 const firstTry = [...waiting("waiting_weight"), is("6.wants_human", "false"), cond(e(zero("3.attempts")), "number:less", "1")];
 customer({ id: 22, label: "ถามน้ำหนักใหม่", ...route(7, 1, "น้ำหนักไม่ถูกต้อง (ครั้งแรก)", badWeight(firstTry)) }, "ขออภัยค่ะ รบกวนแจ้งน้ำหนักเป็นตัวเลขพร้อมหน่วยกรัมนะคะ เช่น 5.25 กรัม\nถ้าไม่ทราบน้ำหนัก พิมพ์ว่า ไม่ทราบ ได้เลยค่ะ");
