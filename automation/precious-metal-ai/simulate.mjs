@@ -69,7 +69,7 @@ const FN = {
   decodeURL: (a) => decodeURIComponent(str(a)),
   trim: (a) => str(a).trim(), lower: (a) => str(a).toLowerCase(), upper: (a) => str(a).toUpperCase(),
   length: (a) => (Array.isArray(a) ? a.length : str(a).length), replace: (a, b, c) => str(a).split(str(b)).join(str(c)),
-  substring: (a, b, c) => str(a).slice(Math.max(0, b), Math.max(0, c)), split: (a, b) => str(a).split(str(b)),
+  substring: (a, b, c) => str(a).slice(Math.max(0, b), Math.max(0, c)), split: (a, b) => str(a).split(str(b)).filter((x) => x !== ""),
   first: (a) => a?.[0], last: (a) => a?.at(-1), join: (a, b) => (a ?? []).join(b),
   contains: (a, b) => (Array.isArray(a) ? a.includes(b) : str(a).includes(str(b))),
   round: (a) => Math.round(num(a)),

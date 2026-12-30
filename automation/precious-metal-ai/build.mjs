@@ -128,7 +128,8 @@ const MID = ev("message.mid");
 const TEXT = ev("message.text");
 // every messaging event of every entry, as one list. "first" is the one the flow below reads.
 const EVENTS = `flatten(map(${EVENT}.entry; "messaging"))`;
-const times = (text, word) => `(length(split(${text}; "${word}")) - 1)`;
+// Make's split() drops empty pieces, so the "#" at each end keeps a word at the start or the end countable
+const times = (text, word) => `(length(split("#" + ${text} + "#"; "${word}")) - 1)`;
 const ECHO = `if(ifempty(get(${EVENT}.entry; "1.messaging.1.message.is_echo"); false) = true; "true"; "false")`;
 const ECHO_APP = ev("message.app_id");
 const PSID = `if(${ECHO} = "true"; ${ev("recipient.id")}; ${ev("sender.id")})`;
@@ -173,16 +174,19 @@ const firstMatch = (x, rules, other) => rules.reduceRight((rest, [words, out]) =
 const T = `replace(${chain(`lower(trim(${TEXT})) + "#"`, ["grams", "gram", "g#"], "กรัม")}; "#"; "")`;
 const compact = `replace(${T}; " "; "")`;
 const noFiller = (x) => `trim(${chain(x, ["น้ำหนัก", "หนัก", "ประมาณ"])})`;
-const weightToken = `if(contains(${T}; "กรัม"); last(split(${noFiller(`first(split(${T}; "กรัม"))`)}; " ")); ${noFiller(T)})`;
+// the text before the first and after the last กรัม; T never holds a "#" of its own
+const GRAM_PIECES = `split("#" + ${T} + "#"; "กรัม")`;
+const [FIRST_PIECE, LAST_PIECE] = ["first", "last"].map((f) => `replace(${f}(${GRAM_PIECES}); "#"; "")`);
+const weightToken = `if(contains(${T}; "กรัม"); last(split(${noFiller(FIRST_PIECE)}; " ")); ${noFiller(T)})`;
 const digitsGone = chain(weightToken, [..."0123456789"]);
 const PURITY_LIKE = ["9999", "99.99", "999", "99.9", "990", "99", "965", "96.5", "950", "925", "92.5", "916", "91.6", "900", "750", "585", "375"];
 const isNumber = `(switch(${digitsGone}; ""; "yes"; "."; "yes"; "no") = "yes") & (switch(length(${weightToken}); ${[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `${n}; "yes"`).join("; ")}; "no") = "yes") & (${weightToken} != ".")`;
 const bareIsPurity = `(contains(${T}; "กรัม") = false) & (switch(${weightToken}; ${PURITY_LIKE.map((p) => `"${p}"; "yes"`).join("; ")}; "no") = "yes")`;
-const oneWeight = `(length(split(${T}; "กรัม")) < 3)`;
+const oneWeight = `(length(${GRAM_PIECES}) < 3)`;
 const typedWeight = `parseNumber(if(${oneWeight} & (${isNumber}) & ((${bareIsPurity}) = false); ${weightToken}; "0"); ".")`;
 // the message without its weight, so "925 กรัม" is never read as a 925 stamp
-const BEFORE = `trim(first(split(${T}; "กรัม")))`;
-const declaredText = `replace(replace(if(${empty("3.status")} = "waiting_purity"; ${T}; if(contains(${T}; "กรัม"); replace(${BEFORE}; last(split(${BEFORE}; " ")); "") + last(split(${T}; "กรัม")); "")); " "; ""); "."; "")`;
+const BEFORE = `trim(${FIRST_PIECE})`;
+const declaredText = `replace(replace(if(${empty("3.status")} = "waiting_purity"; ${T}; if(contains(${T}; "กรัม"); replace(${BEFORE}; last(split(${BEFORE}; " ")); "") + ${LAST_PIECE}; "")); " "; ""); "."; "")`;
 const METAL_WORDS = [
   // "ทองคำขาว" means platinum to some customers and white gold to others: never guess
   [["ทองคำขาว"], ""], [["ทองขาว", "ไวท์โกลด์", "whitegold"], "white_gold"], [["แพลท", "แพลต", "platinum", "pt950", "pt900"], "platinum"],
@@ -297,7 +301,7 @@ const HANDSHAKE = [is(empty("1.value"), ""), cond(e(empty("1.`hub.challenge`")),
 // decodeURL makes the quotes, which a Make formula cannot hold in its own text.
 const RAW = empty("1.value");
 const jsonKey = (k, v = "") => `decodeURL("%22${k}%22:${v}")`;
-const keys = (k, v) => `(length(split(${RAW}; ${jsonKey(k, v)})) - 1)`;
+const keys = (k, v) => `(length(split("#" + ${RAW} + "#"; ${jsonKey(k, v)})) - 1)`;
 const OWN_ECHO = `if((${keys("is_echo", "true")} > 0) & (${keys("is_echo", "true")} >= ${keys("sender")}) & (${keys("is_echo", "true")} >= ${keys("timestamp")}) & (${keys("app_id")} >= ${keys("is_echo", "true")}) & (contains(${RAW}; "__PAGE_INBOX_APP_ID__") = false); "true"; "false")`;
 useIds([267], () => getRecord({ id: CONFIG, label: "Config: โหมด เพดานราคา และกุญแจตรวจลายเซ็น", follows: 1, filter: { name: "ไม่ใช่ echo ของบอทเอง", conditions: [[is(OWN_ECHO, "false")]] } }, "CONFIG", "precious_ai"));
 // no config, no keys: nothing can be checked, so nothing is read or answered. Staff are told that something is waiting.
