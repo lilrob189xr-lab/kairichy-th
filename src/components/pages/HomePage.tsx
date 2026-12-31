@@ -11,6 +11,7 @@ import Photo from "@/components/ui/Photo";
 import CategoryTile from "@/components/brand/CategoryTile";
 import BranchCard from "@/components/brand/BranchCard";
 import { HomeReviews } from "@/components/brand/GoogleReviews";
+import { googleReviewsEnabled } from "@/lib/reviews-enabled";
 import FactsBar from "@/components/brand/FactsBar";
 import GoldPrice from "@/components/brand/GoldPrice";
 import FaqSection from "@/components/brand/FaqSection";
@@ -227,8 +228,8 @@ export default async function HomePage({ lang }: { lang: Lang }) {
       {/* P1 Q&A (owner-approved 2026-12-20): 4 questions with FAQPage JSON-LD, built from confirmed branch facts. */}
       {lang === "en" ? <FaqSection groups={homeFaqEn} title="Frequently Asked Questions" tone="white" lang="en" /> : <FaqSection groups={homeFaq} tone="white" />}
 
-      {/* 9. Google reviews per branch (client-loaded near viewport via /api/reviews, no-store) */}
-      <HomeReviews />
+      {/* 9. Google reviews per branch (client-loaded via /api/reviews, no-store). Hidden until GOOGLE_PLACES_API_KEY is set. */}
+      {googleReviewsEnabled() && <HomeReviews />}
 
     </div>
   );

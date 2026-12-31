@@ -7,6 +7,7 @@ import Photo from "@/components/ui/Photo";
 import OpenStatus from "@/components/i18n/OpenStatus";
 import ContactCta from "@/components/brand/ContactCta";
 import { BranchReviews } from "@/components/brand/GoogleReviews";
+import { googleReviewsEnabled } from "@/lib/reviews-enabled";
 import FaqSection from "@/components/brand/FaqSection";
 import LineLink from "@/components/i18n/LineLink";
 import { locationsFaqWithP1, locationsFaqEn } from "@/data/service-faq";
@@ -159,7 +160,8 @@ export default function LocationsPage({ lang }: { lang: Lang }) {
                 </div>
               </div>
             </div>
-            <BranchReviews branchId={b.id} />
+            {/* Hidden until GOOGLE_PLACES_API_KEY is set; the branch card still links to reviews on Google Maps. */}
+            {googleReviewsEnabled() && <BranchReviews branchId={b.id} />}
           </section>
         );
       })}
