@@ -131,3 +131,9 @@
 .lux-ed--pdetail .pdetail-related__title { font: 500 18px/1.45 var(--font-thai); color: var(--green-900); }
 .lux-ed--pdetail .pdetail-related__spec { font-size: 15px; line-height: 1.65; color: var(--ink-70); }
 .lux-ed--pdetail .pdetail-related__cta { margin-top: 4px; font-size: 14.5px; font-weight: 500; color: var(--gold-600); }
+
+/* ---------- Related pieces in the same category (all product pages, 2026-12-31) ---------- */
+.lux-ed--pdetail .pdetail-related__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@media (min-width: 768px) { .lux-ed--pdetail .pdetail-related__list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } }
+.lux-ed--pdetail .pdetail-related__list .pdetail-related__card { height: 100%; padding: 18px 20px; }
+.lux-ed--pdetail .pdetail-related__list .pdetail-related__title { font-size: 16.5px; letter-spacing: 0; }

@@ -3,6 +3,7 @@ import Link from "next/link";
 import InquiryActions from "@/components/catalog/InquiryActions";
 import ProductGallery from "@/components/catalog/ProductGallery";
 import ProductNav from "@/components/catalog/ProductNav";
+import RelatedProducts, { relatedInCategory } from "@/components/catalog/RelatedProducts";
 import { T } from "@/components/i18n/LangProvider";
 import LineLink from "@/components/i18n/LineLink";
 import { branches } from "@/data/branches";
@@ -67,11 +68,17 @@ const CARTIER_CROSS_LINKS: Record<string, { slug: string; title: string; spec: s
 
 export default async function ProductDetailPage({ p, lang, en }: { p: Product; lang: "th" | "en"; en?: EnglishProduct }) {
   if (lang === "en") return <EnglishBody p={p} en={en!} />;
-  const cat = categoryOf(p, await getCategories());
+  const cats = await getCategories();
+  const cat = categoryOf(p, cats);
   const isDraft = p.status === "draft";
   const all = await getVisibleProducts();
   const at = all.findIndex((x) => x.id === p.id);
   const target = (x?: typeof p) => (x ? { slug: x.slug, title: titleOf(x) } : undefined);
+  // Other pieces, same category first (server-rendered links). The Cartier pair below is not repeated here.
+  const related = isDraft
+    ? { items: [] as Product[], onlySameCategory: false }
+    : relatedInCategory(p, all, (x) => !!cat && categoryOf(x, cats)?.id === cat.id, 4, CARTIER_CROSS_LINKS[p.slug] ? [CARTIER_CROSS_LINKS[p.slug].slug] : []);
+  const relatedHeading = cat && related.onlySameCategory ? `สินค้าอื่นในหมวด${cat.nameTh}` : "สินค้าอื่นที่น่าสนใจ";
   const crumbs = breadcrumbLd([
     { name: "หน้าแรก", path: "" },
     { name: "สินค้าและเครื่องประดับ", path: "/products" },
@@ -201,6 +208,12 @@ export default async function ProductDetailPage({ p, lang, en }: { p: Product; l
           </div>
         )}
 
+        {related.items.length > 0 && (
+          <div className="pdetail-extras">
+            <RelatedProducts items={related.items.map((x) => ({ slug: x.slug, title: titleOf(x) }))} base="/products" heading={relatedHeading} label={relatedHeading} />
+          </div>
+        )}
+
         <ProductNav prev={target(all[at - 1])} next={target(all[at + 1])} backHref={cat ? `/products?category=${cat.slug}` : "/products"} />
       </div>
     </section>
@@ -209,7 +222,8 @@ export default async function ProductDetailPage({ p, lang, en }: { p: Product; l
 
 /** English product page body. Only published products with an English page reach here (see englishProductOf). */
 async function EnglishBody({ p, en }: { p: Product; en: EnglishProduct }) {
-  const cat = categoryOf(p, await getCategories());
+  const cats = await getCategories();
+  const cat = categoryOf(p, cats);
   const catName = cat ? ukSpelling(cat.nameEn) : null;
   const path = `/en/products/${p.slug}`;
   // Previous / next: the neighbouring pieces that also have an English page, in the same order as the Thai pages.
@@ -222,6 +236,8 @@ async function EnglishBody({ p, en }: { p: Product; en: EnglishProduct }) {
   const specs = [...(content?.specs ?? []), ...enSpecsOf(p)];
   const relatedProduct = content?.relatedSlug ? all.find((x) => x.slug === content.relatedSlug) : undefined;
   const relatedEn = relatedProduct ? englishProductOf(relatedProduct) : null;
+  // Other pieces with an English page, same category first (server-rendered links); the approved pair above is not repeated.
+  const sameCategory = relatedInCategory(p, all, (x) => !!cat && categoryOf(x, cats)?.id === cat.id, 4, relatedProduct ? [relatedProduct.slug] : []).items;
   const crumbs = breadcrumbLd([
     { name: "Home", path: "/en" },
     { name: "Collection", path: "/en/products" },
@@ -303,6 +319,12 @@ async function EnglishBody({ p, en }: { p: Product; en: EnglishProduct }) {
                 <span className="pdetail-related__title">{content?.relatedLabel ?? relatedEn.name}</span>
               </Link>
             </section>
+          </div>
+        )}
+        {sameCategory.length > 0 && (
+          <div className="pdetail-extras">
+            {/* No visible heading (owner request 2026-12-24). aria-label is new English wording: DRAFT, awaiting owner approval. */}
+            <RelatedProducts items={sameCategory.map((x) => ({ slug: x.slug, title: englishProductOf(x)!.name }))} base="/en/products" label="More pieces from KAI RICHY" />
           </div>
         )}
         <ProductNav lang="en" prev={target(all[at - 1])} next={target(all[at + 1])} backHref={cat ? `/en/products?category=${cat.slug}` : "/en/products"} />
