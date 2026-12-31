@@ -76,7 +76,7 @@ export default async function ProductDetailPage({ p, lang, en }: { p: Product; l
   const target = (x?: typeof p) => (x ? { slug: x.slug, title: titleOf(x) } : undefined);
   // Other pieces, same category first (server-rendered links). The Cartier pair below is not repeated here.
   const related = isDraft
-    ? { items: [], onlySameCategory: false }
+    ? { items: [] as Product[], onlySameCategory: false }
     : relatedInCategory(p, all, (x) => !!cat && categoryOf(x, cats)?.id === cat.id, 4, CARTIER_CROSS_LINKS[p.slug] ? [CARTIER_CROSS_LINKS[p.slug].slug] : []);
   const relatedHeading = cat && related.onlySameCategory ? `สินค้าอื่นในหมวด${cat.nameTh}` : "สินค้าอื่นที่น่าสนใจ";
   const crumbs = breadcrumbLd([
