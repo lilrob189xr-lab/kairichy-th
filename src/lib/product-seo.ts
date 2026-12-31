@@ -69,9 +69,10 @@ export const productSeo: Record<string, { th: ProductSeo; en: ProductSeo }> = {
     th: { title: "ต่างหู Panthère de Cartier ทองคำ 18K", description: "ต่างหู Cartier รุ่น Panthère de Cartier ทองคำ 18K ดีไซน์เสือแพนเตอร์อันเป็นเอกลักษณ์ ตรวจด้วยเครื่อง X-Ray คัดสรรโดย KAI RICHY ภูเก็ต สอบถามทาง LINE" },
     en: { title: "Panthère de Cartier 18K Gold Earrings", description: "Cartier Panthère de Cartier earrings in 18K gold featuring the iconic panther motif. X-Ray tested by KAI RICHY Phuket. Enquire via LINE." },
   },
+  // EN title/description: "Engraved" -> "Embossed" (2026-12-31) to match the H1 and the low-relief handles in the product specs.
   "vintage-silver-cutlery-set": {
     th: { title: "ชุดช้อนส้อมเงินแท้โบราณ ลายยุโรป พร้อมกล่อง", description: "ชุดช้อนส้อมเงินแท้โบราณพร้อมกล่องกำมะหยี่ ด้ามแกะลายดอกไม้และเถาวัลย์สไตล์ยุโรป ใช้ในโอกาสพิเศษหรือเก็บสะสม ตรวจด้วยเครื่อง X-Ray ที่ KAI RICHY ภูเก็ต" },
-    en: { title: "Antique European Engraved Silver Cutlery Set", description: "Boxed antique sterling silver cutlery set with European floral and vine-engraved handles in a velvet case. X-Ray tested at KAI RICHY Phuket." },
+    en: { title: "Antique European Embossed Silver Cutlery Set", description: "Boxed antique sterling silver cutlery set with European floral and vine-embossed handles in a velvet case. X-Ray tested at KAI RICHY Phuket." },
   },
   "diamond-jewelry-collection-set": {
     th: { title: "รวมเครื่องประดับเพชรแท้ สร้อย ต่างหู จี้ แหวน", description: "สร้อยข้อมือเพชรลายดอกไม้ ต่างหูเพชรทรงสี่เหลี่ยม จี้เพชร 2 แบบ และแหวนเพชร 4 วง บนทองคำและทองคำขาว ตรวจสอบโดย KAI RICHY ภูเก็ต สอบถามทาง LINE" },
