@@ -653,7 +653,7 @@ both("installer: the LIVE chat and the LIVE bot are refused, and both must be na
   const base = Object.fromEntries(names.map((k, i) => [k, 100 + i])), live = { chatIds: ["-1009"], botIds: ["55"] };
   const go = (own, forbidden = live) => install(scenario, { values: { ...base, [CHAT]: "-1001", [BOT]: 77, ...own }, forbidden });
   const telegram = (s) => s.modules.filter((m) => m.module.startsWith("telegram:")), used = (s, f) => [...new Set(telegram(s).map(f))];
-  const ok = go({}); assert.equal(telegram(ok).length, 100 /* 88 on 2026-12-29 + twelve for the job, lock, time, photo and one-send notices of 2026-12-30 */); assert.deepEqual(used(ok, (m) => m.config.mapper.chatId), ["-1001"]); assert.deepEqual(used(ok, (m) => m.config.parameters.__IMTCONN__), [77]);
+  const ok = go({}); assert.equal(telegram(ok).length, 102 /* 88 on 2026-12-29 + twelve for the job, lock, time, photo and one-send notices of 2026-12-30 + two for an unknown cost (D1) */); assert.deepEqual(used(ok, (m) => m.config.mapper.chatId), ["-1001"]); assert.deepEqual(used(ok, (m) => m.config.parameters.__IMTCONN__), [77]);
   // both lists, each with at least one real id
   for (const list of ["chatIds", "botIds"]) {
     for (const bad of [undefined, null, [], "-1009", 55, [""], ["  "], [null], ["live"], ["\u20131009"], ["-1009", ""]]) assert.throws(() => go({}, { ...live, [list]: bad }), new RegExp(`forbidden\\.${list}`), `${list} ${JSON.stringify(bad)}`);
@@ -884,7 +884,7 @@ locked("B09 one way to the AI: a single module, right behind the counter, behind
   const settle = () => ["ai_job_status", "ai_job_actual_thb", "ai_items", "ai_hold", "ai_month_thb", "ai_month_left_thb"];
   const NOTE = ["run_open", "run_open_mid"], by = (label) => { const found = mods.filter((m) => m.label === label); assert.equal(found.length, 1, label); return found[0].id; };
   assert.deepEqual(mods.filter((m) => m.module.startsWith("datastore:") && /Add|Update|Delete/.test(m.module) && m.config.parameters.datastore === "__DS_CONFIG__").map((m) => [m.id, m.config.mapper.upsert, Object.keys(m.config.mapper.data)]).sort((x, y) => x[0] - y[0]), [
-    [290, false, ["ai_day", "ai_day_count", "ai_month", "ai_month_count", "ai_items", "ai_items_prev", "ai_job_item", "ai_job_request", "ai_job_psid", "ai_job_status", "ai_hold", "ai_job_at", "ai_job_reserved_thb", "ai_job_actual_thb", "ai_month_thb", "ai_month_left_thb"]],
+    [290, false, ["ai_day", "ai_day_count", "ai_month", "ai_month_count", "ai_items", "ai_items_prev", "ai_job_item", "ai_job_request", "ai_job_psid", "ai_job_status", "ai_job_at", "ai_job_reserved_thb", "ai_job_actual_thb", "ai_month_thb", "ai_month_left_thb"]],
     [326, false, [...NOTE, "ai_job_status", "ai_hold", "ai_items", "ai_items_prev"]], ...[360, 362, 364, 366, 368, CALC].map((id) => [id, false, settle(id)]), [HOLD, false, ["read_hold_psids", "read_hold_until_ts"]],
     [by("ปิดข้อความค้างที่แจ้งแล้ว และพักบอทกับลูกค้ารายนี้ 30 นาที"), false, [...NOTE, "run_broken_mid", "read_hold_psids", "read_hold_until_ts"]], [by("ปิดบันทึกของรายการ AI ที่แจ้งแล้ว"), false, [...NOTE, "run_broken_mid"]], [by("จดว่ากำลังดูแลข้อความนี้"), false, NOTE], [by("ดูแลข้อความนี้จบแล้ว"), false, NOTE], [by("จดว่ากำลังแจ้งงาน AI ที่ยังไม่ปิด"), false, [...NOTE, "run_broken_mid"]], [by("ปิดบันทึกของงาน AI ที่แจ้งแล้ว"), false, NOTE]].sort((x, y) => x[0] - y[0]), "nothing else in the config is ever written by the flow");
   const history = mods.filter((m) => m.config?.parameters?.datastore === "__DS_HISTORY__" && /Add|Update|Delete/.test(m.module)); assert.deepEqual(history.map((m) => [m.id, m.config.mapper.overwrite ?? null]).sort((x, y) => x[0] - y[0]), [[44, false], [64, false], [281, null], [324, null], [mods.find((m) => m.config?.mapper?.data?.delivery === "send_unconfirmed").id, null]]);
@@ -929,11 +929,11 @@ locked("Q05 the photo delivered again while the weight is awaited is not a secon
   const w = shipped(seen("gold", "750")); w.queue = []; w.photo("C1"); w.text("C1", "สวัสดี"); const [photo] = w.queue; w.queue.push(photo); w.text("C1", "10.1 กรัม"); w.flush();
   assert.equal(w.visionCalls[0].messages[1].content.filter((x) => x.type === "image_url").length, 1); own(w, ["C1"]);
 });
-locked("Q06 AI timeout: the cost is unknown, so the whole reservation stays, the AI stops for everybody and staff get the rest, in order", () => {
-  const w = crowd(5); w.fail.vision = (n) => n === 2; w.flush(); assert.equal(w.aiMax, 1); assert.deepEqual(asked(w), ["C1", "C2"]); own(w, ["C1"]);
-  assert.equal(w.state("C2").status, "handover"); assert.match(w.state("C2").handover_reason, /^วิเคราะห์ภาพไม่สำเร็จ และยืนยันต้นทุนไม่ได้/); assert.equal(w.history().filter((h) => h.psid === "C2").length, 0); toStaff(w, ["C3", "C4", "C5"], /หยุดใช้ AI ไว้จนกว่าเจ้าของจะตรวจ/);
-  assert.deepEqual(book(w), ["FAILED", 2, near(HAIKU + 99), near(201 - HAIKU)]); w.text("C2", "10.2 กรัม"); assert.equal(w.visionCalls.length, 2); assert.equal(config(w).ai_day_count, 2);
-  w.fail = {}; reopen(w); w.photo("C6"); w.text("C6", "10.6 กรัม"); assert.equal(w.visionCalls.length, 3); assert.deepEqual(book(w), ["DONE", 3, near(3 * HAIKU), near(300 - 3 * HAIKU)]);
+locked("Q06 AI timeout: the cost is unknown, so the whole reservation stays; after the second one the AI stops for everybody and staff get the rest, in order", () => {
+  const w = crowd(5); w.fail.vision = (n) => n === 2 || n === 3; w.flush(); assert.equal(w.aiMax, 1); assert.deepEqual(asked(w), ["C1", "C2", "C3"]); own(w, ["C1"]);
+  assert.equal(w.state("C2").status, "handover"); assert.match(w.state("C2").handover_reason, /^วิเคราะห์ภาพไม่สำเร็จ และยืนยันต้นทุนไม่ได้/); assert.equal(w.history().filter((h) => h.psid === "C2").length, 0); toStaff(w, ["C4", "C5"], /หยุดใช้ AI ไว้จนกว่าเจ้าของจะตรวจ/);
+  assert.deepEqual(book(w), ["FAILED", 3, near(HAIKU + 198), near(102 - HAIKU)]); w.text("C2", "10.2 กรัม"); assert.equal(w.visionCalls.length, 3); assert.equal(config(w).ai_day_count, 3);
+  w.fail = {}; reopen(w); reopen(w); w.photo("C6"); w.text("C6", "10.6 กรัม"); assert.equal(w.visionCalls.length, 4); assert.deepEqual(book(w), ["DONE", 4, near(4 * HAIKU), near(300 - 4 * HAIKU)]);
 });
 locked("Q07 Make breaks off in the middle of the queue: staff are told, the queue goes on without the AI, nothing is asked again", () => {
   for (const [id, when, calls] of [[290, "after", 1], [31, "before", 1], [31, "after", 2], [44, "before", 2], [44, "after", 2], [47, "after", 2]]) {
@@ -966,7 +966,7 @@ locked("Q10 the day limit in a crowd: ten are appraised, the eleventh and twelft
 locked("Q11 whichever module of one run fails, the others keep their turn and the run ends by itself", () => {
   const used = [290, 31, 32, 41, 43, 44, 47, 48, 49, 360]; for (const id of used) {
     const w = crowd(3), q = w.queue; w.queue = q.slice(0, 4); w.flush(); w.fail.module = id; w.queue = q.slice(4, 5); w.flush(); w.fail = {}; w.queue = q.slice(5); w.flush();
-    assert.equal(w.aiMax, 1, `${id}`); const unsure = [290, 31, 360].includes(id); // booking, answer or settling failed: the cost is not known, so C3 goes to staff
+    assert.equal(w.aiMax, 1, `${id}`); const unsure = [290, 360].includes(id); // booking or settling failed: nothing is in the books, so C3 goes to staff (no answer, 31, is the first unknown cost of the month: the AI goes on)
     assert.deepEqual(asked(w).filter((x) => x !== "C2"), unsure ? ["C1"] : ["C1", "C3"], `${id}`); own(w, unsure ? ["C1"] : ["C1", "C3"]); if (unsure) toStaff(w, ["C3"], /ไม่เรียก AI|ไม่ได้เรียก AI/); noPriceTo(w, "C2");
     // a Telegram message that cannot be sent cannot be reported by Telegram: the item is then found in the history and as staff_review
     if (id === 47) assert.deepEqual([w.staff.length, w.state("C2").status, w.history().filter((h) => h.psid === "C2").length], [2, "staff_review", 1]); else assert.ok(w.staff.length >= 3, `${id}`); noPriceTo(w, "C2"); assert.ok(asked(w).filter((x) => x === "C2").length <= 1);
@@ -1059,8 +1059,8 @@ locked("R07 a run stopped before or after any module, then everything delivered 
   assert.ok(tried >= 20, `${tried} stops`);
 });
 locked("R08 the list says which request asked about which item, and how it ended", () => {
-  const w = crowd(4); w.fail.vision = (n) => n === 2; w.flush(); const c = config(w); assert.equal(clean(w).length, 2); assert.equal(clean(w)[0], `${w.state("C1").item_id}:${w.state("C1").request_id}:DONE`);
-  assert.match(clean(w)[1], new RegExp(`^${w.state("C2").item_id}:RQ-.*:FAILED$`)); assert.ok(clean(w)[1].includes(c.ai_job_request)); toStaff(w, ["C3", "C4"], /หยุดใช้ AI ไว้/);
+  const w = crowd(4); w.fail.vision = (n) => n === 2; w.flush(); const c = config(w); assert.equal(clean(w).length, 4); assert.equal(clean(w)[0], `${w.state("C1").item_id}:${w.state("C1").request_id}:DONE`);
+  assert.match(clean(w)[1], new RegExp(`^${w.state("C2").item_id}:RQ-.*:UNKNOWN$`)); assert.ok(clean(w)[3].includes(c.ai_job_request)); assert.deepEqual(clean(w).map((x) => x.split(":")[2]), ["DONE", "UNKNOWN", "DONE", "DONE"]); own(w, ["C1", "C3", "C4"]);
   const v = shipped(seen("gold", "750")); v.photo("A"); v.stop = { id: 31, when: "before" }; v.text("A", "10 กรัม"); assert.match(clean(v)[0], /:RESERVED$/); v.photo("Z"); assert.match(clean(v)[0], /:RESERVED$/, "young: may be at work"); v.minutes(42); v.photo("B"); assert.match(clean(v)[0], /:LOST$/); reopen(v, 0.01); v.text("B", "20 กรัม"); assert.deepEqual(clean(v).map((x) => x.split(":")[2]), ["LOST", "DONE"]);
 });
 locked("R09 a stored result of another request or another item is never shown as this item's result", () => {
@@ -1124,23 +1124,102 @@ const page1 = (...messaging) => ({ id: "__PAGE_ID__", messaging }), from = (id, 
 const DEAR = { prompt_tokens: 9000, completion_tokens: 600, cost: 98 / THB_PER_USD };
 const running = (before, step) => { const w = shipped(seen("gold", "750")), ran = new Set(), call = w.call.bind(w); before(w); w.call = (m, ctx) => { ran.add(m.id); return call(m, ctx); }; step(w); return [...ran]; }; // the modules that one event uses
 
-locked("F1.1 dear answers whose cost never reaches the books: one bill, all of it covered, and the AI stays shut", () => {
+// nobody gets the AI: a reason in ai_hold, or a job that is still open
+const aiShut = (w) => { const c = config(w); assert.ok(c.ai_job_status === "RESERVED" || !["OK", "", undefined].includes(c.ai_hold), `${c.ai_job_status} ${c.ai_hold}`); };
+locked("F1.1 dear answers whose cost never reaches the books: every bill is covered, and the AI stays shut", () => {
   for (const breaks of [(w) => { w.fail.module = 360; }, (w) => { w.stop = { id: 31, when: "after" }; }, (w) => { w.stop = { id: 360, when: "before" }; }, (w) => { w.fail.vision = true; }, (w) => { w.fail.module = 326; w.stop = { id: 31, when: "after" }; }]) {
+    const bills = String(breaks).includes("vision") ? 2 : 1; // no answer: the first of the month goes on, the second stops the shop (D1)
     const w = budget(); w.usage = DEAR; for (let i = 0; i < 5; i++) { w.photo(`U${i}`); breaks(w); w.text(`U${i}`, "10 กรัม"); if (w.fail.module !== 326) w.fail = {}; w.stop = null; }
-    assert.equal(w.visionCalls.length, 1); assert.equal(config(w).ai_month_thb, 99); assert.ok(config(w).ai_hold && config(w).ai_hold !== "OK"); toStaff(w, ["U1", "U4"], /ไม่ได้เรียก AI/);
+    assert.equal(w.visionCalls.length, bills); assert.equal(config(w).ai_month_thb, 99 * bills); aiShut(w); toStaff(w, [`U${bills}`, "U4"], /ไม่ได้เรียก AI/);
   }
 });
-locked("F1.2 no confirmed charge = no opening: missing, zero or incomplete figures hold the AI and keep the reservation", () => {
+locked("F1.2 no confirmed charge = the reservation is kept: missing, zero or incomplete figures count as unknown, and the second one holds the AI", () => {
   for (const usage of [{}, { prompt_tokens: 9000, completion_tokens: 600, cost: undefined }, { prompt_tokens: 9000, completion_tokens: 600, cost: 0 }, { cost: 0.001 }, { prompt_tokens: 9000, cost: 0.001 }]) for (const vision of [seen("gold", "750"), seen("unknown", ""), "not json"]) {
-    const w = budget(); w.vision = vision; w.usage = usage; ask(w); const c = config(w), name = JSON.stringify([usage, vision]); assert.match(c.ai_hold, /ยืนยันต้นทุนจริงไม่ได้/, name); assert.deepEqual([c.ai_month_thb, c.ai_month_left_thb, c.ai_job_actual_thb], [99, 201, 0], name);
-    w.usage = undefined; w.photo("B"); w.text("B", "10 กรัม"); assert.equal(w.visionCalls.length, 1, name); assert.match(w.state("B").handover_reason, /หยุดใช้ AI/, name);
+    const w = budget(); w.vision = vision; w.usage = usage; ask(w); const c = config(w), name = JSON.stringify([usage, vision]); assert.equal(c.ai_hold, "OK", name); assert.deepEqual([c.ai_month_thb, c.ai_month_left_thb, c.ai_job_actual_thb], [99, 201, 0], name);
+    w.photo("B"); w.text("B", "10 กรัม"); const d = config(w); assert.match(d.ai_hold, /ยืนยันต้นทุนจริงไม่ได้/, name); assert.deepEqual([d.ai_month_thb, d.ai_month_left_thb, d.ai_job_actual_thb], [198, 102, 0], name);
+    w.usage = undefined; w.photo("C"); w.text("C", "10 กรัม"); assert.equal(w.visionCalls.length, 2, name); assert.match(w.state("C").handover_reason, /หยุดใช้ AI/, name);
   }
-  const w = ask(budget()); assert.equal(config(w).ai_hold, "OK"); assert.deepEqual(w.visionCalls[0].usage, { include: true }); assert.doesNotMatch(w.staff[0], /หยุดใช้ AI ไว้/); const h = budget(); h.usage = {}; ask(h); assert.match(h.staff[0], /หยุดใช้ AI ไว้จนกว่าเจ้าของจะตรวจช่อง ai_hold/);
+  const w = ask(budget()); assert.equal(config(w).ai_hold, "OK"); assert.deepEqual(w.visionCalls[0].usage, { include: true }); assert.doesNotMatch(w.staff[0], /หยุดใช้ AI ไว้/); const h = budget(); h.usage = {}; ask(h); assert.match(h.staff[0], /ไม่รู้ต้นทุน AI ครั้งแรกของเดือน กันเงิน 99 บาทไว้/); assert.doesNotMatch(h.staff[0], /หยุดใช้ AI ไว้/); h.photo("B"); h.text("B", "10 กรัม"); assert.match(h.staff[1], /หยุดใช้ AI ไว้จนกว่าเจ้าของจะตรวจช่อง ai_hold/);
 });
-locked("F1.3 the hold is there before the request leaves, and the whole reservation is inside the 300 baht at every moment", () => {
-  const w = budget({ ai_month: "2026-12", ai_month_count: 5, ai_month_thb: 201 }); let at; w.fail.vision = () => { at = { ...config(w) }; return false; }; ask(w); assert.match(at.ai_hold, /^รอยืนยันต้นทุนของคำขอ RQ-/); assert.deepEqual([at.ai_month_thb, at.ai_month_left_thb, at.ai_job_reserved_thb], [300, 0, 99]);
+locked("F1.3 the AI is shut before the request leaves, and the whole reservation is inside the 300 baht at every moment", () => {
+  const w = budget({ ai_month: "2026-12", ai_month_count: 5, ai_month_thb: 201 }); let at; w.fail.vision = () => { at = { ...config(w) }; return false; }; ask(w); assert.equal(at.ai_job_status, "RESERVED"); assert.deepEqual([at.ai_month_thb, at.ai_month_left_thb, at.ai_job_reserved_thb], [300, 0, 99]);
   assert.equal(config(w).ai_month_thb, near(201 + HAIKU), "booked once, given back once"); w.photo("B"); w.text("B", "10 กรัม"); assert.match(w.state("B").handover_reason, /เหลือไม่พอ/); assert.equal(config(w).ai_month_thb, near(201 + HAIKU));
   const v = budget(); v.usage = {}; ask(v); config(v).ai_hold = ""; v.usage = undefined; for (const id of ["B", "C", "D"]) { v.photo(id); v.text(id, "10 กรัม"); } assert.equal(config(v).ai_month_thb, near(99 + 3 * HAIKU), "opened without looking: the reservation is still not given back");
+});
+// ---- D1 (owner's rule of 2026-12-31): the first request of a month whose cost stays unknown keeps its 99 baht, staff are
+// told and the AI goes on. The second one in the same month stops the AI for the whole shop. Too dear, a model that is not
+// approved, or a cost that cannot be written still stop it at once. A stop that the owner set is never lifted by the bot.
+const MINE = "เจ้าของสั่งหยุด", FIRST_UNKNOWN = /ไม่รู้ต้นทุน AI ครั้งแรกของเดือน กันเงิน 99 บาทไว้/, SHOP_STOP = /หยุดใช้ AI ไว้จนกว่าเจ้าของจะตรวจช่อง ai_hold/;
+const isOpen = (w) => ["OK", "", undefined].includes(config(w).ai_hold);
+const item = (w, id) => { w.photo(id); w.text(id, "10 กรัม"); return config(w); };
+const calm = (w) => { w.fail = {}; w.usage = undefined; w.model = undefined; w.vision = seen("gold", "750"); };
+const rightBefore = (w, id, act) => { const call = w.call.bind(w); w.call = (m, ctx) => { if (m.id === id) { w.call = call; act(); } return call(m, ctx); }; }; // act right before one module works
+const reports = (w, re) => w.staff.filter((t) => re.test(t)).length;
+// every way in which an AI job is closed, each time without a known cost
+const NO_COST = {
+  "360 report": [(w) => { w.usage = {}; }, "DONE"], "364 no answer": [(w) => { w.fail = { ...w.fail, vision: true }; }, "FAILED"],
+  "366 unreadable answer": [(w) => { w.vision = "not json"; w.usage = {}; }, "FAILED"], "368 more information needed": [(w) => { w.vision = seen("unknown", ""); w.usage = {}; }, "DONE"],
+  "559 calculation failed": [(w) => { w.fail = { ...w.fail, module: 43 }; w.usage = {}; }, "FAILED"],
+};
+const firstAndSecond = (start, name, lose, status) => {
+  const w = start(); lose(w); let c = item(w, "A");
+  assert.deepEqual([c.ai_job_status, c.ai_month_thb, c.ai_month_left_thb, c.ai_job_actual_thb], [status, 99, 201, 0], name); assert.match(c.ai_items, /:UNKNOWN\|$/, name); assert.ok(isOpen(w), `${name}: ${c.ai_hold}`);
+  assert.deepEqual([reports(w, FIRST_UNKNOWN), reports(w, SHOP_STOP)], [1, 0], `${name}: staff are told once`);
+  calm(w); c = item(w, "B"); assert.equal(w.visionCalls.length, 2, `${name}: the next customer gets the AI`); assert.equal(c.ai_month_thb, near(99 + HAIKU), name); assert.ok(isOpen(w), name);
+  lose(w); c = item(w, "C"); assert.equal(w.visionCalls.length, 3, name); assert.equal(c.ai_month_thb, near(198 + HAIKU), name); assert.match(c.ai_hold, /ยืนยันต้นทุนจริงไม่ได้ซ้ำในเดือนเดียวกัน/, name);
+  assert.deepEqual([reports(w, FIRST_UNKNOWN), reports(w, SHOP_STOP)], [1, 1], `${name}: staff are told that it stopped`);
+  calm(w); item(w, "D"); assert.equal(w.visionCalls.length, 3, `${name}: nobody gets the AI after the second`); assert.equal(w.state("D").status, "handover", name); assert.match(w.state("D").handover_reason, /หยุดใช้ AI/, name); assert.equal(config(w).ai_month_thb, near(198 + HAIKU), name);
+};
+locked("D1.1 the first unknown cost of a month keeps 99 baht and the AI goes on, the second stops the shop: every way a job is closed", () => {
+  for (const [name, [lose, status]] of Object.entries(NO_COST)) firstAndSecond(budget, name, lose, status);
+});
+unlocked("D1.2 the same for an automatic price (362)", () => firstAndSecond(() => world(seen("gold", "750")), "362", (w) => { w.usage = {}; }, "DONE"));
+locked("D1.3 the count is per month: last month's unknown cost is not counted, a run that broke off this month is", () => {
+  const old = { ai_month: "2026-11", ai_month_count: 3, ai_month_thb: 99, ai_items: "|KR-1:RQ-1:UNKNOWN|" };
+  const w = budget(old); w.usage = {}; const c = item(w, "A"); assert.ok(isOpen(w), c.ai_hold); assert.equal(c.ai_month_thb, 99); assert.equal(c.ai_items_prev, old.ai_items); assert.equal(reports(w, FIRST_UNKNOWN), 1); item(w, "B"); assert.ok(!isOpen(w)); assert.equal(config(w).ai_month_thb, 198);
+  const held = budget({ ...old, ai_hold: "ยืนยันต้นทุนจริงไม่ได้ซ้ำในเดือนเดียวกัน" }); item(held, "A"); assert.equal(held.visionCalls.length, 0, "a new month does not lift a stop");
+  for (const word of ["LOST", "UNKNOWN"]) { const v = budget({ ai_month: "2026-12", ai_month_count: 1, ai_month_thb: 99, ai_items: `|KR-1:RQ-1:${word}|` }); v.usage = {}; item(v, "A"); assert.ok(!isOpen(v), word); }
+  for (const word of ["DONE", "FAILED"]) { const v = budget({ ai_month: "2026-12", ai_month_count: 1, ai_month_thb: HAIKU, ai_items: `|KR-1:RQ-1:${word}|` }); v.usage = {}; item(v, "A"); assert.ok(isOpen(v), word); }
+});
+locked("D1.4 what stops the shop at once, also as the first of the month", () => {
+  for (const [name, set, why] of [
+    ["dearer than expected", (w) => { w.usage = { prompt_tokens: 9000, completion_tokens: 600, cost: 0.1 }; }, /สูงกว่ายอดที่คาดไว้/], ["dear, tokens missing", (w) => { w.usage = { cost: 0.1 }; }, /สูงกว่ายอดที่คาดไว้/],
+    ["another model", (w) => { w.model = "somebody/new-model"; }, /ไม่อยู่ในรายการราคา/], ["another model, no cost", (w) => { w.model = "somebody/new-model"; w.usage = {}; }, /ไม่อยู่ในรายการราคา/],
+    ["no name, but a cost", (w) => { w.model = ""; }, /ไม่อยู่ในรายการราคา/], ["no name, a cost without tokens", (w) => { w.model = ""; w.usage = { cost: 0.001 }; }, /ไม่อยู่ในรายการราคา/],
+  ]) { const w = budget(); set(w); const c = item(w, "A"); assert.match(c.ai_hold ?? "", why, name); assert.equal(reports(w, SHOP_STOP), 1, name); assert.equal(reports(w, FIRST_UNKNOWN), 0, name); calm(w); item(w, "B"); assert.equal(w.visionCalls.length, 1, name); }
+  for (const vision of ["not json", seen("gold", "750")]) { const w = budget(); w.model = ""; w.usage = {}; w.vision = vision; item(w, "A"); assert.ok(isOpen(w), "neither a name nor a cost: an unknown cost"); assert.equal(reports(w, FIRST_UNKNOWN), 1); assert.equal(config(w).ai_month_thb, 99); item(w, "B"); assert.ok(!isOpen(w)); }
+});
+locked("D1.5 a cost that cannot be written stops the shop at once, and for good after 41 minutes", () => {
+  for (const [id, lose] of [[360, NO_COST["360 report"][0]], [360, () => {}], [364, NO_COST["364 no answer"][0]], [366, NO_COST["366 unreadable answer"][0]], [368, NO_COST["368 more information needed"][0]]]) {
+    const w = budget(); w.photo("A"); lose(w); const call = w.call.bind(w); w.call = (m, ctx) => { if (m.id === id) throw new Error("module failed"); return call(m, ctx); };
+    w.text("A", "10 กรัม"); w.call = call; calm(w); assert.deepEqual(book(w), ["RESERVED", 1, 99, 201], `${id}`); assert.equal(reports(w, /ปิดยอดจอง AI ไม่สำเร็จ ระบบหยุดใช้ AI/), 1, `${id}`);
+    item(w, "B"); assert.equal(w.visionCalls.length, 1, `${id}`); w.minutes(42); w.text("Z", "สวัสดี"); item(w, "C"); assert.equal(w.visionCalls.length, 1, `${id}`); assert.deepEqual(book(w), ["LOST", 1, 99, 201], `${id}`); assert.ok(!isOpen(w), `${id}`);
+  }
+});
+locked("D1.6 Messenger or Telegram down: the job is closed all the same, and the shop does not stand still", () => {
+  for (const [name, [lose, status]] of Object.entries(NO_COST)) for (const down of [{ send: true }, { telegram: true }, { send: true, telegram: true }]) {
+    const at = `${name} ${JSON.stringify(down)}`, w = budget(); w.photo("A"); w.fail = { ...down }; lose(w); w.text("A", "10 กรัม"); assert.deepEqual(book(w), [status, 1, 99, 201], at); assert.ok(isOpen(w), at);
+    const told = [...w.staff, ...[...w.db.__DS_STATE__.values()].map((r) => r.alert_text ?? "")]; assert.equal(told.filter((t) => FIRST_UNKNOWN.test(t)).length, 1, `${at}: the notice is sent or kept`);
+    calm(w); w.minutes(5); item(w, "B"); assert.equal(w.visionCalls.length, 2, at); w.minutes(42); w.text("Z", "สวัสดี"); assert.equal(reports(w, /รายการก่อนหน้าหยุดกลางคัน/), 0, at); assert.ok(isOpen(w), at);
+  }
+});
+unlocked("D1.7 an automatic price that cannot be sent does not leave the job open", () => {
+  for (const usage of [undefined, {}]) { const w = world(seen("gold", "750")); w.photo("A"); w.fail = { send: true }; w.usage = usage; w.text("A", "10 กรัม"); assert.equal(config(w).ai_job_status, "DONE"); assert.equal(config(w).ai_month_thb, usage ? 99 : HAIKU); assert.ok(isOpen(w)); calm(w); item(w, "B"); assert.equal(w.visionCalls.length, 2); }
+});
+locked("D1.8 a stop that the owner set stays, word for word, whenever it was set", () => {
+  for (const [name, [lose]] of [["known cost", [() => {}]], ...Object.entries(NO_COST)]) for (const moment of ["before the booking", "while the AI works", "before the job is closed"]) {
+    const w = budget(); w.photo("A"); lose(w); const stop = () => { config(w).ai_hold = MINE; };
+    if (moment === "before the booking") rightBefore(w, 290, stop); else if (moment === "while the AI works") rightBefore(w, 31, stop); else { const call = w.call.bind(w); w.call = (m, ctx) => { const out = call(m, ctx); if (m.id === 31 || m.id === 32) stop(); return out; }; }
+    w.text("A", "10 กรัม"); if (moment === "before the job is closed" && name === "364 no answer") continue; // nothing runs between the failed request and the closing
+    const n = w.visionCalls.length; assert.equal(config(w).ai_hold, MINE, `${name}, ${moment}`); assert.notEqual(config(w).ai_job_status, "RESERVED", `${name}, ${moment}`); calm(w); item(w, "B"); assert.equal(w.visionCalls.length, n, `${name}, ${moment}: the AI stays off`); assert.equal(config(w).ai_hold, MINE);
+  }
+  const w = budget(); w.usage = { cost: 0.1 }; w.photo("A"); rightBefore(w, 31, () => { config(w).ai_hold = MINE; }); w.text("A", "10 กรัม"); assert.match(config(w).ai_hold, new RegExp(`^${MINE} / ต้นทุนจริงสูงกว่ายอดที่คาดไว้`), "a second reason is added, the owner's words stay");
+  const v = budget(); v.photo("A"); v.stop = { id: 31, when: "after" }; v.text("A", "10 กรัม"); config(v).ai_hold = MINE; v.minutes(42); v.text("Z", "สวัสดี"); assert.equal(config(v).ai_job_status, "LOST"); assert.match(config(v).ai_hold, new RegExp(`^${MINE} / รายการหยุดกลางคัน`), "also when the run broke off");
+});
+locked("D1.9 nothing is counted twice: the same message again, an old delivery later, and an unknown cost after the owner opened the AI", () => {
+  const w = budget(); w.queue = []; w.photo("A"); w.text("A", "10 กรัม"); const [photo, text] = w.queue; w.queue = null; w.usage = {}; w.deliver(photo).deliver(text); const before = { ...config(w) }; assert.equal(before.ai_month_thb, 99); const { run_open, run_open_mid, ...money } = before;
+  for (const again of [text, photo, text]) w.deliver(again); w.minutes(180); w.deliver(text); const c = config(w); for (const k in money) assert.deepEqual(c[k], money[k], k); assert.equal(w.visionCalls.length, 1); assert.equal(c.ai_items.split(":UNKNOWN|").length, 2);
+  item(w, "B"); assert.equal(config(w).ai_month_thb, 198); assert.ok(!isOpen(w)); config(w).ai_hold = ""; item(w, "C"); assert.equal(w.visionCalls.length, 3); assert.ok(!isOpen(w), "the next one stops the shop again"); assert.equal(config(w).ai_month_thb, 297); config(w).ai_hold = ""; item(w, "D"); assert.equal(w.visionCalls.length, 3); assert.equal(config(w).ai_month_thb, 297, "never past the 300 baht");
 });
 
 locked("F2.1 side by side: ten items, or one message twice, are one request, and nobody is dropped", () => {
