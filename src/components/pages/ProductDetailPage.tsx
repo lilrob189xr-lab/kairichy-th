@@ -74,10 +74,11 @@ export default async function ProductDetailPage({ p, lang, en }: { p: Product; l
   const all = await getVisibleProducts();
   const at = all.findIndex((x) => x.id === p.id);
   const target = (x?: typeof p) => (x ? { slug: x.slug, title: titleOf(x) } : undefined);
-  // Other pieces in the same category (server-rendered links). The Cartier pair below is not repeated here.
-  const related = cat && !isDraft
-    ? relatedInCategory(p, all, (x) => categoryOf(x, cats)?.id === cat.id, 4, CARTIER_CROSS_LINKS[p.slug] ? [CARTIER_CROSS_LINKS[p.slug].slug] : [])
-    : [];
+  // Other pieces, same category first (server-rendered links). The Cartier pair below is not repeated here.
+  const related = isDraft
+    ? { items: [], onlySameCategory: false }
+    : relatedInCategory(p, all, (x) => !!cat && categoryOf(x, cats)?.id === cat.id, 4, CARTIER_CROSS_LINKS[p.slug] ? [CARTIER_CROSS_LINKS[p.slug].slug] : []);
+  const relatedHeading = cat && related.onlySameCategory ? `สินค้าอื่นในหมวด${cat.nameTh}` : "สินค้าอื่นที่น่าสนใจ";
   const crumbs = breadcrumbLd([
     { name: "หน้าแรก", path: "" },
     { name: "สินค้าและเครื่องประดับ", path: "/products" },
@@ -207,9 +208,9 @@ export default async function ProductDetailPage({ p, lang, en }: { p: Product; l
           </div>
         )}
 
-        {cat && related.length > 0 && (
+        {related.items.length > 0 && (
           <div className="pdetail-extras">
-            <RelatedProducts items={related.map((x) => ({ slug: x.slug, title: titleOf(x) }))} base="/products" heading={`สินค้าอื่นในหมวด${cat.nameTh}`} label={`สินค้าอื่นในหมวด${cat.nameTh}`} />
+            <RelatedProducts items={related.items.map((x) => ({ slug: x.slug, title: titleOf(x) }))} base="/products" heading={relatedHeading} label={relatedHeading} />
           </div>
         )}
 
@@ -235,10 +236,8 @@ async function EnglishBody({ p, en }: { p: Product; en: EnglishProduct }) {
   const specs = [...(content?.specs ?? []), ...enSpecsOf(p)];
   const relatedProduct = content?.relatedSlug ? all.find((x) => x.slug === content.relatedSlug) : undefined;
   const relatedEn = relatedProduct ? englishProductOf(relatedProduct) : null;
-  // Other pieces with an English page in the same category (server-rendered links); the approved pair above is not repeated.
-  const sameCategory = cat
-    ? relatedInCategory(p, all, (x) => categoryOf(x, cats)?.id === cat.id, 4, relatedProduct ? [relatedProduct.slug] : [])
-    : [];
+  // Other pieces with an English page, same category first (server-rendered links); the approved pair above is not repeated.
+  const sameCategory = relatedInCategory(p, all, (x) => !!cat && categoryOf(x, cats)?.id === cat.id, 4, relatedProduct ? [relatedProduct.slug] : []).items;
   const crumbs = breadcrumbLd([
     { name: "Home", path: "/en" },
     { name: "Collection", path: "/en/products" },
@@ -325,7 +324,7 @@ async function EnglishBody({ p, en }: { p: Product; en: EnglishProduct }) {
         {sameCategory.length > 0 && (
           <div className="pdetail-extras">
             {/* No visible heading (owner request 2026-12-24). aria-label is new English wording: DRAFT, awaiting owner approval. */}
-            <RelatedProducts items={sameCategory.map((x) => ({ slug: x.slug, title: englishProductOf(x)!.name }))} base="/en/products" label="More pieces in this category" />
+            <RelatedProducts items={sameCategory.map((x) => ({ slug: x.slug, title: englishProductOf(x)!.name }))} base="/en/products" label="More pieces from KAI RICHY" />
           </div>
         )}
         <ProductNav lang="en" prev={target(all[at - 1])} next={target(all[at + 1])} backHref={cat ? `/en/products?category=${cat.slug}` : "/en/products"} />
