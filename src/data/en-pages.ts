@@ -148,7 +148,7 @@ export const weBuyEn = {
       title: "Valuation",
       items: [
         // DRAFT 2027-01-02: English not yet approved by the owner (shop answers 2027-01-02).
-        { q: "Do you offer valuations?", a: ["Yes. On-site valuation is free, and there is no charge if you decide not to sell. If you are bringing a large number of items, please contact the branch before you visit."] },
+        { q: "Do you offer valuations?", a: ["Yes. On-site valuation is free, and there is no charge if you decide not to sell. If you are bringing a large number of items (about 6-10 or more), please contact the branch before you visit."] },
         {
           q: "Do you offer precious metal testing?",
           a: ["Yes. Both branches offer non-destructive precious metal testing with an X-Ray machine."],
@@ -298,6 +298,8 @@ export const xrayEn = {
             "X-Ray gold purity testing is free for the first 3 items per customer per visit, then 100 THB per item from the 4th item.",
             // DRAFT 2027-01-02: English not yet approved by the owner (shop answers 2027-01-02).
             "No appointment is needed. Just walk in to the branch.",
+            // DRAFT 2027-01-02: English not yet approved by the owner (shop answers 2027-01-02).
+            "A quick check takes about 30-60 seconds per item. With cleaning and testing at several points, it takes about 3-5 minutes per item.",
           ],
         },
         {
@@ -387,7 +389,7 @@ export const servicesEn = {
           a: [
             "Both branches repair jewellery. Bring your piece to a branch and we will assess the cost.",
             // DRAFT 2027-01-02: English not yet approved by the owner (shop answers 2027-01-02).
-            "Cleaning, cutting and joining, and resizing take about 7 days. Plating takes no more than 3 days. (Ring resizing is done at the Naka Market branch.)",
+            "Cleaning, cutting and joining, and resizing take about 7 days. Plating takes no more than 3 days.",
             `Central Phuket Floresta branch (${fl.brandName}): ${fl.hoursEn}. Tel. ${fl.phoneDisplay}`,
             `Naka Market branch (${nk.brandName}): ${nk.hoursEn}. Tel. ${nk.phoneDisplay}`,
           ],
@@ -395,8 +397,9 @@ export const servicesEn = {
         {
           q: "Which branch offers jewellery design and ring resizing?",
           a: [
-            `Jewellery design and ring resizing are available only at the Naka Market branch (${nk.brandName}). ${nk.hoursEn}. Tel. ${nk.phoneDisplay}`,
-            "The Central Phuket Floresta branch repairs jewellery but does not offer design or ring resizing.",
+            // DRAFT 2027-01-02: English not yet approved by the owner (shop answers 2027-01-02).
+            `Jewellery design is available only at the Naka Market branch (${nk.brandName}). ${nk.hoursEn}. Tel. ${nk.phoneDisplay}`,
+            "Ring resizing is available at both branches.",
           ],
         },
       ],
@@ -458,7 +461,8 @@ export const meltingEn = {
         },
         {
           q: "Can I sell my gold to the shop after it is melted?",
-          a: ["RICHY GOLD buys gold. See the types of gold we buy on our We Buy page, and ask the branch directly about melting and selling."],
+          // DRAFT 2027-01-02: English not yet approved by the owner (shop answers 2027-01-02).
+          a: ["Yes. You can sell your gold to the shop straight after melting, and agree the details at the branch. See the types of gold we buy on our We Buy page."],
           link: { href: "/we-buy#gold-precious-metals", label: "Gold & precious metals we buy" },
         },
         {

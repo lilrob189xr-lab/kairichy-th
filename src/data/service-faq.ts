@@ -33,8 +33,9 @@ export const xrayFaq: FaqGroup[] = [
         q: "มีค่าบริการไหม ต้องนัดล่วงหน้าหรือไม่",
         a: [
           "ตรวจเปอร์เซ็นต์ทองด้วยเครื่อง X-Ray ฟรี 3 ชิ้นแรกต่อลูกค้าต่อครั้ง ชิ้นที่ 4 เป็นต้นไป 100 บาทต่อชิ้น",
-          // Walk-in, no appointment (shop, 2027-01-02).
+          // Walk-in, no appointment; time per piece (shop, 2027-01-02).
           "ไม่ต้องนัดล่วงหน้า เดินเข้ามาที่สาขาได้เลย",
+          "ตรวจเช็กเบื้องต้นใช้เวลาประมาณ 30-60 วินาทีต่อชิ้น หากรวมการทำความสะอาดชิ้นงานและยิงตรวจหลายจุด ใช้เวลาประมาณ 3-5 นาทีต่อชิ้น",
         ],
       },
       {
@@ -66,7 +67,8 @@ export const meltingFaq: FaqGroup[] = [
       },
       {
         q: "หลอมทองแล้วขายต่อที่ร้านได้ไหม",
-        a: ["RICHY GOLD มีบริการรับซื้อทองคำ ดูประเภททองที่รับซื้อได้ที่หน้ารับซื้อ (WE BUY) และสอบถามรายละเอียดการหลอมและการรับซื้อกับสาขาได้โดยตรง"],
+        // Sell right after melting, terms agreed at the branch (shop, 2027-01-02). No melting fee stated.
+        a: ["ได้ หลอมทองแล้วขายต่อให้ร้านได้เลย ตกลงรายละเอียดการรับซื้อกันที่หน้าสาขา ดูประเภททองที่รับซื้อได้ที่หน้ารับซื้อ (WE BUY)"],
       },
       {
         q: "ใช้เวลานานไหม มีค่าบริการเท่าไร",
@@ -80,7 +82,8 @@ export const meltingFaq: FaqGroup[] = [
   },
 ];
 
-// /services: which branch offers repair, design and ring resizing (confirmed by the shop 2026-12-26).
+// /services: which branch offers repair, design and ring resizing (confirmed by the shop 2026-12-26;
+// ring resizing at both branches, shop 2027-01-02).
 export const servicesFaq: FaqGroup[] = [
   {
     items: [
@@ -88,8 +91,8 @@ export const servicesFaq: FaqGroup[] = [
         q: "ซ่อมเครื่องประดับได้ที่สาขาไหน",
         a: [
           "รับซ่อมเครื่องประดับทั้งสองสาขา นำชิ้นงานมาให้ร้านประเมินค่าใช้จ่ายได้ที่สาขา",
-          // Work types and times (shop, 2027-01-02). Ring resizing stays Naka-only, as confirmed 2026-12-26.
-          "งานล้าง ตัดต่อ และย่อขยาย ใช้เวลาประมาณ 7 วัน งานชุบไม่เกิน 3 วัน (ปรับขนาดแหวนทำที่สาขาตลาดท้ายรถนาคา)",
+          // Work types and times (shop, 2027-01-02).
+          "งานล้าง ตัดต่อ และย่อขยาย ใช้เวลาประมาณ 7 วัน งานชุบไม่เกิน 3 วัน",
           `สาขาเซ็นทรัล ภูเก็ต ฟลอเรสต้า (${fl.brandName}): เปิด${fl.hours} โทร ${fl.phoneDisplay}`,
           `สาขาตลาดท้ายรถนาคา (${nk.brandName}): เปิด${nk.hours} โทร ${nk.phoneDisplay}`,
         ],
@@ -97,8 +100,8 @@ export const servicesFaq: FaqGroup[] = [
       {
         q: "ออกแบบเครื่องประดับและปรับขนาดแหวนได้ที่สาขาไหน",
         a: [
-          `บริการออกแบบเครื่องประดับและปรับขนาดแหวนมีเฉพาะสาขาตลาดท้ายรถนาคา (${nk.brandName}) เปิด${nk.hours} โทร ${nk.phoneDisplay}`,
-          "สาขาเซ็นทรัล ภูเก็ต ฟลอเรสต้ามีบริการซ่อมเครื่องประดับ แต่ไม่มีบริการออกแบบและปรับขนาดแหวน",
+          `บริการออกแบบเครื่องประดับมีเฉพาะสาขาตลาดท้ายรถนาคา (${nk.brandName}) เปิด${nk.hours} โทร ${nk.phoneDisplay}`,
+          "ปรับขนาดแหวนทำได้ทั้งสองสาขา",
         ],
       },
     ],
