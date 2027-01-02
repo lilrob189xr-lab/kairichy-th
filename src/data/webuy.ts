@@ -56,9 +56,9 @@ export const faqGroups: FaqGroup[] = [
         ],
       },
       {
-        // Trade-in (เทิร์น): owner confirmed 2026-12-08 for gold, diamonds and watches, at both branches. No rates or terms stated.
+        // Trade-in (เทิร์น): owner confirmed 2026-12-08 for gold, diamonds and watches, at both branches; no bill needed (shop, 2027-01-02). No rates or terms stated.
         q: "รับเทิร์นทอง เพชร และนาฬิกาไหม",
-        a: ["รับ KAI RICHY รับเทิร์นทองคำ เพชร และนาฬิกา ได้ทั้งสองสาขา สอบถามรายละเอียดได้ทาง LINE หรือโทรหาสาขา"],
+        a: ["รับ KAI RICHY รับเทิร์นทองคำ เพชร และนาฬิกา ได้ทั้งสองสาขา ไม่ต้องมีบิลหรือใบรับประกัน นำสินค้ามาที่สาขาได้เลย"],
       },
       {
         // "ร้านรับซื้อเหรียญเก่า ใกล้ฉัน" (owner confirmed 2026-12-05)
@@ -76,7 +76,8 @@ export const faqGroups: FaqGroup[] = [
     items: [
       {
         q: "มีบริการประเมินมูลค่าสินค้าหรือไม่",
-        a: ["มี เรามีบริการประเมินมูลค่าสินค้าหน้างาน สอบถามรายละเอียดสำหรับสินค้าของคุณได้ที่สาขา"],
+        // Free valuation, no charge if not sold (shop, 2027-01-02). Large quantities: shop named an exception, terms not given.
+        a: ["มี ประเมินมูลค่าสินค้าหน้างานฟรี ประเมินแล้วไม่ขายก็ไม่มีค่าใช้จ่าย หากนำสินค้ามาจำนวนมาก กรุณาสอบถามสาขาก่อนเดินทาง"],
       },
       {
         q: "มีบริการตรวจสอบโลหะมีค่าหรือไม่",
@@ -89,11 +90,12 @@ export const faqGroups: FaqGroup[] = [
       },
       {
         q: "ต้องเตรียมเอกสาร วิธีรับชำระเงิน และระยะเวลาดำเนินการอย่างไร",
-        // ID card: confirmed by the shop 2026-12-26. Selling only; pawn tickets and consignment list their own documents.
+        // ID card: confirmed by the shop 2026-12-26. Passport or driving licence, payment and timing: shop, 2027-01-02.
+        // Selling only; pawn tickets and consignment list their own documents.
         a: [
-          "การขายสินค้าให้ร้านใช้บัตรประชาชนเพียงใบเดียว",
-          "หากไม่มีบัตรประชาชน กรุณาสอบถามสาขาก่อนเดินทางว่าต้องเตรียมอะไรบ้าง",
-          "ส่วนวิธีรับชำระเงินและระยะเวลาดำเนินการ กรุณาสอบถามกับสาขาที่คุณสะดวกใช้บริการ ผ่าน LINE หรือโทรศัพท์",
+          "การขายสินค้าให้ร้านใช้บัตรประชาชนเพียงใบเดียว ลูกค้าชาวต่างชาติใช้พาสปอร์ตหรือใบขับขี่ได้",
+          "รับเงินเป็นเงินสดหรือโอนเงินได้ตามที่ลูกค้าสะดวก ส่วนใหญ่ร้านโอนเงินให้",
+          "การซื้อขายใช้เวลาไม่เกิน 10 นาที",
         ],
       },
     ],
@@ -119,7 +121,8 @@ export const faqGroups: FaqGroup[] = [
       },
       {
         q: "ควรนำสินค้าไปที่สาขาใด",
-        a: ["เพื่อความสะดวกและความแน่ใจ กรุณาติดต่อสาขาที่ต้องการใช้บริการก่อนเดินทาง พร้อมแจ้งประเภทสินค้าที่ต้องการขาย"],
+        // Both branches buy the same categories (shop, 2027-01-02).
+        a: ["ทั้งสองสาขารับซื้อสินค้าประเภทเดียวกัน เลือกสาขาที่สะดวกได้เลย"],
       },
     ],
   },

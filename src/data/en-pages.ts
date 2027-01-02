@@ -131,7 +131,8 @@ export const weBuyEn = {
         {
           // Trade-in: translates the Thai FAQ in webuy.ts (owner-approved wording, 2026-12-08). No rates or terms.
           q: "Do you accept gold, diamonds and watches as trade-ins?",
-          a: ["Yes. KAI RICHY accepts gold, diamonds and watches as trade-ins at both branches. Ask us on LINE or call a branch for details."],
+          // DRAFT 2027-01-02: English not yet approved by the owner (shop answers 2027-01-02).
+          a: ["Yes. KAI RICHY accepts gold, diamonds and watches as trade-ins at both branches. No receipt or warranty card is needed: just bring the piece to a branch."],
         },
         {
           q: "Do you buy old coins?",
@@ -146,7 +147,8 @@ export const weBuyEn = {
     {
       title: "Valuation",
       items: [
-        { q: "Do you offer valuations?", a: ["Yes. We offer on-site valuation. Please ask the branch for details about your piece."] },
+        // DRAFT 2027-01-02: English not yet approved by the owner (shop answers 2027-01-02).
+        { q: "Do you offer valuations?", a: ["Yes. On-site valuation is free, and there is no charge if you decide not to sell. If you are bringing a large number of items, please contact the branch before you visit."] },
         {
           q: "Do you offer precious metal testing?",
           a: ["Yes. Both branches offer non-destructive precious metal testing with an X-Ray machine."],
@@ -155,10 +157,12 @@ export const weBuyEn = {
         { q: "Do you show buying prices online?", a: ["No. Every piece is different, so buying prices are not shown on this website. Please contact a branch about the piece you would like to sell."] },
         {
           q: "What documents do I need, how am I paid, and how long does it take?",
-          // ID card confirmed by the shop and English approved 2026-12-26; passports not confirmed for selling.
+          // ID card confirmed by the shop 2026-12-26; passport or driving licence, payment and timing confirmed 2027-01-02.
+          // DRAFT 2027-01-02: English not yet approved by the owner (shop answers 2027-01-02).
           a: [
-            "To sell to the shop you need only your Thai national ID card. If you do not have one, please ask the branch what to bring.",
-            "For payment methods and processing time, please ask the branch you plan to visit, on LINE or by phone.",
+            "To sell to the shop you need only your Thai national ID card. Foreign customers can use a passport or a driving licence.",
+            "You can be paid in cash or by bank transfer, whichever suits you. Most customers are paid by transfer.",
+            "A sale takes no more than 10 minutes.",
           ],
         },
       ],
@@ -183,7 +187,8 @@ export const weBuyEn = {
         },
         {
           q: "Which branch should I visit?",
-          a: ["For your convenience, please contact the branch you would like to visit before you travel, and let them know what you would like to sell."],
+          // DRAFT 2027-01-02: English not yet approved by the owner (shop answers 2027-01-02).
+          a: ["Both branches buy the same types of item, so visit whichever branch suits you."],
         },
       ],
     },
@@ -283,14 +288,16 @@ export const xrayEn = {
         },
         {
           q: "Can you test gold jewellery and other jewellery?",
-          a: ["The X-Ray machine is used to test precious metals. If you are not sure whether your piece can be tested, send photos or details on LINE and ask us first."],
+          // DRAFT 2027-01-02: English not yet approved by the owner (shop answers 2027-01-02).
+          a: ["The X-Ray machine tests metals only, covering 74 elements. It cannot test diamonds or gemstones."],
         },
         {
           q: "Is there a fee, and do I need an appointment?",
           // Fees confirmed by the shop and English approved 2026-12-26.
           a: [
             "X-Ray gold purity testing is free for the first 3 items per customer per visit, then 100 THB per item from the 4th item.",
-            "Please ask the branch you would like to visit about a convenient time, on LINE or by phone.",
+            // DRAFT 2027-01-02: English not yet approved by the owner (shop answers 2027-01-02).
+            "No appointment is needed. Just walk in to the branch.",
           ],
         },
         {
@@ -379,6 +386,8 @@ export const servicesEn = {
           q: "Which branch repairs jewellery?",
           a: [
             "Both branches repair jewellery. Bring your piece to a branch and we will assess the cost.",
+            // DRAFT 2027-01-02: English not yet approved by the owner (shop answers 2027-01-02).
+            "Cleaning, cutting and joining, and resizing take about 7 days. Plating takes no more than 3 days. (Ring resizing is done at the Naka Market branch.)",
             `Central Phuket Floresta branch (${fl.brandName}): ${fl.hoursEn}. Tel. ${fl.phoneDisplay}`,
             `Naka Market branch (${nk.brandName}): ${nk.hoursEn}. Tel. ${nk.phoneDisplay}`,
           ],
