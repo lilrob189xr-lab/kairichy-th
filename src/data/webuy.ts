@@ -76,8 +76,8 @@ export const faqGroups: FaqGroup[] = [
     items: [
       {
         q: "มีบริการประเมินมูลค่าสินค้าหรือไม่",
-        // Free valuation, no charge if not sold (shop, 2027-01-02). Large quantities: shop named an exception, terms not given.
-        a: ["มี ประเมินมูลค่าสินค้าหน้างานฟรี ประเมินแล้วไม่ขายก็ไม่มีค่าใช้จ่าย หากนำสินค้ามาจำนวนมาก กรุณาสอบถามสาขาก่อนเดินทาง"],
+        // Free valuation, no charge if not sold (shop, 2027-01-02). Large quantity = about 6-10 pieces or more (shop, 2027-01-02); terms not given.
+        a: ["มี ประเมินมูลค่าสินค้าหน้างานฟรี ประเมินแล้วไม่ขายก็ไม่มีค่าใช้จ่าย หากนำสินค้ามาประเมินจำนวนมาก (ประมาณ 6-10 ชิ้นขึ้นไป) กรุณาสอบถามสาขาก่อนเดินทาง"],
       },
       {
         q: "มีบริการตรวจสอบโลหะมีค่าหรือไม่",
