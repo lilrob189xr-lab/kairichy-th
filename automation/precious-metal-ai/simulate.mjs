@@ -62,7 +62,7 @@ const num = (v) => { const n = typeof v === "number" ? v : Number(str(v)); if (N
 const FN = {
   md5: (a) => createHash("md5").update(str(a), "utf8").digest("hex"),
   // Make: sha256(text; [encoding]; [key]) returns an HMAC when a key is given
-  sha256: (a, enc = "hex", key) => (blank(key) ? createHash("sha256") : createHmac("sha256", str(key))).update(str(a), "utf8").digest(enc),
+  sha256: (a, enc = "hex", key) => { if (a === undefined || a === null) throw new Error("IML: Function 'sha256' finished with error! The \"data\" argument must be of type string. Received null"); return (blank(key) ? createHash("sha256") : createHmac("sha256", str(key))).update(str(a), "utf8").digest(enc); },
   map: (a, key, by, values) => (blank(a) ? [] : a.filter((x) => by === undefined || str(values).split(",").includes(str(x[by]))).map((x) => x?.[key])),
   flatten: (a) => (a ?? []).flat(), slice: (a, from, to) => (a ?? []).slice(num(from), to === undefined ? undefined : num(to)), max: (...a) => Math.max(...a.map(num)), ceil: (a) => Math.ceil(num(a)),
   parseDate: (a, f) => { if (f !== "X") throw new Error("format not simulated"); const d = new Date(num(a) * 1000); if (Number.isNaN(d.getTime())) throw new Error("bad date"); return d; },

@@ -120,7 +120,7 @@ const [CONFIG, EVENT] = [263, 266];
 const header = (name) => empty(`first(map(1.__IMTHEADERS__; "value"; "name"; "${name}"))`);
 const secretSet = (f) => cond(e(`length(${empty(`${CONFIG}.${f}`)})`), "number:greater", "31"); // an empty key would make a forgeable hash
 const GENUINE = {
-  meta: [secretSet("meta_app_secret"), is(header("x-hub-signature-256"), `sha256={{sha256(1.value; "hex"; ${CONFIG}.meta_app_secret)}}`)],
+  meta: [secretSet("meta_app_secret"), is(header("x-hub-signature-256"), `sha256={{sha256(${empty("1.value")}; "hex"; ${CONFIG}.meta_app_secret)}}`)],
   telegram: [secretSet("telegram_webhook_secret"), is(header("x-telegram-bot-api-secret-token"), `{{${CONFIG}.telegram_webhook_secret}}`)],
 };
 

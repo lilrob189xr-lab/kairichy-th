@@ -188,7 +188,7 @@
             {
               "a": "{{ifempty(first(map(1.__IMTHEADERS__; \"value\"; \"name\"; \"x-hub-signature-256\")); \"\")}}",
               "o": "text:equal",
-              "b": "sha256={{sha256(1.value; \"hex\"; 263.meta_app_secret)}}"
+              "b": "sha256={{sha256(ifempty(1.value; \"\"); \"hex\"; 263.meta_app_secret)}}"
             }
           ],
           [

@@ -38,7 +38,7 @@ Scenario `[TEST] KAI RICHY - Precious AI (Messenger)` มี 525 โมดูล
 ## ค่าที่ต้องใส่ตอนติดตั้ง
 `__TEAM_ID__`, `__PAGE_ID__`, `__VERIFY_TOKEN__`, `__GRAPH_VERSION__`, `__PAGE_INBOX_APP_ID__`, `__PAGE_TOKEN_HTTP_CONNECTION_ID__`, `__OPENROUTER_CONNECTION_ID__`, `__STAFF_TELEGRAM_CONNECTION_ID__`, `__STAFF_CHAT_ID__`, `__DS_STATE__`, `__DS_CONFIG__`, `__DS_PRICING__`, `__DS_HISTORY__`
 
-- `__PAGE_INBOX_APP_ID__`: ผลค้นหาจากเอกสาร Meta ให้ค่า `26390203743090` ต้องยืนยันกับข้อความจริงตอนทดสอบ
+- `__PAGE_INBOX_APP_ID__`: ใช้ `263902037430900` (15 หลัก) เอกสาร Meta บางหน้าเขียน `26390203743090` ซึ่งตกเลข 0 ท้าย ทดสอบกับ Messenger จริงเมื่อ 2 ม.ค. 2027: ค่า 14 หลักทำให้บอทไม่พักเมื่อพนักงานตอบเอง ค่า 15 หลักพัก 30 นาทีถูกต้อง
 - `__GRAPH_VERSION__`: เลือกเวอร์ชันที่ยังรองรับในวันติดตั้ง
 
 ## Operations (นับจากการจำลอง ไม่ใช่ใบเรียกเก็บของ Make)
